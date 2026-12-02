@@ -118,8 +118,7 @@ def main():
         meta = [f'<time datetime="{e(x["date"])}">{fmt_date(x["date"])}</time>']
         if x.get("duration"):
             meta.append(f'<span>{e(x["duration"])}</span>')
-        if inputs:
-            meta.append(f'<span class="inputs" aria-label="Input">{inputs}</span>')
+        inputs_html = f'<span class="inputs" aria-label="Input">{inputs}</span>' if inputs else ""
         ext = ' target="_blank" rel="noopener"'
         links = "".join(f'<a class="btn" href="{e(l["url"])}"{"" if l["url"].startswith("/") else ext}>{e(l["label"])}</a>'
                         for l in x.get("links", []))
@@ -129,7 +128,7 @@ def main():
             title=e(x["title"]), type=e(x["type"]), summary=e(x["summary"]), url=e(url),
             image=e(site + share_path), imagePath=e(image_path), accent=e(x.get("accent", "#ff2a2a")),
             aspect=e(x.get("aspect", "16/9")), lockLabel=" · Private" if x.get("protected") else "",
-            metaHtml=" · ".join(meta), linksHtml=links, descriptionHtml=paragraphs(x.get("description") or x["summary"]),
+            metaHtml=f'<span>{" · ".join(meta)}</span>{inputs_html}', linksHtml=links, descriptionHtml=paragraphs(x.get("description") or x["summary"]),
             tagsHtml=tags, credits=e(x.get("credits", "")), relatedHtml="\n".join(card(r) for r in related),
             data=json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
         )

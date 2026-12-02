@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /vault/
+Sitemap: https://www.beastarts.tv/sitemap.xml
