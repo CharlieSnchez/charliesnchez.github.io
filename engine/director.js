@@ -44,8 +44,10 @@ function withLength(state, length) {
  */
 export async function createDirector({ projectId, length, stateUrl, studio = false }) {
   await loadScript(studio ? CORE_AND_STUDIO : CORE_ONLY);
-  const { core, studio: studioApi = null } = window.Theatre;
-  if (studio) studioApi.initialize();
+  const core = window.Theatre.core;
+  // Only touch Theatre.studio in studio mode: the core-only bundle logs a warning on access.
+  const studioApi = studio ? window.Theatre.studio : null;
+  if (studioApi) studioApi.initialize();
   let state = null;
   try { const r = await fetch(stateUrl, { cache: 'no-cache' }); if (r.ok) state = await r.json(); } catch (e) { /* no timeline yet */ }
   const project = core.getProject(projectId, { state: withLength(state, length) });
@@ -76,6 +78,7 @@ export class Director {
 
   play(opts) { return this.sheet.sequence.play(opts); }
   pause() { this.sheet.sequence.pause(); }
+  get playing() { return this.core.val(this.sheet.sequence.pointer.playing); }
 
   /** Studio: current state as timeline.json content. */
   save() {
@@ -84,15 +87,19 @@ export class Director {
   }
 }
 
-/** Save timeline.json: to the repo via the local dev server, or as a download elsewhere. */
-export async function saveTimeline(director, repoPath) {
-  const json = JSON.stringify(director.save(), null, 2);
+/** Write a text file into the repo via the local dev server, or download it elsewhere. */
+export async function saveToRepo(repoPath, text) {
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-    const r = await fetch(`/__dev/write?path=${encodeURIComponent(repoPath)}`, { method: 'PUT', body: json });
+    const r = await fetch(`/__dev/write?path=${encodeURIComponent(repoPath)}`, { method: 'PUT', body: text });
     if (r.ok) return `Saved to ${repoPath}`;
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-  a.download = 'timeline.json'; a.click();
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = repoPath.split('/').pop(); a.click();
   return `Downloaded — place it at ${repoPath}`;
+}
+
+/** Save timeline.json for the current Studio state. */
+export function saveTimeline(director, repoPath) {
+  return saveToRepo(repoPath, JSON.stringify(director.save(), null, 2));
 }

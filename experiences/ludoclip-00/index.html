@@ -172,8 +172,10 @@
     import { bindLanes } from '/engine/input.js';
     import { Judge } from '/engine/judge.js';
     import { PerfMeter, loadBudget } from '/engine/perf.js';
-    import { createDirector, saveTimeline } from '/engine/director.js';
+    import { createDirector, saveTimeline, saveToRepo } from '/engine/director.js';
     import { renderOffline, toWav } from '/engine/offline.js';
+    import { loadChart } from '/engine/chart.js';
+    import { createBeatmapEditor } from '/engine/beatmap-editor.js';
 
     /* ------------------------------------------------------------------ *
      *  Utilities & modes
@@ -385,7 +387,9 @@
      *  State
      * ------------------------------------------------------------------ */
     const song = buildSong();
-    const chart = song.notes.map((n, i) => ({ ...n, i }));
+    // The beatmap lives in chart.json (edited in ?studio); the generated chart is only a fallback/seed.
+    const indexChart = (notes) => notes.map((n, i) => ({ t: n.t, lane: n.lane, i }));
+    let chart = indexChart((await loadChart('chart.json', T.bpm)) || song.notes);
     const judge = new Judge(chart);
     let synth = null, clock = null, running = false, paused = false, evIdx = 0;
     let offsetMs = store.get('ba.offset', 0);
@@ -442,9 +446,16 @@
 
     const noteGeo = new THREE.BoxGeometry(1.9, .28, .55);
     const noteMat = [new THREE.MeshBasicMaterial({ color: RED }), new THREE.MeshBasicMaterial({ color: WHITE })];
-    const noteMeshes = chart.map((n) => {
-      const m = new THREE.Mesh(noteGeo, noteMat[n.lane]); m.visible = false; m.position.set(LANE_X[n.lane], .15, VIEW_Z); scene.add(m); return m;
-    });
+    let noteMeshes = [];
+    function buildNoteMeshes() {
+      noteMeshes.forEach((m) => scene.remove(m));
+      noteMeshes = chart.map((n) => {
+        const m = new THREE.Mesh(noteGeo, noteMat[n.lane]); m.visible = false; m.position.set(LANE_X[n.lane], .15, VIEW_Z); scene.add(m); return m;
+      });
+    }
+    buildNoteMeshes();
+    /** Replace the chart (Studio edits) — rebuilds meshes and resets judgement. */
+    function setChart(notes) { chart = indexChart(notes); buildNoteMeshes(); judge.reset(chart); }
 
     const PCOUNT = 240;
     const pPos = new Float32Array(PCOUNT * 3), pVel = new Float32Array(PCOUNT * 3), pLife = new Float32Array(PCOUNT);
@@ -473,7 +484,7 @@
 
     // "Carga máxima": budget from the catalog; meter visible in ?debug / ?studio.
     const perf = new PerfMeter(renderer, await loadBudget(SLUG));
-    if (DEBUG) perf.mount();
+    if (DEBUG) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 }); // above the beatmap panel in Studio
 
     /* ------------------------------------------------------------------ *
      *  Director (timeline). Loads in the background: the piece plays with its
@@ -819,19 +830,38 @@
         <a href="?">Exit</a>`;
       document.body.append(bar);
       const msg = (s) => { $('studioMsg').textContent = s; };
+      // Browsers only start audio after a user gesture (Theatre waits for it too). Listen from the start
+      // so a click made while the soundtrack is still rendering already counts.
+      const actx = new AudioContext();
+      const unlocked = actx.state === 'running' ? Promise.resolve()
+        : new Promise((r) => addEventListener('pointerdown', () => actx.resume().then(r), { once: true, capture: true }));
       const d = await directorReady;
       if (!d) msg('Could not load Theatre.js (offline?)');
       else {
-        msg('Rendering soundtrack…');
-        const buffer = await renderOffline(SONG_LEN + 2, (ctx) => { const s = new Synth(ctx); s.newRun(); song.ev.forEach((e) => s.play(e, e.t)); });
-        const actx = new AudioContext();
-        if (actx.state !== 'running') {
-          // Browsers only start audio after a user gesture; Theatre waits for it too.
-          msg('Click anywhere to enable the soundtrack');
-          await new Promise((r) => addEventListener('pointerdown', () => actx.resume().then(r), { once: true, capture: true }));
-        }
+        const t0 = performance.now();
+        const tick = setInterval(() => msg(`Rendering soundtrack… ${((performance.now() - t0) / 1000).toFixed(0)}s (click anywhere to enable audio)`), 500);
+        const buffer = await renderOffline(SONG_LEN + 2, {
+          setup: (ctx) => { const s = new Synth(ctx); s.newRun(); return s; },
+          schedule: (s, from, to) => { for (const e of song.ev) if (e.t >= from && e.t < to) s.play(e, e.t); },
+        });
+        clearInterval(tick);
+        if (actx.state !== 'running') msg('Click anywhere to enable the soundtrack');
+        await unlocked;
         await d.attachAudio(buffer, actx);
-        msg('Space = play · scrub the timeline · keyframe Camera / FX props');
+        msg('Space = play · keyframe Camera / FX · edit notes below');
+        // Beatmap lanes, locked to the same playhead and soundtrack as the sequencer.
+        const editor = createBeatmapEditor({
+          director: d, bpm: T.bpm, buffer,
+          lanes: [
+            { label: 'F', color: '#ff2a2a', keys: ['KeyF', 'KeyD', 'ArrowLeft'] },
+            { label: 'J', color: '#ffffff', keys: ['KeyJ', 'KeyK', 'ArrowRight'] },
+          ],
+          notes: chart,
+          latencyMs: () => offsetMs,
+          onChange: setChart,
+          onSave: (json) => saveToRepo(`experiences/${SLUG}/chart.json`, json),
+        });
+        if (DEBUG) window.__ba.beatmap = editor;
         $('sSave').disabled = false; $('sWav').disabled = false;
         $('sSave').onclick = async () => { try { msg(await saveTimeline(d, `experiences/${SLUG}/timeline.json`)); } catch (e) { msg('Save failed: ' + e.message); } };
         $('sWav').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(toWav(buffer)); a.download = `${SLUG}.wav`; a.click(); };

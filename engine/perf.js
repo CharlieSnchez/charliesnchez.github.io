@@ -81,9 +81,9 @@ export class PerfMeter {
   }
 
   /** Show a compact meter overlay (for designers). */
-  mount(parent = document.body) {
+  mount(parent = document.body, { bottom = 8 } = {}) {
     this.el = document.createElement('div');
-    this.el.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:9999;width:230px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,Consolas,monospace;pointer-events:none';
+    this.el.style.cssText = `position:fixed;right:8px;bottom:${bottom}px;z-index:9999;width:230px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,Consolas,monospace;pointer-events:none`;
     parent.append(this.el);
     return this;
   }

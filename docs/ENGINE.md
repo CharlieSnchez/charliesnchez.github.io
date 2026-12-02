@@ -8,6 +8,8 @@ engine/clock.js     AudioClock: el audio es el reloj maestro (compensa latencia 
 engine/input.js     bindLanes: teclado, táctil/ratón por zonas y mandos → "carriles" con timestamp preciso
 engine/judge.js     Judge: Perfect/Great/Good/Miss, puntuación, combo, rango y calibración de latencia
 engine/director.js  Director: timeline tipo Sequencer (Theatre.js) — modo juego y modo Studio
+engine/chart.js     Formato chart.json (notas en beats) y carga
+engine/beatmap-editor.js  Panel de notas del Studio (piano-roll, snap, grabación en directo)
 engine/offline.js   Render del audio a buffer (para el Studio) y exportación a WAV
 engine/perf.js      "Carga máxima": presupuesto por tier, medidor en vivo y resolución adaptativa
 ```
@@ -40,6 +42,29 @@ Para que una experiencia nueva sea editable: declara sus objetos con `director.o
 
 Otros modos: `?debug` (tiempos + medidor de carga), `?debug&bot` (autoplay perfecto para revisar coreografía).
 
+## Beatmap (pistas de notas)
+
+En `?studio`, el panel **BEATMAP** (abajo) muestra los carriles sobre la forma de onda, con la rejilla de
+compases/beats y el mismo cabezal que el sequencer.
+
+| Acción | Cómo |
+| --- | --- |
+| Añadir nota | clic en el carril (se ajusta al *snap*) |
+| Mover | arrastrar (tiempo y carril) |
+| Borrar | clic derecho (o Alt + clic) |
+| Moverse por la canción | rueda del ratón, o arrastrar en la regla de arriba |
+| Zoom | Ctrl/⌘ + rueda, o el slider |
+| Deshacer | Ctrl/⌘ + Z |
+| **Grabar en directo** | activa **● Rec**, dale a **▶ Play** y toca **F / J** al ritmo: cada toque se cuantiza al *snap* |
+| Guardar | **Save chart** → `experiences/<slug>/chart.json` (el punto rojo indica cambios sin guardar) |
+
+Snap: 1 beat, 1/2, 1/4, 1/3 (tresillo) o 1/8. Al grabar se descuenta el *input offset* de ⚙, así que calibra
+primero si usas auriculares Bluetooth.
+
+`chart.json` guarda las notas **en beats** (`{ "b": 16, "lane": 0 }`) junto al `bpm` y un `offset` en segundos
+(del inicio del audio al beat 0): si se ajusta el tempo, las notas siguen cayendo en su sitio. Si una experiencia
+no tiene `chart.json`, usa el chart generado en código como semilla.
+
 ## Carga máxima (presupuesto de rendimiento)
 
 Cada experiencia declara su dispositivo objetivo en `experiences/catalog.json`:
@@ -65,7 +90,7 @@ dispositivos o BrowserStack) y ajustad `TIERS` en `engine/perf.js` y `TIER_MAX_M
 
 ## Siguientes pasos naturales
 
-- Pistas propias en el Studio para **notas/beatmap** (hoy el chart se genera en código).
 - Importar marcadores/MIDI desde el DAW a `chart.json`.
+- Tipos de nota extra (notas largas/hold, dobles explícitas) y más de dos carriles.
 - Grabación del highlight de la partida (MediaRecorder) para compartir en redes.
 - Plantilla `experiences/_template/` para arrancar experiencias nuevas en minutos.

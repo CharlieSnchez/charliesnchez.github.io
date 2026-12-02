@@ -4,12 +4,27 @@
 // trailers / social clips.
 
 /**
+ * Render a song whose events are scheduled procedurally.
+ *
+ * Events are scheduled in small windows (like the live lookahead scheduler) using
+ * OfflineAudioContext.suspend(): creating every node up front makes the engine process
+ * thousands of idle nodes per audio block, which turns an 80 s song into minutes of rendering.
+ *
  * @param {number} seconds
- * @param {(ctx: OfflineAudioContext) => void | Promise<void>} schedule  build the graph & schedule every event
+ * @param {object} o
+ * @param {(ctx: OfflineAudioContext) => any} o.setup              build the graph once, return your state
+ * @param {(state:any, from:number, to:number) => void} o.schedule schedule events with from <= t < to
+ * @param {number} [o.chunk]  window size in seconds
  */
-export async function renderOffline(seconds, schedule, sampleRate = 44100) {
+export async function renderOffline(seconds, { setup, schedule, chunk = 1, sampleRate = 44100 }) {
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
-  await schedule(ctx);
+  const state = await setup(ctx);
+  const lead = 0.5; // schedule each window this far ahead of the suspend point
+  schedule(state, 0, chunk + lead);
+  for (let t = chunk; t + lead < seconds; t += chunk) {
+    const from = t + lead, to = t + chunk + lead;
+    ctx.suspend(t).then(() => { schedule(state, from, to); ctx.resume(); });
+  }
   return ctx.startRendering();
 }
 
