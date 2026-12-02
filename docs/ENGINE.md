@@ -88,6 +88,43 @@ Cualquier campo se puede sobrescribir (`"drawCalls": 100`). Tres capas:
 Las cifras de los tiers son un punto de partida: **calibradlas midiendo en móviles reales** (un banco pequeño de
 dispositivos o BrowserStack) y ajustad `TIERS` en `engine/perf.js` y `TIER_MAX_MB` en `tools/build.py`.
 
+## Ludoclips narrativos: mecánicas, cues y estado (runtime v2)
+
+Un ludoclip **no es un juego de ritmo** (ver el TFG *Devising the ludoclip*): encadena mecánicas cuyas reglas
+cambian con la canción, y el input transforma la puesta en escena. Pieza de referencia: la fase **Huida** de
+*Tentación* en `experiences/tentacion-escape/` (vertical slice, no listada en el catálogo).
+
+```
+engine/song.js        Canción real (archivo) como reloj maestro; se puede arrancar a mitad de tema
+engine/cues.js        Pista de cues (el "Global Sequencer"): shots, mechanic.start/end, eventos, end
+engine/mechanics.js   Gestor de mecánicas (ciclo enter / press / release / update / exit → outcome)
+engine/mechanics/chase.js  Mecánica "Huida": alternar rápido; huir / ser atrapada / secreto
+engine/grammar.js     Gramática de dos botones: alterna, simultánea, mantener, mantener+tocar, ritmo, inacción
+engine/world.js       Estado de la partida (outcomes) + secretos persistentes en el dispositivo
+engine/mannequin.js   Humanoide procedural (placeholder hasta tener modelos con rig en glTF)
+engine/cue-editor.js  Panel CUES del Studio: el rundown editable
+```
+
+**Cómo fluye:** `cues.json` (tiempo de canción) dispara shots y mecánicas → la mecánica lee la gramática de
+input y publica `outputs` (velocidad, distancia, esfuerzo, progreso…) → la escena los usa cada frame (velocidad
+de la animación, amanecer, **aspect ratio** 4:3 → 2.2:1 al escapar, 1:1 si la atrapan) → al terminar, el
+`outcome` va al `world` y puede desbloquear un secreto.
+
+**Saltar a cualquier momento:** `?from=82` (o mover el cabezal en el Studio) reconstruye el estado simulando
+desde el inicio del fragmento con input simulado: lo que en el TFG era la herramienta de "emular todos los
+eventos anteriores".
+
+Modos: `?debug` · `?bot=escaped|caught|secret` (input simulado) · `?from=<segundos>` · `?studio`.
+
+En `?studio` hay dos capas: Theatre (cámara/FX, override sobre los planos) y el panel **CUES**: planos como
+bloques, mecánicas como segmentos de color (verde = Huida, como en el anexo del TFG) y eventos como rombos.
+Arrastra para retemporizar (Shift = sin snap), clic para editar el JSON del cue, **+ Cue at playhead**, Supr para
+borrar, **Save cues** → `cues.json`. El selector **Simular** previsualiza cada desenlace.
+
+**La canción:** pon el tema como `experiences/<slug>/song.m4a` (o `.mp3/.ogg/.wav`). Está en `.gitignore`: el repo
+es público y la canción tiene licencia. Para publicarla, empaqueta la experiencia con contraseña
+(`tools/protect.html`). Sin canción se usa un audio provisional en la misma línea de tiempo.
+
 ## Siguientes pasos naturales
 
 - Importar marcadores/MIDI desde el DAW a `chart.json`.

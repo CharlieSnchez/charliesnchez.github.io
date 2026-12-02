@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tentación · Huida — BEAST ARTS</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <style>
+    @font-face { font-family: "teko"; src: url("/css/fonts/teko.woff") format("woff"); font-display: swap; }
+    :root { --red: #c8102e; --red-hi: #ff3048; --fg: #f2ece6; --muted: rgba(242,236,230,.6); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #000; color: var(--fg); overflow: hidden; font-family: "teko", sans-serif;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+    #stage { position: fixed; inset: 0; touch-action: none; }
+    #stage canvas { display: block; width: 100%; height: 100%; }
+
+    /* Dynamic aspect ratio (Mommy): bars are driven by the mechanic every frame */
+    .bar { position: fixed; background: #000; z-index: 5; pointer-events: none; }
+    #barL, #barR { top: 0; bottom: 0; width: 0; } #barL { left: 0; } #barR { right: 0; }
+    #barT, #barB { left: 0; right: 0; height: 0; } #barT { top: 0; } #barB { bottom: 0; }
+
+    #grain { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-size: 128px 128px; }
+    #vignette { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
+    #fade { position: fixed; inset: 0; z-index: 8; background: #000; opacity: 1; pointer-events: none; transition: opacity .8s; }
+
+    /* Minimal diegetic UI: phase icon + side indicators (they teach HOW to press) */
+    #ui { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+    #phaseIcon { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 44px; height: 44px; pointer-events: auto; cursor: pointer; }
+    #phaseIcon svg { width: 100%; height: 100%; overflow: visible; }
+    #phaseIcon .ring { fill: none; stroke: var(--red-hi); stroke-width: 3; stroke-dasharray: 126; stroke-dashoffset: 126; transform: rotate(-90deg); transform-origin: 22px 22px; }
+    .side { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; opacity: 0; transition: opacity .4s; }
+    .side svg { width: 100%; height: 100%; }
+    #sideL { left: max(18px, env(safe-area-inset-left)); } #sideR { right: max(18px, env(safe-area-inset-right)); transform: scaleX(-1); }
+    .side.on { opacity: .85; } .side.hit svg path { fill: var(--red-hi); }
+    .side.teach { animation: teach .5s infinite; } #sideR.teach { animation-delay: .25s; }
+    @keyframes teach { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+    .screen { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; background: rgba(0,0,0,.82); }
+    .hidden { display: none !important; }
+    .logo { font-family: Georgia, "Times New Roman", serif; font-size: clamp(54px, 11vw, 120px); color: var(--red); letter-spacing: .02em; line-height: 1; }
+    .kicker { font-size: 20px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+    .btn { font: inherit; font-size: 26px; letter-spacing: .12em; text-transform: uppercase; color: #000; background: var(--fg); border: 0; padding: 12px 34px 8px; cursor: pointer; }
+    .btn:hover { background: var(--red-hi); color: #fff; }
+    .btn.ghost { background: transparent; color: var(--fg); border: 1px solid rgba(242,236,230,.35); font-size: 20px; padding: 8px 18px 5px; }
+    .hint { font-size: 20px; color: var(--muted); letter-spacing: .06em; }
+    .hint kbd { font: inherit; border: 1px solid rgba(242,236,230,.4); padding: 0 8px; margin: 0 2px; color: var(--fg); }
+    .small { font-family: system-ui, sans-serif; font-size: 12px; color: rgba(242,236,230,.45); max-width: 34em; line-height: 1.5; }
+    .outcome { font-size: clamp(40px, 7vw, 72px); color: var(--red-hi); line-height: 1; letter-spacing: .04em; }
+    .secrets { display: flex; gap: 10px; justify-content: center; margin: 6px 0; }
+    .secrets i { width: 26px; height: 26px; border: 1px solid rgba(242,236,230,.3); transform: rotate(45deg); display: block; }
+    .secrets i.got { background: var(--red-hi); border-color: var(--red-hi); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--red-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
+    #toast.show { opacity: 1; }
+    #debug { position: fixed; left: 8px; bottom: 8px; z-index: 30; font: 11px/1.4 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.7); padding: 6px 8px; white-space: pre; pointer-events: none; color: #fff; }
+    #studioBar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 8px; align-items: center; background: rgba(10,10,10,.92);
+      border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 6px 10px; font: 12px/1.2 system-ui, sans-serif; color: #fff; }
+    #studioBar b { letter-spacing: .12em; color: var(--red-hi); }
+    #studioBar button, #studioBar select, #studioBar a { font: inherit; background: #fff; color: #000; border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer; text-decoration: none; }
+    #studioBar select { background: #262626; color: #fff; border: 1px solid rgba(255,255,255,.2); }
+    #studioBar a { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  </style>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+  <div class="bar" id="barL"></div><div class="bar" id="barR"></div><div class="bar" id="barT"></div><div class="bar" id="barB"></div>
+  <div id="fade"></div>
+  <div id="toast"></div>
+
+  <div id="ui">
+    <div id="phaseIcon" title="Mantén pulsado 3 s para volver al menú">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="ring" cx="22" cy="22" r="20"/>
+        <path d="M22 6 L36 22 L22 38 L8 22 Z" fill="none" stroke="#c8102e" stroke-width="2.4"/>
+        <path d="M22 14 C26 18 26 22 22 30 C18 22 18 18 22 14 Z" fill="#c8102e"/>
+      </svg>
+    </div>
+    <div class="side" id="sideL"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 6 L12 23 L30 40 L30 30 L22 23 L30 16 Z" fill="#c8102e"/></svg></div>
+    <div class="side" id="sideR"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 6 L12 23 L30 40 L30 30 L22 23 L30 16 Z" fill="#c8102e"/></svg></div>
+  </div>
+
+  <section id="start" class="screen">
+    <div class="kicker">Agorazein × Beast Arts</div>
+    <div class="logo">Tentación</div>
+    <div class="kicker">Fase 4 · Huida — vertical slice</div>
+    <button class="btn" id="playBtn" disabled>Cargando…</button>
+    <p class="hint">Alterna <kbd>A</kbd> <kbd>D</kbd> rápido — o toca izquierda / derecha</p>
+    <p class="small" id="audioNote"></p>
+  </section>
+
+  <section id="end" class="screen hidden">
+    <div class="kicker">Huida</div>
+    <div class="outcome" id="outcome"></div>
+    <p class="hint" id="outcomeText"></p>
+    <div class="secrets" id="secrets" title="Secretos"></div>
+    <div class="row">
+      <button class="btn" id="againBtn">Otra vez</button>
+      <button class="btn ghost" id="fromMechBtn">Desde la huida</button>
+    </div>
+  </section>
+
+  <div id="debug" class="hidden"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { AudioClock } from '/engine/clock.js';
+    import { bindLanes, AD_LANES } from '/engine/input.js';
+    import { CueTrack, loadCues } from '/engine/cues.js';
+    import { World } from '/engine/world.js';
+    import { SongPlayer, loadSong } from '/engine/song.js';
+    import { MechanicManager } from '/engine/mechanics.js';
+    import { chase } from '/engine/mechanics/chase.js';
+    import { Mannequin } from '/engine/mannequin.js';
+    import { PerfMeter, loadBudget } from '/engine/perf.js';
+    import { renderOffline } from '/engine/offline.js';
+    import { createDirector, saveTimeline, saveToRepo } from '/engine/director.js';
+    import { createCueEditor } from '/engine/cue-editor.js';
+
+    /* ------------------------------------------------------------------ *
+     *  Setup
+     *   ?debug  overlay + meter     ?bot=escaped|caught|secret  simulated input
+     *   ?from=82  start at a song time (state rebuilt by simulation)   ?studio  sequencer
+     * ------------------------------------------------------------------ */
+    const SLUG = 'tentacion-escape';
+    const FROM = 70, TO = 94;                 // slice window in song time (s)
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const STUDIO = params.has('studio');
+    const DEBUG = params.has('debug') || STUDIO;
+    let BOT = params.get('bot') || (STUDIO ? 'escaped' : null);
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const ease = (k) => { k = clamp(k, 0, 1); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+
+    const cues = new CueTrack(await loadCues('cues.json'), onCue);
+    const cueT = (type, extra = {}) => cues.cues.find((c) => c.type === type && Object.entries(extra).every(([k, v]) => c[k] === v))?.t;
+    let MECH_START, MECH_END;
+    const readMechWindow = () => { MECH_START = cueT('mechanic.start', { id: 'escape' }) ?? 74.5; MECH_END = cueT('mechanic.end', { id: 'escape' }) ?? 89; };
+    readMechWindow();
+
+    const world = new World('tentacion', { escape: null, dawn: 0 });
+    const SECRETS = ['wine', 'shuriken', 'ashtray', 'mortar', 'clock', 'burger', 'skull', 'king'];  // the 8 of the original
+    const mech = new MechanicManager({ world, onOutcome });
+    mech.register('escape', chase);
+
+    /* ------------------------------------------------------------------ *
+     *  Scene: eternal night, a brutalist red tower rising from a teal sea,
+     *  a stepped causeway where the Martyr flees from the Executioner.
+     * ------------------------------------------------------------------ */
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    $('stage').appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1200);
+    const NIGHT_FOG = new THREE.Color(0x061015), DAWN_FOG = new THREE.Color(0x3a2328);
+    scene.fog = new THREE.FogExp2(NIGHT_FOG.clone(), 0.0075);
+
+    const SUN_DIR = new THREE.Vector3(0, 0.02, -1).normalize();
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { dawn: { value: 0 }, sunDir: { value: SUN_DIR } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: `uniform float dawn; uniform vec3 sunDir; varying vec3 vDir;
+        void main(){ float h = clamp(vDir.y, -0.2, 1.0);
+          vec3 nightTop = vec3(0.004,0.01,0.02), nightHor = vec3(0.02,0.06,0.08);
+          vec3 dawnTop = vec3(0.10,0.07,0.16), dawnHor = vec3(0.85,0.36,0.22);
+          vec3 top = mix(nightTop, dawnTop, dawn), hor = mix(nightHor, dawnHor, dawn);
+          vec3 c = mix(hor, top, pow(clamp(h,0.,1.), 0.45));
+          float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
+          c += vec3(1.0,0.55,0.3) * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.5) * dawn;
+          gl_FragColor = vec4(c, 1.0); }`,
+    }));
+    scene.add(sky);
+
+    // Sea: turbulent teal with red veins (as in the original), warming at dawn.
+    const seaMat = new THREE.ShaderMaterial({
+      fog: true,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, dawn: { value: 0 } }]),
+      vertexShader: `varying vec3 vW;
+#include <fog_pars_vertex>
+void main(){
+  vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
+  vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`,
+      fragmentShader: `uniform float time; uniform float dawn; varying vec3 vW;
+#include <common>
+#include <fog_pars_fragment>
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+        float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+          return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+        float fbm(vec2 p){ float v = 0., a = .5; for (int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + 7.1; a *= .5; } return v; }
+        void main(){ vec2 p = vW.xz * 0.06; float t = time*0.06;
+          float n = fbm(p + vec2(t, -t*0.7) + fbm(p*0.7 - t)*1.6);
+          vec3 base = mix(vec3(0.015,0.07,0.085), vec3(0.09,0.33,0.36), smoothstep(0.35,0.85,n));
+          float vein = 1.0 - smoothstep(0.0, 0.035, abs(n - 0.52));
+          base = mix(base, vec3(0.45,0.02,0.05), vein*0.85);
+          base += vec3(0.30,0.12,0.06) * dawn * smoothstep(0.4,0.9,n);
+          gl_FragColor = vec4(base, 1.0);
+#include <fog_fragment>
+        }`,
+    });
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), seaMat);
+    sea.rotation.x = -Math.PI / 2; scene.add(sea);
+
+    // Brutalist stepped tower (her mind), with lit window rows.
+    const TOWER_Z = -120;
+    const concrete = new THREE.MeshStandardMaterial({ color: 0x6d0f1b, roughness: 0.95, metalness: 0 });
+    const tower = new THREE.Group(); tower.position.z = TOWER_Z; scene.add(tower);
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xff8a7a });
+    for (let i = 0; i < 16; i++) {
+      const w = 34 - i * 1.7, h = 6.5;
+      const lvl = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * (i % 2 ? 0.86 : 1)), concrete);
+      lvl.position.y = -4 + i * h + h / 2; lvl.rotation.y = (i % 3) * 0.06; lvl.castShadow = lvl.receiveShadow = false; tower.add(lvl);
+      if (i % 2 === 0) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.25, 0.2), winMat);
+        win.position.set(0, lvl.position.y + 1.2, (w * (i % 2 ? 0.86 : 1)) / 2 + 0.11); tower.add(win);
+      }
+    }
+    const towerLight = new THREE.PointLight(0xff2030, 900, 160, 1.6); towerLight.position.set(0, 18, TOWER_Z + 30); scene.add(towerLight);
+
+    // Stepped causeway from the tower towards the camera (InstancedMesh = 1 draw call).
+    const SLAB = 3.2, N_SLABS = 70, PATH_START = TOWER_Z + 20;
+    const slabGeo = new THREE.BoxGeometry(1, 1, 1);
+    const slabMat = new THREE.MeshStandardMaterial({ color: 0x7e5258, roughness: 0.92 });   // dusty pink stone
+    const slabs = new THREE.InstancedMesh(slabGeo, slabMat, N_SLABS * 2);
+    slabs.receiveShadow = true;
+    const m4 = new THREE.Matrix4();
+    for (let i = 0; i < N_SLABS; i++) {
+      const z = PATH_START + i * SLAB;
+      const w = i % 2 ? 6.2 : 5.2, wSide = 8.5 - (i % 3) * 0.9;
+      m4.compose(new THREE.Vector3(0, 0.25, z), new THREE.Quaternion(), new THREE.Vector3(w, 0.5, SLAB)); slabs.setMatrixAt(i * 2, m4);
+      m4.compose(new THREE.Vector3(0, -0.3, z), new THREE.Quaternion(), new THREE.Vector3(wSide, 0.6, SLAB * 0.94)); slabs.setMatrixAt(i * 2 + 1, m4);
+    }
+    scene.add(slabs);
+    const GROUND_Y = 0.5;
+
+    // Lights: cold night + red tower glow; warms and lifts at dawn.
+    const hemi = new THREE.HemisphereLight(0x2b5561, 0x070707, 0.9); scene.add(hemi);
+    const moon = new THREE.DirectionalLight(0x9cc3d6, 1.6);
+    moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+    Object.assign(moon.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 60 });
+    scene.add(moon, moon.target);
+    const rim = new THREE.SpotLight(0xff3040, 60, 40, 0.6, 0.6, 1.2); scene.add(rim, rim.target);
+
+    // Characters (placeholders until the real Martyr / Executioner models arrive).
+    const martyr = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: 0xd9bfae, roughness: 0.75 }), headwear: 'blindfold',
+      headwearMat: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 }) });
+    const executioner = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: 0x3a3236, roughness: 0.8 }), scale: 1.14, headwear: 'mask',
+      headwearMat: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.6 }) });
+    scene.add(martyr.root, executioner.root);
+
+    function resize() {
+      const w = innerWidth, h = innerHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize); resize();
+    const perf = new PerfMeter(renderer, await loadBudget(SLUG));
+    if (DEBUG) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });   // above the cue panel in Studio
+
+    /* ------------------------------------------------------------------ *
+     *  Simulation state — advanced by step(); also used to fast-forward on seek.
+     * ------------------------------------------------------------------ */
+    const sim = {};
+    function resetSim() {
+      Object.assign(sim, {
+        t: FROM, sR: 0, gap: 2.6, vR: 4.1, vC: 4.1, shot: null, prevCam: null, caughtBlend: 0, turn: 0,
+        dawn: 0, aspect: 1.78, botNext: 0, botLane: 0, outcome: null, ended: false,
+      });
+      world.reset(); mech.reset();
+    }
+
+    function onCue(c, { replay }) {
+      switch (c.type) {
+        case 'shot':
+          sim.prevCam = sim.shot ? { pos: camera.position.clone(), look: lookAt.clone(), fov: camera.fov, roll: camRoll } : null;
+          sim.shot = { name: c.shot, t0: c.t, blend: c.blend || 0 };
+          break;
+        case 'mechanic.start':
+          mech.start(c.id, c.t, c.params);
+          if (!replay) teach(c.pattern);
+          break;
+        case 'mechanic.end': mech.end(c.t); break;
+        case 'end': sim.ended = true; if (!replay) finish(); break;
+      }
+    }
+
+    function onOutcome(id, outcome) {
+      if (id !== 'escape') return;
+      world.set('escape', outcome);
+      sim.outcome = outcome;
+      if (outcome === 'secret' && world.unlock('mortar') && !simulating) toast('Secreto · Mortero');
+    }
+
+    // Simulated player (?bot=…, Studio previews, seek fast-forward)
+    const BOT_RATE = { escaped: 7.5, caught: 3, secret: 0 };
+    function botStep(t) {
+      const rate = BOT_RATE[BOT] ?? 0;
+      if (!rate || !mech.isActive('escape')) return;
+      if (sim.botNext === 0) sim.botNext = t;
+      while (sim.botNext <= t) { mech.press(sim.botLane, sim.botNext); mech.release(sim.botLane, sim.botNext + 0.05); sim.botLane ^= 1; sim.botNext += 1 / rate; }
+    }
+
+    function step(t, dt) {
+      sim.t = t;
+      cues.update(t);
+      if (BOT) botStep(t);
+      mech.update(t, dt);
+      const o = mech.outputs('escape');
+      if (mech.isActive('escape')) { sim.vR = o.runnerSpeed; sim.vC = o.chaserSpeed; sim.gap = o.gap; }
+      else if (t < MECH_START) { sim.vR = sim.vC = 4.1; }                         // already fleeing before control
+      else {                                                                     // after the mechanic: both slow down, face off
+        const k = Math.min(1, dt * 1.6);
+        sim.vR += (0 - sim.vR) * k;
+        // She stops and turns; he keeps walking until they face each other (~3 m), then stops.
+        const want = sim.outcome === 'escaped' ? 3.2 : 0.55;
+        sim.vC = sim.vR + clamp((sim.gap - want) * 1.4, 0, 3.5);
+        sim.gap = Math.max(want, sim.gap - (sim.vC - sim.vR) * dt);
+      }
+      sim.sR += sim.vR * dt;
+      const caught = !!o?.caught;
+      sim.caughtBlend += ((caught ? 1 : 0) - sim.caughtBlend) * Math.min(1, dt * 3);
+      sim.turn += ((t >= MECH_END && sim.outcome === 'escaped' ? 1 : 0) - sim.turn) * Math.min(1, dt * 2.5);
+      // Dawn: only while escaping (progress), and "the sun goes down again" at the face-off.
+      const dawnTarget = t < 82 ? 0 : t < MECH_END ? (o ? Math.pow(o.progress, 1.4) : 0) : 0;
+      sim.dawn += (dawnTarget - sim.dawn) * Math.min(1, dt * (t < MECH_END ? 0.9 : 0.7));
+      // Aspect ratio (Mommy): anxious 4:3 when control starts → wider as she escapes; caught → 1:1.
+      let aspect = 1.78;
+      if (t >= MECH_START) aspect = caught || (t >= MECH_END && sim.outcome !== 'escaped') ? 1.0 : lerp(1.33, 2.2, o ? Math.pow(o.progress, 0.8) : 0);
+      sim.aspect += (aspect - sim.aspect) * Math.min(1, dt * 2.2);
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Shots (from the rundown). Each returns camera pose as a function of
+     *  time-in-shot and the characters — cuts snap, pans blend.
+     * ------------------------------------------------------------------ */
+    const lookAt = new THREE.Vector3(); let camRoll = 0;
+    const runnerPos = new THREE.Vector3(), chaserPos = new THREE.Vector3(), mid = new THREE.Vector3();
+    const SHOTS = {
+      towerTop: (k) => ({ pos: [26, 52 - k * 6, TOWER_Z + 70], look: [0, 64 - k * 10, TOWER_Z], fov: 40, roll: 0 }),
+      extremeLong: (k) => ({ pos: [62, 9, mid.z + 14 - k * 4], look: [0, 1.4, mid.z], fov: 24, roll: 0 }),
+      frontLong: () => ({ pos: [1.2, 2.1, runnerPos.z + 11], look: [0, 1.3, runnerPos.z - 3], fov: 42, roll: 0.02 }),
+      pullout: (k) => { const e = ease(k / 7); return { pos: [lerp(1.2, 0, e), lerp(2.1, 17, e), runnerPos.z + lerp(11, 36, e)], look: [0, lerp(1.3, 9, e), runnerPos.z - lerp(3, 45, e)], fov: lerp(42, 50, e), roll: 0 }; },
+      // Side two-shot: distance adapts to how far apart they are, so both are always framed.
+      faceoff: (k) => { const d = 2.6 + sim.gap * 1.15; return { pos: [d - k * 0.35, 1.65, mid.z + 0.3], look: [0, 1.3, mid.z], fov: 34, roll: 0 }; },
+      blindfold: (k) => {
+        const e = ease(k / 2.4), head = martyr.head.getWorldPosition(new THREE.Vector3());
+        const from = new THREE.Vector3(2.6 + sim.gap * 1.15, 1.65, mid.z + 0.3), to = head.clone().add(new THREE.Vector3(0.05, 0.02, 0.5));
+        const p = from.lerp(to, e);
+        return { pos: [p.x, p.y, p.z], look: [head.x, head.y, head.z], fov: lerp(34, 22, e), roll: -e * Math.PI / 2 };
+      },
+    };
+    const tmpV = new THREE.Vector3();
+    function applyCamera(t, dt) {
+      const s = sim.shot; if (!s) return;
+      const k = t - s.t0;
+      const p = SHOTS[s.name](k);
+      let pos = tmpV.set(...p.pos), look = new THREE.Vector3(...p.look), fov = p.fov, roll = p.roll;
+      if (s.blend && sim.prevCam && k < s.blend) {
+        const e = ease(k / s.blend);
+        pos = sim.prevCam.pos.clone().lerp(pos, e); look = sim.prevCam.look.clone().lerp(look, e);
+        fov = lerp(sim.prevCam.fov, fov, e); roll = lerp(sim.prevCam.roll, roll, e);
+      }
+      // Timeline override (Studio keyframes) blends over the shot.
+      const cam = camObj?.value;
+      if (cam && cam.override > 0) {
+        const w = cam.override;
+        pos = pos.clone().lerp(tmpV.set(cam.position.x, cam.position.y, runnerPos.z + cam.position.z), w);
+        look.lerp(new THREE.Vector3(cam.target.x, cam.target.y, runnerPos.z + cam.target.z), w);
+        fov = lerp(fov, cam.fov, w); roll = lerp(roll, cam.roll, w);
+      }
+      // Handheld tension while she's being chased.
+      const o = mech.outputs('escape');
+      if (mech.isActive('escape') && o) { const j = (0.04 + (1 - o.progress) * 0.06) * (1 - (fxObj?.value.steady ?? 0)); pos.x += Math.sin(t * 7.3) * j; pos.y += Math.sin(t * 9.1 + 1) * j; }
+      camera.position.copy(pos); lookAt.copy(look); camera.lookAt(look); camera.rotation.z += roll; camRoll = roll;
+      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Render state from the simulation
+     * ------------------------------------------------------------------ */
+    const DAWN_SUN = new THREE.Color(0xffa070), NIGHT_MOON = new THREE.Color(0x9cc3d6);
+    function present(t, dt) {
+      const fx = fxObj?.value;
+      const dawn = clamp(sim.dawn + (fx?.dawn ?? 0), 0, 1);
+      const zR = PATH_START + 30 + sim.sR, zC = zR - sim.gap;
+      runnerPos.set(0, GROUND_Y, zR); chaserPos.set(0, GROUND_Y, zC); mid.set(0, GROUND_Y, (zR + zC) / 2);
+
+      martyr.root.position.copy(runnerPos); executioner.root.position.copy(chaserPos);
+      martyr.stride(sim.vR * dt); executioner.stride(sim.vC * dt, 1.8);
+      // Runner faces the camera direction (+z); at the face-off she turns back to him.
+      martyr.root.rotation.y = Math.PI * sim.turn;
+      executioner.root.rotation.y = 0;
+      const o = mech.outputs('escape');
+      martyr.pose({ run: clamp(sim.vR / 6, 0, 1), caught: sim.caughtBlend, time: t });
+      executioner.pose({ run: clamp(sim.vC / 6, 0, 1), reach: Math.max(sim.caughtBlend, o && !o.caught ? clamp(1 - o.gap / 3, 0, 1) * 0.7 : 0), time: t });
+
+      sky.material.uniforms.dawn.value = dawn;
+      SUN_DIR.set(0, lerp(-0.02, 0.07, dawn), -1).normalize();
+      seaMat.uniforms.dawn.value = dawn; seaMat.uniforms.time.value = t;
+      scene.fog.color.copy(NIGHT_FOG).lerp(DAWN_FOG, dawn);
+      scene.fog.density = lerp(0.0075, 0.0045, dawn);
+      moon.color.copy(NIGHT_MOON).lerp(DAWN_SUN, dawn); moon.intensity = lerp(1.6, 2.6, dawn);
+      moon.position.copy(runnerPos).add(tmpV.set(lerp(18, 0, dawn), lerp(26, 10, dawn), lerp(14, -40, dawn)));
+      moon.target.position.copy(runnerPos);
+      hemi.intensity = lerp(0.9, 1.4, dawn);
+      rim.position.copy(chaserPos).add(tmpV.set(0, 4, -3)); rim.target.position.copy(runnerPos);
+      renderer.toneMappingExposure = lerp(1.05, 1.25, dawn);
+
+      // Aspect-ratio bars
+      const A = fx && fx.aspect > 0 ? fx.aspect : sim.aspect, W = innerWidth, H = innerHeight;
+      const side = W / H > A ? (W - H * A) / 2 : 0, topb = W / H < A ? (H - W / A) / 2 : 0;
+      $('barL').style.width = $('barR').style.width = side.toFixed(1) + 'px';
+      $('barT').style.height = $('barB').style.height = topb.toFixed(1) + 'px';
+
+      // Fades: in at the start, to black at the end of the blindfold rotation.
+      const fadeIn = clamp(1 - (t - FROM) / 1.6, 0, 1);
+      const fadeOut = clamp((t - (TO - 2.2)) / 1.4, 0, 1);
+      $('fade').style.transition = 'none';
+      $('fade').style.opacity = Math.max(fadeIn, fadeOut).toFixed(3);
+
+      // Side indicators follow the mechanic
+      const on = mech.isActive('escape');
+      $('sideL').classList.toggle('on', on); $('sideR').classList.toggle('on', on);
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  UI helpers
+     * ------------------------------------------------------------------ */
+    let teachTimer;
+    function teach(pattern) {
+      if (pattern !== 'alternate') return;
+      $('sideL').classList.add('teach'); $('sideR').classList.add('teach');
+      clearTimeout(teachTimer);
+      teachTimer = setTimeout(() => { $('sideL').classList.remove('teach'); $('sideR').classList.remove('teach'); }, 2600);
+    }
+    function flashSide(lane) {
+      const el = lane ? $('sideR') : $('sideL');
+      el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 90);
+    }
+    let toastTimer;
+    function toast(text) { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600); }
+
+    function renderSecrets() {
+      $('secrets').innerHTML = SECRETS.map((s) => `<i class="${world.has(s) ? 'got' : ''}" title="${world.has(s) ? s : '?'}"></i>`).join('');
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Audio: the real song if present (song.m4a / .mp3 / .ogg), otherwise
+     *  a placeholder bed rendered for the slice window on the same timeline.
+     * ------------------------------------------------------------------ */
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    const clock = new AudioClock(ctx);
+    let song = null, placeholder = false;
+    async function prepareAudio() {
+      const buf = await loadSong(ctx, ['song.m4a', 'song.mp3', 'song.ogg', 'song.wav']);
+      if (buf) { song = new SongPlayer(ctx, buf, { startsAt: 0 }); return; }
+      placeholder = true;
+      const bed = await renderOffline(TO - FROM + 2, {
+        setup: (oc) => { const m = oc.createGain(); m.gain.value = 0.8; m.connect(oc.destination); return { oc, m }; },
+        schedule: ({ oc, m }, from, to) => {
+          const beat = 60 / 74;                       // heartbeat feel; the real song replaces all of this
+          for (let i = Math.ceil(from / beat); i * beat < to; i++) {
+            const tt = i * beat, st = tt + FROM;
+            for (const [off, v] of [[0, 1], [0.18, 0.6]]) {             // lub-dub
+              const o = oc.createOscillator(), g = oc.createGain(), w = tt + off;
+              o.frequency.setValueAtTime(70, w); o.frequency.exponentialRampToValueAtTime(38, w + 0.18);
+              g.gain.setValueAtTime(0.9 * v * (st > 74.5 ? 1.2 : 0.7), w); g.gain.exponentialRampToValueAtTime(0.0001, w + 0.3);
+              o.connect(g); g.connect(m); o.start(w); o.stop(w + 0.32);
+            }
+            if (i % 8 === 0) {                                             // dark pad
+              const notes = (i / 8) % 2 ? [50, 53, 57] : [48, 51, 55];
+              notes.forEach((n) => [-6, 6].forEach((det) => {
+                const o = oc.createOscillator(), f = oc.createBiquadFilter(), g = oc.createGain();
+                o.type = 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12); o.detune.value = det;
+                f.type = 'lowpass'; f.frequency.value = 700; g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(0.03, tt + 0.6);
+                g.gain.setValueAtTime(0.03, tt + beat * 8 - 0.3); g.gain.linearRampToValueAtTime(0.0001, tt + beat * 8 + 0.2);
+                o.connect(f); f.connect(g); g.connect(m); o.start(tt); o.stop(tt + beat * 8 + 0.3);
+              }));
+            }
+          }
+        },
+      });
+      song = new SongPlayer(ctx, bed, { startsAt: FROM });
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Run control & seeking (deterministic fast-forward = "jump to any frame")
+     * ------------------------------------------------------------------ */
+    let running = false, simulating = false;
+    function simulateTo(target) {
+      simulating = true;
+      resetSim(); cues.seek(FROM - 0.001);
+      for (let t = FROM; t < target; t += 1 / 60) step(t, 1 / 60);
+      simulating = false;
+    }
+
+    async function start(from = FROM) {
+      await ctx.resume();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
+      simulateTo(from);
+      song.play(clock, from);
+      running = true; lastT = from;
+      ['start', 'end'].forEach((id) => $(id).classList.add('hidden'));
+    }
+    function finish() {
+      if (simulating || STUDIO) return;
+      running = false; song.stop();
+      const o = world.get('escape');
+      $('outcome').textContent = { escaped: 'Escapó', caught: 'La atrapó', secret: 'Se dejó atrapar' }[o] || '—';
+      $('outcomeText').textContent = { escaped: 'Amanece, pero vuelve a anochecer. Some things never end.',
+        caught: 'No corriste lo bastante. La pieza sigue: no hay game over.',
+        secret: 'Secreto desbloqueado: Mortero. No pulsar también es una decisión.' }[o] || '';
+      renderSecrets();
+      $('end').classList.remove('hidden');
+    }
+
+    const input = bindLanes({
+      surface: $('stage'), lanes: AD_LANES,
+      onPress: (lane, ts) => { if (!running || BOT) return; flashSide(lane); mech.press(lane, clock.input(ts)); },
+      onRelease: (lane, ts) => { if (!running || BOT) return; mech.release(lane, clock.input(ts)); },
+      onOtherKey: (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO && !$('playBtn').disabled) { e.preventDefault(); start(); } },
+    });
+
+    // Hold the phase icon 3 s → back to the menu (R6 in the TFG)
+    let holdStart = null;
+    $('phaseIcon').addEventListener('pointerdown', (e) => { e.stopPropagation(); holdStart = performance.now(); });
+    addEventListener('pointerup', () => { holdStart = null; });
+    function holdTick() {
+      const ring = $('phaseIcon').querySelector('.ring');
+      const k = holdStart ? clamp((performance.now() - holdStart) / 3000, 0, 1) : 0;
+      ring.style.strokeDashoffset = (126 * (1 - k)).toFixed(1);
+      if (k >= 1) { holdStart = null; running = false; song?.stop(); $('end').classList.add('hidden'); $('start').classList.remove('hidden'); }
+    }
+
+    $('playBtn').onclick = () => start();
+    $('againBtn').onclick = () => start();
+    $('fromMechBtn').onclick = () => start(MECH_START - 1.5);
+
+    /* ------------------------------------------------------------------ *
+     *  Director (Studio keyframes over shots/FX)
+     * ------------------------------------------------------------------ */
+    let director = null, camObj = null, fxObj = null;
+    createDirector({ projectId: 'Tentacion Escape', length: TO, stateUrl: 'timeline.json', studio: STUDIO })
+      .then((d) => {
+        const t = d.types;
+        camObj = d.object('Camera', {
+          override: t.number(0, { range: [0, 1], nudgeMultiplier: .05 }),
+          position: t.compound({ x: t.number(0), y: t.number(2), z: t.number(10) }),     // z relative to the Martyr
+          target: t.compound({ x: t.number(0), y: t.number(1.3), z: t.number(-3) }),
+          roll: t.number(0, { range: [-3.15, 3.15], nudgeMultiplier: .01 }),
+          fov: t.number(42, { range: [10, 100] }),
+        });
+        fxObj = d.object('FX', {
+          dawn: t.number(0, { range: [-1, 1], nudgeMultiplier: .02 }),      // added to the mechanic-driven dawn
+          aspect: t.number(0, { range: [0, 3], nudgeMultiplier: .01 }),     // 0 = mechanic-driven; >0 forces the ratio
+          steady: t.number(0, { range: [0, 1], nudgeMultiplier: .05 }),     // 1 = no handheld shake
+        });
+        director = d;
+        if (DEBUG) window.__ba = { director: d, camObj, fxObj, sim, world, mech };
+      })
+      .catch((e) => console.warn('Timeline unavailable:', e));
+
+    /* ------------------------------------------------------------------ *
+     *  Main loop
+     * ------------------------------------------------------------------ */
+    let last = performance.now(), lastT = FROM;
+    resetSim(); cues.seek(FROM);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      input.poll(); holdTick();
+      let t;
+      if (STUDIO && director) {
+        t = clamp(director.position, FROM, TO);
+        if (t < lastT - 1e-4 || t - lastT > 0.25) simulateTo(t);      // scrub / jump → rebuild state
+        else if (t > lastT) step(t, t - lastT);
+      } else if (running) {
+        t = clamp(clock.now(now), FROM, TO + 1);
+        // Fixed sub-steps: a stalled frame (hidden tab, hitch) catches up without skipping physics or cues.
+        for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
+        director?.seek(t);
+      } else { t = lastT; }
+      lastT = t;
+      present(t, running || STUDIO ? Math.max(0, dt) : 0);
+      applyCamera(t, dt);
+      renderer.render(scene, camera);
+      perf.sample(dt);
+      if (params.has('debug')) {
+        const o = mech.outputs('escape');
+        $('debug').classList.remove('hidden');
+        $('debug').textContent = `t ${t.toFixed(2)}  shot ${sim.shot?.name}  ${mech.active ? 'mechanic ' + mech.active.id : ''}\n` +
+          (o ? `gap ${o.gap.toFixed(2)}  vR ${o.runnerSpeed.toFixed(2)}  effort ${o.effort.toFixed(2)}  progress ${o.progress.toFixed(2)}  caught ${o.caught}\n` : '') +
+          `outcome ${world.get('escape')}  dawn ${sim.dawn.toFixed(2)}  aspect ${sim.aspect.toFixed(2)}  bot ${BOT || '-'}  audio ${placeholder ? 'placeholder' : 'song'}`;
+      }
+    }
+
+    // Film grain: 4 pre-rendered 128px noise tiles, cycled at 24 fps (no per-frame encoding).
+    const grainTiles = Array.from({ length: 4 }, () => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'), img = g.createImageData(128, 128);
+      for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      g.putImageData(img, 0, 0); return `url(${c.toDataURL()})`;
+    });
+    let grainI = 0;
+    setInterval(() => { $('grain').style.backgroundImage = grainTiles[grainI = (grainI + 1) % 4]; }, 1000 / 24);
+
+    await prepareAudio();
+    $('audioNote').textContent = placeholder
+      ? 'Audio provisional: añade el tema como experiences/tentacion-escape/song.m4a (o .mp3/.ogg) — la línea de tiempo ya está en tiempo de canción (1:10–1:34).'
+      : 'Tentación — Agorazein (fragmento 1:10–1:34).';
+    renderSecrets();
+    requestAnimationFrame(frame);
+    $('fade').style.opacity = 0;
+
+    if (STUDIO) {
+      $('start').classList.add('hidden');
+      const bar = document.createElement('div'); bar.id = 'studioBar';
+      bar.innerHTML = `<b>STUDIO</b><span id="sMsg">Cargando…</span>
+        <label>Simular <select id="sBot"><option value="escaped">escapa</option><option value="caught">la atrapan</option><option value="secret">secreto</option></select></label>
+        <button id="sSave">Save timeline</button><a href="?">Salir</a>`;
+      document.body.append(bar);
+      $('sBot').value = BOT;
+      $('sBot').onchange = (e) => { BOT = e.target.value; simulateTo(lastT); };
+      const unlocked = ctx.state === 'running' ? Promise.resolve() : new Promise((r) => addEventListener('pointerdown', () => ctx.resume().then(r), { once: true, capture: true }));
+      const wait = setInterval(async () => {
+        if (!director) return; clearInterval(wait);
+        $('sMsg').textContent = 'Clic para activar audio';
+        await unlocked;
+        const fullBuf = song.startsAt === 0 ? song.buffer : await padBuffer(song.buffer, song.startsAt);
+        await director.attachAudio(fullBuf, ctx);
+        director.seek(FROM);
+        $('sMsg').textContent = 'Espacio = play · mueve el cabezal: el estado se reconstruye';
+        $('sSave').onclick = async () => { $('sMsg').textContent = await saveTimeline(director, `experiences/${SLUG}/timeline.json`); };
+        // Cue track (rundown): retiming / editing cues rebuilds the state by simulation.
+        const cueEditor = createCueEditor({
+          director, cues: cues.cues, from: FROM, to: TO, colors: { escape: '#3ddc84' },   // green = Escape, as in the TFG rundown
+          onChange: (list) => { cues.setCues(list); readMechWindow(); simulateTo(lastT); },
+          onSave: (json) => saveToRepo(`experiences/${SLUG}/cues.json`, json),
+        });
+        if (DEBUG) window.__ba.cues = cueEditor;
+      }, 200);
+    }
+    // Theatre's sequence is in song time from 0: pad a placeholder that starts at FROM.
+    async function padBuffer(buf, offset) {
+      const out = ctx.createBuffer(buf.numberOfChannels, Math.ceil((offset * buf.sampleRate) + buf.length), buf.sampleRate);
+      for (let c = 0; c < buf.numberOfChannels; c++) out.getChannelData(c).set(buf.getChannelData(c), Math.floor(offset * buf.sampleRate));
+      return out;
+    }
+
+    $('playBtn').disabled = false; $('playBtn').textContent = 'Jugar';
+    if (params.has('from') && !STUDIO) { $('playBtn').textContent = 'Jugar desde ' + params.get('from'); $('playBtn').onclick = () => start(+params.get('from')); }
+  </script>
+</body>
+</html>

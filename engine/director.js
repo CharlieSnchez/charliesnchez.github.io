@@ -43,6 +43,8 @@ function withLength(state, length) {
  * @param {boolean} [o.studio]   load the editor UI
  */
 export async function createDirector({ projectId, length, stateUrl, studio = false }) {
+  // The studio bundle's update check reads process.env (Node) — shim it in the browser.
+  if (studio && !window.process) window.process = { env: { NODE_ENV: 'production' } };
   await loadScript(studio ? CORE_AND_STUDIO : CORE_ONLY);
   const core = window.Theatre.core;
   // Only touch Theatre.studio in studio mode: the core-only bundle logs a warning on access.

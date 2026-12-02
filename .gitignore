@@ -11,3 +11,6 @@ private/
 .claude/
 __pycache__/
 debug.log
+
+# Licensed songs: never in the public repo (publish them only inside an encrypted bundle)
+experiences/*/song.*
