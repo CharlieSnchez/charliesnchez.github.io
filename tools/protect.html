@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Protect an experience — BEAST ARTS tools</title>
+<link rel="stylesheet" href="/assets/site.css" />
+<style>
+  main { max-width: 720px; margin: 0 auto; padding: 48px 16px 80px; }
+  h1 { font-family: var(--display); font-weight: normal; font-size: clamp(44px, 8vw, 72px); line-height: .9; margin-bottom: 12px; }
+  p, li { color: var(--muted); font-size: 15px; }
+  ol { margin: 12px 0 24px 20px; }
+  form { display: grid; gap: 16px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  label { display: grid; gap: 6px; font-family: var(--ui); text-transform: uppercase; font-size: 20px; line-height: 1; }
+  input[type=text], input[type=password] { font: 16px var(--text); color: var(--fg); background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; }
+  legend { font-family: var(--ui); text-transform: uppercase; font-size: 20px; padding: 0 6px; }
+  .radio { display: flex; gap: 8px; align-items: center; font-family: var(--text); text-transform: none; font-size: 15px; color: var(--fg); }
+  pre { white-space: pre-wrap; background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--fg); margin-top: 16px; min-height: 3em; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  code { font-family: ui-monospace, Consolas, monospace; color: var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Protect an<br>experience</h1>
+  <p>Encrypts a folder (its <code>index.html</code> plus every asset) into <code>bundle.enc</code>. Only people with the password can open it on the site. Everything happens in this browser — nothing is uploaded.</p>
+  <ol>
+    <li>Keep the plain source in <code>private/&lt;slug&gt;/</code> (git-ignored — never commit it, the repo is public).</li>
+    <li>Encrypt it here → save as <code>experiences/&lt;slug&gt;/bundle.enc</code>.</li>
+    <li>Add the entry to <code>experiences/catalog.json</code> with <code>"protected": true</code> and <code>"entry": "experiences/&lt;slug&gt;/bundle.enc"</code>.</li>
+    <li>Share the password through a different channel than the link.</li>
+  </ol>
+
+  <form id="f">
+    <label>Slug <input type="text" id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-experience" /></label>
+    <fieldset>
+      <legend>Source</legend>
+      <label class="radio"><input type="radio" name="src" value="folder" checked /> Pick a folder from this computer</label>
+      <input type="file" id="folder" webkitdirectory multiple />
+      <label class="radio" id="devOpt"><input type="radio" name="src" value="dev" /> Use <code>private/&lt;slug&gt;/</code> via the local dev server (<code>python tools/serve.py</code>)</label>
+    </fieldset>
+    <label>Password <input type="password" id="pw" required minlength="8" autocomplete="new-password" /></label>
+    <label>Repeat password <input type="password" id="pw2" required minlength="8" autocomplete="new-password" /></label>
+    <div class="row">
+      <button class="btn primary" type="submit">Encrypt</button>
+    </div>
+  </form>
+  <pre id="log" aria-live="polite"></pre>
+</main>
+
+<script type="module">
+  import { pack, unpack, mimeFor } from '/assets/vault.js';
+  const $ = (id) => document.getElementById(id);
+  const log = (s) => { $('log').textContent += s + '\n'; };
+  const isDev = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (!isDev) $('devOpt').style.display = 'none';
+
+  async function readFolder() {
+    const list = [...$('folder').files];
+    if (!list.length) throw new Error('Pick a folder first.');
+    // Strip the top-level folder name so paths are relative to the experience root.
+    return Promise.all(list.map(async (f) => {
+      const path = f.webkitRelativePath.split('/').slice(1).join('/');
+      return { path, type: f.type || mimeFor(path), bytes: new Uint8Array(await f.arrayBuffer()) };
+    }));
+  }
+  async function readDev(slug) {
+    const r = await fetch(`/__dev/list?dir=private/${slug}`);
+    if (!r.ok) throw new Error(`private/${slug}/ not found on the dev server.`);
+    const { files } = await r.json();
+    return Promise.all(files.map(async (path) => ({ path, type: mimeFor(path), bytes: new Uint8Array(await (await fetch(`/private/${slug}/${path}`)).arrayBuffer()) })));
+  }
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('log').textContent = '';
+    try {
+      const slug = $('slug').value.trim();
+      if ($('pw').value !== $('pw2').value) throw new Error('Passwords do not match.');
+      const src = new FormData($('f')).get('src');
+      const files = (src === 'dev' ? await readDev(slug) : await readFolder()).filter((f) => !/(^|\/)\.|Thumbs\.db$/.test(f.path));
+      if (!files.some((f) => f.path === 'index.html')) throw new Error('The folder needs an index.html at its root.');
+      const size = files.reduce((n, f) => n + f.bytes.length, 0);
+      log(`Packing ${files.length} files (${(size / 1048576).toFixed(2)} MB)…`);
+      const bundle = await pack(files, $('pw').value);
+      const check = await unpack(bundle, $('pw').value);
+      if (check.length !== files.length) throw new Error('Self-check failed.');
+      log(`Encrypted + verified: bundle.enc ${(bundle.length / 1048576).toFixed(2)} MB`);
+
+      if (src === 'dev') {
+        const r = await fetch(`/__dev/write?path=experiences/${slug}/bundle.enc`, { method: 'PUT', body: bundle });
+        if (!r.ok) throw new Error('Dev server refused the write.');
+        log(`Saved to experiences/${slug}/bundle.enc`);
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bundle], { type: 'application/octet-stream' }));
+        a.download = 'bundle.enc'; a.click();
+        log(`Downloaded — move it to experiences/${slug}/bundle.enc`);
+      }
+      log(`\ncatalog.json:\n  "kind": "hosted",\n  "protected": true,\n  "entry": "experiences/${slug}/bundle.enc"`);
+      if (size > 25 * 1048576) log('\n⚠ Over 25 MB: viewers download and decrypt it all before playing. Consider lighter assets.');
+    } catch (ex) { log('✗ ' + ex.message); }
+  });
+</script>
+</body>
+</html>

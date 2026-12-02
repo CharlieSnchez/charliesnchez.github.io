@@ -1,0 +1,94 @@
+{
+  "site": {
+    "name": "BEAST ARTS",
+    "url": "https://www.beastarts.tv",
+    "tagline": "We make the music videos you play.",
+    "instagram": "https://www.instagram.com/beastartstv",
+    "email": "info@beastarts.tv"
+  },
+  "experiences": [
+    {
+      "slug": "ludoclip-00",
+      "title": "Ludoclip Nº0",
+      "type": "Ludoclip",
+      "kind": "hosted",
+      "date": "2026-12-02",
+      "summary": "An 80-second interactive music video that runs in your browser. Hit the beat, ride the camera.",
+      "description": "Ludoclip Nº0 is our playable manifesto: a short rhythm game where the music drives everything — notes, camera moves, typography and light.\n\nThe original track is synthesized live in your browser, so there is nothing to download. Play it with your thumbs on a phone or with F / J on a keyboard. Using Bluetooth headphones? Finish one run and apply the suggested latency offset.",
+      "tags": ["ludoclip", "rhythm", "music", "webgl", "demo"],
+      "input": ["touch", "keyboard", "headphones"],
+      "duration": "80 s",
+      "accent": "#ff2a2a",
+      "aspect": "16/9",
+      "cover": { "image": "experiences/ludoclip-00/cover.jpg", "share": "experiences/ludoclip-00/share.jpg" },
+      "entry": "experiences/ludoclip-00/index.html",
+      "links": [
+        { "label": "Make one for your brand", "url": "/about.html#contact" }
+      ],
+      "credits": "Direction & development: Beast Arts",
+      "featured": true
+    },
+    {
+      "slug": "spray",
+      "title": "Spray Session",
+      "type": "Gamified experience",
+      "kind": "hosted",
+      "protected": true,
+      "date": "2026-12-01",
+      "summary": "A private preview: grab a can and tag the wall. Different input, different tone — same player.",
+      "description": "A password-protected preview, used to share work-in-progress with clients before launch.\n\nDrag to spray, pick a colour, save your piece. Built as a playful nod to our VR graffiti experience for HYUNDAI.",
+      "tags": ["graffiti", "drawing", "preview", "private"],
+      "input": ["touch", "mouse"],
+      "duration": "Free play",
+      "accent": "#00c2ff",
+      "aspect": "16/9",
+      "cover": { "image": "experiences/spray/cover.jpg", "share": "experiences/spray/share.jpg" },
+      "entry": "experiences/spray/bundle.enc",
+      "links": [],
+      "credits": "Beast Arts"
+    },
+    {
+      "slug": "tentacion",
+      "title": "Tentación",
+      "type": "Ludoclip",
+      "kind": "external",
+      "date": "2023-06-01",
+      "summary": "The first ludoclip ever made: a proof of concept for C. Tangana, for PC and mobile.",
+      "description": "Tentación follows the aesthetics of Roger González's original music video — red backgrounds, CRT televisions — and twists them with mechanics that convey toxicity and betrayal.\n\nIt was born as part of the academic paper “Devising the ludoclip: a videoludic approach to cinematography and videoclip rhythm”, exploring the commercial, artistic and ludic possibilities of the interactive music video.",
+      "tags": ["ludoclip", "c. tangana", "rhythm", "pc", "mobile"],
+      "input": ["keyboard", "touch"],
+      "duration": "1 song",
+      "accent": "#990000",
+      "aspect": "16/9",
+      "cover": { "image": "images/header-tentacion.jpg", "video": "videos/tentacion.mp4" },
+      "primary": { "label": "Get it on itch.io", "url": "https://charliesnchez.itch.io/tentacion" },
+      "links": [
+        { "label": "itch.io", "url": "https://charliesnchez.itch.io/tentacion" },
+        { "label": "Watch on YouTube", "url": "https://www.youtube.com/watch?v=Uv3FhhhEKjs" }
+      ],
+      "credits": "Directed by Charlie Sánchez",
+      "featured": true
+    },
+    {
+      "slug": "a-medias-verdades",
+      "title": "A Medias Verdades",
+      "type": "Gamified filter",
+      "kind": "video",
+      "date": "2021-05-01",
+      "summary": "An interactive Instagram filter for Abhir & Recycled J. 50K+ plays during the song's release.",
+      "description": "Commissioned advergaming work for urban artists Recycled J (+270K followers) and Abhir (+50K followers).\n\nThe player had to spot the malicious words hidden among WhatsApp messages — the song's lyrics — validating or rejecting each one by nodding or shaking their head. Fans could also take styled selfies to share.\n\nInstagram's Spark AR platform has since been retired, so the filter lives on as this recording.",
+      "tags": ["instagram", "ar", "filter", "advergaming", "abhir", "recycled j"],
+      "input": ["camera", "head tracking"],
+      "duration": "Recording",
+      "accent": "#0091aa",
+      "aspect": "16/9",
+      "cover": { "image": "images/header-a-medias-verdades.jpg", "video": "videos/a-medias-verdades.mp4" },
+      "youtube": "dmd_tRh1L_o",
+      "links": [
+        { "label": "Watch on YouTube", "url": "https://www.youtube.com/watch?v=dmd_tRh1L_o" }
+      ],
+      "credits": "Directed by Charlie Sánchez & Makerfly",
+      "featured": true
+    }
+  ]
+}

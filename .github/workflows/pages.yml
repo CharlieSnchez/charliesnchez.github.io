@@ -25,10 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Build (validate catalog, generate /x/<slug>/ pages, sitemap, 404)
+        run: python3 tools/build.py
       - name: Prepare site
         run: |
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '.claude' --exclude 'debug.log' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.claude' --exclude 'debug.log' \
+            --exclude 'private' --exclude 'tools' --exclude 'docs' --exclude '_site' ./ _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ludoclip Nº0 — BEAST ARTS</title>
+  <!-- Runs inside the player at /x/ludoclip-00/ (iframe). Share/OG tags live on that page. -->
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <style>
+    @font-face { font-family: "bold"; src: url("/css/fonts/bold-regular.woff2") format("woff2"), url("/css/fonts/bold-regular.woff") format("woff"); font-display: swap; }
+    @font-face { font-family: "neue"; src: url("/css/fonts/neue-light.woff2") format("woff2"), url("/css/fonts/neue-light.woff") format("woff"); font-display: swap; }
+
+    :root { --bg: #000; --fg: #fff; --accent: #ff2a2a; --muted: rgba(255,255,255,.62); --line: rgba(255,255,255,.28); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; font-family: "neue", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+    button { font: inherit; color: inherit; }
+    a { color: inherit; }
+
+    #stage { position: fixed; inset: 0; touch-action: none; }
+    #stage canvas { display: block; width: 100%; height: 100%; }
+
+    #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; mix-blend-mode: screen; }
+    #lyric { position: fixed; left: 0; right: 0; top: 30%; text-align: center; font-family: "bold", sans-serif; font-size: clamp(44px, 14vw, 180px);
+      letter-spacing: .02em; line-height: 1; pointer-events: none; z-index: 6; mix-blend-mode: difference; opacity: 0; padding: 0 16px; }
+    #lyric.pop { animation: pop .55s cubic-bezier(.2,.8,.2,1) forwards; }
+    @keyframes pop { 0% { opacity: 0; transform: scale(1.25); } 15% { opacity: 1; transform: scale(1); } 70% { opacity: .9; } 100% { opacity: 0; transform: scale(.96); } }
+
+    .nav { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px 12px; z-index: 40; pointer-events: none; }
+    .nav > * { pointer-events: auto; }
+    .brand { font-family: "bold", sans-serif; letter-spacing: .08em; font-size: 18px; text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; align-items: center; }
+    .nav-links a { text-decoration: none; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+    .nav-links a:hover { opacity: 1; }
+    .icon-btn { background: rgba(0,0,0,.35); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; line-height: 1; }
+    .icon-btn:hover { border-color: var(--fg); }
+
+    .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 72px 16px 24px; z-index: 30; background: radial-gradient(ellipse at center, rgba(0,0,0,.35) 0%, rgba(0,0,0,.82) 75%); }
+    .hidden { display: none !important; }
+    .kicker { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+    h1 { font-family: "bold", sans-serif; font-weight: normal; font-size: clamp(40px, 9vw, 112px); line-height: .92; letter-spacing: .01em; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .sub { margin-top: 20px; max-width: 34em; color: var(--muted); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.5; }
+    .play { margin-top: 32px; background: var(--fg); color: #000; border: 0; padding: 16px 44px; font-family: "bold", sans-serif; font-size: 22px;
+      letter-spacing: .14em; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+    .play:hover { background: var(--accent); color: #fff; transform: scale(1.04); }
+    .play:disabled { opacity: .4; cursor: wait; transform: none; }
+    .ghost { margin-top: 14px; background: none; border: 1px solid var(--line); padding: 10px 22px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; }
+    .ghost:hover { border-color: var(--fg); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+    .hint { margin-top: 22px; font-size: 13px; color: var(--muted); letter-spacing: .06em; line-height: 1.7; }
+    .hint kbd { display: inline-block; border: 1px solid var(--line); padding: 1px 7px; margin: 0 2px; font-family: "bold", sans-serif; font-size: 13px; color: var(--fg); }
+    .fineprint { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 16px; right: 16px; font-size: 11px; color: rgba(255,255,255,.45); letter-spacing: .04em; }
+
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+    #score { position: absolute; top: max(64px, calc(env(safe-area-inset-top) + 52px)); left: 0; right: 0; text-align: center; font-family: "bold", sans-serif; font-size: clamp(26px, 4vw, 40px); letter-spacing: .06em; }
+    #combo { position: absolute; top: max(102px, calc(env(safe-area-inset-top) + 92px)); left: 0; right: 0; text-align: center; font-size: 14px; letter-spacing: .2em; color: var(--muted); }
+    #judge { position: absolute; top: 58%; left: 0; right: 0; text-align: center; font-family: "bold", sans-serif; font-size: clamp(22px, 4vw, 36px); letter-spacing: .14em; opacity: 0; }
+    #judge.show { animation: judge .45s ease-out forwards; }
+    @keyframes judge { 0% { opacity: 1; transform: translateY(6px) scale(1.15); } 60% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-6px); } }
+    #progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); width: 0; }
+    .lanes { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; }
+    .lanes div { flex: 1; text-align: center; font-family: "bold", sans-serif; font-size: 15px; letter-spacing: .2em; color: rgba(255,255,255,.45); }
+    #pauseBtn { position: absolute; top: max(64px, calc(env(safe-area-inset-top) + 52px)); left: 16px; pointer-events: auto; }
+
+    .results { display: grid; grid-template-columns: repeat(3, minmax(80px, 1fr)); gap: 14px 24px; margin: 26px 0 10px; }
+    .results div { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .results b { display: block; font-family: "bold", sans-serif; font-weight: normal; font-size: clamp(26px, 5vw, 40px); color: var(--fg); letter-spacing: .04em; margin-top: 4px; }
+    #rank { font-family: "bold", sans-serif; font-size: clamp(90px, 20vw, 180px); line-height: .9; color: var(--accent); }
+    #calib { margin-top: 8px; font-size: 13px; color: var(--muted); max-width: 30em; line-height: 1.5; }
+
+    #settings { position: fixed; top: calc(max(16px, env(safe-area-inset-top)) + 46px); right: 16px; z-index: 45; background: rgba(10,10,10,.94); border: 1px solid var(--line);
+      padding: 16px; width: min(300px, calc(100vw - 32px)); font-size: 13px; line-height: 1.5; }
+    #settings h3 { font-family: "bold", sans-serif; font-weight: normal; font-size: 15px; letter-spacing: .12em; margin-bottom: 10px; }
+    #settings label { display: block; margin-top: 12px; color: var(--muted); }
+    #settings input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+    #settings .val { color: var(--fg); font-family: "bold", sans-serif; }
+    #settings input[type=checkbox] { accent-color: var(--accent); margin-right: 6px; }
+
+    #debug { position: fixed; left: 8px; bottom: 8px; z-index: 50; font: 11px/1.4 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.7); padding: 6px 8px; white-space: pre; pointer-events: none; }
+
+    @media (max-width: 560px) {
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 12px; letter-spacing: .1em; }
+      .brand { font-size: 16px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage" aria-hidden="true"></div>
+  <div id="flash"></div>
+  <div id="lyric"></div>
+
+  <nav class="nav">
+    <span class="brand">LUDOCLIP Nº0</span>
+    <div class="nav-links">
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </nav>
+
+  <div id="settings" class="hidden" role="dialog" aria-label="Settings">
+    <h3>SETTINGS</h3>
+    <label>Input offset <span class="val" id="offsetVal">0 ms</span>
+      <input type="range" id="offset" min="-200" max="200" step="5" value="0" />
+    </label>
+    <label><input type="checkbox" id="reduce" />Reduce motion &amp; flashes</label>
+    <p style="margin-top:12px;color:var(--muted);font-size:12px">Using Bluetooth headphones? Play once and apply the suggested offset at the end.</p>
+  </div>
+
+  <!-- START -->
+  <section id="start" class="screen">
+    <div class="kicker">Ludoclip Nº0 · playable demo</div>
+    <h1>WE MAKE THE<br />MUSIC VIDEOS<br /><em>YOU PLAY</em></h1>
+    <p class="sub">An 80-second interactive music video built for the browser. No downloads, no installs — any device. Hit the beat, ride the camera.</p>
+    <button class="play" id="playBtn" disabled>LOADING…</button>
+    <p class="hint" id="hintKeys"></p>
+    <p class="fineprint">Headphones recommended · Contains flashing lights (toggle “Reduce motion” in ⚙) · Original track generated live in your browser</p>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="pause" class="screen hidden">
+    <div class="kicker">Paused</div>
+    <button class="play" id="resumeBtn">RESUME</button>
+    <div class="row"><button class="ghost" id="restartBtn2">Restart</button></div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="screen hidden">
+    <div class="kicker">Ludoclip Nº0 · results</div>
+    <div id="rank">S</div>
+    <div class="results">
+      <div>Score<b id="rScore">0</b></div>
+      <div>Accuracy<b id="rAcc">0%</b></div>
+      <div>Max combo<b id="rCombo">0</b></div>
+    </div>
+    <p id="calib"></p>
+    <div class="row" id="calibRow"></div>
+    <button class="play" id="againBtn">PLAY AGAIN</button>
+    <div class="row">
+      <button class="ghost" id="shareBtn">Share</button>
+      <a class="ghost" href="/about.html#contact" target="_top">Make one for your brand</a>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <button class="icon-btn" id="pauseBtn" aria-label="Pause">II</button>
+    <div id="score">0</div>
+    <div id="combo"></div>
+    <div id="judge"></div>
+    <div class="lanes"><div id="laneL">F</div><div id="laneR">J</div></div>
+    <div id="progress"></div>
+  </div>
+
+  <div id="debug" class="hidden"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* ------------------------------------------------------------------ *
+     *  Utilities
+     * ------------------------------------------------------------------ */
+    const $ = (id) => document.getElementById(id);
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+    };
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const DEBUG = new URLSearchParams(location.search).has('debug');
+    const BOT = DEBUG && new URLSearchParams(location.search).has('bot');
+    const TOUCH = matchMedia('(pointer: coarse)').matches;
+
+    /* ------------------------------------------------------------------ *
+     *  Song + chart. Everything is a pure function of song time, so the
+     *  whole piece (music, notes, camera, lyrics) can be scrubbed/tuned.
+     * ------------------------------------------------------------------ */
+    const BPM = 104, BEAT = 60 / BPM, STEP = BEAT / 4, BAR = BEAT * 4;
+    let acc = 0;
+    const SECT = [['intro', 4], ['verse', 8], ['build', 8], ['drop', 12], ['outro', 4]].map(([name, bars]) => {
+      const s = { name, bars, startBar: acc, start: acc * BAR, end: (acc + bars) * BAR }; acc += bars; return s;
+    });
+    const TOTAL_BARS = acc, SONG_LEN = TOTAL_BARS * BAR;
+    const sectionAt = (t) => SECT.find((s) => t < s.end) || SECT[SECT.length - 1];
+    const PROG = [ // Am – F – C – G
+      { root: 45, chord: [57, 60, 64] }, { root: 41, chord: [53, 57, 60] },
+      { root: 48, chord: [55, 60, 64] }, { root: 43, chord: [55, 59, 62] },
+    ];
+
+    function buildSong() {
+      const ev = [], notes = [], words = [];
+      const add = (t, type, a = {}) => ev.push({ t, type, ...a });
+      const note = (t, lane) => notes.push({ t, lane });
+      const word = (t, text) => words.push({ t, text });
+      const VERSE_WORDS = ['WE', 'MAKE', 'THE', 'MUSIC', 'VIDEOS', 'YOU', 'PLAY', '●'];
+      const BUILD_WORDS = ['GET', 'READY', 'TO', 'PLAY', '3', '2', '1', 'GO'];
+      const DROP_WORDS = ['BEAST', 'ARTS', 'PLAY', 'LOUD'];
+
+      for (let bar = 0; bar < TOTAL_BARS; bar++) {
+        const sec = SECT.find((s) => bar >= s.startBar && bar < s.startBar + s.bars);
+        const local = bar - sec.startBar, p = PROG[bar % 4], t0 = bar * BAR;
+        const st = (i) => t0 + i * STEP;
+
+        if (sec.name === 'intro') {
+          add(t0, 'pad', { notes: p.chord, dur: BAR, vol: .5 + local * .12 });
+          for (let i = 2; i < 16; i += 4) add(st(i), 'hat', { v: .05 + local * .03 });
+          if (local === 2) add(t0, 'riser', { dur: BAR * 2 });
+          if (local === 3) word(st(8), 'READY?');
+        }
+        if (sec.name === 'verse') {
+          add(t0, 'pad', { notes: p.chord, dur: BAR, vol: .55 });
+          [0, 8].forEach((i) => { add(st(i), 'kick'); note(st(i), 0); });
+          if (local % 2 === 1) { add(st(10), 'kick', { v: .8 }); note(st(10), 0); }
+          [4, 12].forEach((i) => { add(st(i), 'snare'); note(st(i), 1); });
+          for (let i = 0; i < 16; i += 2) add(st(i), 'hat', { v: i % 4 === 2 ? .13 : .06 });
+          [0, 6, 8, 14].forEach((i) => add(st(i), 'bass', { m: p.root, dur: STEP * 2 }));
+          word(st(0), VERSE_WORDS[local]);
+        }
+        if (sec.name === 'build') {
+          add(t0, 'pad', { notes: p.chord, dur: BAR, vol: .5 });
+          if (local < 6) {
+            for (let i = 0; i < 16; i += 4) add(st(i), 'kick', { v: .9 });
+            [0, 8].forEach((i) => note(st(i), 0));
+            [4, 12].forEach((i) => { add(st(i), 'snare'); note(st(i), 1); });
+            if (local % 2 === 0) word(st(0), BUILD_WORDS[local / 2]);
+            else word(st(0), BUILD_WORDS[(local - 1) / 2]);
+          } else {
+            for (let i = 0; i < 16; i += 2) { add(st(i), 'snare', { v: .3 + (local - 6) * .2 + i / 60 }); note(st(i), (i / 2) % 2); }
+            if (local === 6) add(t0, 'riser', { dur: BAR * 2 });
+            const k = (local - 6) * 2;
+            word(st(0), BUILD_WORDS[4 + k]); word(st(8), BUILD_WORDS[5 + k]);
+          }
+          if (local < 6) for (let i = 0; i < 16; i++) add(st(i), 'hat', { v: i % 2 ? .04 : .09 });
+          for (let i = 0; i < 16; i += 2) add(st(i), 'lead', { m: p.chord[(i / 2) % 3] + 12, dur: STEP * 1.5, v: .05 + local * .008 });
+          [0, 8].forEach((i) => add(st(i), 'bass', { m: p.root, dur: STEP * 4 }));
+        }
+        if (sec.name === 'drop') {
+          add(t0, 'pad', { notes: p.chord, dur: BAR, vol: .38 });
+          for (let i = 0; i < 16; i += 4) add(st(i), 'kick', { v: 1 });
+          [4, 12].forEach((i) => add(st(i), 'snare', { v: .6 }));
+          for (let i = 2; i < 16; i += 4) add(st(i), 'bass', { m: p.root + (i === 10 ? 12 : 0), dur: STEP * 1.6 });
+          for (let i = 0; i < 16; i++) add(st(i), 'hat', { v: i % 4 === 2 ? .15 : .05 });
+          const arp = [0, 1, 2, 1];
+          for (let i = 0; i < 16; i++) add(st(i), 'lead', { m: p.chord[arp[i % 4]] + (i >= 8 ? 24 : 12), dur: STEP * .9, v: .055 });
+          note(st(0), 0); if (local % 4 === 0) note(st(0), 1);
+          note(st(4), 1); note(st(8), 0); note(st(12), 1);
+          if (local % 2 === 1) { add(st(6), 'kick', { v: .7 }); note(st(6), 0); add(st(14), 'kick', { v: .7 }); note(st(14), 0); }
+          word(st(0), DROP_WORDS[local % 4]);
+        }
+        if (sec.name === 'outro') {
+          add(t0, 'pad', { notes: p.chord, dur: local === 3 ? BAR * 2 : BAR, vol: .55 - local * .1 });
+          if (local < 2) { add(t0, 'kick', { v: .9 }); note(t0, 0); add(st(8), 'snare', { v: .4 }); note(st(8), 1); }
+          if (local === 1) word(st(0), 'THANKS');
+          if (local === 2) word(st(0), 'FOR PLAYING');
+        }
+      }
+      const byT = (a, b) => a.t - b.t;
+      return { ev: ev.sort(byT), notes: notes.sort(byT), words: words.sort(byT) };
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Audio engine — Web Audio is the master clock.
+     * ------------------------------------------------------------------ */
+    class Engine {
+      constructor() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC({ latencyHint: 'interactive' });
+        const c = this.ctx;
+        this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 4;
+        this.master = c.createGain(); this.master.gain.value = .85;
+        this.master.connect(this.comp); this.comp.connect(c.destination);
+        const len = c.sampleRate, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.noiseBuf = b;
+      }
+      newRun() {
+        const c = this.ctx;
+        if (this.bus) { const old = this.bus; old.gain.setTargetAtTime(0, c.currentTime, .02); setTimeout(() => old.disconnect(), 400); }
+        this.bus = c.createGain(); this.bus.connect(this.master);
+        this.duck = c.createGain(); this.duck.connect(this.bus);
+        this.delay = c.createDelay(1); this.delay.delayTime.value = STEP * 3;
+        const fb = c.createGain(); fb.gain.value = .3; const wet = c.createGain(); wet.gain.value = .25;
+        this.delay.connect(fb); fb.connect(this.delay); this.delay.connect(wet); wet.connect(this.bus);
+      }
+      noise(t, dur, loop = false) {
+        const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf; s.loop = loop; s.start(t, Math.random() * .5); s.stop(t + dur + .05); return s;
+      }
+      play(e, t) {
+        const c = this.ctx;
+        switch (e.type) {
+          case 'kick': {
+            const v = e.v ?? 1, o = c.createOscillator(), g = c.createGain();
+            o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(42, t + .13);
+            g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .42);
+            o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + .45);
+            this.duck.gain.setValueAtTime(.3, t); this.duck.gain.setTargetAtTime(1, t + .02, .08);
+            break;
+          }
+          case 'snare': {
+            const v = e.v ?? .5, n = this.noise(t, .22), f = c.createBiquadFilter(), g = c.createGain();
+            f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .7;
+            g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+            n.connect(f); f.connect(g); g.connect(this.bus);
+            const o = c.createOscillator(), og = c.createGain(); o.type = 'triangle'; o.frequency.value = 190;
+            og.gain.setValueAtTime(v * .6, t); og.gain.exponentialRampToValueAtTime(.0001, t + .1);
+            o.connect(og); og.connect(this.bus); o.start(t); o.stop(t + .12);
+            break;
+          }
+          case 'hat': {
+            const n = this.noise(t, .06), f = c.createBiquadFilter(), g = c.createGain();
+            f.type = 'highpass'; f.frequency.value = 7500;
+            g.gain.setValueAtTime(e.v ?? .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045);
+            n.connect(f); f.connect(g); g.connect(this.bus);
+            break;
+          }
+          case 'bass': {
+            const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass';
+            f.frequency.setValueAtTime(1500, t); f.frequency.exponentialRampToValueAtTime(260, t + e.dur);
+            g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.26, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + e.dur);
+            [['sawtooth', e.m], ['sine', e.m - 12]].forEach(([type, m]) => {
+              const o = c.createOscillator(); o.type = type; o.frequency.value = mtof(m); o.connect(f); o.start(t); o.stop(t + e.dur + .02);
+            });
+            f.connect(g); g.connect(this.duck);
+            break;
+          }
+          case 'pad': {
+            const f = c.createBiquadFilter(), g = c.createGain(), peak = .045 * (e.vol ?? .5), end = t + e.dur;
+            f.type = 'lowpass'; f.frequency.value = 1100;
+            g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + .25);
+            g.gain.setValueAtTime(peak, end - .05); g.gain.linearRampToValueAtTime(.0001, end + .25);
+            e.notes.forEach((m) => [-8, 8].forEach((det) => {
+              const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det;
+              o.connect(f); o.start(t); o.stop(end + .3);
+            }));
+            f.connect(g); g.connect(this.duck);
+            break;
+          }
+          case 'lead': {
+            const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+            o.type = 'square'; o.frequency.value = mtof(e.m); f.type = 'lowpass'; f.frequency.value = 2600;
+            g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(e.v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + e.dur);
+            o.connect(f); f.connect(g); g.connect(this.duck); g.connect(this.delay); o.start(t); o.stop(t + e.dur + .02);
+            break;
+          }
+          case 'riser': {
+            const n = this.noise(t, e.dur, true), f = c.createBiquadFilter(), g = c.createGain();
+            f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(9000, t + e.dur);
+            g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t + e.dur - .02); g.gain.linearRampToValueAtTime(.0001, t + e.dur + .03);
+            n.connect(f); f.connect(g); g.connect(this.bus);
+            break;
+          }
+        }
+      }
+      tick(lane) { // subtle hit feedback
+        const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.frequency.value = lane ? 1320 : 990; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05);
+        o.connect(g); g.connect(this.master); o.start(t); o.stop(t + .06);
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  State
+     * ------------------------------------------------------------------ */
+    const song = buildSong();
+    let engine = null, running = false, paused = false, songStart = 0, evIdx = 0, lastSongT = 0;
+    let notes = [], firstLive = 0, wordIdx = 0;
+    let score = 0, combo = 0, maxCombo = 0, judgedPts = 0, judgedCount = 0, errors = [];
+    let offsetMs = store.get('ba.offset', 0);
+    let reduceMotion = store.get('ba.reduce', matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const WIN = { PERFECT: .05, GREAT: .1, GOOD: .15 };
+    const PTS = { PERFECT: 300, GREAT: 200, GOOD: 100 };
+    const ACCW = { PERFECT: 1, GREAT: .7, GOOD: .4 };
+
+    // Converts a performance.now()-domain timestamp into "song time as heard".
+    function songTimeAt(perfNow) {
+      if (!engine) return 0;
+      const c = engine.ctx;
+      if (c.state !== 'running') return lastSongT;
+      let ctxT;
+      if (c.getOutputTimestamp) {
+        const ts = c.getOutputTimestamp();
+        if (ts && ts.performanceTime > 0 && isFinite(ts.contextTime)) {
+          ctxT = ts.contextTime + (perfNow - ts.performanceTime) / 1000;
+          if (Math.abs(ctxT - c.currentTime) > .5) ctxT = undefined;
+        }
+      }
+      if (ctxT === undefined) ctxT = c.currentTime - (c.outputLatency || c.baseLatency || 0) - (performance.now() - perfNow) / 1000;
+      return ctxT - songStart;
+    }
+
+    function schedule() {
+      if (!running || !engine || engine.ctx.state !== 'running') return;
+      const c = engine.ctx, ahead = c.currentTime + .2;
+      while (evIdx < song.ev.length && songStart + song.ev[evIdx].t < ahead) {
+        const e = song.ev[evIdx++], at = songStart + e.t;
+        if (at >= c.currentTime - .01) engine.play(e, Math.max(at, c.currentTime));
+      }
+    }
+    setInterval(schedule, 25);
+
+    /* ------------------------------------------------------------------ *
+     *  Scene
+     * ------------------------------------------------------------------ */
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    $('stage').appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const BG_BLACK = new THREE.Color(0x000000), BG_RED = new THREE.Color(0x3a0006);
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.Fog(0x000000, 14, 62);
+    const camera = new THREE.PerspectiveCamera(65, 1, .1, 200);
+    let baseFov = 65;
+
+    const RED = 0xff2a2a, WHITE = 0xffffff;
+    const LANE_X = [-1.25, 1.25];
+    const NOTE_SPEED = 16, VIEW_Z = -60;
+
+    // Tunnel of frames: one frame passes the camera per beat.
+    const FRAMES = 20, SPACING = 4, TUNNEL_LEN = FRAMES * SPACING, FRAME_SPEED = SPACING / BEAT;
+    const frameGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-7, -2, 0), new THREE.Vector3(7, -2, 0), new THREE.Vector3(7, 7, 0), new THREE.Vector3(-7, 7, 0),
+    ]);
+    const frameMatW = new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: .45 });
+    const frameMatR = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: .8 });
+    const frames = [];
+    for (let i = 0; i < FRAMES; i++) { const f = new THREE.LineLoop(frameGeo, frameMatW); scene.add(f); frames.push(f); }
+
+    // Highway
+    const laneLines = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints([-2.5, 0, 2.5].flatMap((x) => [new THREE.Vector3(x, 0, 4), new THREE.Vector3(x, 0, VIEW_Z)])),
+      new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: .35 }));
+    scene.add(laneLines);
+    const laneFloor = new THREE.Mesh(new THREE.PlaneGeometry(5, 64), new THREE.MeshBasicMaterial({ color: 0x0b0b0b, transparent: true, opacity: .85 }));
+    laneFloor.rotation.x = -Math.PI / 2; laneFloor.position.set(0, -.01, VIEW_Z / 2 + 2); scene.add(laneFloor);
+
+    // Receptors
+    const recGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, .3, .6));
+    const receptors = LANE_X.map((x, i) => {
+      const r = new THREE.LineSegments(recGeo, new THREE.LineBasicMaterial({ color: i ? WHITE : RED }));
+      r.position.set(x, .15, 0); scene.add(r); return r;
+    });
+    const recFlash = [0, 0];
+
+    // Notes
+    const noteGeo = new THREE.BoxGeometry(1.9, .28, .55);
+    const noteMat = [new THREE.MeshBasicMaterial({ color: RED }), new THREE.MeshBasicMaterial({ color: WHITE })];
+    const noteGroup = new THREE.Group(); scene.add(noteGroup);
+
+    // Particles
+    const PCOUNT = 240;
+    const pPos = new Float32Array(PCOUNT * 3), pVel = new Float32Array(PCOUNT * 3), pLife = new Float32Array(PCOUNT);
+    const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: WHITE, size: .12, transparent: true, opacity: .9 }));
+    scene.add(particles);
+    let pNext = 0;
+    for (let i = 0; i < PCOUNT; i++) pPos[i * 3 + 1] = -999;
+    function burst(x, n = 18) {
+      for (let k = 0; k < n; k++) {
+        const i = pNext = (pNext + 1) % PCOUNT;
+        pPos[i * 3] = x; pPos[i * 3 + 1] = .2; pPos[i * 3 + 2] = 0;
+        const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 5;
+        pVel[i * 3] = Math.cos(a) * s; pVel[i * 3 + 1] = Math.abs(Math.sin(a)) * s + 2; pVel[i * 3 + 2] = (Math.random() - .5) * 4;
+        pLife[i] = .5;
+      }
+    }
+
+    function resize() {
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      baseFov = camera.aspect < .8 ? 84 : camera.aspect < 1.2 ? 74 : 62;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize); resize();
+
+    /* ------------------------------------------------------------------ *
+     *  Run control
+     * ------------------------------------------------------------------ */
+    function resetRun() {
+      noteGroup.clear();
+      notes = song.notes.map((n) => {
+        const m = new THREE.Mesh(noteGeo, noteMat[n.lane]); m.visible = false; m.position.set(LANE_X[n.lane], .15, VIEW_Z); noteGroup.add(m);
+        return { ...n, mesh: m, judged: false, hitT: -1 };
+      });
+      firstLive = 0; wordIdx = 0; evIdx = 0;
+      score = 0; combo = 0; maxCombo = 0; judgedPts = 0; judgedCount = 0; errors = [];
+      $('score').textContent = '0'; $('combo').textContent = '';
+    }
+
+    async function startRun() {
+      if (!engine) {
+        engine = new Engine();
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+      }
+      await engine.ctx.resume();
+      engine.newRun();
+      resetRun();
+      songStart = engine.ctx.currentTime + .5;
+      lastSongT = -.5;
+      running = true; paused = false;
+      show('hud'); hide('start'); hide('end'); hide('pause'); hide('settings');
+      schedule();
+    }
+
+    function endRun() {
+      running = false;
+      hide('hud');
+      const total = notes.length, accPct = total ? judgedPts / total : 0;
+      const rank = accPct >= .95 ? 'S' : accPct >= .85 ? 'A' : accPct >= .7 ? 'B' : accPct >= .5 ? 'C' : 'D';
+      $('rank').textContent = rank;
+      $('rScore').textContent = score.toLocaleString('en-US');
+      $('rAcc').textContent = Math.round(accPct * 100) + '%';
+      $('rCombo').textContent = maxCombo;
+      const row = $('calibRow'); row.innerHTML = '';
+      if (errors.length >= 10) {
+        const sorted = [...errors].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] * 1000;
+        const r = Math.round(med / 5) * 5;
+        if (Math.abs(r) >= 15) {
+          $('calib').textContent = `Your taps landed ~${Math.abs(r)} ms ${r > 0 ? 'late' : 'early'} on average (headphones, screen and touch all add latency).`;
+          const b = document.createElement('button'); b.className = 'ghost'; b.textContent = `Apply ${r > 0 ? '+' : ''}${r} ms offset`;
+          b.onclick = () => { setOffset(clamp(offsetMs + r, -200, 200)); b.textContent = 'Offset applied ✓'; b.disabled = true; };
+          row.appendChild(b);
+        } else $('calib').textContent = 'Your timing is dialled in. Nice.';
+      } else $('calib').textContent = '';
+      show('end');
+    }
+
+    function pauseRun() {
+      if (!running || paused) return;
+      paused = true; engine.ctx.suspend(); show('pause');
+    }
+    async function resumeRun() {
+      if (!paused) return;
+      await engine.ctx.resume(); paused = false; hide('pause');
+    }
+
+    const show = (id) => $(id).classList.remove('hidden');
+    const hide = (id) => $(id).classList.add('hidden');
+
+    /* ------------------------------------------------------------------ *
+     *  Input & judgement
+     * ------------------------------------------------------------------ */
+    function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+    function judge(text, color) {
+      const j = $('judge'); j.textContent = text; j.style.color = color; restartAnim(j, 'show');
+    }
+
+    function press(lane, perfTs) {
+      if (!running || paused) return;
+      recFlash[lane] = 1;
+      const t = songTimeAt(perfTs) - offsetMs / 1000;
+      let best = null, bd = Infinity;
+      for (let i = firstLive; i < notes.length; i++) {
+        const n = notes[i];
+        if (n.t - t > WIN.GOOD) break;
+        if (n.judged || n.lane !== lane) continue;
+        const d = Math.abs(n.t - t);
+        if (d < bd) { bd = d; best = n; }
+      }
+      if (!best || bd > WIN.GOOD) return; // ghost tap: no penalty
+      const grade = bd <= WIN.PERFECT ? 'PERFECT' : bd <= WIN.GREAT ? 'GREAT' : 'GOOD';
+      best.judged = true; best.hitT = t;
+      errors.push(t - best.t);
+      combo++; maxCombo = Math.max(maxCombo, combo);
+      score += PTS[grade] * (1 + Math.min(3, Math.floor(combo / 10)));
+      judgedPts += ACCW[grade]; judgedCount++;
+      $('score').textContent = score.toLocaleString('en-US');
+      $('combo').textContent = combo >= 2 ? `COMBO ×${combo}` : '';
+      judge(grade, grade === 'PERFECT' ? '#ff2a2a' : '#ffffff');
+      burst(LANE_X[lane], grade === 'PERFECT' ? 26 : 14);
+      engine.tick(lane);
+    }
+
+    function miss() {
+      combo = 0; judgedCount++; $('combo').textContent = ''; judge('MISS', 'rgba(255,255,255,.45)');
+    }
+
+    const LEFT_KEYS = new Set(['KeyF', 'KeyD', 'KeyA', 'ArrowLeft', 'KeyZ']);
+    const RIGHT_KEYS = new Set(['KeyJ', 'KeyK', 'KeyL', 'ArrowRight', 'KeyM']);
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (LEFT_KEYS.has(e.code)) { press(0, e.timeStamp); e.preventDefault(); }
+      else if (RIGHT_KEYS.has(e.code)) { press(1, e.timeStamp); e.preventDefault(); }
+      else if ((e.code === 'Escape' || e.code === 'KeyP') && running) { paused ? resumeRun() : pauseRun(); }
+      else if ((e.code === 'Space' || e.code === 'Enter') && !running && !$('start').classList.contains('hidden') && !$('playBtn').disabled) { e.preventDefault(); startRun(); }
+    });
+    $('stage').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      press(e.clientX < window.innerWidth / 2 ? 0 : 1, e.timeStamp);
+    });
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); });
+
+    $('playBtn').addEventListener('click', startRun);
+    $('againBtn').addEventListener('click', startRun);
+    $('restartBtn2').addEventListener('click', startRun);
+    $('resumeBtn').addEventListener('click', resumeRun);
+    $('pauseBtn').addEventListener('click', pauseRun);
+    $('shareBtn').addEventListener('click', async () => {
+      const data = { title: 'BEAST ARTS — Ludoclip Nº0', text: `I scored ${score.toLocaleString('en-US')} (rank ${$('rank').textContent}) on a music video you can play.`, url: 'https://www.beastarts.tv/x/ludoclip-00/' };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(`${data.text} ${data.url}`); $('shareBtn').textContent = 'Link copied ✓'; }
+      } catch (e) { /* user cancelled */ }
+    });
+
+    // Settings
+    function setOffset(v) { offsetMs = v; store.set('ba.offset', v); $('offset').value = v; $('offsetVal').textContent = `${v > 0 ? '+' : ''}${v} ms`; }
+    setOffset(offsetMs);
+    $('offset').addEventListener('input', (e) => setOffset(+e.target.value));
+    $('reduce').checked = reduceMotion;
+    $('reduce').addEventListener('change', (e) => { reduceMotion = e.target.checked; store.set('ba.reduce', reduceMotion); });
+    $('settingsBtn').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+
+    $('hintKeys').innerHTML = TOUCH
+      ? 'Tap the <b>left</b> or <b>right</b> half of the screen on the beat'
+      : 'Hit <kbd>F</kbd> for <span style="color:var(--accent)">red</span> · <kbd>J</kbd> for white &nbsp;·&nbsp; or click left / right';
+    $('laneL').textContent = TOUCH ? 'TAP' : 'F';
+    $('laneR').textContent = TOUCH ? 'TAP' : 'J';
+    if (DEBUG) show('debug');
+
+    /* ------------------------------------------------------------------ *
+     *  Choreography — camera, colour and flashes as functions of time.
+     * ------------------------------------------------------------------ */
+    const v3 = new THREE.Vector3(), look = new THREE.Vector3();
+    const DROP_SHOTS = [
+      { pos: [0, 2.6, 7], roll: 0 },
+      { pos: [-3.2, 1.3, 6.2], roll: .14 },
+      { pos: [3.2, 4.2, 7.6], roll: -.12 },
+      { pos: [0, 6.5, 5.5], roll: 0 },
+    ];
+
+    function choreograph(t, attract) {
+      const rm = reduceMotion ? .15 : 1;
+      const beatPhase = ((t % BEAT) + BEAT) % BEAT / BEAT;
+      const env = Math.exp(-beatPhase * 6);
+      let fov = baseFov, roll = 0, flash = 0;
+      const bg = scene.background;
+      bg.copy(BG_BLACK);
+      look.set(0, 0, -14);
+
+      if (attract) {
+        const a = t * .15;
+        v3.set(Math.sin(a) * 5, 6 + Math.sin(a * .7) * 2, 12 + Math.cos(a) * 3);
+      } else {
+        const sec = sectionAt(t), k = clamp((t - sec.start) / (sec.end - sec.start), 0, 1);
+        const sinceStart = t - sec.start;
+        if (sec.name !== 'intro' && sinceStart >= 0) flash = Math.exp(-sinceStart * 5) * .85;
+        switch (sec.name) {
+          case 'intro': {
+            const e = ease(k);
+            v3.set(Math.sin(e * Math.PI) * 5 * rm, lerp(16, 2.6, e), lerp(20, 7, e));
+            look.set(0, 0, lerp(-6, -14, e));
+            break;
+          }
+          case 'verse':
+            v3.set(Math.sin(t * .6) * .5 * rm, 2.6 + env * .06 * rm, 7);
+            roll = Math.sin(t * .5) * .03 * rm;
+            break;
+          case 'build': {
+            const s = k * k * .12 * rm;
+            v3.set((Math.random() - .5) * s, 2.4 + (Math.random() - .5) * s, 7 - k * 1.8);
+            fov = baseFov - k * 12 * rm;
+            if (k > .75) flash = Math.max(flash, env * .25 * (k - .75) * 4);
+            break;
+          }
+          case 'drop': {
+            const barIn = Math.floor(sinceStart / BAR), shot = DROP_SHOTS[Math.floor(barIn / 2) % DROP_SHOTS.length];
+            const wob = rm * .25;
+            v3.set(shot.pos[0] + Math.sin(t * 1.3) * wob, shot.pos[1] + env * .08 * rm, shot.pos[2]);
+            roll = shot.roll * rm + Math.sin(t * .9) * .02 * rm;
+            fov = baseFov + 7 * env * rm;
+            if (Math.floor(barIn / 4) % 2 === 1) bg.copy(BG_RED);
+            bg.lerp(new THREE.Color(0x200000), env * .5);
+            if (barIn % 4 === 0 && barIn > 0) flash = Math.max(flash, Math.exp(-(sinceStart - barIn * BAR) * 6) * .5);
+            break;
+          }
+          case 'outro': {
+            const e = ease(k);
+            v3.set(0, lerp(2.6, 11, e), lerp(7, 18, e));
+            look.set(0, 0, lerp(-14, -30, e));
+            break;
+          }
+        }
+      }
+      if (camera.aspect < .8) look.y += 1.8; // portrait: tilt up so the hit line sits lower on screen
+      camera.position.copy(v3);
+      camera.lookAt(look);
+      camera.rotation.z += roll;
+      if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      scene.fog.color.copy(bg);
+      $('flash').style.opacity = (flash * (reduceMotion ? .1 : 1)).toFixed(3);
+      return env;
+    }
+
+    /* ------------------------------------------------------------------ *
+     *  Main loop
+     * ------------------------------------------------------------------ */
+    let last = performance.now(), idleT = 0, fpsAcc = 0, fpsN = 0, fps = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      fpsAcc += dt; fpsN++; if (fpsAcc > .5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+
+      let t;
+      if (running) {
+        t = paused ? lastSongT : Math.max(lastSongT, songTimeAt(now));
+        lastSongT = t;
+      } else { idleT += dt; t = idleT; }
+
+      const attract = !running && !$('start').classList.contains('hidden');
+      const env = choreograph(t, attract);
+      const inDrop = running && sectionAt(t).name === 'drop';
+
+      // Tunnel
+      for (let i = 0; i < FRAMES; i++) {
+        const p = (((i * SPACING + t * FRAME_SPEED) % TUNNEL_LEN) + TUNNEL_LEN) % TUNNEL_LEN;
+        const f = frames[i];
+        f.position.z = -TUNNEL_LEN + p + 8;
+        const s = 1 + env * .05 * (reduceMotion ? .2 : 1);
+        f.scale.set(s, s, 1);
+        f.material = inDrop && i % 2 === 0 ? frameMatR : frameMatW;
+      }
+      frameMatW.opacity = .3 + env * .3;
+
+      // Autoplay bot (?debug&bot) — for reviewing choreography without playing.
+      if (BOT && running && !paused) {
+        for (let i = firstLive; i < notes.length && notes[i].t <= t; i++) if (!notes[i].judged) press(notes[i].lane, now - (t - notes[i].t) * 1000);
+      }
+
+      // Notes
+      if (running) {
+        for (let i = firstLive; i < notes.length; i++) {
+          const n = notes[i], m = n.mesh, z = -(n.t - t) * NOTE_SPEED;
+          if (z < VIEW_Z) break;
+          if (n.judged && n.hitT >= 0) {
+            const k = (t - n.hitT) / .15;
+            if (k >= 1) { m.visible = false; continue; }
+            m.visible = true; m.position.z = 0; const s = 1 + k * 1.2; m.scale.set(s, 1 + k * 2, s);
+            continue;
+          }
+          m.visible = z < 2.5; m.position.z = z;
+          if (!n.judged && t - n.t > WIN.GOOD) { n.judged = true; miss(); }
+        }
+        while (firstLive < notes.length && notes[firstLive].judged && (notes[firstLive].hitT < 0 ? t - notes[firstLive].t > .6 : t - notes[firstLive].hitT > .2)) {
+          notes[firstLive].mesh.visible = false; firstLive++;
+        }
+        // Lyrics
+        while (wordIdx < song.words.length && song.words[wordIdx].t <= t) {
+          const w = song.words[wordIdx++];
+          if (t - w.t < .3) { const el = $('lyric'); el.textContent = w.text; restartAnim(el, 'pop'); }
+        }
+        $('progress').style.width = (clamp(t / SONG_LEN, 0, 1) * 100).toFixed(2) + '%';
+        if (!paused && t > SONG_LEN + .8) endRun();
+      }
+
+      // Receptors
+      for (let i = 0; i < 2; i++) {
+        recFlash[i] = Math.max(0, recFlash[i] - dt * 6);
+        const s = 1 + recFlash[i] * .25 + env * .04;
+        receptors[i].scale.set(s, s, s);
+      }
+
+      // Particles
+      for (let i = 0; i < PCOUNT; i++) {
+        if (pLife[i] <= 0) continue;
+        pLife[i] -= dt;
+        pVel[i * 3 + 1] -= 14 * dt;
+        pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
+        if (pLife[i] <= 0) pPos[i * 3 + 1] = -999;
+      }
+      pGeo.attributes.position.needsUpdate = true;
+
+      if (DEBUG) {
+        const c = engine && engine.ctx;
+        const sec = sectionAt(Math.max(0, t));
+        const bar = Math.floor(t / BAR), beat = Math.floor((t % BAR) / BEAT);
+        $('debug').textContent = `t ${t.toFixed(3)}s  bar ${bar + 1}:${beat + 1}  ${sec.name}\nfps ${fps}  bpm ${BPM}\n` +
+          `outputLatency ${c ? ((c.outputLatency || 0) * 1000).toFixed(1) : '-'}ms  base ${c ? (c.baseLatency * 1000).toFixed(1) : '-'}ms\n` +
+          `offset ${offsetMs}ms  hits ${errors.length}  mean err ${errors.length ? (errors.reduce((a, b) => a + b, 0) / errors.length * 1000).toFixed(1) : '-'}ms`;
+      }
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+
+    $('playBtn').disabled = false;
+    $('playBtn').textContent = 'PLAY';
+  </script>
+  <noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center">This ludoclip needs JavaScript.</p></noscript>
+</body>
+</html>

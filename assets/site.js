@@ -1,0 +1,93 @@
+// BEAST ARTS — shared helpers for the landing and the experience pages.
+
+export async function loadCatalog() {
+  const res = await fetch('/experiences/catalog.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`catalog.json: HTTP ${res.status}`);
+  const data = await res.json();
+  data.experiences.sort((a, b) => b.date.localeCompare(a.date));
+  return data;
+}
+
+export const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const pageUrl = (x) => `/x/${x.slug}/`;
+export const asset = (p) => (!p ? '' : /^(https?:)?\//.test(p) ? p : `/${p}`);
+
+export function formatDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+const INPUT_LABELS = {
+  touch: 'Touch', keyboard: 'Keyboard', mouse: 'Mouse', gamepad: 'Gamepad', tilt: 'Tilt', camera: 'Camera',
+  microphone: 'Microphone', headphones: 'Headphones', 'head tracking': 'Head tracking', vr: 'VR',
+};
+export const inputLabel = (k) => INPUT_LABELS[k] || k;
+
+export const ICONS = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>',
+  external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',
+};
+
+export function cardHTML(x) {
+  const img = x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const vid = x.cover?.video ? `<video muted loop playsinline preload="none" data-src="${esc(asset(x.cover.video))}"></video>` : '';
+  return `<a class="card" href="${pageUrl(x)}" style="--accent:${esc(x.accent || '#ff2a2a')}" data-cursor="Play">
+    <div class="thumb">
+      <div class="poster-fallback" aria-hidden="true">${esc(x.title.slice(0, 1))}</div>
+      ${img}${vid}
+      <div class="badges"><span class="badge">${esc(x.type)}</span></div>
+      ${x.protected ? `<span class="badge lock" title="Password protected">${ICONS.lock.replace('<svg', '<svg width="14" height="14"')}</span>` : ''}
+    </div>
+    <div class="meta">
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.summary)}</p>
+      <div class="date">${formatDate(x.date)}${x.duration ? ` · ${esc(x.duration)}` : ''}</div>
+    </div>
+  </a>`;
+}
+
+// Hover-to-preview for card videos (desktop only; loads lazily).
+export function wireCardPreviews(root = document) {
+  if (!matchMedia('(hover: hover)').matches) return;
+  root.querySelectorAll('.card').forEach((card) => {
+    const v = card.querySelector('video[data-src]');
+    if (!v) return;
+    card.addEventListener('mouseenter', () => {
+      if (!v.src) v.src = v.dataset.src;
+      v.play().then(() => card.classList.add('playing')).catch(() => {});
+    });
+    card.addEventListener('mouseleave', () => { v.pause(); card.classList.remove('playing'); });
+  });
+}
+
+export function ringCursor() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const ring = document.createElement('div'); ring.className = 'cursor';
+  const dot = document.createElement('div'); dot.className = 'cursor-dot';
+  document.body.append(ring, dot); document.body.classList.add('ring-cursor');
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
+  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; });
+  (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('[data-cursor]');
+    ring.classList.toggle('big', !!t); ring.textContent = t ? t.dataset.cursor : '';
+  });
+}
+
+let toastTimer;
+export function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+export async function copy(text, okMsg = 'Copied') {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch (e) { prompt('Copy this:', text); }
+}
