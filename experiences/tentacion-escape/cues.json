@@ -1,11 +1,66 @@
 [
-  { "t": 70.0, "type": "shot", "shot": "towerTop", "note": "End of Longing: the tower at night" },
-  { "t": 73.0, "type": "shot", "shot": "extremeLong", "note": "1:13 Cut to scene 4. Extra long shot: the Martyr chased by the Executioner, seen from far away" },
-  { "t": 74.5, "type": "mechanic.start", "id": "escape", "pattern": "alternate", "note": "Control: alternate A / D fast to flee" },
-  { "t": 77.0, "type": "shot", "shot": "frontLong", "blend": 1.6, "note": "1:17 The camera pans to a long shot in front of the Martyr, who flees towards it" },
-  { "t": 82.0, "type": "shot", "shot": "pullout", "note": "1:22 Zoom out: the camera rises above sea level; dawn starts if she is escaping" },
-  { "t": 89.0, "type": "mechanic.end", "id": "escape" },
-  { "t": 89.0, "type": "shot", "shot": "faceoff", "note": "1:29 She turns to face the Executioner. The sun goes down again" },
-  { "t": 91.0, "type": "shot", "shot": "blindfold", "note": "1:31 Transition to Pursuit: camera rotates 90° left towards her blindfold" },
-  { "t": 93.6, "type": "end" }
+  {
+    "t": 70,
+    "type": "shot",
+    "shot": "towerTop",
+    "note": "End of Longing: the tower at night"
+  },
+  {
+    "t": 73,
+    "type": "shot",
+    "shot": "extremeLong",
+    "note": "1:13 Cut to scene 4. Extra long shot: the Martyr chased by the Executioner, seen from far away"
+  },
+  {
+    "t": 74.5,
+    "type": "mechanic.start",
+    "id": "escape",
+    "pattern": "alternate",
+    "note": "Control: alternate A / D fast to flee"
+  },
+  {
+    "t": 77,
+    "type": "shot",
+    "shot": "frontLong",
+    "blend": 1.6,
+    "note": "1:17 The camera pans to a long shot in front of the Martyr, who flees towards it"
+  },
+  {
+    "t": 82,
+    "type": "shot",
+    "shot": "pullout",
+    "note": "1:22 Zoom out: the camera rises above sea level; dawn starts if she is escaping"
+  },
+  {
+    "t": 89,
+    "type": "mechanic.end",
+    "id": "escape"
+  },
+  {
+    "t": 89,
+    "type": "shot",
+    "shot": "faceoff",
+    "note": "1:29 She turns to face the Executioner. The sun goes down again"
+  },
+  {
+    "t": 89,
+    "type": "sheet.start",
+    "id": "aftermath",
+    "note": "He closes in, she stops and turns"
+  },
+  {
+    "t": 91,
+    "type": "shot",
+    "shot": "blindfold",
+    "note": "1:31 Transition to Pursuit: camera rotates 90° left towards her blindfold"
+  },
+  {
+    "t": 93.6,
+    "type": "end"
+  },
+  {
+    "t": 93.6,
+    "type": "sheet.end",
+    "id": "aftermath"
+  }
 ]

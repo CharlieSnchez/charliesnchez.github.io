@@ -1,0 +1,133 @@
+// Beast Runtime — Formula language (for designers; no JavaScript involved)
+//
+// Spreadsheet-like expressions used by logic sheets, bindings and rules:
+//   clamp(altRate(0.8) / targetRate, 0, 1.15) * (0.4 + 0.6 * alternation(1.2))
+//   outcome.escape == "caught" ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8))
+//
+// Numbers, "strings", true/false, names (dotted: escape.gap), + - * / % ^, comparisons
+// == != < <= > >=, && || !, ternary a ? b : c, and calls to whitelisted functions only.
+// It's parsed once into a closure tree: safe (no eval) and fast enough to run every frame.
+
+const FUNCS = {
+  clamp: (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
+  lerp: (a, b, k) => a + (b - a) * k,
+  remap: (x, a, b, c, d) => c + ((x - a) / (b - a || 1)) * (d - c),
+  min: Math.min, max: Math.max, abs: Math.abs, sign: Math.sign, floor: Math.floor, ceil: Math.ceil, round: Math.round,
+  sqrt: Math.sqrt, pow: Math.pow, exp: Math.exp, sin: Math.sin, cos: Math.cos, PI: () => Math.PI,
+  step: (edge, x) => (x >= edge ? 1 : 0),
+  smoothstep: (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a || 1))); return k * k * (3 - 2 * k); },
+  ease: (k) => { k = Math.min(1, Math.max(0, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
+  noise: (x) => Math.sin(x * 12.9898) * 0.5 + Math.sin(x * 4.1414 + 1.7) * 0.5,
+  between: (x, a, b) => x >= a && x < b,
+};
+export const FUNCTION_NAMES = Object.keys(FUNCS);
+
+class ExprError extends Error { constructor(msg, pos) { super(`${msg} (at ${pos})`); this.pos = pos; } }
+
+function tokenize(src) {
+  const toks = []; let i = 0;
+  const two = ['==', '!=', '<=', '>=', '&&', '||'];
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.]/.test(c)) { const m = /^(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(src.slice(i)); if (!m) throw new ExprError('bad number', i); toks.push({ k: 'num', v: parseFloat(m[0]), p: i }); i += m[0].length; continue; }
+    if (/[A-Za-z_]/.test(c)) { const m = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*/.exec(src.slice(i)); toks.push({ k: 'id', v: m[0], p: i }); i += m[0].length; continue; }
+    if (c === '"' || c === "'") { const j = src.indexOf(c, i + 1); if (j < 0) throw new ExprError('unclosed string', i); toks.push({ k: 'str', v: src.slice(i + 1, j), p: i }); i = j + 1; continue; }
+    const t2 = src.slice(i, i + 2);
+    if (two.includes(t2)) { toks.push({ k: 'op', v: t2, p: i }); i += 2; continue; }
+    if ('+-*/%^<>!?:(),'.includes(c)) { toks.push({ k: 'op', v: c, p: i }); i++; continue; }
+    throw new ExprError(`unexpected "${c}"`, i);
+  }
+  toks.push({ k: 'eof', p: src.length });
+  return toks;
+}
+
+const BIN = { '||': 2, '&&': 3, '==': 4, '!=': 4, '<': 5, '<=': 5, '>': 5, '>=': 5, '+': 6, '-': 6, '*': 7, '/': 7, '%': 7, '^': 8 };
+
+function parse(src) {
+  const toks = tokenize(src); let i = 0;
+  const peek = () => toks[i], next = () => toks[i++];
+  const expect = (v) => { const t = next(); if (t.v !== v) throw new ExprError(`expected "${v}"`, t.p); };
+  function primary() {
+    const t = next();
+    if (t.k === 'num') return { n: 'lit', v: t.v };
+    if (t.k === 'str') return { n: 'lit', v: t.v };
+    if (t.k === 'id') {
+      if (t.v === 'true' || t.v === 'false') return { n: 'lit', v: t.v === 'true' };
+      if (t.v === 'null') return { n: 'lit', v: null };
+      if (peek().v === '(') {
+        next(); const args = [];
+        if (peek().v !== ')') { do { args.push(expr(0)); } while (peek().v === ',' && next()); }
+        expect(')'); return { n: 'call', f: t.v, args, p: t.p };
+      }
+      return { n: 'name', v: t.v };
+    }
+    if (t.v === '(') { const e = expr(0); expect(')'); return e; }
+    if (t.v === '-') return { n: 'neg', a: unary() };
+    if (t.v === '!') return { n: 'not', a: unary() };
+    throw new ExprError(t.k === 'eof' ? 'unexpected end' : `unexpected "${t.v}"`, t.p);
+  }
+  function unary() { return primary(); }
+  function expr(minPrec) {
+    let left = unary();
+    for (;;) {
+      const t = peek();
+      if (t.v === '?' && minPrec <= 1) { next(); const a = expr(1); expect(':'); const b = expr(1); left = { n: 'tern', c: left, a, b }; continue; }
+      const prec = t.k === 'op' ? BIN[t.v] : undefined;
+      if (prec === undefined || prec < minPrec) return left;
+      next();
+      const right = expr(t.v === '^' ? prec : prec + 1);
+      left = { n: 'bin', op: t.v, a: left, b: right };
+    }
+  }
+  const ast = expr(0);
+  if (peek().k !== 'eof') throw new ExprError(`unexpected "${peek().v}"`, peek().p);
+  return ast;
+}
+
+function compileNode(node, names) {
+  switch (node.n) {
+    case 'lit': { const v = node.v; return () => v; }
+    case 'name': { names.add(node.v); const k = node.v; return (env) => env.get(k); }
+    case 'neg': { const a = compileNode(node.a, names); return (e) => -a(e); }
+    case 'not': { const a = compileNode(node.a, names); return (e) => !a(e); }
+    case 'tern': { const c = compileNode(node.c, names), a = compileNode(node.a, names), b = compileNode(node.b, names); return (e) => (c(e) ? a(e) : b(e)); }
+    case 'call': {
+      const args = node.args.map((x) => compileNode(x, names)), name = node.f;
+      const builtin = FUNCS[name];
+      if (builtin) return (e) => builtin(...args.map((a) => a(e)));
+      return (e) => { const f = e.fn(name); if (!f) throw new Error(`unknown function ${name}()`); return f(...args.map((a) => a(e))); };
+    }
+    case 'bin': {
+      const a = compileNode(node.a, names), b = compileNode(node.b, names);
+      switch (node.op) {
+        case '+': return (e) => a(e) + b(e); case '-': return (e) => a(e) - b(e);
+        case '*': return (e) => a(e) * b(e); case '/': return (e) => a(e) / b(e);
+        case '%': return (e) => a(e) % b(e); case '^': return (e) => Math.pow(a(e), b(e));
+        case '==': return (e) => a(e) === b(e); case '!=': return (e) => a(e) !== b(e);
+        case '<': return (e) => a(e) < b(e); case '<=': return (e) => a(e) <= b(e);
+        case '>': return (e) => a(e) > b(e); case '>=': return (e) => a(e) >= b(e);
+        case '&&': return (e) => a(e) && b(e); case '||': return (e) => a(e) || b(e);
+      }
+    }
+  }
+  throw new Error('bad node');
+}
+
+/**
+ * Compile a formula. Returns { fn(env), names } or throws ExprError with a position.
+ * env = { get(name) -> value, fn(name) -> function|undefined }
+ */
+export function compile(src) {
+  const names = new Set();
+  const fn = compileNode(parse(String(src)), names);
+  return { fn, names: [...names], src };
+}
+
+/** Compile without throwing: { ok, fn?, error? } — for live editing in the Studio. */
+export function tryCompile(src) {
+  try { return { ok: true, ...compile(src) }; } catch (e) { return { ok: false, error: e.message }; }
+}
+
+/** Build an env from a resolver and extra functions. */
+export function makeEnv(get, fns = {}) { return { get, fn: (n) => fns[n] }; }

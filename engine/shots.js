@@ -1,0 +1,85 @@
+// Beast Runtime — Shot library (camera grammar as data)
+//
+// piece.json → "shots": { "pullout": { "type": "follow", "target": "martyr", "offset": [1.2,2.1,11], … } }
+// Cues select shots ({ "type": "shot", "shot": "pullout", "blend": 1.6 }). Every shot type is a
+// parametrised camera move; a designer picks a type and tunes numbers, with live preview.
+// Optional animation: "to…" values reached after "duration" seconds with "easing".
+
+import * as THREE from 'three';
+
+const F = {
+  num: (d, min, max, step = 0.1) => ({ type: 'number', default: d, min, max, step }),
+  vec3: (d) => ({ type: 'vec3', default: d }),
+  entity: (d = '') => ({ type: 'entity', default: d }),
+  select: (d, options) => ({ type: 'select', default: d, options }),
+};
+const ANIM = { duration: F.num(0, 0, 60), easing: F.select('inOut', ['linear', 'in', 'out', 'inOut']) };
+const PART = F.select('root', ['root', 'chest', 'head']);
+
+const EASE = {
+  linear: (k) => k, in: (k) => k * k * k, out: (k) => 1 - Math.pow(1 - k, 3),
+  inOut: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+};
+const mix = (a, b, k) => a + (b - a) * k;
+const mixV = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+const progress = (s, k) => (s.duration > 0 ? EASE[s.easing || 'inOut'](Math.min(1, Math.max(0, k / s.duration))) : 0);
+const pick = (a, b, e) => (b ? mixV(a, b, e) : a);
+
+export const SHOT_TYPES = {
+  static: {
+    label: 'Static / crane (world position)',
+    fields: { pos: F.vec3([0, 2, 10]), look: F.vec3([0, 1, 0]), fov: F.num(45, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
+      toPos: F.vec3(null), toLook: F.vec3(null), toFov: F.num(null, 5, 120, 1), ...ANIM },
+    resolve(s, k) { const e = progress(s, k); return { pos: pick(s.pos, s.toPos, e), look: pick(s.look, s.toLook, e), fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.roll || 0 }; },
+  },
+  follow: {
+    label: 'Follow a character (offset in world axes)',
+    fields: { target: F.entity(), part: PART, offset: F.vec3([0, 2, 10]), lookOffset: F.vec3([0, 1.3, -3]), fov: F.num(42, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
+      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), ...ANIM },
+    resolve(s, k, ctx) {
+      const base = ctx.anchor(s.target, 'root'), e = progress(s, k);
+      if (!base) return null;
+      const o = pick(s.offset, s.toOffset, e), lo = pick(s.lookOffset, s.toLookOffset, e);
+      return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.roll || 0 };
+    },
+  },
+  twoShot: {
+    label: 'Two-shot (side view framing two characters)',
+    fields: { a: F.entity(), b: F.entity(), side: F.num(1, -1, 1, 2), base: F.num(2.6, 0, 50), perMeter: F.num(1.15, 0, 5, 0.05), height: F.num(1.65, -10, 50),
+      lookHeight: F.num(1.3, -10, 50), fov: F.num(34, 5, 120, 1), push: F.num(0.35, -10, 10, 0.05) },
+    resolve(s, k, ctx) {
+      const a = ctx.anchor(s.a, 'root'), b = ctx.anchor(s.b, 'root'); if (!a || !b) return null;
+      const mid = a.clone().add(b).multiplyScalar(0.5), sep = a.distanceTo(b);
+      const d = (s.base + sep * s.perMeter - k * s.push) * (s.side >= 0 ? 1 : -1);
+      return { pos: [mid.x + d, a.y + s.height - 0.5, mid.z + 0.3], look: [mid.x, a.y + s.lookHeight - 0.5, mid.z], fov: s.fov, roll: 0 };
+    },
+  },
+  dollyTo: {
+    label: 'Dolly from the previous camera into a character',
+    fields: { target: F.entity(), part: F.select('head', ['root', 'chest', 'head']), endOffset: F.vec3([0.05, 0.02, 0.5]), endFov: F.num(22, 5, 120, 1),
+      endRoll: F.num(-1.5708, -6.3, 6.3, 0.01), duration: F.num(2.4, 0.1, 60), easing: F.select('inOut', ['linear', 'in', 'out', 'inOut']) },
+    resolve(s, k, ctx) {
+      const p = ctx.anchor(s.target, s.part || 'head'); if (!p) return null;
+      const prev = ctx.prev || { pos: [p.x + 3, p.y, p.z], look: [p.x, p.y, p.z], fov: 40, roll: 0 };
+      const e = progress(s, k), end = [p.x + s.endOffset[0], p.y + s.endOffset[1], p.z + s.endOffset[2]];
+      return { pos: mixV(prev.pos, end, e), look: mixV(prev.look, [p.x, p.y, p.z], e), fov: mix(prev.fov, s.endFov, e), roll: mix(prev.roll || 0, s.endRoll, e) };
+    },
+  },
+};
+
+export function shotDefaults(type) {
+  return { type, ...Object.fromEntries(Object.entries(SHOT_TYPES[type].fields).map(([k, f]) => [k, structuredClone(f.default)])) };
+}
+
+/** Resolve the camera pose for shot definition `s`, `k` seconds into it. */
+export function resolveShot(s, k, ctx) {
+  const T = SHOT_TYPES[s?.type]; if (!T) return null;
+  return T.resolve({ ...shotDefaults(s.type), ...s }, k, ctx);
+}
+
+/** Blend two poses (cue "blend" → smooth pans instead of cuts). */
+export function blendPose(a, b, e) {
+  return { pos: mixV(a.pos, b.pos, e), look: mixV(a.look, b.look, e), fov: mix(a.fov, b.fov, e), roll: mix(a.roll || 0, b.roll || 0, e) };
+}
+export const easeInOut = EASE.inOut;
+export { THREE };

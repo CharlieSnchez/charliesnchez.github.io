@@ -1,0 +1,459 @@
+// BEAST STUDIO — build ludoclips without code.
+// Everything here edits piece.json / cues.json / timeline.json through one command API (`api`):
+// the UI buttons call it, and so can anyone scripting or teaching the tool.
+
+import { createPlayer } from '/engine/player.js';
+import { createCueEditor } from '/engine/cue-editor.js';
+import { saveToRepo } from '/engine/director.js';
+import { PREFABS, defaultsOf } from '/engine/prefabs.js';
+import { SHOT_TYPES, shotDefaults } from '/engine/shots.js';
+import { tryCompile, FUNCTION_NAMES } from '/engine/expr.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const slug = params.get('piece');
+
+/* ---------- tiny DOM helpers ---------- */
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v;
+    else if (v !== undefined && v !== null && v !== false) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(c));
+  return el;
+}
+const row = (label, ...input) => h('div', { class: 'row' }, h('label', { title: label }, label), ...input);
+const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ---------- picker (no ?piece=) ---------- */
+if (!slug) picker(); else boot(slug).catch((e) => { $('status').textContent = '✗ ' + e.message; console.error(e); });
+
+async function picker() {
+  $('dock').style.display = 'none'; ['playBtn', 'kfBtn', 'saveBtn', 'openBtn'].forEach((i) => $(i).style.display = 'none'); $('simSel').parentElement.style.display = 'none';
+  $('status').textContent = '';
+  let pieces = [];
+  try { const r = await fetch('/__dev/list?dir=experiences'); pieces = (await r.json()).files.filter((f) => f.endsWith('/piece.json')).map((f) => f.split('/')[0]); }
+  catch (e) { /* not on the dev server */ }
+  const box = h('div', { class: 'box' }, h('h2', {}, 'Open a piece'),
+    pieces.length ? h('div', { class: 'list' }, pieces.map((p) => h('a', { class: 'item', href: `?piece=${p}` }, p))) : h('p', { class: 'hint' }, 'No pieces found. Run python tools/serve.py and create one.'),
+    h('h3', {}, 'New piece'),
+    h('div', { class: 'add' }, h('input', { id: 'newSlug', placeholder: 'slug (e.g. my-ludoclip)' }), h('input', { id: 'newTitle', placeholder: 'Title' }),
+      h('button', { class: 'primary', onclick: createPiece }, 'Create')));
+  document.body.append(h('div', { id: 'picker' }, box));
+}
+
+async function createPiece() {
+  const s = $('newSlug').value.trim(), title = $('newTitle').value.trim() || s;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) return alert('Slug: lowercase letters, numbers and dashes.');
+  const doc = {
+    version: 1, slug: s, title, song: { file: '', from: 0, to: 30, credit: '' }, input: { scheme: 'AD' }, budget: { tier: 'mid' },
+    camera: { anchor: '' }, frame: { exposure: 1.05 },
+    scene: { entities: [{ id: 'sky', type: 'sky' }, { id: 'sea', type: 'sea' }, { id: 'fog', type: 'fog' }, { id: 'ambient', type: 'hemiLight' }] },
+    shots: { wide: { ...shotDefaults('static'), pos: [0, 6, 30], look: [0, 2, 0] } },
+    sheets: [], bindings: [], rules: [], simulate: [{ id: 'none', label: 'no input', pattern: 'none', rate: 0 }],
+    ui: { start: { kicker: '', title, subtitle: '', hint: '' }, phaseIcon: 'diamond', end: { kicker: title, sheet: '', outcomes: {}, replay: 'Again' }, secrets: [] },
+  };
+  // Existing work in the folder is kept: cues and audio are reused, never overwritten.
+  const existing = await fetch(`/__dev/list?dir=experiences/${s}`).then((r) => (r.ok ? r.json() : { files: [] })).catch(() => ({ files: [] }));
+  const audio = existing.files.find((f) => /^song\.(mp3|m4a|ogg|wav)$/i.test(f));
+  if (audio) doc.song.file = audio;
+  await saveToRepo(`experiences/${s}/piece.json`, JSON.stringify(doc, null, 2));
+  if (!existing.files.includes('cues.json')) await saveToRepo(`experiences/${s}/cues.json`, JSON.stringify([{ t: 0, type: 'shot', shot: 'wide' }, { t: 30, type: 'end' }], null, 2));
+  await saveToRepo(`experiences/${s}/index.html`, PLAYER_PAGE(title));
+  location.search = `?piece=${s}`;
+}
+
+/** Every piece's page is the same generic player — no per-piece code. */
+const PLAYER_PAGE = (title) => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${title.replace(/</g, '&lt;')} — BEAST ARTS</title><meta name="theme-color" content="#000000" /><link rel="icon" type="image/png" href="/images/favicon.png" />
+<style>@font-face{font-family:"teko";src:url("/css/fonts/teko.woff") format("woff")}html,body{margin:0;height:100%;background:#000;overflow:hidden}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }<\/script></head>
+<body><script type="module">import { createPlayer } from '/engine/player.js'; createPlayer();<\/script></body></html>
+`;
+
+/* ======================================================================= */
+async function boot(slug) {
+  const base = new URL(`/experiences/${slug}/`, location.origin).href;
+  const player = await createPlayer({ base, mode: 'studio' });
+  const doc = player.doc;
+  doc.scene ||= { entities: [] }; doc.shots ||= {}; doc.sheets ||= []; doc.bindings ||= []; doc.rules ||= []; doc.simulate ||= []; doc.ui ||= {};
+  $('pieceName').textContent = `${doc.title || slug}  ·  experiences/${slug}/`;
+  $('openBtn').href = `/experiences/${slug}/?debug`;
+
+  /* ---------- dirty tracking & saving ---------- */
+  const dirty = new Set();
+  const markDirty = (what) => { dirty.add(what); $('saveBtn').classList.add('dirty'); };
+  // Unsaved = piece/cues edits, or Theatre keyframes that differ from the last save.
+  let kfSaved = null;
+  const kfNow = () => { try { return JSON.stringify(player.director?.save()); } catch (e) { return null; } };
+  addEventListener('beforeunload', (e) => { if (dirty.size || (kfSaved !== null && kfNow() !== kfSaved)) { e.preventDefault(); e.returnValue = ''; } });
+  const status = (s) => { $('status').textContent = s; };
+
+  /* ---------- command API (the UI and scripts both use this) ---------- */
+  const applyLater = debounce((part) => player.apply(part));
+  const touch = (part, rerender = false, now = false) => { markDirty('piece'); now ? player.apply(part) : applyLater(part); if (rerender) render(); };
+  const ent = (id) => doc.scene.entities.find((e) => e.id === id);
+  const sheet = (id) => doc.sheets.find((s) => s.id === id);
+  const setPath = (obj, path, v) => { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach((k) => { o[k] ??= {}; o = o[k]; }); o[ks.at(-1)] = v; };
+
+  const api = window.studio = {
+    doc, player,
+    // project
+    setProject(path, v) { setPath(doc, path, v); touch(path.startsWith('scene') ? 'scene' : 'ui'); },
+    // scene
+    addEntity(type, id, params = {}) { if (ent(id)) throw new Error(`"${id}" already exists`); doc.scene.entities.push({ id, type, params: { ...defaultsOf(type).params, ...params } }); touch('entity:' + id, true, true); state.entity = id; },
+    setParam(id, key, v) { const e = ent(id); e.params ||= {}; e.params[key] = v; touch('entity:' + id); },
+    removeEntity(id) { doc.scene.entities = doc.scene.entities.filter((e) => e.id !== id); touch('entity:' + id, true, true); },
+    moveEntity(id, dir) { const L = doc.scene.entities, i = L.findIndex((e) => e.id === id), j = i + dir; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch('scene', true, true); },
+    // shots
+    addShot(name, type, fields = {}) { doc.shots[name] = { ...shotDefaults(type), ...fields }; touch('shots', true); state.shot = name; },
+    setShot(name, key, v) { doc.shots[name][key] = v; touch('shots'); },
+    removeShot(name) { delete doc.shots[name]; touch('shots', true); },
+    // sheets
+    addSheet(id, patch = {}) { doc.sheets.push({ id, label: id, input: false, teach: '', color: '#3ddc84', params: {}, vars: {}, onPress: [], onRelease: [], update: [], outcomes: [], default: '', ...patch }); touch('sheets', true, true); state.sheet = id; },
+    setSheet(id, key, v) { sheet(id)[key] = v; touch('sheets'); },
+    removeSheet(id) { doc.sheets = doc.sheets.filter((s) => s.id !== id); touch('sheets', true, true); },
+    setSheetParam(id, name, v) { sheet(id).params[name] = v; touch('sheets'); },
+    removeSheetParam(id, name) { delete sheet(id).params[name]; touch('sheets', true); },
+    setSheetVar(id, name, init) { sheet(id).vars[name] = init; touch('sheets'); },
+    removeSheetVar(id, name) { delete sheet(id).vars[name]; touch('sheets', true); },
+    addFormula(id, section, set, expr) { sheet(id)[section].push({ set, expr }); touch('sheets', true, true); },
+    setFormula(id, section, i, patch) { Object.assign(sheet(id)[section][i], patch); touch('sheets'); },
+    removeFormula(id, section, i) { sheet(id)[section].splice(i, 1); touch('sheets', true, true); },
+    moveFormula(id, section, i, dir) { const L = sheet(id)[section], j = i + dir; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch('sheets', true, true); },
+    addOutcome(id, oid, when) { sheet(id).outcomes.push({ id: oid, when }); touch('sheets', true, true); },
+    setOutcome(id, i, patch) { Object.assign(sheet(id).outcomes[i], patch); touch('sheets'); },
+    removeOutcome(id, i) { sheet(id).outcomes.splice(i, 1); touch('sheets', true, true); },
+    // bindings & rules
+    addBinding(target, expr, smooth) { doc.bindings.push({ target, expr, ...(smooth ? { smooth } : {}) }); touch('bindings', true, true); },
+    setBinding(i, patch) { Object.assign(doc.bindings[i], patch); if (patch.smooth === 0 || patch.smooth === '') delete doc.bindings[i].smooth; touch('bindings'); },
+    removeBinding(i) { doc.bindings.splice(i, 1); touch('bindings', true, true); },
+    addRule(rule) { doc.rules.push(rule); touch('rules', true, true); },
+    setRule(i, patch) { Object.assign(doc.rules[i], patch); touch('rules'); },
+    removeRule(i) { doc.rules.splice(i, 1); touch('rules', true, true); },
+    // simulation presets
+    addSim(p) { doc.simulate.push(p); touch('ui', true); fillSim(); },
+    setSim(i, patch) { Object.assign(doc.simulate[i], patch); touch('ui'); fillSim(); },
+    removeSim(i) { doc.simulate.splice(i, 1); touch('ui', true); fillSim(); },
+    // ui
+    setUI(path, v) { setPath(doc.ui, path, v); touch('ui'); },
+    addSecret(id, name) { (doc.ui.secrets ||= []).push({ id, name }); touch('ui', true); },
+    removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
+    // cues
+    setCues(list, fromPanel = false) { player.setCues(list); if (!fromPanel) api.cueEditor?.setCues(list); markDirty('cues'); },
+    // song upload
+    async uploadSong(file) {
+      const ext = file.name.split('.').pop().toLowerCase(), name = `song.${ext}`;
+      const r = await fetch(`/__dev/write?path=experiences/${slug}/${name}`, { method: 'PUT', body: await file.arrayBuffer() });
+      if (!r.ok) throw new Error('Upload needs the local dev server (python tools/serve.py)');
+      doc.song.file = name; markDirty('piece'); await player.prepareAudio(); await attachAudio(true); render();
+      return name;
+    },
+    async save() {
+      const msgs = [];
+      msgs.push(await saveToRepo(`experiences/${slug}/piece.json`, JSON.stringify(doc, null, 2) + '\n'));
+      msgs.push(await saveToRepo(`experiences/${slug}/cues.json`, JSON.stringify(player.cues.cues, null, 2) + '\n'));
+      const d = player.director; if (d?.studio) { msgs.push(await saveToRepo(`experiences/${slug}/timeline.json`, JSON.stringify(d.save(), null, 2))); kfSaved = kfNow(); }
+      dirty.clear(); $('saveBtn').classList.remove('dirty'); status(msgs[0].startsWith('Saved') ? '✓ Saved piece, cues and keyframes' : msgs.join(' · '));
+    },
+  };
+
+  /* ---------- top bar ---------- */
+  function fillSim() {
+    $('simSel').innerHTML = '';
+    doc.simulate.forEach((p) => $('simSel').append(h('option', { value: p.id }, p.label || p.id)));
+    $('simSel').value = player.simPreset || '';
+  }
+  fillSim();
+  $('simSel').onchange = (e) => { player.simPreset = e.target.value; };
+  $('saveBtn').onclick = () => api.save().catch((e) => status('✗ ' + e.message));
+  addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); $('saveBtn').click(); } });
+
+  /* ---------- Theatre: audio + keyframes + cue panel ---------- */
+  const d = await player.directorReady;
+  let audioAttached = false;
+  async function attachAudio(force) {
+    if (!d || (audioAttached && !force)) return;
+    if (player.actx.state !== 'running') { status('Click anywhere to enable audio'); await new Promise((r) => addEventListener('pointerdown', () => player.actx.resume().then(r), { once: true, capture: true })); }
+    await d.attachAudio(player.song.buffer, player.actx); audioAttached = true; status('Ready');
+  }
+  if (d) {
+    d.studio?.ui.hide();
+    let kf = false; $('kfBtn').onclick = () => { kf = !kf; kf ? d.studio.ui.restore() : d.studio.ui.hide(); $('kfBtn').classList.toggle('primary', kf); };
+    $('playBtn').onclick = async () => { await attachAudio(); d.playing ? d.pause() : d.play().catch(() => {}); };
+    setInterval(() => { $('playBtn').textContent = d.playing ? '❚❚ Pause' : '▶ Play'; }, 200);
+    d.seek(doc.song?.from ?? 0);
+    kfSaved = kfNow();
+    attachAudio();
+    const colors = Object.fromEntries(doc.sheets.map((s) => [s.id, s.color || '#3ddc84']));
+    const cueEd = createCueEditor({
+      director: d, cues: player.cues.cues, from: doc.song?.from ?? 0, to: doc.song?.to ?? 60, colors,
+      onChange: (list) => api.setCues(list, true),
+      onSave: async (json) => { const m = await saveToRepo(`experiences/${slug}/cues.json`, json); dirty.delete('cues'); return m; },
+    });
+    api.cueEditor = cueEd;
+  } else status('Theatre.js could not load (offline?) — editing still works');
+
+  /* ======================= panels ======================= */
+  const state = { tab: 'scene', entity: doc.scene.entities[0]?.id, shot: Object.keys(doc.shots)[0], sheet: doc.sheets[0]?.id };
+  const TABS = { project: 'Project', scene: 'Scene', shots: 'Shots', sheets: 'Sheets', bindings: 'Bindings', rules: 'Rules', ui: 'UI' };
+  function renderTabs() {
+    $('tabs').innerHTML = '';
+    for (const [k, label] of Object.entries(TABS)) $('tabs').append(h('button', { class: state.tab === k ? 'on' : '', onclick: () => { state.tab = k; render(); } }, label));
+    $('tabs').append(h('button', { id: 'dockToggle', style: 'margin-left:auto', title: 'Collapse', onclick: () => $('dock').classList.toggle('collapsed') }, '⇔'));
+  }
+  const watchers = [];
+  function render() {
+    renderTabs(); watchers.length = 0;
+    const body = $('body'); body.innerHTML = '';
+    ({ project: renderProject, scene: renderScene, shots: renderShots, sheets: renderSheets, bindings: renderBindings, rules: renderRules, ui: renderUI })[state.tab](body);
+  }
+  setInterval(() => watchers.forEach((w) => w()), 200);
+  const watch = (fn) => { const el = h('span', { class: 'watch' }); watchers.push(() => { const v = fn(); el.textContent = v === undefined ? '' : fmt(v); }); return el; };
+  const fmt = (v) => (typeof v === 'number' ? (Math.abs(v) < 1e4 ? +v.toFixed(3) : v.toExponential(2)) : JSON.stringify(v));
+
+  /* ---------- generic inputs from schemas ---------- */
+  function input(schema, value, onChange) {
+    const v = value ?? schema.default;
+    switch (schema.type) {
+      case 'number': {
+        const n = h('input', { type: 'number', step: schema.step ?? 0.1, value: v ?? '' });
+        const parse = () => (n.value === '' ? null : +n.value);
+        if (schema.min != null && schema.max != null) {
+          const r = h('input', { type: 'range', min: schema.min, max: schema.max, step: schema.step ?? 0.01, value: v ?? schema.min });
+          r.oninput = () => { n.value = r.value; onChange(+r.value); };
+          n.oninput = () => { r.value = n.value; onChange(parse()); };
+          return h('div', { class: 'num' }, r, n);
+        }
+        n.oninput = () => onChange(parse()); return n;
+      }
+      case 'color': { const c = h('input', { type: 'color', value: v }); c.oninput = () => onChange(c.value); return c; }
+      case 'bool': { const c = h('input', { type: 'checkbox' }); c.checked = !!v; c.onchange = () => onChange(c.checked); return c; }
+      case 'select': { const s = h('select', {}, schema.options.map((o) => h('option', { value: o }, o))); s.value = v; s.onchange = () => onChange(s.value); return s; }
+      case 'entity': {
+        const opts = [''].concat(doc.scene.entities.filter((e) => !schema.of || e.type === schema.of).map((e) => e.id));
+        const s = h('select', {}, opts.map((o) => h('option', { value: o }, o || '—'))); s.value = v || ''; s.onchange = () => onChange(s.value); return s;
+      }
+      case 'vec3': {
+        const on = v != null; const arr = on ? [...v] : [0, 0, 0];
+        const ins = arr.map((x, i) => { const n = h('input', { type: 'number', step: 0.1, value: on ? x : '' }); n.oninput = () => { arr[i] = +n.value; onChange([...arr]); }; return n; });
+        return h('div', { class: 'vec' }, ins);
+      }
+      default: { const t = h('input', { value: v ?? '' }); t.oninput = () => onChange(t.value); return t; }
+    }
+  }
+  function exprInput(value, onChange, { placeholder = 'formula', width } = {}) {
+    const i = h('input', { class: 'expr mono', value: value ?? '', placeholder, list: 'fnList', style: width ? `width:${width}` : '' });
+    const err = h('div', { class: 'err' });
+    const check = () => { const r = tryCompile(i.value); err.textContent = i.value && !r.ok ? r.error : ''; };
+    i.oninput = () => { check(); onChange(i.value); }; check();
+    return [i, err];
+  }
+  if (!$('fnList')) document.body.append(h('datalist', { id: 'fnList' }, FUNCTION_NAMES.concat(['altRate(', 'rate(', 'alternation(', 'held(', 'heldFor(', 'chord()', 'idle()', 'holdAndTap(']).map((f) => h('option', { value: f }))));
+
+  /* ---------- Project ---------- */
+  function renderProject(b) {
+    b.append(h('h3', {}, 'Piece'),
+      row('Title', input({ type: 'text' }, doc.title, (v) => { doc.title = v; markDirty('piece'); })),
+      row('Slug', h('span', { class: 'mono' }, slug)),
+      h('h3', {}, 'Song'),
+      row('File', (() => {
+        const sel = h('select', {}, h('option', { value: '' }, '— none —'));
+        fetch(`/__dev/list?dir=experiences/${slug}`).then((r) => r.json()).then(({ files }) => {
+          files.filter((f) => /\.(mp3|m4a|ogg|wav)$/i.test(f)).forEach((f) => sel.append(h('option', { value: f }, f)));
+          sel.value = doc.song?.file || '';
+        }).catch(() => {});
+        sel.onchange = async () => { doc.song.file = sel.value; markDirty('piece'); await player.prepareAudio(); await attachAudio(true); };
+        return sel;
+      })()),
+      row('Upload', h('input', { type: 'file', accept: 'audio/*', onchange: async (e) => { try { status('Uploading…'); status('✓ Song: ' + await api.uploadSong(e.target.files[0])); } catch (err) { status('✗ ' + err.message); } } })),
+      h('p', { class: 'hint' }, 'The song stays out of git (licensed). Publish it only inside a password-protected bundle.'),
+      row('Credit', input({ type: 'text' }, doc.song?.credit, (v) => api.setProject('song.credit', v))),
+      row('From (s)', input({ type: 'number', step: 0.1 }, doc.song?.from, (v) => api.setProject('song.from', v))),
+      row('To (s)', input({ type: 'number', step: 0.1 }, doc.song?.to, (v) => api.setProject('song.to', v))),
+      h('p', { class: 'hint' }, 'From/To = the part of the song this piece covers (reload after changing).'),
+      h('h3', {}, 'Input & device'),
+      row('Two buttons', input({ type: 'select', options: ['AD', 'FJ'] }, doc.input?.scheme, (v) => api.setProject('input.scheme', v))),
+      row('Device tier', input({ type: 'select', options: ['low', 'mid', 'high'] }, doc.budget?.tier, (v) => api.setProject('budget.tier', v))),
+      h('h3', {}, 'Camera'),
+      row('Keyframe anchor', input({ type: 'entity' }, doc.camera?.anchor, (v) => api.setProject('camera.anchor', v))),
+      h('p', { class: 'hint' }, 'Theatre "Camera" keyframes are relative to this entity. "Keys" k1…k6 are free values usable in formulas as keys.k1.'),
+      h('h3', {}, 'Simulate presets', h('span', { class: 'grow' })),
+      h('p', { class: 'hint' }, 'Simulated players to preview every branch while scrubbing (top bar → Simulate).'),
+      h('table', {}, doc.simulate.map((p, i) => h('tr', {},
+        h('td', {}, input({ type: 'text' }, p.id, (v) => api.setSim(i, { id: v }))), h('td', {}, input({ type: 'text' }, p.label, (v) => api.setSim(i, { label: v }))),
+        h('td', {}, input({ type: 'select', options: ['alternate', 'single', 'together', 'none'] }, p.pattern, (v) => api.setSim(i, { pattern: v }))),
+        h('td', { style: 'width:64px' }, input({ type: 'number', step: 0.5 }, p.rate, (v) => api.setSim(i, { rate: v }))),
+        h('td', {}, h('button', { class: 'small danger', onclick: () => api.removeSim(i) }, '×'))))),
+      h('div', { class: 'add' }, h('button', { onclick: () => api.addSim({ id: 'preset' + (doc.simulate.length + 1), label: 'new preset', pattern: 'alternate', rate: 5 }) }, '+ preset')));
+  }
+
+  /* ---------- Scene ---------- */
+  function renderScene(b) {
+    b.append(h('h3', {}, 'Entities'));
+    const list = h('div', { class: 'list' });
+    doc.scene.entities.forEach((e) => list.append(h('div', { class: 'item' + (state.entity === e.id ? ' on' : ''), onclick: () => { state.entity = e.id; render(); } },
+      h('b', {}, e.id), h('span', { class: 'type' }, PREFABS[e.type]?.label || e.type))));
+    b.append(list);
+    const types = Object.entries(PREFABS).map(([k, p]) => h('option', { value: k }, `${p.category} · ${p.label}`));
+    const tSel = h('select', {}, types), idIn = h('input', { placeholder: 'id (e.g. martyr)' });
+    b.append(h('div', { class: 'add' }, tSel, idIn, h('button', { onclick: () => { try { api.addEntity(tSel.value, idIn.value.trim() || tSel.value); } catch (err) { status('✗ ' + err.message); } } }, '+ Add')));
+    const e = ent(state.entity); if (!e) return;
+    const proto = PREFABS[e.type];
+    b.append(h('h3', {}, `${e.id}`, h('span', { class: 'grow' }),
+      h('button', { class: 'small', onclick: () => api.moveEntity(e.id, -1) }, '↑'), h('button', { class: 'small', onclick: () => api.moveEntity(e.id, 1) }, '↓'),
+      h('button', { class: 'small danger', onclick: () => { if (confirm(`Delete ${e.id}?`)) api.removeEntity(e.id); } }, 'Delete')),
+      h('p', { class: 'hint' }, proto.label));
+    for (const [k, schema] of Object.entries(proto.params)) b.append(row(k, input(schema, e.params?.[k], (v) => api.setParam(e.id, k, v))));
+    if (Object.keys(proto.props).length) {
+      b.append(h('h3', {}, 'Bindable properties'), h('p', { class: 'hint' }, 'Drive these from the Bindings tab. Live values:'));
+      for (const k of Object.keys(proto.props)) b.append(row(`${e.id}.${k}`, watch(() => player.kit.entities.get(e.id)?.props[k])));
+      if (e.type === 'character') b.append(row(`${e.id}.distance`, watch(() => player.kit.entities.get(e.id)?.inst?.dist)));
+    }
+  }
+
+  /* ---------- Shots ---------- */
+  function renderShots(b) {
+    b.append(h('h3', {}, 'Shots'), h('p', { class: 'hint' }, 'Cues choose which shot is active (bottom panel). Pick a shot to tune it; "Go to" jumps to where it is used.'));
+    const list = h('div', { class: 'list' });
+    for (const [name, s] of Object.entries(doc.shots)) list.append(h('div', { class: 'item' + (state.shot === name ? ' on' : ''), onclick: () => { state.shot = name; render(); } }, h('b', {}, name), h('span', { class: 'type' }, s.type)));
+    b.append(list);
+    const tSel = h('select', {}, Object.entries(SHOT_TYPES).map(([k, t]) => h('option', { value: k }, t.label))), nIn = h('input', { placeholder: 'name' });
+    b.append(h('div', { class: 'add' }, tSel, nIn, h('button', { onclick: () => { const n = nIn.value.trim(); if (n) api.addShot(n, tSel.value); } }, '+ Add')));
+    const s = doc.shots[state.shot]; if (!s) return;
+    const used = player.cues.cues.find((c) => c.type === 'shot' && c.shot === state.shot);
+    b.append(h('h3', {}, state.shot, h('span', { class: 'grow' }),
+      used ? h('button', { class: 'small', onclick: () => player.director?.seek(used.t + 0.5) }, `Go to ${used.t}s`) : h('span', { class: 'hint' }, 'not used by any cue'),
+      h('button', { class: 'small danger', onclick: () => api.removeShot(state.shot) }, 'Delete')),
+      h('p', { class: 'hint' }, SHOT_TYPES[s.type].label));
+    for (const [k, schema] of Object.entries(SHOT_TYPES[s.type].fields)) {
+      const optional = schema.default === null;
+      b.append(row(k + (optional ? ' (opt.)' : ''), input(schema, s[k], (v) => api.setShot(state.shot, k, v)),
+        optional && s[k] != null ? h('button', { class: 'small', onclick: () => { api.setShot(state.shot, k, null); render(); } }, 'clear') : null));
+    }
+  }
+
+  /* ---------- Sheets (mechanics as formulas) ---------- */
+  function renderSheets(b) {
+    b.append(h('h3', {}, 'Logic sheets'), h('p', { class: 'hint' }, 'Mechanics and behaviours. Cues "mechanic.start" / "mechanic.end" (or sheet.start/end) turn them on and off.'));
+    const list = h('div', { class: 'list' });
+    doc.sheets.forEach((s) => list.append(h('div', { class: 'item' + (state.sheet === s.id ? ' on' : ''), onclick: () => { state.sheet = s.id; render(); } },
+      h('span', { style: `width:10px;height:10px;border-radius:2px;background:${s.color}` }), h('b', {}, s.label || s.id), h('span', { class: 'type' }, s.input ? 'input' : 'behaviour'),
+      watch(() => (player.sheets.isActive(s.id) ? '● active' : player.sheets.outcomes[s.id] ? '→ ' + player.sheets.outcomes[s.id] : '')))));
+    b.append(list);
+    const idIn = h('input', { placeholder: 'id (e.g. escape)' });
+    b.append(h('div', { class: 'add' }, idIn, h('button', { onclick: () => { const v = idIn.value.trim(); if (v) api.addSheet(v); } }, '+ Sheet')));
+    const s = sheet(state.sheet); if (!s) return;
+    const errs = () => [...player.sheets.errors.entries()].filter(([k]) => k.startsWith(s.id + ':'));
+    b.append(h('h3', {}, s.id, h('span', { class: 'grow' }), h('button', { class: 'small danger', onclick: () => { if (confirm(`Delete sheet ${s.id}?`)) api.removeSheet(s.id); } }, 'Delete')),
+      row('Label', input({ type: 'text' }, s.label, (v) => api.setSheet(s.id, 'label', v))),
+      row('Uses input', input({ type: 'bool' }, s.input, (v) => api.setSheet(s.id, 'input', v))),
+      row('Teach pattern', input({ type: 'select', options: ['', 'alternate', 'single', 'together', 'hold', 'holdTap', 'breathe'] }, s.teach, (v) => api.setSheet(s.id, 'teach', v))),
+      row('Colour', input({ type: 'color' }, s.color, (v) => api.setSheet(s.id, 'color', v))));
+
+    // params
+    b.append(h('h3', {}, 'Params (tunable constants)'));
+    for (const [k, v] of Object.entries(s.params)) b.append(h('div', { class: 'formula' }, h('span', { class: 'mono' }, k), input({ type: 'number', step: 0.05 }, v, (x) => api.setSheetParam(s.id, k, x)), h('button', { class: 'small danger', onclick: () => api.removeSheetParam(s.id, k) }, '×')));
+    const pk = h('input', { placeholder: 'name' }), pv = h('input', { type: 'number', step: 0.1, placeholder: 'value' });
+    b.append(h('div', { class: 'add' }, pk, pv, h('button', { onclick: () => { if (pk.value.trim()) { api.setSheetParam(s.id, pk.value.trim(), +pv.value || 0); render(); } } }, '+')));
+
+    // vars
+    b.append(h('h3', {}, 'Variables (initial value or formula)'));
+    for (const [k, v] of Object.entries(s.vars)) {
+      const [ex, er] = exprInput(String(v), (x) => api.setSheetVar(s.id, k, isFinite(+x) && x.trim() !== '' ? +x : x));
+      b.append(h('div', { class: 'formula' }, h('span', { class: 'mono' }, k, ' ', watch(() => player.sheets.value(s.id, k))), ex, h('button', { class: 'small danger', onclick: () => api.removeSheetVar(s.id, k) }, '×'), er));
+    }
+    const vk = h('input', { placeholder: 'name' }), vv = h('input', { placeholder: 'initial (0, true, startGap…)', class: 'mono' });
+    b.append(h('div', { class: 'add' }, vk, vv, h('button', { onclick: () => { const k = vk.value.trim(); if (k) { const x = vv.value.trim() || '0'; api.setSheetVar(s.id, k, isFinite(+x) ? +x : x); render(); } } }, '+')));
+
+    // formula sections
+    const names = () => Object.keys(s.vars);
+    for (const [sec, title, hint] of [['onPress', 'On press', 'Runs on every press; `lane` is 0 (left) or 1 (right).'], ['onRelease', 'On release', ''], ['update', 'Every frame', 'Top to bottom, each frame while active. dt = frame time, since = seconds since start.']]) {
+      b.append(h('h3', {}, title), hint ? h('p', { class: 'hint' }, hint) : '');
+      s[sec].forEach((f, i) => {
+        const setSel = h('select', {}, names().map((n) => h('option', { value: n }, n))); setSel.value = f.set; setSel.onchange = () => api.setFormula(s.id, sec, i, { set: setSel.value });
+        const [ex, er] = exprInput(f.expr, (x) => api.setFormula(s.id, sec, i, { expr: x }));
+        b.append(h('div', { class: 'formula' }, setSel, ex, h('span', {}, h('button', { class: 'small', onclick: () => api.moveFormula(s.id, sec, i, -1) }, '↑'), h('button', { class: 'small danger', onclick: () => api.removeFormula(s.id, sec, i) }, '×')), er));
+      });
+      b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addFormula(s.id, sec, names()[0] || '', '0') }, `+ formula`)));
+    }
+
+    // outcomes
+    b.append(h('h3', {}, 'Outcomes (first true wins when the sheet ends)'));
+    s.outcomes.forEach((o, i) => {
+      const [ex, er] = exprInput(o.when, (x) => api.setOutcome(s.id, i, { when: x }));
+      b.append(h('div', { class: 'formula' }, input({ type: 'text' }, o.id, (x) => api.setOutcome(s.id, i, { id: x })), ex, h('button', { class: 'small danger', onclick: () => api.removeOutcome(s.id, i) }, '×'), er));
+    });
+    b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addOutcome(s.id, 'outcome', 'false') }, '+ outcome')),
+      row('Otherwise', input({ type: 'text' }, s.default, (v) => api.setSheet(s.id, 'default', v))));
+    const e = errs(); if (e.length) b.append(h('div', { class: 'err' }, e.map(([k, m]) => `${k}: ${m}`).join('\n')));
+  }
+
+  /* ---------- Bindings ---------- */
+  function renderBindings(b) {
+    b.append(h('h3', {}, 'Bindings'), h('p', { class: 'hint' }, 'target ← formula, every frame. Targets: entity props (sky.dawn, martyr.speed…), frame.aspect / fade / exposure / shake, world.*. Smooth = follow speed (1/s).'));
+    const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake']);
+    if (!$('tgtList')) document.body.append(h('datalist', { id: 'tgtList' }));
+    $('tgtList').innerHTML = ''; targets.forEach((t) => $('tgtList').append(h('option', { value: t })));
+    doc.bindings.forEach((bd, i) => {
+      const tg = h('input', { class: 'mono', value: bd.target, list: 'tgtList' }); tg.oninput = () => api.setBinding(i, { target: tg.value });
+      const [ex, er] = exprInput(bd.expr, (x) => api.setBinding(i, { expr: x }));
+      const sm = h('input', { type: 'number', step: 0.1, value: bd.smooth ?? '', placeholder: 'smooth', style: 'width:64px' }); sm.oninput = () => api.setBinding(i, { smooth: sm.value === '' ? 0 : +sm.value });
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' },
+        h('div', { class: 'formula' }, tg, sm, h('button', { class: 'small danger', onclick: () => api.removeBinding(i) }, '×')),
+        h('div', {}, ex), er, h('div', {}, '= ', watch(() => player.bindings.value(i)))));
+    });
+    const tg = h('input', { class: 'mono', placeholder: 'target', list: 'tgtList' });
+    b.append(h('div', { class: 'add' }, tg, h('button', { onclick: () => { if (tg.value.trim()) api.addBinding(tg.value.trim(), '0'); } }, '+ Binding')));
+    const errs = [...player.bindings.errors.entries()]; if (errs.length) b.append(h('div', { class: 'err' }, errs.map(([k, m]) => `#${k}: ${m}`).join('\n')));
+  }
+
+  /* ---------- Rules ---------- */
+  function renderRules(b) {
+    b.append(h('h3', {}, 'Rules'), h('p', { class: 'hint' }, 'When the condition becomes true (once per run): unlock a secret and/or show a message. Not fired while scrubbing in the Studio.'));
+    doc.rules.forEach((r, i) => {
+      const [ex, er] = exprInput(r.when, (x) => api.setRule(i, { when: x }));
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', ex), er,
+        row('Unlock secret', input({ type: 'select', options: [''].concat((doc.ui.secrets || []).map((s) => s.id)) }, r.unlock || '', (v) => api.setRule(i, { unlock: v || undefined }))),
+        row('Toast', input({ type: 'text' }, r.toast, (v) => api.setRule(i, { toast: v }))),
+        h('button', { class: 'small danger', onclick: () => api.removeRule(i) }, 'Delete rule')));
+    });
+    b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addRule({ when: 'false', toast: '' }) }, '+ Rule')));
+  }
+
+  /* ---------- UI ---------- */
+  function renderUI(b) {
+    const u = doc.ui; u.start ||= {}; u.end ||= {}; u.end.outcomes ||= {};
+    b.append(h('h3', {}, 'Start screen'),
+      ...['kicker', 'title', 'subtitle', 'hint', 'button'].map((k) => row(k, input({ type: 'text' }, u.start[k], (v) => api.setUI(`start.${k}`, v)))),
+      h('h3', {}, 'Look'),
+      row('Phase icon', input({ type: 'select', options: ['diamond', 'heart', 'none'] }, u.phaseIcon, (v) => api.setUI('phaseIcon', v))),
+      row('Custom icon SVG', (() => { const t = h('textarea', { rows: 2, class: 'mono', placeholder: '<path …/> (44×44 viewBox)' }, u.phaseIconSvg || ''); t.oninput = () => api.setUI('phaseIconSvg', t.value); return t; })()),
+      row('Accent', input({ type: 'color' }, u.accent || '#c8102e', (v) => api.setUI('accent', v))),
+      row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
+      row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
+      h('h3', {}, 'End card'),
+      row('Kicker', input({ type: 'text' }, u.end.kicker, (v) => api.setUI('end.kicker', v))),
+      row('Outcome of', input({ type: 'select', options: [''].concat(doc.sheets.map((s) => s.id)) }, u.end.sheet, (v) => { api.setUI('end.sheet', v); render(); })));
+    const sh = sheet(u.end.sheet);
+    const outs = sh ? [...new Set(sh.outcomes.map((o) => o.id).concat(sh.default ? [sh.default] : []))] : [];
+    outs.forEach((o) => { u.end.outcomes[o] ||= { title: o, text: '' };
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:4px 0' }, h('span', { class: 'mono' }, o),
+        row('Title', input({ type: 'text' }, u.end.outcomes[o].title, (v) => api.setUI(`end.outcomes.${o}.title`, v))),
+        row('Text', input({ type: 'text' }, u.end.outcomes[o].text, (v) => api.setUI(`end.outcomes.${o}.text`, v))))); });
+    b.append(row('Replay label', input({ type: 'text' }, u.end.replay, (v) => api.setUI('end.replay', v))),
+      row('Replay-from label', input({ type: 'text' }, u.end.replayFrom?.label, (v) => api.setUI('end.replayFrom.label', v))),
+      row('Replay-from (s)', input({ type: 'number', step: 0.1 }, u.end.replayFrom?.t, (v) => api.setUI('end.replayFrom.t', v))),
+      h('h3', {}, 'Secrets (collectibles)'));
+    (u.secrets || []).forEach((s, i) => b.append(h('div', { class: 'formula' }, input({ type: 'text' }, s.id, (v) => { s.id = v; touch('ui'); }), input({ type: 'text' }, s.name, (v) => { s.name = v; touch('ui'); }), h('button', { class: 'small danger', onclick: () => api.removeSecret(i) }, '×'))));
+    const si = h('input', { placeholder: 'id' }), sn = h('input', { placeholder: 'name' });
+    b.append(h('div', { class: 'add' }, si, sn, h('button', { onclick: () => { if (si.value.trim()) api.addSecret(si.value.trim(), sn.value.trim()); } }, '+')));
+  }
+
+  render();
+  status(dirty.size ? 'Unsaved changes' : 'Ready');
+  return api;
+}

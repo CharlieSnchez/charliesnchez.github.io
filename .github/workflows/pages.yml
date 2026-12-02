@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '.claude' --exclude 'debug.log' \
-            --exclude 'private' --exclude 'tools' --exclude 'docs' --exclude '_site' ./ _site/
+            --exclude 'private' --exclude 'tools' --exclude 'docs' --exclude 'studio' --exclude '_site' ./ _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

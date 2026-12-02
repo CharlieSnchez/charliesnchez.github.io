@@ -14,7 +14,7 @@ engine/offline.js   Render del audio a buffer (para el Studio) y exportación a 
 engine/perf.js      "Carga máxima": presupuesto por tier, medidor en vivo y resolución adaptativa
 ```
 
-Ludoclip Nº0 (`experiences/ludoclip-00/index.html`) es la experiencia de referencia: úsala como plantilla.
+Para ludoclips narrativos usa el **Studio** (sección "BEAST STUDIO"). Ludoclip Nº0 (`experiences/ludoclip-00/`) es el ejemplo de juego de ritmo, aún en código.
 
 ## Studio (el "Sequencer")
 
@@ -88,42 +88,71 @@ Cualquier campo se puede sobrescribir (`"drawCalls": 100`). Tres capas:
 Las cifras de los tiers son un punto de partida: **calibradlas midiendo en móviles reales** (un banco pequeño de
 dispositivos o BrowserStack) y ajustad `TIERS` en `engine/perf.js` y `TIER_MAX_MB` en `tools/build.py`.
 
-## Ludoclips narrativos: mecánicas, cues y estado (runtime v2)
+## BEAST STUDIO: ludoclips sin código
 
-Un ludoclip **no es un juego de ritmo** (ver el TFG *Devising the ludoclip*): encadena mecánicas cuyas reglas
-cambian con la canción, y el input transforma la puesta en escena. Pieza de referencia: la fase **Huida** de
-*Tentación* en `experiences/tentacion-escape/` (vertical slice, no listada en el catálogo).
+Un ludoclip **no es un juego de ritmo** (TFG *Devising the ludoclip*): encadena mecánicas cuyas reglas cambian con
+la canción, y el input transforma la puesta en escena. Todo eso se construye en el **Studio**, sin programar:
 
 ```
-engine/song.js        Canción real (archivo) como reloj maestro; se puede arrancar a mitad de tema
-engine/cues.js        Pista de cues (el "Global Sequencer"): shots, mechanic.start/end, eventos, end
-engine/mechanics.js   Gestor de mecánicas (ciclo enter / press / release / update / exit → outcome)
-engine/mechanics/chase.js  Mecánica "Huida": alternar rápido; huir / ser atrapada / secreto
-engine/grammar.js     Gramática de dos botones: alterna, simultánea, mantener, mantener+tocar, ritmo, inacción
-engine/world.js       Estado de la partida (outcomes) + secretos persistentes en el dispositivo
-engine/mannequin.js   Humanoide procedural (placeholder hasta tener modelos con rig en glTF)
-engine/cue-editor.js  Panel CUES del Studio: el rundown editable
+python tools/serve.py   →   http://localhost:8791/studio/
 ```
 
-**Cómo fluye:** `cues.json` (tiempo de canción) dispara shots y mecánicas → la mecánica lee la gramática de
-input y publica `outputs` (velocidad, distancia, esfuerzo, progreso…) → la escena los usa cada frame (velocidad
-de la animación, amanecer, **aspect ratio** 4:3 → 2.2:1 al escapar, 1:1 si la atrapan) → al terminar, el
-`outcome` va al `world` y puede desbloquear un secreto.
+Pieza de referencia hecha **solo con el Studio**: `experiences/tentacion-escape/` (fase Huida de *Tentación*).
+Su página es el reproductor genérico (5 líneas, igual para todas); la pieza son tres archivos de datos:
 
-**Saltar a cualquier momento:** `?from=82` (o mover el cabezal en el Studio) reconstruye el estado simulando
-desde el inicio del fragmento con input simulado: lo que en el TFG era la herramienta de "emular todos los
-eventos anteriores".
+| Archivo | Qué guarda | Dónde se edita |
+| --- | --- | --- |
+| `piece.json` | canción, input, escena, planos, hojas de lógica, bindings, reglas, simulaciones, interfaz | Pestañas del Studio |
+| `cues.json` | cuándo pasa cada cosa (rundown) | Panel CUES (abajo) |
+| `timeline.json` | keyframes de cámara y "keys" libres | Botón **Keyframes** (Theatre) |
 
-Modos: `?debug` · `?bot=escaped|caught|secret` (input simulado) · `?from=<segundos>` · `?studio`.
+### Pestañas
 
-En `?studio` hay dos capas: Theatre (cámara/FX, override sobre los planos) y el panel **CUES**: planos como
-bloques, mecánicas como segmentos de color (verde = Huida, como en el anexo del TFG) y eventos como rombos.
-Arrastra para retemporizar (Shift = sin snap), clic para editar el JSON del cue, **+ Cue at playhead**, Supr para
-borrar, **Save cues** → `cues.json`. El selector **Simular** previsualiza cada desenlace.
+- **Project** — canción (subir o elegir el archivo; queda fuera de git), tramo de la canción (*from/to*), botones
+  (A/D o F/J), tier de dispositivo, ancla de la cámara de keyframes y **presets de simulación** (jugadores simulados
+  para previsualizar cada rama: alternar a N pulsaciones/s, una tecla, ambas, nada).
+- **Scene** — entidades de la biblioteca (cielo, mar, niebla, torre escalonada, pasarela, camino, personaje,
+  luces…). Cada una tiene **parámetros** (inspector) y **propiedades conectables** (p. ej. `sky.dawn`,
+  `martyr.speed`, `executioner.offset`, `martyr.turn`), con su valor en vivo.
+- **Shots** — tipos de plano con parámetros: `static` (grúa con animación), `follow` (seguir a un personaje, con
+  offsets animables), `twoShot` (plano lateral que encuadra a dos según su distancia), `dollyTo` (acercarse desde el
+  plano anterior a la cabeza/pecho de un personaje, con roll). Los cues eligen qué plano está activo.
+- **Sheets** — las **mecánicas como hojas de fórmulas**: parámetros (constantes ajustables), variables (valor
+  inicial o fórmula), fórmulas *On press* / *On release* / *Every frame* (de arriba abajo) y **desenlaces** (el
+  primero que se cumpla al terminar; si no, el de "Otherwise"). Valores en vivo al mover el cabezal.
+- **Bindings** — `destino ← fórmula` cada frame: así el input transforma la escena (velocidad, amanecer, aspect
+  ratio, exposición, temblor, fundidos…). *Smooth* suaviza el cambio.
+- **Rules** — cuando una condición se cumple (una vez): desbloquear un secreto y/o mostrar un aviso.
+- **UI** — pantalla de inicio, icono de fase (o SVG propio), colores, tarjeta final con texto por desenlace,
+  "jugar desde" y la lista de secretos.
 
-**La canción:** pon el tema como `experiences/<slug>/song.m4a` (o `.mp3/.ogg/.wav`). Está en `.gitignore`: el repo
-es público y la canción tiene licencia. Para publicarla, empaqueta la experiencia con contraseña
-(`tools/protect.html`). Sin canción se usa un audio provisional en la misma línea de tiempo.
+### Fórmulas
+
+Como en una hoja de cálculo: números, `"texto"`, `true/false`, `+ - * / % ^`, `== != < <= > >=`, `&& || !`,
+`cond ? a : b`. Funciones: `clamp lerp remap min max abs pow sqrt exp sin cos floor round step smoothstep ease
+between noise`. Input (en hojas con *Uses input*): `altRate(w)` alternancias/s, `rate(w)` pulsaciones/s,
+`alternation(w)` 0..1, `held(lado)`, `heldFor(lado)`, `chord()`, `holdAndTap(w)`, `idle()`; `lane` en *On press*.
+Contexto: `t` (segundo de la canción), `dt`, `since` (desde que empezó la hoja), `escape.gap` (variables de otras
+hojas), `active.escape`, `outcome.escape`, `martyr.distance`, `sky.dawn` (propiedades), `world.x`, `keys.k1`
+(keyframes libres), `secret.mortar`. Los errores se marcan al escribir.
+
+### Cues
+
+`shot` (con `blend` para panear), `mechanic.start`/`mechanic.end` (o `sheet.start`/`sheet.end`) con `id` de la hoja,
+`event` (con `name`, disponible como `event.name`), `end`. En el panel: arrastrar para retemporizar, clic para
+editar, **+ Cue at playhead**, Supr para borrar.
+
+### Probar
+
+Mover el cabezal reconstruye el estado simulando desde el inicio (el "saltar a cualquier frame" del TFG) con el
+preset de **Simulate** elegido. *Open player* abre la pieza real; `?from=82` empieza ahí; `?sim=caught` juega con un
+preset; `?debug` muestra el medidor. **Save all** guarda los tres archivos (Ctrl/⌘+S).
+
+### Qué sigue siendo código (motor, no diseño)
+
+Añadir un **tipo** nuevo a la biblioteca: un prefab (`engine/prefabs.js`), un tipo de plano (`engine/shots.js`) o
+una función de fórmula (`engine/expr.js`). Usarlos, combinarlos y ajustarlos es trabajo de diseño en el Studio.
+Ludoclip Nº0 (juego de ritmo) sigue siendo código de la etapa anterior.
 
 ## Siguientes pasos naturales
 

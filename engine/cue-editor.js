@@ -28,7 +28,9 @@ const CSS = `
 `;
 
 const ROWS = ['SHOTS', 'MECHANICS', 'EVENTS'];
-const rowOf = (c) => (c.type === 'shot' ? 0 : c.type.startsWith('mechanic.') ? 1 : 2);
+const isStart = (c) => c.type === 'mechanic.start' || c.type === 'sheet.start';
+const isEnd = (c) => c.type === 'mechanic.end' || c.type === 'sheet.end';
+const rowOf = (c) => (c.type === 'shot' ? 0 : isStart(c) || isEnd(c) ? 1 : 2);
 const mmss = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 /**
@@ -161,8 +163,8 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
       g.fillRect(x1, y, Math.max(2, x2 - x1 - 1), rh - 6);
       g.fillStyle = '#ddd'; g.save(); g.beginPath(); g.rect(x1, y, Math.max(0, x2 - x1 - 4), rh - 6); g.clip(); g.fillText(c.shot || '?', x1 + 4, y + (rh - 6) / 2); g.restore();
     });
-    list.filter((c) => c.type === 'mechanic.start').forEach((s) => {
-      const e = list.find((c) => c.type === 'mechanic.end' && c.id === s.id && c.t >= s.t);
+    list.filter(isStart).forEach((s) => {
+      const e = list.find((c) => isEnd(c) && c.id === s.id && c.t >= s.t);
       const x1 = xOf(s.t), x2 = xOf(e ? e.t : to), y = RULER + rh + 4;
       g.fillStyle = colors[s.id] || '#3ddc84'; g.globalAlpha = (s === sel || e === sel) ? 0.95 : 0.6;
       g.fillRect(x1, y, Math.max(2, x2 - x1), rh - 8); g.globalAlpha = 1;
@@ -184,5 +186,9 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
   }
   requestAnimationFrame(draw);
 
-  return { el, get cues() { return list; }, select };
+  return {
+    el, get cues() { return list; }, select,
+    /** Replace the list from outside (API / scripts) without echoing onChange. */
+    setCues(next) { list = next.map((c) => ({ ...c })).sort((a, b) => a.t - b.t); select(null); },
+  };
 }

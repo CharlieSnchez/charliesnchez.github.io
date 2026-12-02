@@ -45,6 +45,14 @@ function withLength(state, length) {
 export async function createDirector({ projectId, length, stateUrl, studio = false }) {
   // The studio bundle's update check reads process.env (Node) — shim it in the browser.
   if (studio && !window.process) window.process = { env: { NODE_ENV: 'production' } };
+  // Files on disk are the source of truth: drop Theatre's browser copy of this project so
+  // timeline.json always loads (the Studio warns before leaving with unsaved keyframes).
+  if (studio) {
+    try {
+      const key = 'theatre-0.4.persistent', j = JSON.parse(localStorage.getItem(key) || 'null');
+      if (j?.historic?.innerState?.coreByProject?.[projectId]) { delete j.historic.innerState.coreByProject[projectId]; localStorage.setItem(key, JSON.stringify(j)); }
+    } catch (e) { /* storage unavailable */ }
+  }
   await loadScript(studio ? CORE_AND_STUDIO : CORE_ONLY);
   const core = window.Theatre.core;
   // Only touch Theatre.studio in studio mode: the core-only bundle logs a warning on access.

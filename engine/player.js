@@ -1,0 +1,301 @@
+// Beast Runtime — Piece player
+//
+// Plays a ludoclip described entirely by data, so designers build pieces in the Studio
+// without writing code:
+//   piece.json     song, input scheme, scene (prefabs), shots, sheets (mechanics as formulas),
+//                  bindings (formulas → scene/frame), rules, simulate presets, ui
+//   cues.json      when things happen (shots, sheet start/end, events, end)
+//   timeline.json  Theatre keyframes (camera override + free "keys" for bindings)
+//
+// URL modes: ?debug · ?sim=<preset id> (simulated input) · ?from=<song seconds> · ?studio
+
+import * as THREE from 'three';
+import { AudioClock } from './clock.js';
+import { bindLanes, AD_LANES } from './input.js';
+import { CueTrack } from './cues.js';
+import { World } from './world.js';
+import { SongPlayer, loadSong } from './song.js';
+import { SheetRunner, Bindings, Rules, makeScope } from './sheets.js';
+import { SceneKit } from './prefabs.js';
+import { resolveShot, blendPose, easeInOut } from './shots.js';
+import { PieceUI } from './ui.js';
+import { PerfMeter, resolveBudget } from './perf.js';
+import { createDirector } from './director.js';
+
+const LANES = { AD: AD_LANES, FJ: undefined };
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0 };
+
+async function fetchJSON(url, fallback) {
+  try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) { /* missing */ }
+  return fallback;
+}
+
+export async function createPlayer({ container = document.body, base = location.href, mode, params = new URLSearchParams(location.search), doc: givenDoc } = {}) {
+  const STUDIO = mode ? mode === 'studio' : params.has('studio');
+  const DEBUG = params.has('debug');
+  const url = (f) => new URL(f, base).href;
+
+  const doc = givenDoc || await fetchJSON(url('piece.json'), null);
+  if (!doc) throw new Error('piece.json not found next to this page');
+  const cueList = await fetchJSON(url('cues.json'), []);
+  const FROM = () => doc.song?.from ?? 0, TO = () => doc.song?.to ?? 60;
+
+  /* ---------- rendering ---------- */
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:fixed;inset:0;touch-action:none';
+  container.append(stage);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+  stage.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1500);
+  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+  const kit = new SceneKit(scene, renderer);
+  const perf = new PerfMeter(renderer, resolveBudget(doc.budget));
+  if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
+
+  /* ---------- logic ---------- */
+  const world = new World(doc.secretsKey || doc.slug || 'piece', doc.world || {});
+  const frame = { ...FRAME_DEFAULTS, ...(doc.frame || {}) };
+  const live = { t: FROM(), dt: 0, shot: null, events: {}, keys: {} };
+  let sheets;
+  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, keys: live.keys, event: live.events } })(name);
+  const scope = (name) => {
+    const v = baseScope(name); if (v !== undefined) return v;
+    const dot = name.indexOf('.'); if (dot < 0) return undefined;
+    const e = kit.entities.get(name.slice(0, dot)), k = name.slice(dot + 1);
+    if (!e) return undefined;
+    if (k === 'distance') return e.inst?.dist; if (k === 'velocity') return e.inst?.vel;
+    return e.props[k];
+  };
+  sheets = new SheetRunner({ world, scope });
+  const bindings = new Bindings(), rules = new Rules();
+  const env = { get: scope, fn: () => undefined };
+  const cues = new CueTrack(cueList, onCue);
+
+  function applyAll() {
+    kit.build(doc.scene?.entities || []);
+    sheets.setDefs(doc.sheets || []); bindings.setDefs(doc.bindings || []); rules.setDefs(doc.rules || []);
+    ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id) });
+    renderer.toneMappingExposure = frame.exposure;
+  }
+
+  /* ---------- UI ---------- */
+  const ui = new PieceUI(document.body);
+  ui.onExit = () => { running = false; song?.stop(); ui.hideEnd(); ui.showStart(true); };
+
+  /* ---------- simulation ---------- */
+  let simulating = false, running = false, simPreset = params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null);
+  const bot = { next: 0, lane: 0 };
+
+  function resetSim() {
+    world.reset(); sheets.reset(); bindings.reset(); rules.reset(); kit.resetState();
+    Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
+    live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; bot.next = 0; bot.lane = 0;
+    cues.i = 0;
+  }
+
+  function onCue(c, { replay }) {
+    switch (c.type) {
+      case 'shot': {
+        const prev = live.shot ? poseFor(live.shot, c.t) : null;
+        live.shot = { name: c.shot, t0: c.t, blend: c.blend || 0, prev };
+        break;
+      }
+      case 'sheet.start': case 'mechanic.start': {
+        if (!sheets.defs.has(c.id)) break;
+        sheets.start(c.id, c.t);
+        const d = sheets.defs.get(c.id);
+        if (d.input && !replay && !simulating) ui.teach(d.teach);
+        break;
+      }
+      case 'sheet.end': case 'mechanic.end': sheets.end(c.id, c.t); break;
+      case 'event': live.events[c.name] = c.t; break;
+      case 'end': live.ended = true; if (!replay && !simulating) finish(); break;
+    }
+  }
+
+  function botStep(t) {
+    const p = (doc.simulate || []).find((s) => s.id === simPreset);
+    if (!p || !p.rate || p.pattern === 'none') return;
+    const inputActive = [...sheets.active.keys()].some((id) => sheets.defs.get(id).input);
+    if (!inputActive) { bot.next = 0; return; }
+    if (bot.next === 0) bot.next = t;
+    while (bot.next <= t) {
+      const lanes = p.pattern === 'together' ? [0, 1] : p.pattern === 'single' ? [0] : [bot.lane];
+      lanes.forEach((l) => { sheets.press(l, bot.next); sheets.release(l, bot.next + Math.min(0.05, 0.5 / p.rate)); });
+      bot.lane ^= 1; bot.next += 1 / p.rate;
+    }
+  }
+
+  function setTarget(target, v) {
+    if (target.startsWith('frame.')) { const k = target.slice(6); if (k in frame) frame[k] = v; return; }
+    if (target.startsWith('world.')) { world.set(target.slice(6), v); return; }
+    kit.set(target, v);
+  }
+
+  function step(t, dt) {
+    live.t = t; live.dt = dt;
+    cues.update(t);
+    if (simPreset) botStep(t);
+    sheets.update(t, dt);
+    Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
+    for (const e of kit.entities.values()) e.props = { ...e.defaults };
+    bindings.evaluate(env, dt, setTarget);
+    // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
+    // that lands after a condition became true still fires it when play resumes. The Studio
+    // never unlocks real secrets.
+    if (!simulating && !STUDIO) rules.evaluate(env, (r) => {
+      if (r.unlock) { if (world.unlock(r.unlock) && r.toast) ui.toast(r.toast); }
+      else if (r.toast) ui.toast(r.toast);
+    });
+    kit.step(dt);
+  }
+
+  function simulateTo(target) {
+    simulating = true;
+    resetSim();
+    const f = FROM();
+    for (let t = f, n = 0; t < target && n < 20000; n++) { const e = Math.min(target, t + 1 / 60); step(e, e - t); t = e; }
+    if (target <= f) step(f, 0);
+    simulating = false;
+  }
+
+  /* ---------- camera ---------- */
+  const ctx = { anchor: (id, part) => kit.anchor(id, part), prev: null };
+  function poseFor(shot, t) {
+    const def = doc.shots?.[shot.name]; if (!def) return shot.prev || null;
+    ctx.prev = shot.prev;
+    let p = resolveShot(def, t - shot.t0, ctx);
+    if (p && shot.blend && shot.prev && t - shot.t0 < shot.blend) p = blendPose(shot.prev, p, easeInOut((t - shot.t0) / shot.blend));
+    return p || shot.prev;
+  }
+  let camObj = null, keysObj = null;
+  const look = new THREE.Vector3();
+  function applyCamera(t) {
+    if (!live.shot) return;
+    let p = poseFor(live.shot, t); if (!p) return;
+    const cam = camObj?.value;
+    if (cam && cam.override > 0) {
+      const a = kit.anchor(doc.camera?.anchor, 'root') || new THREE.Vector3();
+      const ov = { pos: [a.x + cam.position.x, a.y + cam.position.y, a.z + cam.position.z], look: [a.x + cam.target.x, a.y + cam.target.y, a.z + cam.target.z], fov: cam.fov, roll: cam.roll };
+      p = blendPose(p, ov, cam.override);
+    }
+    const j = frame.shake || 0;
+    camera.position.set(p.pos[0] + Math.sin(t * 7.3) * j, p.pos[1] + Math.sin(t * 9.1 + 1) * j, p.pos[2]);
+    look.set(...p.look); camera.lookAt(look); camera.rotation.z += p.roll || 0;
+    if (Math.abs(camera.fov - p.fov) > 0.01) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+  }
+
+  /* ---------- audio ---------- */
+  const actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  const clock = new AudioClock(actx);
+  let song = null;
+  async function prepareAudio() {
+    const buf = doc.song?.file ? await loadSong(actx, url(doc.song.file)) : null;
+    if (buf) { song = new SongPlayer(actx, buf, { startsAt: 0 }); return true; }
+    song = new SongPlayer(actx, actx.createBuffer(2, Math.ceil(actx.sampleRate * (TO() + 2)), actx.sampleRate), { startsAt: 0 });   // silence
+    return false;
+  }
+
+  /* ---------- run control ---------- */
+  async function start(from = FROM()) {
+    await actx.resume();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
+    simulateTo(from);
+    song.play(clock, from);
+    running = true; lastT = from;
+    ui.showStart(false); ui.hideEnd();
+  }
+  function finish() {
+    if (STUDIO) return;
+    running = false; song.stop();
+    ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
+  }
+
+  const input = bindLanes({
+    surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
+    onPress: (lane, ts) => { if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); },
+    onRelease: (lane, ts) => { if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
+    onOtherKey: (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO) { e.preventDefault(); start(); } },
+  });
+
+  /* ---------- director (Theatre) ---------- */
+  let director = null;
+  const directorReady = createDirector({ projectId: doc.slug || 'piece', length: TO() + 1, stateUrl: url('timeline.json'), studio: STUDIO }).then((d) => {
+    const ty = d.types;
+    camObj = d.object('Camera', {
+      override: ty.number(0, { range: [0, 1], nudgeMultiplier: 0.05 }),
+      position: ty.compound({ x: ty.number(0), y: ty.number(2), z: ty.number(10) }),
+      target: ty.compound({ x: ty.number(0), y: ty.number(1.3), z: ty.number(-3) }),
+      roll: ty.number(0, { range: [-3.15, 3.15], nudgeMultiplier: 0.01 }), fov: ty.number(42, { range: [5, 120] }),
+    });
+    keysObj = d.object('Keys', Object.fromEntries(['k1', 'k2', 'k3', 'k4', 'k5', 'k6'].map((k) => [k, ty.number(0, { nudgeMultiplier: 0.01 })])));
+    director = d; return d;
+  }).catch((e) => { console.warn('Timeline unavailable:', e); return null; });
+
+  /* ---------- loop ---------- */
+  let last = performance.now(), lastT = FROM();
+  const listeners = new Set();
+  function frameLoop(now) {
+    requestAnimationFrame(frameLoop);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    input.poll();
+    if (keysObj) Object.assign(live.keys, keysObj.value);
+    let t = lastT;
+    if (STUDIO && director) {
+      t = Math.min(TO(), Math.max(FROM(), director.position));
+      if (t < lastT - 1e-4 || t - lastT > 0.25) simulateTo(t);
+      else if (t > lastT) step(t, t - lastT);
+    } else if (running) {
+      t = Math.min(TO() + 1, Math.max(FROM(), clock.now(now)));
+      for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
+      director?.seek(t);
+    }
+    lastT = t;
+    kit.update(running || STUDIO ? dt : 0, t);
+    applyCamera(t);
+    renderer.toneMappingExposure = frame.exposure;
+    ui.frame(frame);
+    ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
+    renderer.render(scene, camera);
+    perf.sample(dt);
+    listeners.forEach((f) => f(t));
+  }
+
+  applyAll();
+  resetSim(); cues.update(FROM());
+  const hasSong = await prepareAudio();
+  ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
+  requestAnimationFrame(frameLoop);
+  if (!STUDIO) {
+    const from = params.has('from') ? +params.get('from') : null;
+    ui.ready(from != null ? `Play from ${from}` : 'Play', () => start(from ?? FROM()));
+  } else ui.showStart(false);
+
+  const player = {
+    doc, cues, sheets, bindings, rules, world, kit, frame, live, ui, actx, camera, renderer,
+    get director() { return director; }, directorReady,
+    get t() { return lastT; }, get song() { return song; }, get simPreset() { return simPreset; },
+    set simPreset(v) { simPreset = v; simulateTo(lastT); },
+    simulateTo, start, prepareAudio,
+    /** Re-apply a part of the document after an edit (Studio). */
+    apply(part) {
+      if (part === 'scene') kit.build(doc.scene?.entities || []);
+      else if (part?.startsWith('entity:')) { const d = doc.scene.entities.find((e) => e.id === part.slice(7)); if (d) kit.rebuild(d); else kit.remove(part.slice(7)); }
+      else if (part === 'sheets') sheets.setDefs(doc.sheets || []);
+      else if (part === 'bindings') bindings.setDefs(doc.bindings || []);
+      else if (part === 'rules') rules.setDefs(doc.rules || []);
+      else if (part === 'ui') ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id) });
+      simulateTo(lastT);
+    },
+    setCues(list) { cues.setCues(list); simulateTo(lastT); },
+    onFrame(f) { listeners.add(f); return () => listeners.delete(f); },
+    url,
+  };
+  if (DEBUG || STUDIO) window.__player = player;
+  return player;
+}

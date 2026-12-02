@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "slug": "tentacion-escape",
+  "title": "Tentación · Huida",
+  "song": {
+    "file": "song.mp3",
+    "from": 70,
+    "to": 94,
+    "credit": "Tentación — Agorazein (fragmento 1:10–1:34)"
+  },
+  "input": {
+    "scheme": "AD"
+  },
+  "budget": {
+    "tier": "mid"
+  },
+  "camera": {
+    "anchor": "martyr"
+  },
+  "frame": {
+    "exposure": 1.05
+  },
+  "scene": {
+    "entities": [
+      {
+        "id": "sky",
+        "type": "sky"
+      },
+      {
+        "id": "sea",
+        "type": "sea"
+      },
+      {
+        "id": "fog",
+        "type": "fog"
+      },
+      {
+        "id": "ambient",
+        "type": "hemiLight"
+      },
+      {
+        "id": "tower",
+        "type": "steppedTower",
+        "params": {
+          "position": [
+            0,
+            -4,
+            -120
+          ],
+          "levels": 16,
+          "baseWidth": 34,
+          "shrink": 1.7,
+          "levelHeight": 6.5,
+          "color": "#6d0f1b",
+          "windowColor": "#ff8a7a",
+          "windowsEvery": 2
+        }
+      },
+      {
+        "id": "causeway",
+        "type": "causeway",
+        "params": {
+          "start": [
+            0,
+            0,
+            -100
+          ],
+          "slabs": 70,
+          "slabLength": 3.2,
+          "width": 5.2,
+          "stepWidth": 1,
+          "color": "#7e5258",
+          "height": 0.5
+        }
+      },
+      {
+        "id": "towerLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            0,
+            18,
+            -90
+          ],
+          "color": "#ff2030",
+          "intensity": 900,
+          "distance": 160
+        }
+      },
+      {
+        "id": "path",
+        "type": "path",
+        "params": {
+          "start": [
+            0,
+            0.5,
+            -70
+          ],
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "show": false
+        }
+      },
+      {
+        "id": "martyr",
+        "type": "character",
+        "params": {
+          "skin": "#d9bfae",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "path",
+          "start": 0,
+          "leader": ""
+        }
+      },
+      {
+        "id": "executioner",
+        "type": "character",
+        "params": {
+          "skin": "#3a3236",
+          "scale": 1.14,
+          "headwear": "mask",
+          "headwearColor": "#050505",
+          "eyeColor": "#ff2a2a",
+          "path": "path",
+          "start": 30,
+          "leader": "martyr"
+        }
+      },
+      {
+        "id": "moon",
+        "type": "moonLight",
+        "params": {
+          "target": "martyr",
+          "nightColor": "#9cc3d6",
+          "dawnColor": "#ffa070",
+          "nightIntensity": 1.6,
+          "dawnIntensity": 2.6,
+          "nightOffset": [
+            18,
+            26,
+            14
+          ],
+          "dawnOffset": [
+            0,
+            10,
+            -40
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "rim",
+        "type": "spotLight",
+        "params": {
+          "from": "executioner",
+          "to": "martyr",
+          "offset": [
+            0,
+            4,
+            -3
+          ],
+          "color": "#ff3040",
+          "intensity": 60,
+          "distance": 40,
+          "angle": 0.6
+        }
+      }
+    ]
+  },
+  "shots": {
+    "towerTop": {
+      "type": "static",
+      "pos": [
+        26,
+        52,
+        -50
+      ],
+      "look": [
+        0,
+        64,
+        -120
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        26,
+        46,
+        -50
+      ],
+      "toLook": [
+        0,
+        54,
+        -120
+      ],
+      "toFov": null,
+      "duration": 3,
+      "easing": "linear"
+    },
+    "extremeLong": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        62,
+        8.5,
+        12.7
+      ],
+      "lookOffset": [
+        0,
+        0.9,
+        -1.3
+      ],
+      "fov": 24,
+      "roll": 0,
+      "toOffset": [
+        62,
+        8.5,
+        8.7
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 4,
+      "easing": "linear"
+    },
+    "frontLong": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        1.6,
+        11
+      ],
+      "lookOffset": [
+        0,
+        0.8,
+        -3
+      ],
+      "fov": 42,
+      "roll": 0.02,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "pullout": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        1.6,
+        11
+      ],
+      "lookOffset": [
+        0,
+        0.8,
+        -3
+      ],
+      "fov": 42,
+      "roll": 0,
+      "toOffset": [
+        0,
+        16.5,
+        36
+      ],
+      "toLookOffset": [
+        0,
+        8.5,
+        -45
+      ],
+      "toFov": 50,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "faceoff": {
+      "type": "twoShot",
+      "a": "martyr",
+      "b": "executioner",
+      "side": 1,
+      "base": 2.6,
+      "perMeter": 1.15,
+      "height": 1.65,
+      "lookHeight": 1.3,
+      "fov": 34,
+      "push": 0.35
+    },
+    "blindfold": {
+      "type": "dollyTo",
+      "target": "martyr",
+      "part": "head",
+      "endOffset": [
+        0.05,
+        0.02,
+        0.5
+      ],
+      "endFov": 22,
+      "endRoll": -1.5708,
+      "duration": 2.4,
+      "easing": "inOut"
+    }
+  },
+  "sheets": [
+    {
+      "id": "escape",
+      "label": "Huida",
+      "input": true,
+      "teach": "alternate",
+      "color": "#3ddc84",
+      "params": {
+        "targetRate": 6,
+        "runnerMax": 7.2,
+        "chaserSpeed": 5.4,
+        "runnerIdle": 4.1,
+        "startGap": 2.6,
+        "maxGap": 10,
+        "catchDistance": 0.55,
+        "secretWindow": 3,
+        "inertiaFade": 1.2
+      },
+      "vars": {
+        "runnerSpeed": "runnerIdle",
+        "gap": "startGap",
+        "progress": "startGap / maxGap",
+        "rawEffort": 0,
+        "effort": 0,
+        "target": 0,
+        "stumble": 0,
+        "presses": 0,
+        "lastLane": -1,
+        "caughtAt": -1,
+        "caught": false
+      },
+      "onPress": [
+        {
+          "set": "presses",
+          "expr": "presses + 1"
+        },
+        {
+          "set": "stumble",
+          "expr": "lane == lastLane ? 1 : stumble"
+        },
+        {
+          "set": "lastLane",
+          "expr": "lane"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "rawEffort",
+          "expr": "min(1.15, altRate(0.8) / targetRate) * (0.4 + 0.6 * alternation(1.2))"
+        },
+        {
+          "set": "effort",
+          "expr": "caught ? effort * 0.9 : effort + (min(1, rawEffort) - effort) * min(1, dt * 6)"
+        },
+        {
+          "set": "target",
+          "expr": "caught ? 0 : max(presses == 0 ? runnerIdle * max(0, 1 - since / inertiaFade) : 0, runnerMax * rawEffort) * (1 - stumble * 0.5)"
+        },
+        {
+          "set": "runnerSpeed",
+          "expr": "caught ? max(0, runnerSpeed - 12 * dt) : runnerSpeed + (target - runnerSpeed) * min(1, dt * 4)"
+        },
+        {
+          "set": "stumble",
+          "expr": "max(0, stumble - dt * 2.5)"
+        },
+        {
+          "set": "gap",
+          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - chaserSpeed) * dt)"
+        },
+        {
+          "set": "caughtAt",
+          "expr": "caughtAt < 0 && gap <= catchDistance ? since : caughtAt"
+        },
+        {
+          "set": "caught",
+          "expr": "caughtAt >= 0"
+        },
+        {
+          "set": "progress",
+          "expr": "max(0, gap) / maxGap"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "secret",
+          "when": "caught && presses == 0 && caughtAt <= secretWindow"
+        },
+        {
+          "id": "caught",
+          "when": "caught"
+        }
+      ],
+      "default": "escaped"
+    },
+    {
+      "id": "aftermath",
+      "label": "Encuentro",
+      "input": false,
+      "teach": "",
+      "color": "#8899aa",
+      "params": {},
+      "vars": {
+        "vR": "escape.runnerSpeed",
+        "gap": "escape.gap",
+        "want": "outcome.escape == \"escaped\" ? 3.2 : 0.55"
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "vR",
+          "expr": "vR + (0 - vR) * min(1, dt * 1.6)"
+        },
+        {
+          "set": "gap",
+          "expr": "max(want, gap - clamp((gap - want) * 1.4, 0, 3.5) * dt)"
+        }
+      ],
+      "outcomes": [],
+      "default": ""
+    }
+  ],
+  "bindings": [
+    {
+      "target": "martyr.speed",
+      "expr": "active.escape ? escape.runnerSpeed : (active.aftermath ? aftermath.vR : 4.1)"
+    },
+    {
+      "target": "executioner.offset",
+      "expr": "-(active.aftermath ? aftermath.gap : (active.escape ? escape.gap : 2.6))"
+    },
+    {
+      "target": "martyr.caught",
+      "expr": "escape.caught == true ? 1 : 0",
+      "smooth": 3
+    },
+    {
+      "target": "executioner.reach",
+      "expr": "escape.caught == true ? 1 : (active.escape ? clamp(1 - escape.gap / 3, 0, 1) * 0.7 : 0)",
+      "smooth": 3
+    },
+    {
+      "target": "martyr.turn",
+      "expr": "t >= 89 && outcome.escape == \"escaped\" ? 1 : 0",
+      "smooth": 2.5
+    },
+    {
+      "target": "sky.dawn",
+      "expr": "t < 82 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0)",
+      "smooth": 0.8
+    },
+    {
+      "target": "sea.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "fog.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "moon.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "ambient.intensity",
+      "expr": "lerp(0.9, 1.4, sky.dawn)"
+    },
+    {
+      "target": "frame.exposure",
+      "expr": "lerp(1.05, 1.25, sky.dawn)"
+    },
+    {
+      "target": "frame.aspect",
+      "expr": "t < 74.5 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))",
+      "smooth": 2.2
+    },
+    {
+      "target": "frame.shake",
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : 0"
+    },
+    {
+      "target": "frame.fade",
+      "expr": "max(clamp(1 - (t - 70) / 1.6, 0, 1), clamp((t - 91.8) / 1.4, 0, 1))"
+    }
+  ],
+  "rules": [
+    {
+      "when": "outcome.escape == \"secret\"",
+      "unlock": "mortar",
+      "toast": "Secreto · Mortero"
+    }
+  ],
+  "simulate": [
+    {
+      "id": "escaped",
+      "label": "escapa",
+      "pattern": "alternate",
+      "rate": 7.5
+    },
+    {
+      "id": "caught",
+      "label": "la atrapa",
+      "pattern": "alternate",
+      "rate": 3
+    },
+    {
+      "id": "secret",
+      "label": "no pulsa (secreto)",
+      "pattern": "none",
+      "rate": 0
+    }
+  ],
+  "ui": {
+    "start": {
+      "kicker": "Agorazein × Beast Arts",
+      "title": "Tentación",
+      "subtitle": "Fase 4 · Huida — vertical slice",
+      "hint": "Alterna A / D rápido — o toca izquierda / derecha",
+      "button": "Jugar"
+    },
+    "phaseIcon": "diamond",
+    "end": {
+      "kicker": "Huida",
+      "sheet": "escape",
+      "outcomes": {
+        "escaped": {
+          "title": "Escapó",
+          "text": "Amanece, pero vuelve a anochecer. Some things never end."
+        },
+        "caught": {
+          "title": "La atrapó",
+          "text": "No corriste lo bastante. La pieza sigue: no hay game over."
+        },
+        "secret": {
+          "title": "Se dejó atrapar",
+          "text": "Secreto desbloqueado: Mortero. No pulsar también es una decisión."
+        }
+      },
+      "replay": "Otra vez",
+      "replayFrom": {
+        "label": "Desde la huida",
+        "t": 73
+      }
+    },
+    "secrets": [
+      {
+        "id": "wine",
+        "name": "Botella de vino"
+      },
+      {
+        "id": "shuriken",
+        "name": "Shuriken"
+      },
+      {
+        "id": "ashtray",
+        "name": "Cenicero"
+      },
+      {
+        "id": "mortar",
+        "name": "Mortero"
+      },
+      {
+        "id": "clock",
+        "name": "Reloj"
+      },
+      {
+        "id": "burger",
+        "name": "Hamburguesa"
+      },
+      {
+        "id": "skull",
+        "name": "Calavera"
+      },
+      {
+        "id": "king",
+        "name": "Rey de diamantes"
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+// Beast Runtime — Logic sheets: mechanics and behaviours built from formulas, no code.
+//
+// A sheet (piece.json → "sheets") is started/ended by cues ("sheet.start" / "sheet.end"):
+// {
+//   "id": "escape", "label": "Huida", "input": true, "teach": "alternate", "color": "#3ddc84",
+//   "params":  { "targetRate": 6, ... },              constants the designer tunes
+//   "vars":    { "gap": "startGap", "presses": 0 },   state; initial value = number or formula
+//   "onPress": [ { "set": "presses", "expr": "presses + 1" } ],   run on every press (has `lane`)
+//   "onRelease": [],
+//   "update":  [ { "set": "gap", "expr": "min(maxGap, gap + (runnerSpeed - chaserSpeed) * dt)" } ],
+//   "outcomes": [ { "id": "caught", "when": "caught" } ],   first true wins at the end…
+//   "default": "escaped"                                     …otherwise this one
+// }
+// Inside a sheet: its params/vars by bare name, plus t, dt, since (time since start), lane (in
+// onPress/onRelease) and the input grammar: altRate(w) rate(w) alternation(w) held(l) heldFor(l)
+// chord() idle() holdAndTap(w). Anything else in the piece by dotted name (scope).
+
+import { compile } from './expr.js';
+import { TwoButtonGrammar } from './grammar.js';
+
+/** Global scope shared by sheets, bindings and rules. */
+export function makeScope({ sheets, world, extra = {} }) {
+  return (name) => {
+    if (name in extra) return typeof extra[name] === 'function' ? extra[name]() : extra[name];
+    const dot = name.indexOf('.');
+    if (dot < 0) return undefined;
+    const head = name.slice(0, dot), rest = name.slice(dot + 1);
+    if (head === 'world') return world.vars[rest];
+    if (head === 'outcome') return sheets.outcomes[rest] ?? null;
+    if (head === 'active') return sheets.isActive(rest);
+    if (head === 'secret') return world.has(rest);
+    const ns = extra[head];
+    if (ns && typeof ns === 'object') return ns[rest];
+    return sheets.value(head, rest);
+  };
+}
+
+export class SheetRunner {
+  constructor({ world, scope }) {
+    this.world = world; this.scope = scope;   // scope(name) for dotted names
+    this.grammar = new TwoButtonGrammar();
+    this.defs = new Map(); this.compiled = new Map(); this.errors = new Map();
+    this.reset();
+  }
+
+  /** (Re)compile all sheet definitions. Formula errors are collected, not thrown. */
+  setDefs(defs = []) {
+    this.defs.clear(); this.compiled.clear(); this.errors.clear();
+    for (const d of defs) {
+      this.defs.set(d.id, d);
+      const c = { vars: {}, onPress: [], onRelease: [], update: [], outcomes: [] };
+      const comp = (key, src) => { try { return compile(src).fn; } catch (e) { this.errors.set(`${d.id}:${key}`, e.message); return () => NaN; } };
+      for (const [k, v] of Object.entries(d.vars || {})) c.vars[k] = typeof v === 'string' ? comp(`vars.${k}`, v) : () => v;
+      for (const sec of ['onPress', 'onRelease', 'update']) (d[sec] || []).forEach((f, i) => c[sec].push({ set: f.set, fn: comp(`${sec}.${i}`, f.expr) }));
+      (d.outcomes || []).forEach((o, i) => c.outcomes.push({ id: o.id, fn: comp(`outcomes.${i}`, o.when) }));
+      this.compiled.set(d.id, c);
+    }
+  }
+
+  reset() { this.state = new Map(); this.active = new Map(); this.outcomes = {}; this.grammar.reset(); }
+
+  _env(id, extra) {
+    const d = this.defs.get(id), s = this.state.get(id);
+    const g = this.grammar;
+    const fns = {
+      altRate: (w = 1) => g.alternateRate(extra.t, w), rate: (w = 1) => g.rate(extra.t, w), alternation: (w = 1.5) => g.alternation(extra.t, w),
+      held: (l) => g.isHeld(l), heldFor: (l) => g.heldFor(l, extra.t), chord: () => g.chord(), idle: () => g.idleFor(extra.t),
+      holdAndTap: (w = 1) => g.holdAndTap(extra.t, w),
+    };
+    return {
+      get: (name) => {
+        if (name in extra) return extra[name];
+        if (s && name in s) return s[name];
+        if (d.params && name in d.params) return d.params[name];
+        return this.scope(name);
+      },
+      fn: (n) => fns[n],
+    };
+  }
+
+  start(id, t) {
+    const d = this.defs.get(id), c = this.compiled.get(id);
+    if (!d) throw new Error(`Unknown sheet "${id}"`);
+    if (d.input) this.grammar.reset();
+    const s = {}; this.state.set(id, s);
+    const env = this._env(id, { t, dt: 0, since: 0 });
+    for (const [k, fn] of Object.entries(c.vars)) s[k] = fn(env);
+    this.active.set(id, t);
+    delete this.outcomes[id];
+  }
+
+  _run(id, list, extra) {
+    const s = this.state.get(id), env = this._env(id, extra);
+    for (const f of list) s[f.set] = f.fn(env);
+  }
+
+  press(lane, t) {
+    if ([...this.active.keys()].some((id) => this.defs.get(id).input)) this.grammar.press(lane, t);
+    for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onPress, { t, dt: 0, since: t - t0, lane });
+  }
+  release(lane, t) {
+    if ([...this.active.keys()].some((id) => this.defs.get(id).input)) this.grammar.release(lane, t);
+    for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onRelease, { t, dt: 0, since: t - t0, lane });
+  }
+
+  update(t, dt) {
+    for (const [id, t0] of this.active) this._run(id, this.compiled.get(id).update, { t, dt, since: t - t0 });
+  }
+
+  /** End a sheet: evaluate its outcomes (first true wins, else default). */
+  end(id, t) {
+    if (!this.active.has(id)) return null;
+    const d = this.defs.get(id), c = this.compiled.get(id), t0 = this.active.get(id);
+    const env = this._env(id, { t, dt: 0, since: t - t0 });
+    let outcome = d.default ?? null;
+    for (const o of c.outcomes) if (o.fn(env)) { outcome = o.id; break; }
+    this.active.delete(id);
+    this.outcomes[id] = outcome;
+    return outcome;
+  }
+
+  isActive(id) { return this.active.has(id); }
+  value(id, name) { const s = this.state.get(id); return s ? s[name] : this.defs.get(id)?.params?.[name]; }
+  values(id) { return { ...(this.defs.get(id)?.params || {}), ...(this.state.get(id) || {}) }; }
+}
+
+/**
+ * Bindings: piece property ← formula, every frame.
+ *   { "target": "sky.dawn", "expr": "...", "smooth": 0.9 }    smooth = follow speed (1/s); omit for instant
+ */
+export class Bindings {
+  constructor() { this.list = []; this.errors = new Map(); this.cur = new Map(); }
+  setDefs(defs = []) {
+    this.errors.clear();
+    this.list = defs.map((b, i) => {
+      try { return { ...b, fn: compile(b.expr).fn, i }; } catch (e) { this.errors.set(i, e.message); return null; }
+    }).filter(Boolean);
+    this.cur.clear();
+  }
+  reset() { this.cur.clear(); }
+  /** @param env  {get, fn}   @param set (target, value) */
+  evaluate(env, dt, set) {
+    for (const b of this.list) {
+      if (b.enabled === false) continue;
+      let v;
+      try { v = b.fn(env); } catch (e) { this.errors.set(b.i, e.message); continue; }
+      if (b.smooth && typeof v === 'number') {
+        const c = this.cur.has(b.i) ? this.cur.get(b.i) : v;
+        v = c + (v - c) * Math.min(1, dt * b.smooth);
+      }
+      this.cur.set(b.i, v);
+      set(b.target, v);
+    }
+  }
+  value(i) { return this.cur.get(i); }
+}
+
+/**
+ * Rules: when a condition becomes true, do something once.
+ *   { "when": "outcome.escape == \"secret\"", "unlock": "mortar", "toast": "Secreto · Mortero" }
+ */
+export class Rules {
+  constructor() { this.list = []; this.errors = new Map(); this.fired = new Set(); }
+  setDefs(defs = []) {
+    this.errors.clear();
+    this.list = defs.map((r, i) => { try { return { ...r, fn: compile(r.when).fn, i }; } catch (e) { this.errors.set(i, e.message); return null; } }).filter(Boolean);
+    this.fired.clear();
+  }
+  reset() { this.fired.clear(); }
+  evaluate(env, act) {
+    for (const r of this.list) {
+      if (this.fired.has(r.i)) continue;
+      let ok = false; try { ok = !!r.fn(env); } catch (e) { this.errors.set(r.i, e.message); }
+      if (ok) { this.fired.add(r.i); act(r); }
+    }
+  }
+}

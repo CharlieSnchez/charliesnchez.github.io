@@ -1,0 +1,21 @@
+{
+  "sheetsById": {
+    "Main": {
+      "staticOverrides": {
+        "byObject": {}
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 95,
+        "type": "PositionalSequence",
+        "tracksByObject": {}
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": [
+    "6ATXDiq_L_BfywIS",
+    "1aDJGXMaQeik9ctZ",
+    "ogX5K9_J4QoJrcu0"
+  ]
+}
