@@ -14,3 +14,5 @@ debug.log
 
 # Licensed songs: never in the public repo (publish them only inside an encrypted bundle)
 experiences/*/song.*
+# Rights cleared for public use (confirmed by the rights holder for this piece)
+!experiences/tentacion-escape/song.mp3

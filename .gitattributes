@@ -3,3 +3,4 @@
 
 # Encrypted bundles must never get line-ending conversion
 *.enc binary
+*.mp3 binary
