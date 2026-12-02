@@ -16,7 +16,7 @@ if (EMBED) {
 const [aw, ah] = String(x.aspect || '16/9').split('/').map(Number);
 if (ah > aw) player.classList.add('portrait');
 
-const DEFAULT_ALLOW = ['autoplay', 'fullscreen', 'gamepad', 'accelerometer', 'gyroscope', 'web-share', 'clipboard-write'];
+const DEFAULT_ALLOW = ['autoplay', 'fullscreen', 'gamepad', 'accelerometer', 'gyroscope', 'clipboard-write'];
 let liveSrc = null; // URL of the running experience (for "open in new tab")
 
 function overlay(html) {

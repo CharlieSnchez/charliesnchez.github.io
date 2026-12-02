@@ -21,6 +21,16 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "experiences" / "catalog.json"
 TEMPLATE = ROOT / "tools" / "templates" / "watch.html"
 KINDS = {"hosted", "video", "external"}
+# Download-weight limits per device tier (MB). Keep in sync with engine/perf.js TIERS.
+TIER_MAX_MB = {"low": 5, "mid": 12, "high": 25}
+
+
+def experience_weight(x):
+    """Bytes a visitor downloads for a hosted experience (its folder, or its encrypted bundle)."""
+    entry = ROOT / x["entry"]
+    if x.get("protected"):
+        return entry.stat().st_size
+    return sum(p.stat().st_size for p in entry.parent.rglob("*") if p.is_file())
 REQUIRED = ["slug", "title", "type", "kind", "date", "summary"]
 INPUT_LABELS = {"touch": "Touch", "keyboard": "Keyboard", "mouse": "Mouse", "gamepad": "Gamepad", "tilt": "Tilt",
                 "camera": "Camera", "microphone": "Microphone", "headphones": "Headphones", "head tracking": "Head tracking", "vr": "VR"}
@@ -86,6 +96,16 @@ def validate(cat):
                 errs.append(f"{where}: protected experiences must point 'entry' to an encrypted bundle (.enc)")
             if not x.get("protected") and entry.endswith(".enc"):
                 errs.append(f"{where}: entry is a .enc bundle but 'protected' is not true")
+            b = x.get("budget", {})
+            tier = b.get("tier", "mid")
+            if tier not in TIER_MAX_MB:
+                errs.append(f"{where}: budget.tier must be one of {sorted(TIER_MAX_MB)}")
+            elif entry and (ROOT / entry).is_file():
+                mb = experience_weight(x) / 1048576
+                limit = b.get("maxMB", TIER_MAX_MB[tier])
+                if mb > limit:
+                    errs.append(f"{where}: weighs {mb:.1f} MB, over its budget of {limit} MB (tier '{tier}'). "
+                                "Compress assets (KTX2/Basis, Draco/Meshopt, AAC/Opus) or raise budget.maxMB consciously.")
         if x.get("kind") == "video" and not x.get("youtube"):
             errs.append(f"{where}: kind 'video' needs a 'youtube' id")
         for key in ("image", "video", "share"):
@@ -150,6 +170,10 @@ h1{{font-family:var(--display);font-weight:normal;font-size:clamp(80px,18vw,200p
 ''', encoding="utf-8")
 
     print(f"build ok: {len(exps)} experiences -> x/, sitemap.xml, 404.html")
+    for x in exps:
+        if x["kind"] == "hosted":
+            b = x.get("budget", {}); tier = b.get("tier", "mid")
+            print(f'  {x["slug"]:<22} {experience_weight(x) / 1048576:6.2f} MB / {b.get("maxMB", TIER_MAX_MB[tier])} MB  (tier {tier})')
 
 
 if __name__ == "__main__":

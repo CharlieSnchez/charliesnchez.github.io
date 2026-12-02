@@ -80,6 +80,12 @@
     #settings .val { color: var(--fg); font-family: "bold", sans-serif; }
     #settings input[type=checkbox] { accent-color: var(--accent); margin-right: 6px; }
 
+    #studioBar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 10px; align-items: center;
+      background: rgba(10,10,10,.92); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: 12px/1.2 system-ui, sans-serif; color: #fff; }
+    #studioBar b { font-family: "bold", sans-serif; letter-spacing: .12em; color: var(--accent); }
+    #studioBar button, #studioBar a { font: inherit; background: #fff; color: #000; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+    #studioBar button:disabled { opacity: .4; cursor: default; }
+    #studioBar a { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
     #debug { position: fixed; left: 8px; bottom: 8px; z-index: 50; font: 11px/1.4 ui-monospace, Consolas, monospace; background: rgba(0,0,0,.7); padding: 6px 8px; white-space: pre; pointer-events: none; }
 
     @media (max-width: 560px) {
@@ -162,10 +168,19 @@
 
   <script type="module">
     import * as THREE from 'three';
+    import { AudioClock, tempo } from '/engine/clock.js';
+    import { bindLanes } from '/engine/input.js';
+    import { Judge } from '/engine/judge.js';
+    import { PerfMeter, loadBudget } from '/engine/perf.js';
+    import { createDirector, saveTimeline } from '/engine/director.js';
+    import { renderOffline, toWav } from '/engine/offline.js';
 
     /* ------------------------------------------------------------------ *
-     *  Utilities
+     *  Utilities & modes
+     *    ?debug        timing + perf overlay      ?debug&bot  autoplay
+     *    ?studio       sequencer (Theatre.js) over the experience
      * ------------------------------------------------------------------ */
+    const SLUG = 'ludoclip-00';
     const $ = (id) => document.getElementById(id);
     const store = {
       get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -175,15 +190,17 @@
     const lerp = (a, b, k) => a + (b - a) * k;
     const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const DEBUG = new URLSearchParams(location.search).has('debug');
-    const BOT = DEBUG && new URLSearchParams(location.search).has('bot');
+    const params = new URLSearchParams(location.search);
+    const STUDIO = params.has('studio');
+    const DEBUG = params.has('debug') || STUDIO;
+    const BOT = params.has('debug') && params.has('bot');
     const TOUCH = matchMedia('(pointer: coarse)').matches;
 
     /* ------------------------------------------------------------------ *
-     *  Song + chart. Everything is a pure function of song time, so the
-     *  whole piece (music, notes, camera, lyrics) can be scrubbed/tuned.
+     *  Song + chart (content). Everything is a pure function of song time.
      * ------------------------------------------------------------------ */
-    const BPM = 104, BEAT = 60 / BPM, STEP = BEAT / 4, BAR = BEAT * 4;
+    const T = tempo(104);
+    const { BEAT, STEP, BAR } = T;
     let acc = 0;
     const SECT = [['intro', 4], ['verse', 8], ['build', 8], ['drop', 12], ['outro', 4]].map(([name, bars]) => {
       const s = { name, bars, startBar: acc, start: acc * BAR, end: (acc + bars) * BAR }; acc += bars; return s;
@@ -230,8 +247,7 @@
             for (let i = 0; i < 16; i += 4) add(st(i), 'kick', { v: .9 });
             [0, 8].forEach((i) => note(st(i), 0));
             [4, 12].forEach((i) => { add(st(i), 'snare'); note(st(i), 1); });
-            if (local % 2 === 0) word(st(0), BUILD_WORDS[local / 2]);
-            else word(st(0), BUILD_WORDS[(local - 1) / 2]);
+            word(st(0), BUILD_WORDS[Math.floor(local / 2)]);
           } else {
             for (let i = 0; i < 16; i += 2) { add(st(i), 'snare', { v: .3 + (local - 6) * .2 + i / 60 }); note(st(i), (i / 2) % 2); }
             if (local === 6) add(t0, 'riser', { dur: BAR * 2 });
@@ -267,13 +283,12 @@
     }
 
     /* ------------------------------------------------------------------ *
-     *  Audio engine — Web Audio is the master clock.
+     *  Synth (content). Works on a live AudioContext or an OfflineAudioContext.
      * ------------------------------------------------------------------ */
-    class Engine {
-      constructor() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AC({ latencyHint: 'interactive' });
-        const c = this.ctx;
+    class Synth {
+      constructor(ctx) {
+        this.ctx = ctx;
+        const c = ctx;
         this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 4;
         this.master = c.createGain(); this.master.gain.value = .85;
         this.master.connect(this.comp); this.comp.connect(c.destination);
@@ -370,38 +385,18 @@
      *  State
      * ------------------------------------------------------------------ */
     const song = buildSong();
-    let engine = null, running = false, paused = false, songStart = 0, evIdx = 0, lastSongT = 0;
-    let notes = [], firstLive = 0, wordIdx = 0;
-    let score = 0, combo = 0, maxCombo = 0, judgedPts = 0, judgedCount = 0, errors = [];
+    const chart = song.notes.map((n, i) => ({ ...n, i }));
+    const judge = new Judge(chart);
+    let synth = null, clock = null, running = false, paused = false, evIdx = 0;
     let offsetMs = store.get('ba.offset', 0);
     let reduceMotion = store.get('ba.reduce', matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const WIN = { PERFECT: .05, GREAT: .1, GOOD: .15 };
-    const PTS = { PERFECT: 300, GREAT: 200, GOOD: 100 };
-    const ACCW = { PERFECT: 1, GREAT: .7, GOOD: .4 };
-
-    // Converts a performance.now()-domain timestamp into "song time as heard".
-    function songTimeAt(perfNow) {
-      if (!engine) return 0;
-      const c = engine.ctx;
-      if (c.state !== 'running') return lastSongT;
-      let ctxT;
-      if (c.getOutputTimestamp) {
-        const ts = c.getOutputTimestamp();
-        if (ts && ts.performanceTime > 0 && isFinite(ts.contextTime)) {
-          ctxT = ts.contextTime + (perfNow - ts.performanceTime) / 1000;
-          if (Math.abs(ctxT - c.currentTime) > .5) ctxT = undefined;
-        }
-      }
-      if (ctxT === undefined) ctxT = c.currentTime - (c.outputLatency || c.baseLatency || 0) - (performance.now() - perfNow) / 1000;
-      return ctxT - songStart;
-    }
 
     function schedule() {
-      if (!running || !engine || engine.ctx.state !== 'running') return;
-      const c = engine.ctx, ahead = c.currentTime + .2;
-      while (evIdx < song.ev.length && songStart + song.ev[evIdx].t < ahead) {
-        const e = song.ev[evIdx++], at = songStart + e.t;
-        if (at >= c.currentTime - .01) engine.play(e, Math.max(at, c.currentTime));
+      if (!running || !synth || synth.ctx.state !== 'running') return;
+      const c = synth.ctx, ahead = c.currentTime + .2;
+      while (evIdx < song.ev.length && clock.toContext(song.ev[evIdx].t) < ahead) {
+        const e = song.ev[evIdx++], at = clock.toContext(e.t);
+        if (at >= c.currentTime - .01) synth.play(e, Math.max(at, c.currentTime));
       }
     }
     setInterval(schedule, 25);
@@ -410,10 +405,9 @@
      *  Scene
      * ------------------------------------------------------------------ */
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     $('stage').appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const BG_BLACK = new THREE.Color(0x000000), BG_RED = new THREE.Color(0x3a0006);
+    const BG_BLACK = new THREE.Color(0x000000), BG_RED = new THREE.Color(0x3a0006), BG_PULSE = new THREE.Color(0x200000), TINT = new THREE.Color();
     scene.background = new THREE.Color(0x000000);
     scene.fog = new THREE.Fog(0x000000, 14, 62);
     const camera = new THREE.PerspectiveCamera(65, 1, .1, 200);
@@ -423,7 +417,6 @@
     const LANE_X = [-1.25, 1.25];
     const NOTE_SPEED = 16, VIEW_Z = -60;
 
-    // Tunnel of frames: one frame passes the camera per beat.
     const FRAMES = 20, SPACING = 4, TUNNEL_LEN = FRAMES * SPACING, FRAME_SPEED = SPACING / BEAT;
     const frameGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-7, -2, 0), new THREE.Vector3(7, -2, 0), new THREE.Vector3(7, 7, 0), new THREE.Vector3(-7, 7, 0),
@@ -433,7 +426,6 @@
     const frames = [];
     for (let i = 0; i < FRAMES; i++) { const f = new THREE.LineLoop(frameGeo, frameMatW); scene.add(f); frames.push(f); }
 
-    // Highway
     const laneLines = new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints([-2.5, 0, 2.5].flatMap((x) => [new THREE.Vector3(x, 0, 4), new THREE.Vector3(x, 0, VIEW_Z)])),
       new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: .35 }));
@@ -441,7 +433,6 @@
     const laneFloor = new THREE.Mesh(new THREE.PlaneGeometry(5, 64), new THREE.MeshBasicMaterial({ color: 0x0b0b0b, transparent: true, opacity: .85 }));
     laneFloor.rotation.x = -Math.PI / 2; laneFloor.position.set(0, -.01, VIEW_Z / 2 + 2); scene.add(laneFloor);
 
-    // Receptors
     const recGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, .3, .6));
     const receptors = LANE_X.map((x, i) => {
       const r = new THREE.LineSegments(recGeo, new THREE.LineBasicMaterial({ color: i ? WHITE : RED }));
@@ -449,17 +440,16 @@
     });
     const recFlash = [0, 0];
 
-    // Notes
     const noteGeo = new THREE.BoxGeometry(1.9, .28, .55);
     const noteMat = [new THREE.MeshBasicMaterial({ color: RED }), new THREE.MeshBasicMaterial({ color: WHITE })];
-    const noteGroup = new THREE.Group(); scene.add(noteGroup);
+    const noteMeshes = chart.map((n) => {
+      const m = new THREE.Mesh(noteGeo, noteMat[n.lane]); m.visible = false; m.position.set(LANE_X[n.lane], .15, VIEW_Z); scene.add(m); return m;
+    });
 
-    // Particles
     const PCOUNT = 240;
     const pPos = new Float32Array(PCOUNT * 3), pVel = new Float32Array(PCOUNT * 3), pLife = new Float32Array(PCOUNT);
     const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: WHITE, size: .12, transparent: true, opacity: .9 }));
-    scene.add(particles);
+    scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: WHITE, size: .12, transparent: true, opacity: .9 })));
     let pNext = 0;
     for (let i = 0; i < PCOUNT; i++) pPos[i * 3 + 1] = -999;
     function burst(x, n = 18) {
@@ -481,30 +471,59 @@
     }
     window.addEventListener('resize', resize); resize();
 
+    // "Carga máxima": budget from the catalog; meter visible in ?debug / ?studio.
+    const perf = new PerfMeter(renderer, await loadBudget(SLUG));
+    if (DEBUG) perf.mount();
+
+    /* ------------------------------------------------------------------ *
+     *  Director (timeline). Loads in the background: the piece plays with its
+     *  procedural choreography until (or if) the timeline is available.
+     * ------------------------------------------------------------------ */
+    let director = null, camObj = null, fxObj = null;
+    const directorReady = createDirector({ projectId: 'Ludoclip 00', length: SONG_LEN, stateUrl: 'timeline.json', studio: STUDIO })
+      .then((d) => {
+        const t = d.types;
+        camObj = d.object('Camera', {
+          override: t.number(0, { range: [0, 1], nudgeMultiplier: .05 }),   // 0 = procedural camera · 1 = keyed camera
+          position: t.compound({ x: t.number(0, { nudgeMultiplier: .05 }), y: t.number(2.6, { nudgeMultiplier: .05 }), z: t.number(7, { nudgeMultiplier: .05 }) }),
+          target: t.compound({ x: t.number(0, { nudgeMultiplier: .05 }), y: t.number(0, { nudgeMultiplier: .05 }), z: t.number(-14, { nudgeMultiplier: .05 }) }),
+          roll: t.number(0, { range: [-3.15, 3.15], nudgeMultiplier: .01 }),
+          fov: t.number(62, { range: [20, 120] }),
+        });
+        fxObj = d.object('FX', {
+          flash: t.number(0, { range: [0, 1], nudgeMultiplier: .02 }),
+          tint: t.rgba({ r: 0, g: 0, b: 0, a: 0 }),                        // background tint (alpha = amount)
+          tunnelSpeed: t.number(1, { range: [0, 4], nudgeMultiplier: .05 }),
+          beatPulse: t.number(1, { range: [0, 3], nudgeMultiplier: .05 }),
+          shake: t.number(0, { range: [0, 1], nudgeMultiplier: .02 }),
+        });
+        director = d;
+        if (DEBUG) window.__ba = { director: d, camObj, fxObj, studio: d.studio }; // console access for tooling/debugging
+        return d;
+      })
+      .catch((e) => { console.warn('Timeline unavailable, using procedural choreography only:', e); return null; });
+
     /* ------------------------------------------------------------------ *
      *  Run control
      * ------------------------------------------------------------------ */
     function resetRun() {
-      noteGroup.clear();
-      notes = song.notes.map((n) => {
-        const m = new THREE.Mesh(noteGeo, noteMat[n.lane]); m.visible = false; m.position.set(LANE_X[n.lane], .15, VIEW_Z); noteGroup.add(m);
-        return { ...n, mesh: m, judged: false, hitT: -1 };
-      });
-      firstLive = 0; wordIdx = 0; evIdx = 0;
-      score = 0; combo = 0; maxCombo = 0; judgedPts = 0; judgedCount = 0; errors = [];
+      judge.reset(chart);
+      evIdx = 0;
+      noteMeshes.forEach((m) => { m.visible = false; m.scale.set(1, 1, 1); });
       $('score').textContent = '0'; $('combo').textContent = '';
     }
 
     async function startRun() {
-      if (!engine) {
-        engine = new Engine();
+      if (!synth) {
+        synth = new Synth(new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }));
+        clock = new AudioClock(synth.ctx);
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
       }
-      await engine.ctx.resume();
-      engine.newRun();
+      await synth.ctx.resume();
+      synth.newRun();
       resetRun();
-      songStart = engine.ctx.currentTime + .5;
-      lastSongT = -.5;
+      clock.offsetMs = offsetMs;
+      clock.begin(.5);
       running = true; paused = false;
       show('hud'); hide('start'); hide('end'); hide('pause'); hide('settings');
       schedule();
@@ -513,15 +532,13 @@
     function endRun() {
       running = false;
       hide('hud');
-      const total = notes.length, accPct = total ? judgedPts / total : 0;
-      const rank = accPct >= .95 ? 'S' : accPct >= .85 ? 'A' : accPct >= .7 ? 'B' : accPct >= .5 ? 'C' : 'D';
-      $('rank').textContent = rank;
-      $('rScore').textContent = score.toLocaleString('en-US');
-      $('rAcc').textContent = Math.round(accPct * 100) + '%';
-      $('rCombo').textContent = maxCombo;
+      $('rank').textContent = judge.rank;
+      $('rScore').textContent = judge.score.toLocaleString('en-US');
+      $('rAcc').textContent = Math.round(judge.accuracy * 100) + '%';
+      $('rCombo').textContent = judge.maxCombo;
       const row = $('calibRow'); row.innerHTML = '';
-      if (errors.length >= 10) {
-        const sorted = [...errors].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] * 1000;
+      const med = judge.medianErrorMs();
+      if (med !== null) {
         const r = Math.round(med / 5) * 5;
         if (Math.abs(r) >= 15) {
           $('calib').textContent = `Your taps landed ~${Math.abs(r)} ms ${r > 0 ? 'late' : 'early'} on average (headphones, screen and touch all add latency).`;
@@ -533,69 +550,37 @@
       show('end');
     }
 
-    function pauseRun() {
-      if (!running || paused) return;
-      paused = true; engine.ctx.suspend(); show('pause');
-    }
-    async function resumeRun() {
-      if (!paused) return;
-      await engine.ctx.resume(); paused = false; hide('pause');
-    }
+    function pauseRun() { if (!running || paused) return; paused = true; synth.ctx.suspend(); show('pause'); }
+    async function resumeRun() { if (!paused) return; await synth.ctx.resume(); paused = false; hide('pause'); }
 
     const show = (id) => $(id).classList.remove('hidden');
     const hide = (id) => $(id).classList.add('hidden');
 
     /* ------------------------------------------------------------------ *
-     *  Input & judgement
+     *  Input & judgement (engine)
      * ------------------------------------------------------------------ */
     function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-
-    function judge(text, color) {
-      const j = $('judge'); j.textContent = text; j.style.color = color; restartAnim(j, 'show');
-    }
+    function showJudge(text, color) { const j = $('judge'); j.textContent = text; j.style.color = color; restartAnim(j, 'show'); }
 
     function press(lane, perfTs) {
       if (!running || paused) return;
       recFlash[lane] = 1;
-      const t = songTimeAt(perfTs) - offsetMs / 1000;
-      let best = null, bd = Infinity;
-      for (let i = firstLive; i < notes.length; i++) {
-        const n = notes[i];
-        if (n.t - t > WIN.GOOD) break;
-        if (n.judged || n.lane !== lane) continue;
-        const d = Math.abs(n.t - t);
-        if (d < bd) { bd = d; best = n; }
-      }
-      if (!best || bd > WIN.GOOD) return; // ghost tap: no penalty
-      const grade = bd <= WIN.PERFECT ? 'PERFECT' : bd <= WIN.GREAT ? 'GREAT' : 'GOOD';
-      best.judged = true; best.hitT = t;
-      errors.push(t - best.t);
-      combo++; maxCombo = Math.max(maxCombo, combo);
-      score += PTS[grade] * (1 + Math.min(3, Math.floor(combo / 10)));
-      judgedPts += ACCW[grade]; judgedCount++;
-      $('score').textContent = score.toLocaleString('en-US');
-      $('combo').textContent = combo >= 2 ? `COMBO ×${combo}` : '';
-      judge(grade, grade === 'PERFECT' ? '#ff2a2a' : '#ffffff');
-      burst(LANE_X[lane], grade === 'PERFECT' ? 26 : 14);
-      engine.tick(lane);
+      const r = judge.press(lane, clock.input(perfTs));
+      if (!r) return;
+      $('score').textContent = judge.score.toLocaleString('en-US');
+      $('combo').textContent = judge.combo >= 2 ? `COMBO ×${judge.combo}` : '';
+      showJudge(r.grade, r.grade === 'PERFECT' ? '#ff2a2a' : '#ffffff');
+      burst(LANE_X[lane], r.grade === 'PERFECT' ? 26 : 14);
+      synth.tick(lane);
     }
 
-    function miss() {
-      combo = 0; judgedCount++; $('combo').textContent = ''; judge('MISS', 'rgba(255,255,255,.45)');
-    }
-
-    const LEFT_KEYS = new Set(['KeyF', 'KeyD', 'KeyA', 'ArrowLeft', 'KeyZ']);
-    const RIGHT_KEYS = new Set(['KeyJ', 'KeyK', 'KeyL', 'ArrowRight', 'KeyM']);
-    window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
-      if (LEFT_KEYS.has(e.code)) { press(0, e.timeStamp); e.preventDefault(); }
-      else if (RIGHT_KEYS.has(e.code)) { press(1, e.timeStamp); e.preventDefault(); }
-      else if ((e.code === 'Escape' || e.code === 'KeyP') && running) { paused ? resumeRun() : pauseRun(); }
-      else if ((e.code === 'Space' || e.code === 'Enter') && !running && !$('start').classList.contains('hidden') && !$('playBtn').disabled) { e.preventDefault(); startRun(); }
-    });
-    $('stage').addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      press(e.clientX < window.innerWidth / 2 ? 0 : 1, e.timeStamp);
+    const input = bindLanes({
+      surface: $('stage'),
+      onPress: press,
+      onOtherKey: (e) => {
+        if ((e.code === 'Escape' || e.code === 'KeyP') && running) { paused ? resumeRun() : pauseRun(); }
+        else if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO && !$('start').classList.contains('hidden') && !$('playBtn').disabled) { e.preventDefault(); startRun(); }
+      },
     });
 
     document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); });
@@ -606,15 +591,14 @@
     $('resumeBtn').addEventListener('click', resumeRun);
     $('pauseBtn').addEventListener('click', pauseRun);
     $('shareBtn').addEventListener('click', async () => {
-      const data = { title: 'BEAST ARTS — Ludoclip Nº0', text: `I scored ${score.toLocaleString('en-US')} (rank ${$('rank').textContent}) on a music video you can play.`, url: 'https://www.beastarts.tv/x/ludoclip-00/' };
+      const data = { title: 'BEAST ARTS — Ludoclip Nº0', text: `I scored ${judge.score.toLocaleString('en-US')} (rank ${judge.rank}) on a music video you can play.`, url: 'https://www.beastarts.tv/x/ludoclip-00/' };
       try {
         if (navigator.share) await navigator.share(data);
         else { await navigator.clipboard.writeText(`${data.text} ${data.url}`); $('shareBtn').textContent = 'Link copied ✓'; }
       } catch (e) { /* user cancelled */ }
     });
 
-    // Settings
-    function setOffset(v) { offsetMs = v; store.set('ba.offset', v); $('offset').value = v; $('offsetVal').textContent = `${v > 0 ? '+' : ''}${v} ms`; }
+    function setOffset(v) { offsetMs = v; if (clock) clock.offsetMs = v; store.set('ba.offset', v); $('offset').value = v; $('offsetVal').textContent = `${v > 0 ? '+' : ''}${v} ms`; }
     setOffset(offsetMs);
     $('offset').addEventListener('input', (e) => setOffset(+e.target.value));
     $('reduce').checked = reduceMotion;
@@ -623,13 +607,13 @@
 
     $('hintKeys').innerHTML = TOUCH
       ? 'Tap the <b>left</b> or <b>right</b> half of the screen on the beat'
-      : 'Hit <kbd>F</kbd> for <span style="color:var(--accent)">red</span> · <kbd>J</kbd> for white &nbsp;·&nbsp; or click left / right';
+      : 'Hit <kbd>F</kbd> for <span style="color:var(--accent)">red</span> · <kbd>J</kbd> for white &nbsp;·&nbsp; or click left / right · gamepad LB / RB';
     $('laneL').textContent = TOUCH ? 'TAP' : 'F';
     $('laneR').textContent = TOUCH ? 'TAP' : 'J';
-    if (DEBUG) show('debug');
+    if (params.has('debug')) show('debug');
 
     /* ------------------------------------------------------------------ *
-     *  Choreography — camera, colour and flashes as functions of time.
+     *  Choreography: procedural base layer + timeline (Director) on top.
      * ------------------------------------------------------------------ */
     const v3 = new THREE.Vector3(), look = new THREE.Vector3();
     const DROP_SHOTS = [
@@ -641,8 +625,8 @@
 
     function choreograph(t, attract) {
       const rm = reduceMotion ? .15 : 1;
-      const beatPhase = ((t % BEAT) + BEAT) % BEAT / BEAT;
-      const env = Math.exp(-beatPhase * 6);
+      const fx = fxObj?.value;
+      const env = T.pulse(t) * (fx ? fx.beatPulse : 1);
       let fov = baseFov, roll = 0, flash = 0;
       const bg = scene.background;
       bg.copy(BG_BLACK);
@@ -680,7 +664,7 @@
             roll = shot.roll * rm + Math.sin(t * .9) * .02 * rm;
             fov = baseFov + 7 * env * rm;
             if (Math.floor(barIn / 4) % 2 === 1) bg.copy(BG_RED);
-            bg.lerp(new THREE.Color(0x200000), env * .5);
+            bg.lerp(BG_PULSE, env * .5);
             if (barIn % 4 === 0 && barIn > 0) flash = Math.max(flash, Math.exp(-(sinceStart - barIn * BAR) * 6) * .5);
             break;
           }
@@ -692,6 +676,22 @@
           }
         }
       }
+
+      // Timeline layer — designers' keyframes blend over the procedural camera.
+      const cam = camObj?.value;
+      if (cam && !attract && cam.override > 0) {
+        const w = cam.override;
+        v3.set(lerp(v3.x, cam.position.x, w), lerp(v3.y, cam.position.y, w), lerp(v3.z, cam.position.z, w));
+        look.set(lerp(look.x, cam.target.x, w), lerp(look.y, cam.target.y, w), lerp(look.z, cam.target.z, w));
+        roll = lerp(roll, cam.roll, w);
+        fov = lerp(fov, cam.fov + (baseFov - 62), w); // keep the portrait FOV correction
+      }
+      if (fx && !attract) {
+        flash = Math.max(flash, fx.flash);
+        if (fx.tint.a > 0) bg.lerp(TINT.setRGB(fx.tint.r, fx.tint.g, fx.tint.b), fx.tint.a);
+        if (fx.shake > 0) { const s = fx.shake * .35 * rm; v3.x += (Math.random() - .5) * s; v3.y += (Math.random() - .5) * s; }
+      }
+
       if (camera.aspect < .8) look.y += 1.8; // portrait: tilt up so the hit line sits lower on screen
       camera.position.copy(v3);
       camera.lookAt(look);
@@ -702,75 +702,87 @@
       return env;
     }
 
+    // Lyrics are also a function of time (works when scrubbing in Studio).
+    let shownWord = -1;
+    function lyrics(t) {
+      let idx = -1;
+      for (let i = 0; i < song.words.length && song.words[i].t <= t; i++) idx = i;
+      if (idx >= 0 && t - song.words[idx].t > .55) idx = -1;
+      if (idx !== shownWord) {
+        shownWord = idx;
+        const el = $('lyric');
+        if (idx >= 0) { el.textContent = song.words[idx].text; restartAnim(el, 'pop'); } else el.classList.remove('pop');
+      }
+    }
+
     /* ------------------------------------------------------------------ *
      *  Main loop
      * ------------------------------------------------------------------ */
-    let last = performance.now(), idleT = 0, fpsAcc = 0, fpsN = 0, fps = 0;
+    let last = performance.now(), idleT = 0, prevT = 0, tunnelDist = 0;
     function frame(now) {
       requestAnimationFrame(frame);
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      fpsAcc += dt; fpsN++; if (fpsAcc > .5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+      input.poll();
 
       let t;
-      if (running) {
-        t = paused ? lastSongT : Math.max(lastSongT, songTimeAt(now));
-        lastSongT = t;
-      } else { idleT += dt; t = idleT; }
+      if (STUDIO && director) t = director.position;
+      else if (running) t = paused ? clock.last : clock.now(now);
+      else { idleT += dt; t = idleT; }
+      if (running && director) director.seek(t);
 
-      const attract = !running && !$('start').classList.contains('hidden');
+      const playing = running || (STUDIO && director);
+      const attract = !playing;
       const env = choreograph(t, attract);
-      const inDrop = running && sectionAt(t).name === 'drop';
+      const inDrop = playing && sectionAt(t).name === 'drop';
 
-      // Tunnel
+      // Tunnel (speed is keyable: integrate distance over song time).
+      const dT = t - prevT; prevT = t;
+      tunnelDist += (Math.abs(dT) < 1 ? dT : 0) * FRAME_SPEED * (fxObj ? fxObj.value.tunnelSpeed : 1);
       for (let i = 0; i < FRAMES; i++) {
-        const p = (((i * SPACING + t * FRAME_SPEED) % TUNNEL_LEN) + TUNNEL_LEN) % TUNNEL_LEN;
+        const p = (((i * SPACING + tunnelDist) % TUNNEL_LEN) + TUNNEL_LEN) % TUNNEL_LEN;
         const f = frames[i];
         f.position.z = -TUNNEL_LEN + p + 8;
         const s = 1 + env * .05 * (reduceMotion ? .2 : 1);
         f.scale.set(s, s, 1);
         f.material = inDrop && i % 2 === 0 ? frameMatR : frameMatW;
       }
-      frameMatW.opacity = .3 + env * .3;
+      frameMatW.opacity = .3 + Math.min(1, env) * .3;
 
-      // Autoplay bot (?debug&bot) — for reviewing choreography without playing.
+      // Autoplay bot (?debug&bot): presses with each note's exact timestamp.
       if (BOT && running && !paused) {
-        for (let i = firstLive; i < notes.length && notes[i].t <= t; i++) if (!notes[i].judged) press(notes[i].lane, now - (t - notes[i].t) * 1000);
+        for (let i = judge.first; i < judge.notes.length && judge.notes[i].t <= t; i++) if (!judge.notes[i].judged) press(judge.notes[i].lane, now - (t - judge.notes[i].t) * 1000);
       }
 
       // Notes
       if (running) {
-        for (let i = firstLive; i < notes.length; i++) {
-          const n = notes[i], m = n.mesh, z = -(n.t - t) * NOTE_SPEED;
-          if (z < VIEW_Z) break;
-          if (n.judged && n.hitT >= 0) {
+        for (const n of judge.update(t)) showJudge('MISS', 'rgba(255,255,255,.45)'), $('combo').textContent = '';
+        for (let i = 0; i < judge.first; i++) noteMeshes[judge.notes[i].i].visible = false;
+        for (let i = judge.first; i < judge.notes.length; i++) {
+          const n = judge.notes[i], m = noteMeshes[n.i], z = -(n.t - t) * NOTE_SPEED;
+          if (z < VIEW_Z) { m.visible = false; break; }
+          if (n.hitT >= 0) {
             const k = (t - n.hitT) / .15;
             if (k >= 1) { m.visible = false; continue; }
             m.visible = true; m.position.z = 0; const s = 1 + k * 1.2; m.scale.set(s, 1 + k * 2, s);
             continue;
           }
-          m.visible = z < 2.5; m.position.z = z;
-          if (!n.judged && t - n.t > WIN.GOOD) { n.judged = true; miss(); }
+          m.scale.set(1, 1, 1); m.visible = z < 2.5; m.position.z = z;
         }
-        while (firstLive < notes.length && notes[firstLive].judged && (notes[firstLive].hitT < 0 ? t - notes[firstLive].t > .6 : t - notes[firstLive].hitT > .2)) {
-          notes[firstLive].mesh.visible = false; firstLive++;
-        }
-        // Lyrics
-        while (wordIdx < song.words.length && song.words[wordIdx].t <= t) {
-          const w = song.words[wordIdx++];
-          if (t - w.t < .3) { const el = $('lyric'); el.textContent = w.text; restartAnim(el, 'pop'); }
-        }
+        lyrics(t);
         $('progress').style.width = (clamp(t / SONG_LEN, 0, 1) * 100).toFixed(2) + '%';
         if (!paused && t > SONG_LEN + .8) endRun();
+      } else if (STUDIO && director) {
+        // Studio preview: every note as charted, no judgement.
+        chart.forEach((n) => { const m = noteMeshes[n.i], z = -(n.t - t) * NOTE_SPEED; m.scale.set(1, 1, 1); m.visible = z > VIEW_Z && z < 2.5; m.position.z = z; });
+        lyrics(t);
       }
 
-      // Receptors
       for (let i = 0; i < 2; i++) {
         recFlash[i] = Math.max(0, recFlash[i] - dt * 6);
-        const s = 1 + recFlash[i] * .25 + env * .04;
+        const s = 1 + recFlash[i] * .25 + Math.min(1, env) * .04;
         receptors[i].scale.set(s, s, s);
       }
 
-      // Particles
       for (let i = 0; i < PCOUNT; i++) {
         if (pLife[i] <= 0) continue;
         pLife[i] -= dt;
@@ -780,18 +792,51 @@
       }
       pGeo.attributes.position.needsUpdate = true;
 
-      if (DEBUG) {
-        const c = engine && engine.ctx;
+      renderer.render(scene, camera);
+      perf.sample(dt);
+
+      if (params.has('debug')) {
+        const c = synth?.ctx;
         const sec = sectionAt(Math.max(0, t));
         const bar = Math.floor(t / BAR), beat = Math.floor((t % BAR) / BEAT);
-        $('debug').textContent = `t ${t.toFixed(3)}s  bar ${bar + 1}:${beat + 1}  ${sec.name}\nfps ${fps}  bpm ${BPM}\n` +
+        const med = judge.errors.length ? (judge.errors.reduce((a, b) => a + b, 0) / judge.errors.length * 1000).toFixed(1) : '-';
+        $('debug').textContent = `t ${t.toFixed(3)}s  bar ${bar + 1}:${beat + 1}  ${sec.name}\ntimeline ${director ? 'loaded' : '—'}  bpm ${T.bpm}\n` +
           `outputLatency ${c ? ((c.outputLatency || 0) * 1000).toFixed(1) : '-'}ms  base ${c ? (c.baseLatency * 1000).toFixed(1) : '-'}ms\n` +
-          `offset ${offsetMs}ms  hits ${errors.length}  mean err ${errors.length ? (errors.reduce((a, b) => a + b, 0) / errors.length * 1000).toFixed(1) : '-'}ms`;
+          `offset ${offsetMs}ms  hits ${judge.errors.length}  mean err ${med}ms`;
       }
-
-      renderer.render(scene, camera);
     }
     requestAnimationFrame(frame);
+
+    /* ------------------------------------------------------------------ *
+     *  Studio mode (?studio): Theatre.js sequencer + soundtrack + save.
+     * ------------------------------------------------------------------ */
+    if (STUDIO) {
+      hide('start');
+      const bar = document.createElement('div');
+      bar.id = 'studioBar';
+      bar.innerHTML = `<b>STUDIO</b><span id="studioMsg">Loading sequencer…</span>
+        <button id="sSave" disabled>Save timeline</button><button id="sWav" disabled>Export WAV</button>
+        <a href="?">Exit</a>`;
+      document.body.append(bar);
+      const msg = (s) => { $('studioMsg').textContent = s; };
+      const d = await directorReady;
+      if (!d) msg('Could not load Theatre.js (offline?)');
+      else {
+        msg('Rendering soundtrack…');
+        const buffer = await renderOffline(SONG_LEN + 2, (ctx) => { const s = new Synth(ctx); s.newRun(); song.ev.forEach((e) => s.play(e, e.t)); });
+        const actx = new AudioContext();
+        if (actx.state !== 'running') {
+          // Browsers only start audio after a user gesture; Theatre waits for it too.
+          msg('Click anywhere to enable the soundtrack');
+          await new Promise((r) => addEventListener('pointerdown', () => actx.resume().then(r), { once: true, capture: true }));
+        }
+        await d.attachAudio(buffer, actx);
+        msg('Space = play · scrub the timeline · keyframe Camera / FX props');
+        $('sSave').disabled = false; $('sWav').disabled = false;
+        $('sSave').onclick = async () => { try { msg(await saveTimeline(d, `experiences/${SLUG}/timeline.json`)); } catch (e) { msg('Save failed: ' + e.message); } };
+        $('sWav').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(toWav(buffer)); a.download = `${SLUG}.wav`; a.click(); };
+      }
+    }
 
     $('playBtn').disabled = false;
     $('playBtn').textContent = 'PLAY';

@@ -22,6 +22,7 @@
       "aspect": "16/9",
       "cover": { "image": "experiences/ludoclip-00/cover.jpg", "share": "experiences/ludoclip-00/share.jpg" },
       "entry": "experiences/ludoclip-00/index.html",
+      "budget": { "tier": "mid", "maxMB": 3 },
       "links": [
         { "label": "Make one for your brand", "url": "/about.html#contact" }
       ],
@@ -44,6 +45,7 @@
       "aspect": "16/9",
       "cover": { "image": "experiences/spray/cover.jpg", "share": "experiences/spray/share.jpg" },
       "entry": "experiences/spray/bundle.enc",
+      "budget": { "tier": "low" },
       "links": [],
       "credits": "Beast Arts"
     },

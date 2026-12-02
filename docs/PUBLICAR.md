@@ -61,6 +61,9 @@ los lista en la consola (y el deploy fallará con el mismo mensaje).
 | `allow` | no | Permisos extra del iframe, p. ej. `["camera", "microphone"]`. |
 | `accent` | no | Color de la experiencia en la web. |
 | `featured` | no | Sale en el carrusel de la home. |
+| `budget` | no | `{ "tier": "low" \| "mid" \| "high", "maxMB": n }`. El build falla si la experiencia pesa más. Ver [ENGINE.md](ENGINE.md). |
+
+Para animar cámara/efectos con el sequencer (Studio) y el medidor de "carga máxima", ver [ENGINE.md](ENGINE.md).
 
 ## Experiencias con contraseña
 
