@@ -50,6 +50,19 @@ const CSS = `
 .bx-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bx-toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
 .bx-toast.show { opacity: 1; }
+.bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
+.bx-edge { position: fixed; top: 0; bottom: 0; width: 38vw; z-index: 6; pointer-events: none; opacity: 0; }
+.bx-edge.l { left: 0; background: radial-gradient(ellipse at left center, color-mix(in srgb, var(--accent-hi) 55%, transparent), transparent 65%); }
+.bx-edge.r { right: 0; background: radial-gradient(ellipse at right center, color-mix(in srgb, var(--accent-hi) 55%, transparent), transparent 65%); }
+.bx-flash { position: fixed; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.bx-icon .meter { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 144.5; stroke-dashoffset: 144.5; transform: rotate(-90deg); transform-origin: 22px 22px; opacity: .8; }
+.bx-bar-ui { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 54px); left: 50%; width: min(46vw, 420px); height: 4px; transform: translateX(-50%); background: rgba(255,255,255,.14); opacity: 0; transition: opacity .4s; }
+.bx-bar-ui i { position: absolute; inset: 0; right: auto; width: 0; background: var(--accent-hi); box-shadow: 0 0 10px var(--accent-hi); }
+.bx-choices { position: absolute; left: 0; right: 0; bottom: 18%; display: flex; justify-content: space-between; padding: 0 8vw; gap: 4vw; opacity: 0; transition: opacity .3s; }
+.bx-choices div { max-width: 34vw; font-size: clamp(18px, 2.4vw, 30px); letter-spacing: .04em; padding: 10px 16px 6px; border: 1px solid rgba(242,236,230,.35); background: rgba(0,0,0,.45); transition: transform .15s, background .15s, color .15s, opacity .3s; }
+.bx-choices div.sel { background: var(--accent-hi); color: #fff; transform: scale(1.08); border-color: var(--accent-hi); }
+.bx-choices.decided div:not(.sel) { opacity: .15; }
+.bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
 `;
 
 export class PieceUI {
@@ -59,8 +72,10 @@ export class PieceUI {
     this.root.innerHTML = `<div class="bx-grain"></div><div class="bx-vignette"></div>
       <div class="bx-bar" data-b="l" style="left:0;top:0;bottom:0"></div><div class="bx-bar" data-b="r" style="right:0;top:0;bottom:0"></div>
       <div class="bx-bar" data-b="t" style="left:0;right:0;top:0"></div><div class="bx-bar" data-b="b" style="left:0;right:0;bottom:0"></div>
+      <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
-      <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div></div>
+      <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
+        <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div></div>
       <section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>`;
     root.append(this.root);
     this.q = (s) => this.root.querySelector(s);
@@ -85,7 +100,9 @@ export class PieceUI {
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);
     const iconSvg = ui.phaseIconSvg || ICONS[ui.phaseIcon || 'diamond'] || '';
-    this.q('.bx-icon').innerHTML = iconSvg ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring" cx="22" cy="22" r="20"/>${iconSvg}</svg>` : '';
+    this.q('.bx-icon').innerHTML = iconSvg ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${iconSvg}</svg>` : '';
+    const ch = ui.choices || {};
+    this.q('[data-c="0"]').textContent = ch.left || ''; this.q('[data-c="1"]').textContent = ch.right || '';
     this.q('.bx-icon').title = 'Hold 3 s to go back to the menu';
     const s = ui.start || {};
     this.q('[data-s=start]').innerHTML = `${s.kicker ? `<div class="bx-kicker">${esc(s.kicker)}</div>` : ''}
@@ -120,12 +137,48 @@ export class PieceUI {
     sides.forEach((s) => s.classList.add('t-' + pattern));
     clearTimeout(this._teach); this._teach = setTimeout(() => sides.forEach((s) => s.classList.remove('t-' + pattern)), 2600);
   }
-  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); }
-  flash(lane) { const el = this.q(lane ? '.bx-side.r' : '.bx-side.l'); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 90); }
+  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.indOn = on; }
+
+  /** A press happened (called immediately from the input event — zero added latency). */
+  flash(lane) {
+    this.fx ||= { punch: [0, 0], shake: [0, 0], edge: [0, 0], pending: [false, false], bad: [false, false] };
+    this.fx.punch[lane] = 1; this.fx.pending[lane] = true; this.fx.edge[lane] = 1;
+    const el = this.q(lane ? '.bx-side.r' : '.bx-side.l'); el.classList.add('hit'); clearTimeout(this['_h' + lane]); this['_h' + lane] = setTimeout(() => el.classList.remove('hit'), 110);
+    if (this.cfg?.haptics !== false && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
+  }
   toast(text) { const t = this.q('.bx-toast'); t.textContent = text; t.classList.add('show'); clearTimeout(this._toast); this._toast = setTimeout(() => t.classList.remove('show'), 2600); }
 
-  /** Frame-level presentation: aspect bars, fade, grain. */
-  frame({ aspect = 0, fade = 0 }) {
+  /**
+   * Frame-level presentation: aspect bars, fade, flash, plus the reactive HUD driven by ui.* bindings:
+   *   ui.intensity 0..1  how hard the player is pushing → indicators grow/glow, meter ring around the phase icon
+   *   ui.quality  -1..1  was the last press right? (>0 bright accent, <0 grey + shake)
+   *   ui.pulse     0..1  beat pulse on the phase icon      ui.bar 0..1 (−1 hidden)   ui.choice −2 hidden / −1 open / 0 / 1
+   *   ui.caption   text  (empty = hidden)
+   */
+  frame({ aspect = 0, fade = 0, flash = 0 }, u = {}, dt = 0.016) {
+    const fx = this.fx ||= { punch: [0, 0], shake: [0, 0], edge: [0, 0], pending: [false, false], bad: [false, false] };
+    const sides = [this.q('.bx-side.l'), this.q('.bx-side.r')], edges = [this.q('.bx-edge.l'), this.q('.bx-edge.r')];
+    const inten = Math.max(0, Math.min(1, u.intensity || 0));
+    for (let i = 0; i < 2; i++) {
+      if (fx.pending[i]) { fx.bad[i] = (u.quality ?? 1) < 0; if (fx.bad[i]) fx.shake[i] = 1; fx.pending[i] = false; }
+      const k = 1 - Math.exp(-dt * 9);
+      fx.punch[i] -= fx.punch[i] * k; fx.shake[i] -= fx.shake[i] * (1 - Math.exp(-dt * 7)); fx.edge[i] -= fx.edge[i] * (1 - Math.exp(-dt * 6));
+      const p = fx.punch[i], s = 1 + 0.38 * p + 0.16 * inten, rot = (i ? 1 : -1) * 10 * p * (fx.bad[i] ? 0 : 1);
+      const jx = fx.shake[i] * Math.sin(performance.now() / 18) * 7;
+      sides[i].style.transform = `translateX(${jx.toFixed(1)}px) ${i ? 'scaleX(-1) ' : ''}scale(${s.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+      const glow = fx.bad[i] && p > 0.05 ? 0 : 4 + 18 * inten + 26 * p;
+      sides[i].style.filter = `drop-shadow(0 0 ${glow.toFixed(0)}px var(--accent-hi))`;
+      sides[i].classList.toggle('bad', fx.bad[i] && p > 0.05);
+      if (this.indOn) sides[i].style.opacity = (0.45 + 0.4 * inten + 0.5 * p).toFixed(2); else sides[i].style.opacity = '';
+      edges[i].style.opacity = (fx.bad[i] ? 0.15 : 0.55) * fx.edge[i] * (this.indOn ? 1 : 0);
+    }
+    const icon = this.q('.bx-icon'); icon.style.transform = `translateX(-50%) scale(${(1 + 0.14 * (u.pulse || 0)).toFixed(3)})`;
+    const meter = this.q('.bx-icon .meter'); if (meter) meter.style.strokeDashoffset = (144.5 * (1 - inten)).toFixed(1);
+    this.q('.bx-flash').style.opacity = Math.max(0, Math.min(1, flash)).toFixed(3);
+    const bar = this.q('.bx-bar-ui'); bar.style.opacity = u.bar >= 0 ? 1 : 0; bar.firstElementChild.style.width = `${Math.max(0, Math.min(1, u.bar || 0)) * 100}%`;
+    const ch = this.q('.bx-choices'); ch.style.opacity = u.choice > -2 ? 1 : 0; ch.classList.toggle('decided', u.choice >= 0);
+    ch.children[0].classList.toggle('sel', u.choice === 0); ch.children[1].classList.toggle('sel', u.choice === 1);
+    const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
     const W = innerWidth, H = innerHeight;
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';

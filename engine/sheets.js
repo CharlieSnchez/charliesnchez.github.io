@@ -36,8 +36,9 @@ export function makeScope({ sheets, world, extra = {} }) {
 }
 
 export class SheetRunner {
-  constructor({ world, scope }) {
+  constructor({ world, scope, fns = {} }) {
     this.world = world; this.scope = scope;   // scope(name) for dotted names
+    this.extraFns = fns;                      // e.g. audio functions: beat(), kick(), low()…
     this.grammar = new TwoButtonGrammar();
     this.defs = new Map(); this.compiled = new Map(); this.errors = new Map();
     this.reset();
@@ -63,6 +64,7 @@ export class SheetRunner {
     const d = this.defs.get(id), s = this.state.get(id);
     const g = this.grammar;
     const fns = {
+      ...this.extraFns,
       altRate: (w = 1) => g.alternateRate(extra.t, w), rate: (w = 1) => g.rate(extra.t, w), alternation: (w = 1.5) => g.alternation(extra.t, w),
       held: (l) => g.isHeld(l), heldFor: (l) => g.heldFor(l, extra.t), chord: () => g.chord(), idle: () => g.idleFor(extra.t),
       holdAndTap: (w = 1) => g.holdAndTap(extra.t, w),

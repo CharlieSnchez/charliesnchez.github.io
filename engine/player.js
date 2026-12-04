@@ -21,9 +21,13 @@ import { resolveShot, blendPose, easeInOut } from './shots.js';
 import { PieceUI } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
+import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
-const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0 };
+// frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0 };
+// ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
+const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '' };
 
 async function fetchJSON(url, fallback) {
   try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) { /* missing */ }
@@ -38,6 +42,7 @@ export async function createPlayer({ container = document.body, base = location.
   const doc = givenDoc || await fetchJSON(url('piece.json'), null);
   if (!doc) throw new Error('piece.json not found next to this page');
   const cueList = await fetchJSON(url('cues.json'), []);
+  const analysisData = await fetchJSON(url('analysis.json'), null);
   const FROM = () => doc.song?.from ?? 0, TO = () => doc.song?.to ?? 60;
 
   /* ---------- rendering ---------- */
@@ -60,7 +65,10 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- logic ---------- */
   const world = new World(doc.secretsKey || doc.slug || 'piece', doc.world || {});
   const frame = { ...FRAME_DEFAULTS, ...(doc.frame || {}) };
+  const uiProps = { ...UI_DEFAULTS };
   const live = { t: FROM(), dt: 0, shot: null, events: {}, keys: {} };
+  const audio = new AudioFeatures(analysisData, () => live.t);
+  const audioFns = audio.fns();
   let sheets;
   const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, keys: live.keys, event: live.events } })(name);
   const scope = (name) => {
@@ -71,9 +79,9 @@ export async function createPlayer({ container = document.body, base = location.
     if (k === 'distance') return e.inst?.dist; if (k === 'velocity') return e.inst?.vel;
     return e.props[k];
   };
-  sheets = new SheetRunner({ world, scope });
+  sheets = new SheetRunner({ world, scope, fns: audioFns });
   const bindings = new Bindings(), rules = new Rules();
-  const env = { get: scope, fn: () => undefined };
+  const env = { get: scope, fn: (n) => audioFns[n] };
   const cues = new CueTrack(cueList, onCue);
 
   function applyAll() {
@@ -133,6 +141,7 @@ export async function createPlayer({ container = document.body, base = location.
 
   function setTarget(target, v) {
     if (target.startsWith('frame.')) { const k = target.slice(6); if (k in frame) frame[k] = v; return; }
+    if (target.startsWith('ui.')) { const k = target.slice(3); if (k in uiProps) uiProps[k] = v; return; }
     if (target.startsWith('world.')) { world.set(target.slice(6), v); return; }
     kit.set(target, v);
   }
@@ -143,6 +152,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (simPreset) botStep(t);
     sheets.update(t, dt);
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
+    Object.assign(uiProps, UI_DEFAULTS);
     for (const e of kit.entities.values()) e.props = { ...e.defaults };
     bindings.evaluate(env, dt, setTarget);
     // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
@@ -187,7 +197,8 @@ export async function createPlayer({ container = document.body, base = location.
     const j = frame.shake || 0;
     camera.position.set(p.pos[0] + Math.sin(t * 7.3) * j, p.pos[1] + Math.sin(t * 9.1 + 1) * j, p.pos[2]);
     look.set(...p.look); camera.lookAt(look); camera.rotation.z += p.roll || 0;
-    if (Math.abs(camera.fov - p.fov) > 0.01) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+    const fov = p.fov * (frame.zoom || 1);
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 
   /* ---------- audio ---------- */
@@ -259,7 +270,7 @@ export async function createPlayer({ container = document.body, base = location.
     kit.update(running || STUDIO ? dt : 0, t);
     applyCamera(t);
     renderer.toneMappingExposure = frame.exposure;
-    ui.frame(frame);
+    ui.frame(frame, uiProps, dt);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     renderer.render(scene, camera);
     perf.sample(dt);
@@ -277,11 +288,13 @@ export async function createPlayer({ container = document.body, base = location.
   } else ui.showStart(false);
 
   const player = {
-    doc, cues, sheets, bindings, rules, world, kit, frame, live, ui, actx, camera, renderer,
+    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, camera, renderer, audio,
+    /** Replace the song analysis (Studio: Analyze / edit BPM). */
+    setAnalysis(data) { audio.set(data); simulateTo(lastT); },
     get director() { return director; }, directorReady,
     get t() { return lastT; }, get song() { return song; }, get simPreset() { return simPreset; },
     set simPreset(v) { simPreset = v; simulateTo(lastT); },
-    simulateTo, start, prepareAudio,
+    simulateTo, start, prepareAudio, step,   // step(t, dt): advance logic one tick (tests, tools)
     /** Re-apply a part of the document after an edit (Studio). */
     apply(part) {
       if (part === 'scene') kit.build(doc.scene?.entities || []);

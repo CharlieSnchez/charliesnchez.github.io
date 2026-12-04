@@ -136,6 +136,19 @@ Contexto: `t` (segundo de la canción), `dt`, `since` (desde que empezó la hoja
 hojas), `active.escape`, `outcome.escape`, `martyr.distance`, `sky.dawn` (propiedades), `world.x`, `keys.k1`
 (keyframes libres), `secret.mortar`. Los errores se marcan al escribir.
 
+**Sinestesia (ritmo).** *Project → Rhythm → Analyze song* guarda `analysis.json`: los beats (seguidos uno a uno,
+así que siguen los cambios de tempo entre secciones), los golpes de bombo y la energía de graves/medios/agudos.
+Funciones: `beat(k)` pulso 1→0 en cada beat, `downbeat(k)` solo en el primero del compás, `every(n, k)`,
+`beatPhase()`, `barPhase()`, `beatIndex()`, `kick(k)` pulso en cada golpe real, `low() mid() high() energy()`.
+Si el beat no cuadra al oído: *Click on beats* + Play, y corregir con *Nudge (ms)*, *Bar starts on beat* o pasar a
+*grid* (BPM fijo + primer beat). Ejemplos: `towerLight.intensity = 900 * (0.45 + 1.1 * kick(7))`,
+`frame.zoom = 1 - 0.02 * kick(10)`, `ui.pulse = beat(5)`.
+
+**Respuesta del HUD.** Las flechas golpean y brillan en cada pulsación; `ui.intensity` (0..1) las hace crecer y
+llena el anillo del icono; `ui.quality < 0` marca una pulsación como mala (tiemblan, sin brillo); `ui.pulse` late
+el icono. Otros: `ui.bar` (barra de vida/progreso, -1 oculta), `ui.choice` + textos en *UI → Message choice*,
+`ui.caption`, `frame.flash`, `frame.zoom`.
+
 ### Cues
 
 `shot` (con `blend` para panear), `mechanic.start`/`mechanic.end` (o `sheet.start`/`sheet.end`) con `id` de la hoja,

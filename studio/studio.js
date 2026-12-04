@@ -8,6 +8,7 @@ import { saveToRepo } from '/engine/director.js';
 import { PREFABS, defaultsOf } from '/engine/prefabs.js';
 import { SHOT_TYPES, shotDefaults } from '/engine/shots.js';
 import { tryCompile, FUNCTION_NAMES } from '/engine/expr.js';
+import { analyzeSong, AUDIO_FUNCTION_NAMES } from '/engine/analysis.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -25,6 +26,8 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 const row = (label, ...input) => h('div', { class: 'row' }, h('label', { title: label }, label), ...input);
+// Click track: a metronome on the analysed beats while playing (accent on the bar's first beat).
+const clickTrack = { on: false };
 const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 /* ---------- picker (no ?piece=) ---------- */
@@ -78,6 +81,18 @@ const PLAYER_PAGE = (title) => `<!DOCTYPE html>
 async function boot(slug) {
   const base = new URL(`/experiences/${slug}/`, location.origin).href;
   const player = await createPlayer({ base, mode: 'studio' });
+  { let lastI = null, lastT = null;
+    const tick = () => {
+      const t = player.live.t, f = player.audio.fns(), i = f.beatIndex();
+      const playing = lastT !== null && t > lastT && t - lastT < 0.25;
+      if (clickTrack.on && playing && player.audio.data && i !== lastI) {
+        const ctx = player.actx, o = ctx.createOscillator(), g = ctx.createGain(), bar = ((i % 4) + 4) % 4 === 0;
+        o.frequency.value = bar ? 1760 : 1100; g.gain.setValueAtTime(bar ? 0.35 : 0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.06);
+      }
+      lastI = i; lastT = t; requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick); }
   const doc = player.doc;
   doc.scene ||= { entities: [] }; doc.shots ||= {}; doc.sheets ||= []; doc.bindings ||= []; doc.rules ||= []; doc.simulate ||= []; doc.ui ||= {};
   $('pieceName').textContent = `${doc.title || slug}  ·  experiences/${slug}/`;
@@ -144,6 +159,19 @@ async function boot(slug) {
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
     setCues(list, fromPanel = false) { player.setCues(list); if (!fromPanel) api.cueEditor?.setCues(list); markDirty('cues'); },
+    // rhythm analysis (saved immediately: it is derived data, not an edit)
+    async analyze() {
+      if (!player.song?.buffer) throw new Error('No song loaded');
+      const a = analyzeSong(player.song.buffer);
+      await saveToRepo(`experiences/${slug}/analysis.json`, JSON.stringify(a));
+      player.setAnalysis(a);
+      return `${a.bpm} BPM, first beat ${a.offset}s, ${a.onsets.length} kicks — saved analysis.json`;
+    },
+    async setRhythm(patch) {
+      const a = { ...player.audio.data, ...patch };
+      player.setAnalysis(a);
+      await saveToRepo(`experiences/${slug}/analysis.json`, JSON.stringify(a));
+    },
     // song upload
     async uploadSong(file) {
       const ext = file.name.split('.').pop().toLowerCase(), name = `song.${ext}`;
@@ -252,7 +280,7 @@ async function boot(slug) {
     i.oninput = () => { check(); onChange(i.value); }; check();
     return [i, err];
   }
-  if (!$('fnList')) document.body.append(h('datalist', { id: 'fnList' }, FUNCTION_NAMES.concat(['altRate(', 'rate(', 'alternation(', 'held(', 'heldFor(', 'chord()', 'idle()', 'holdAndTap(']).map((f) => h('option', { value: f }))));
+  if (!$('fnList')) document.body.append(h('datalist', { id: 'fnList' }, FUNCTION_NAMES.concat(['altRate(', 'rate(', 'alternation(', 'held(', 'heldFor(', 'chord()', 'idle()', 'holdAndTap('], AUDIO_FUNCTION_NAMES).map((f) => h('option', { value: f }))));
 
   /* ---------- Project ---------- */
   function renderProject(b) {
@@ -275,6 +303,18 @@ async function boot(slug) {
       row('From (s)', input({ type: 'number', step: 0.1 }, doc.song?.from, (v) => api.setProject('song.from', v))),
       row('To (s)', input({ type: 'number', step: 0.1 }, doc.song?.to, (v) => api.setProject('song.to', v))),
       h('p', { class: 'hint' }, 'From/To = the part of the song this piece covers (reload after changing).'),
+      h('h3', {}, 'Rhythm (synaesthesia)'),
+      h('p', { class: 'hint' }, 'Analyze the song once: beats (they follow tempo changes), kicks and bass/mid/treble energy. Then use beat() kick() low() mid() high() downbeat() in any formula. Turn on the click and play to check the beats by ear.'),
+      row('Analysis', h('span', {}, player.audio.data ? `${player.audio.data.beats ? player.audio.data.beats.length + ' beats · ~' : ''}${player.audio.data.bpm} BPM · ${player.audio.data.onsets.length} kicks` : '— not analysed —')),
+      row('', h('button', { onclick: async (e) => { e.target.disabled = true; status('Analysing…'); try { status('✓ ' + await api.analyze()); } catch (err) { status('✗ ' + err.message); } render(); } }, 'Analyze song')),
+      player.audio.data ? row('Beats from', input({ type: 'select', options: ['tracked', 'grid'] }, player.audio.data.grid || 'grid', (v) => { api.setRhythm({ grid: v }); render(); })) : '',
+      player.audio.data?.grid === 'grid' ? row('BPM', input({ type: 'number', step: 0.01 }, player.audio.data.bpm, (v) => api.setRhythm({ bpm: v }))) : '',
+      player.audio.data?.grid === 'grid' ? row('First beat (s)', input({ type: 'number', step: 0.005 }, player.audio.data.offset, (v) => api.setRhythm({ offset: v }))) : '',
+      player.audio.data ? row('Nudge (ms)', input({ type: 'number', step: 5 }, Math.round((player.audio.data.nudge || 0) * 1000), (v) => api.setRhythm({ nudge: v / 1000 }))) : '',
+      player.audio.data ? row('Bar starts on beat', input({ type: 'number', step: 1, min: 0, max: 7 }, player.audio.data.downbeat || 0, (v) => api.setRhythm({ downbeat: v }))) : '',
+      player.audio.data ? row('Beats per bar', input({ type: 'number', step: 1 }, player.audio.data.beatsPerBar, (v) => api.setRhythm({ beatsPerBar: v }))) : '',
+      player.audio.data ? row('Click on beats', input({ type: 'bool' }, clickTrack.on, (v) => { clickTrack.on = v; })) : '',
+      player.audio.data ? row('Live', h('span', {}, 'beat ', watch(() => +player.audio.fns().beat().toFixed(2)), '  bar ', watch(() => ((player.audio.fns().beatIndex() % 4) + 4) % 4 + 1), '  kick ', watch(() => +player.audio.fns().kick().toFixed(2)), '  low ', watch(() => +player.audio.fns().low().toFixed(2)))) : '',
       h('h3', {}, 'Input & device'),
       row('Two buttons', input({ type: 'select', options: ['AD', 'FJ'] }, doc.input?.scheme, (v) => api.setProject('input.scheme', v))),
       row('Device tier', input({ type: 'select', options: ['low', 'mid', 'high'] }, doc.budget?.tier, (v) => api.setProject('budget.tier', v))),
@@ -395,7 +435,8 @@ async function boot(slug) {
   /* ---------- Bindings ---------- */
   function renderBindings(b) {
     b.append(h('h3', {}, 'Bindings'), h('p', { class: 'hint' }, 'target ← formula, every frame. Targets: entity props (sky.dawn, martyr.speed…), frame.aspect / fade / exposure / shake, world.*. Smooth = follow speed (1/s).'));
-    const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake']);
+    const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake', 'frame.zoom', 'frame.flash',
+      'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption']);
     if (!$('tgtList')) document.body.append(h('datalist', { id: 'tgtList' }));
     $('tgtList').innerHTML = ''; targets.forEach((t) => $('tgtList').append(h('option', { value: t })));
     doc.bindings.forEach((bd, i) => {
@@ -435,6 +476,10 @@ async function boot(slug) {
       row('Accent', input({ type: 'color' }, u.accent || '#c8102e', (v) => api.setUI('accent', v))),
       row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
+      row('Vibrate on press', input({ type: 'bool' }, u.haptics !== false, (v) => api.setUI('haptics', v))),
+      h('h3', {}, 'Message choice (ui.choice)'),
+      row('Left message', input({ type: 'text' }, u.choices?.left, (v) => api.setUI('choices.left', v))),
+      row('Right message', input({ type: 'text' }, u.choices?.right, (v) => api.setUI('choices.right', v))),
       h('h3', {}, 'End card'),
       row('Kicker', input({ type: 'text' }, u.end.kicker, (v) => api.setUI('end.kicker', v))),
       row('Outcome of', input({ type: 'select', options: [''].concat(doc.sheets.map((s) => s.id)) }, u.end.sheet, (v) => { api.setUI('end.sheet', v); render(); })));

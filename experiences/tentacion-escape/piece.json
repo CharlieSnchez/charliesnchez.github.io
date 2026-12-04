@@ -319,11 +319,13 @@
         "runnerMax": 7.2,
         "chaserSpeed": 5.4,
         "runnerIdle": 4.1,
-        "startGap": 2.6,
+        "startGap": 3,
         "maxGap": 10,
         "catchDistance": 0.55,
         "secretWindow": 3,
-        "inertiaFade": 1.2
+        "inertiaFade": 1.6,
+        "pressBoost": 0.55,
+        "chaserRamp": 1.5
       },
       "vars": {
         "runnerSpeed": "runnerIdle",
@@ -348,6 +350,10 @@
           "expr": "lane == lastLane ? 1 : stumble"
         },
         {
+          "set": "runnerSpeed",
+          "expr": "caught ? runnerSpeed : (lane != lastLane ? min(runnerMax * 1.1, runnerSpeed + pressBoost) : runnerSpeed * 0.8)"
+        },
+        {
           "set": "lastLane",
           "expr": "lane"
         }
@@ -364,7 +370,7 @@
         },
         {
           "set": "target",
-          "expr": "caught ? 0 : max(presses == 0 ? runnerIdle * max(0, 1 - since / inertiaFade) : 0, runnerMax * rawEffort) * (1 - stumble * 0.5)"
+          "expr": "caught ? 0 : max(runnerIdle * max(0, 1 - since / inertiaFade), runnerMax * rawEffort) * (1 - stumble * 0.5)"
         },
         {
           "set": "runnerSpeed",
@@ -376,7 +382,7 @@
         },
         {
           "set": "gap",
-          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - chaserSpeed) * dt)"
+          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - lerp(runnerIdle, chaserSpeed, min(1, since / chaserRamp))) * dt)"
         },
         {
           "set": "caughtAt",
@@ -492,6 +498,51 @@
     {
       "target": "frame.fade",
       "expr": "max(clamp(1 - (t - 70) / 1.6, 0, 1), clamp((t - 91.8) / 1.4, 0, 1))"
+    },
+    {
+      "target": "towerLight.intensity",
+      "expr": "900 * (0.45 + 1.1 * kick(7) + (active.escape ? 0.25 : 0))"
+    },
+    {
+      "target": "rim.intensity",
+      "expr": "60 * (0.55 + 0.9 * beat(5))"
+    },
+    {
+      "target": "tower.glow",
+      "expr": "0.6 + 0.9 * beat(4) + 0.8 * downbeat(3)"
+    },
+    {
+      "target": "tower.emissive",
+      "expr": "0.04 + 0.22 * low()"
+    },
+    {
+      "target": "sea.veinGlow",
+      "expr": "0.5 + 1.4 * low()"
+    },
+    {
+      "target": "causeway.glow",
+      "expr": "(active.escape ? 0.55 : 0.25) * kick(9)"
+    },
+    {
+      "target": "frame.zoom",
+      "expr": "1 - (active.escape ? 0.022 : 0.01) * kick(10)"
+    },
+    {
+      "target": "frame.flash",
+      "expr": "active.escape ? 0.07 * downbeat(9) : 0"
+    },
+    {
+      "target": "ui.intensity",
+      "expr": "active.escape ? escape.effort : 0",
+      "smooth": 8
+    },
+    {
+      "target": "ui.quality",
+      "expr": "active.escape && escape.stumble > 0.6 ? -1 : 1"
+    },
+    {
+      "target": "ui.pulse",
+      "expr": "beat(5)"
     }
   ],
   "rules": [
