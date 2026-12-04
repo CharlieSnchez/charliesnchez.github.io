@@ -1233,7 +1233,11 @@
           "when": "caught"
         }
       ],
-      "default": "escaped"
+      "default": "escaped",
+      "auto": {
+        "left": "floor(since * 8) % 2 == 0",
+        "right": "floor(since * 8) % 2 == 1"
+      }
     },
     {
       "id": "aftermath",
@@ -1337,7 +1341,11 @@
           "when": "hits <= 2"
         }
       ],
-      "default": "tainted"
+      "default": "tainted",
+      "auto": {
+        "left": "ph > 0.25 && side > 0",
+        "right": "ph > 0.25 && side < 0"
+      }
     },
     {
       "id": "provocation",
@@ -1367,7 +1375,11 @@
           "when": "choice == 1"
         }
       ],
-      "default": "silent"
+      "default": "silent",
+      "auto": {
+        "left": "since > 1.5 && since < 1.7",
+        "right": ""
+      }
     },
     {
       "id": "longing",
@@ -1410,7 +1422,11 @@
           "when": "!everHeld"
         }
       ],
-      "default": "yearning"
+      "default": "yearning",
+      "auto": {
+        "left": "since > 1 && since < 5.5",
+        "right": "since > 1 && since < 5.5"
+      }
     },
     {
       "id": "pursuit",
@@ -1474,7 +1490,11 @@
           "when": "health >= 0.3"
         }
       ],
-      "default": "wounded"
+      "default": "wounded",
+      "auto": {
+        "left": "beatPhase() < 0.08",
+        "right": ""
+      }
     },
     {
       "id": "constriction",
@@ -1548,7 +1568,11 @@
           "when": "hits >= 6"
         }
       ],
-      "default": "trapped"
+      "default": "trapped",
+      "auto": {
+        "left": "bx - paddle < -0.05",
+        "right": "bx - paddle > 0.05"
+      }
     },
     {
       "id": "risk",
@@ -1587,7 +1611,11 @@
           "when": "fill >= target - tolerance"
         }
       ],
-      "default": "unfinished"
+      "default": "unfinished",
+      "auto": {
+        "left": "fill < 0.79",
+        "right": "fill < 0.79"
+      }
     },
     {
       "id": "limo",
@@ -1664,7 +1692,11 @@
           "when": "reached"
         }
       ],
-      "default": "lost"
+      "default": "lost",
+      "auto": {
+        "left": "floor(since * 8) % 2 == 0",
+        "right": "floor(since * 8) % 2 == 1"
+      }
     },
     {
       "id": "verdict",
@@ -2075,6 +2107,10 @@
     "choices": {
       "left": "Ignorar",
       "right": "Responder"
+    },
+    "visualizer": {
+      "from": 76.8,
+      "to": 111
     }
   },
   "chapters": [

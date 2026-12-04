@@ -176,11 +176,11 @@ export class PieceUI {
   indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.indOn = on; }
 
   /** A press happened (called immediately from the input event — zero added latency). */
-  flash(lane) {
+  flash(lane, haptic = true) {
     this.fx ||= { punch: [0, 0], shake: [0, 0], edge: [0, 0], pending: [false, false], bad: [false, false] };
     this.fx.punch[lane] = 1; this.fx.pending[lane] = true; this.fx.edge[lane] = 1;
     const el = this.q(lane ? '.bx-side.r' : '.bx-side.l'); el.classList.add('hit'); clearTimeout(this['_h' + lane]); this['_h' + lane] = setTimeout(() => el.classList.remove('hit'), 110);
-    if (this.cfg?.haptics !== false && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
+    if (haptic && this.cfg?.haptics !== false && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
   }
   toast(text) { const t = this.q('.bx-toast'); t.textContent = text; t.classList.add('show'); clearTimeout(this._toast); this._toast = setTimeout(() => t.classList.remove('show'), 2600); }
 

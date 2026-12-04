@@ -64,6 +64,7 @@
       "aspect": "16/9",
       "cover": { "image": "images/header-tentacion.jpg", "video": "videos/tentacion.mp4" },
       "entry": "experiences/tentacion/index.html",
+      "preview": "visualizer",
       "budget": { "tier": "mid", "maxMB": 8 },
       "links": [
         { "label": "Original build on itch.io", "url": "https://charliesnchez.itch.io/tentacion" },

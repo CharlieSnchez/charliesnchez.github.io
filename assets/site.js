@@ -35,9 +35,12 @@ export const ICONS = {
 
 export function cardHTML(x) {
   const img = x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="" loading="lazy" onerror="this.remove()">` : '';
-  const vid = x.cover?.video ? `<video muted loop playsinline preload="none" data-src="${esc(asset(x.cover.video))}"></video>` : '';
+  // Live preview: an engine piece in visualizer mode (plays itself, muted) instead of a video.
+  const vis = x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry
+    ? ` data-vis="${esc(asset(x.entry.replace(/index\.html$/, '')))}?visualizer&muted"` : '';
+  const vid = !vis && x.cover?.video ? `<video muted loop playsinline preload="none" data-src="${esc(asset(x.cover.video))}"></video>` : '';
   return `<a class="card" href="${pageUrl(x)}" style="--accent:${esc(x.accent || '#ff2a2a')}" data-cursor="Play">
-    <div class="thumb">
+    <div class="thumb"${vis}>
       <div class="poster-fallback" aria-hidden="true">${esc(x.title.slice(0, 1))}</div>
       ${img}${vid}
       <div class="badges"><span class="badge">${esc(x.type)}</span></div>
@@ -55,6 +58,20 @@ export function cardHTML(x) {
 export function wireCardPreviews(root = document) {
   if (!matchMedia('(hover: hover)').matches) return;
   root.querySelectorAll('.card').forEach((card) => {
+    const thumb = card.querySelector('.thumb[data-vis]');
+    if (thumb) {   // one live WebGL preview at a time, created on hover and destroyed on leave
+      let timer = 0, frame = null;
+      card.addEventListener('mouseenter', () => {
+        timer = setTimeout(() => {
+          frame = document.createElement('iframe');
+          frame.className = 'vis'; frame.src = thumb.dataset.vis; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
+          frame.onload = () => setTimeout(() => card.classList.add('playing'), 900);
+          thumb.append(frame);
+        }, 250);
+      });
+      card.addEventListener('mouseleave', () => { clearTimeout(timer); card.classList.remove('playing'); const f = frame; frame = null; if (f) setTimeout(() => f.remove(), 400); });
+      return;
+    }
     const v = card.querySelector('video[data-src]');
     if (!v) return;
     card.addEventListener('mouseenter', () => {

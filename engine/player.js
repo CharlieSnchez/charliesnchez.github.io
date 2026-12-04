@@ -37,6 +37,10 @@ async function fetchJSON(url, fallback) {
 export async function createPlayer({ container = document.body, base = location.href, mode, params = new URLSearchParams(location.search), doc: givenDoc } = {}) {
   const STUDIO = mode ? mode === 'studio' : params.has('studio');
   const DEBUG = params.has('debug');
+  // Visualizer: the piece plays itself (sheets' "auto" formulas), loops, and needs no click.
+  // ?visualizer&muted = silent (Archive previews); otherwise a click turns the sound on.
+  const VIS = !STUDIO && (mode === 'visualizer' || params.has('visualizer'));
+  const MUTED = params.has('muted');
   const url = (f) => new URL(f, base).href;
 
   const doc = givenDoc || await fetchJSON(url('piece.json'), null);
@@ -96,13 +100,13 @@ export async function createPlayer({ container = document.body, base = location.
   ui.onExit = () => { running = false; song?.stop(); ui.hideEnd(); ui.showStart(true); };
 
   /* ---------- simulation ---------- */
-  let simulating = false, running = false, simPreset = params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null);
-  const bot = { next: 0, lane: 0 };
+  let simulating = false, running = false, simPreset = VIS ? 'auto' : (params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null));
+  const bot = { next: 0, lane: 0, held: [false, false] };
 
   function resetSim() {
     world.reset(); sheets.reset(); bindings.reset(); rules.reset(); kit.resetState();
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
-    live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; bot.next = 0; bot.lane = 0;
+    live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; bot.next = 0; bot.lane = 0; bot.held = [false, false];
     cues.i = 0;
   }
 
@@ -127,6 +131,14 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   function botStep(t) {
+    if (simPreset === 'auto') {   // ghost player from the sheets' autoplay formulas
+      const want = sheets.autoLanes(t);
+      want.forEach((on, l) => {
+        if (on === bot.held[l]) return; bot.held[l] = on;
+        if (on) { sheets.press(l, t); if (!simulating) ui.flash(l, false); } else sheets.release(l, t);
+      });
+      return;
+    }
     const p = (doc.simulate || []).find((s) => s.id === simPreset);
     if (!p || !p.rate || p.pattern === 'none') return;
     const inputActive = [...sheets.active.keys()].some((id) => sheets.defs.get(id).input);
@@ -158,7 +170,7 @@ export async function createPlayer({ container = document.body, base = location.
     // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
     // that lands after a condition became true still fires it when play resumes. The Studio
     // never unlocks real secrets.
-    if (!simulating && !STUDIO) rules.evaluate(env, (r) => {
+    if (!simulating && !STUDIO && !VIS) rules.evaluate(env, (r) => {
       if (r.unlock) { if (world.unlock(r.unlock) && r.toast) ui.toast(r.toast); }
       else if (r.toast) ui.toast(r.toast);
     });
@@ -213,7 +225,13 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   /* ---------- run control ---------- */
+  let free = null;   // visualizer without sound: a wall-clock instead of the audio clock
   async function start(from = FROM()) {
+    if (VIS && (MUTED || actx.state !== 'running')) {
+      song.stop(); simulateTo(from); free = { t0: from, p0: performance.now() };
+      running = true; lastT = from; ui.showStart(false); ui.hideEnd(); return;
+    }
+    free = null;
     await actx.resume();
     song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
@@ -222,8 +240,11 @@ export async function createPlayer({ container = document.body, base = location.
     running = true; lastT = from;
     ui.showStart(false); ui.hideEnd();
   }
+  let loopPending = false;
+  const VIS_FROM = () => doc.ui?.visualizer?.from ?? FROM();
   function finish() {
     if (STUDIO) return;
+    if (VIS) { loopPending = true; return; }
     running = false; song.stop();
     ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
   }
@@ -263,9 +284,10 @@ export async function createPlayer({ container = document.body, base = location.
       if (t < lastT - 1e-4 || t - lastT > 0.25) simulateTo(t);
       else if (t > lastT) step(t, t - lastT);
     } else if (running) {
-      t = Math.min(TO() + 1, Math.max(FROM(), clock.now(now)));
+      t = Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now)));
       for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
       director?.seek(t);
+      if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
     }
     lastT = t;
     kit.update(running || STUDIO ? dt : 0, t);
@@ -284,8 +306,13 @@ export async function createPlayer({ container = document.body, base = location.
   const hasSong = await prepareAudio();
   ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
   requestAnimationFrame(frameLoop);
-  if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), (t) => start(t));
-  if (!STUDIO) {
+  if (VIS) {
+    ui.showStart(false); start(VIS_FROM());
+    if (!MUTED) stage.addEventListener('pointerdown', async () => {   // click = sound on, same moment
+      if (!free) return; const at = lastT; await actx.resume(); song.play(clock, at); free = null;
+    });
+  } else if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), (t) => start(t));
+  if (!STUDIO && !VIS) {
     const from = params.has('from') ? +params.get('from') : null;
     ui.ready(from != null ? `Play from ${from}` : 'Play', () => start(from ?? FROM()));
   } else ui.showStart(false);

@@ -209,6 +209,7 @@ async function boot(slug) {
   function fillSim() {
     $('simSel').innerHTML = '';
     doc.simulate.forEach((p) => $('simSel').append(h('option', { value: p.id }, p.label || p.id)));
+    $('simSel').append(h('option', { value: 'auto' }, 'autoplay (visualizer)'));
     $('simSel').value = player.simPreset || '';
   }
   fillSim();
@@ -408,6 +409,9 @@ async function boot(slug) {
       row('Label', input({ type: 'text' }, s.label, (v) => api.setSheet(s.id, 'label', v))),
       row('Uses input', input({ type: 'bool' }, s.input, (v) => api.setSheet(s.id, 'input', v))),
       row('Teach pattern', input({ type: 'select', options: ['', 'alternate', 'single', 'together', 'hold', 'holdTap', 'breathe'] }, s.teach, (v) => api.setSheet(s.id, 'teach', v))),
+      ...(s.input ? [h('h3', {}, 'Autoplay (visualizer)'), h('p', { class: 'hint' }, 'When the ghost player holds each button. True = held. E.g. alternate: floor(since * 14) % 2 == 0 · tap on the beat: beatPhase() < 0.08'),
+        row('Hold left when', exprInput(s.auto?.left || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), left: x }))[0]),
+        row('Hold right when', exprInput(s.auto?.right || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), right: x }))[0])] : []),
       row('Colour', input({ type: 'color' }, s.color, (v) => api.setSheet(s.id, 'color', v))));
 
     // params
@@ -493,6 +497,11 @@ async function boot(slug) {
       row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
       row('Vibrate on press', input({ type: 'bool' }, u.haptics !== false, (v) => api.setUI('haptics', v))),
+      h('h3', {}, 'Visualizer (plays itself)'),
+      h('p', { class: 'hint' }, 'Open the player with ?visualizer (add &muted for silent previews, as in the Archive). It loops this range; the Autoplay formulas of each sheet play.'),
+      row('Start at (s)', input({ type: 'number', step: 0.1 }, u.visualizer?.from ?? doc.song?.from ?? 0, (v) => api.setUI('visualizer.from', v))),
+      row('Loop at (s, empty = end)', input({ type: 'number', step: 0.1 }, u.visualizer?.to ?? '', (v) => api.setUI('visualizer.to', v === '' || v == null || Number.isNaN(v) ? null : v))),
+      row('', h('a', { href: `/experiences/${slug}/?visualizer`, target: '_blank' }, h('button', {}, 'Open visualizer ↗'))),
       h('h3', {}, 'Chapters (timeline)', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addChapter(Math.round(player.t * 10) / 10, 'New part'); render(); } }, '+ At playhead')),
       h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there.'),
       h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},

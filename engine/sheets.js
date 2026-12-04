@@ -9,7 +9,8 @@
 //   "onRelease": [],
 //   "update":  [ { "set": "gap", "expr": "min(maxGap, gap + (runnerSpeed - chaserSpeed) * dt)" } ],
 //   "outcomes": [ { "id": "caught", "when": "caught" } ],   first true wins at the end…
-//   "default": "escaped"                                     …otherwise this one
+//   "default": "escaped",                                    …otherwise this one
+//   "auto": { "left": "floor(t * 14) % 2 == 0", "right": "..." }  visualizer: when the ghost player holds each button
 // }
 // Inside a sheet: its params/vars by bare name, plus t, dt, since (time since start), lane (in
 // onPress/onRelease) and the input grammar: altRate(w) rate(w) alternation(w) held(l) heldFor(l)
@@ -54,6 +55,7 @@ export class SheetRunner {
       for (const [k, v] of Object.entries(d.vars || {})) c.vars[k] = typeof v === 'string' ? comp(`vars.${k}`, v) : () => v;
       for (const sec of ['onPress', 'onRelease', 'update']) (d[sec] || []).forEach((f, i) => c[sec].push({ set: f.set, fn: comp(`${sec}.${i}`, f.expr) }));
       (d.outcomes || []).forEach((o, i) => c.outcomes.push({ id: o.id, fn: comp(`outcomes.${i}`, o.when) }));
+      c.auto = d.auto && (d.auto.left || d.auto.right) ? [comp('auto.left', d.auto.left || 'false'), comp('auto.right', d.auto.right || 'false')] : null;
       this.compiled.set(d.id, c);
     }
   }
@@ -119,6 +121,17 @@ export class SheetRunner {
     this.active.delete(id);
     this.outcomes[id] = outcome;
     return outcome;
+  }
+
+  /** Visualizer: which buttons the ghost player holds now (from the active sheets' "auto" formulas). */
+  autoLanes(t) {
+    const out = [false, false];
+    for (const [id, t0] of this.active) {
+      const c = this.compiled.get(id); if (!c.auto || !this.defs.get(id).input) continue;
+      const env = this._env(id, { t, dt: 0, since: t - t0 });
+      c.auto.forEach((fn, l) => { try { if (fn(env)) out[l] = true; } catch (e) { /* formula error already listed */ } });
+    }
+    return out;
   }
 
   isActive(id) { return this.active.has(id); }

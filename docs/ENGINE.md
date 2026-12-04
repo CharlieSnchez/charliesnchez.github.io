@@ -182,3 +182,15 @@ Ludoclip Nº0 (juego de ritmo) sigue siendo código de la etapa anterior.
 - Tipos de nota extra (notas largas/hold, dobles explícitas) y más de dos carriles.
 - Grabación del highlight de la partida (MediaRecorder) para compartir en redes.
 - Plantilla `experiences/_template/` para arrancar experiencias nuevas en minutos.
+
+## Visualizer (la pieza se juega sola)
+
+Cada hoja con input tiene **Autoplay**: dos fórmulas, *Hold left when* / *Hold right when* (verdadero = botón
+pulsado). Un "jugador fantasma" las sigue: alternar = `floor(since * 8) % 2 == 0` / `== 1`, pulsar en el beat =
+`beatPhase() < 0.08`, perseguir algo = `bx - paddle > 0.05`… Se prueba en el Studio con *Simulate → autoplay*.
+
+`/experiences/<slug>/?visualizer` reproduce sola la pieza en bucle (un clic activa el sonido); `&muted` la deja en
+silencio y sin clic. El tramo se elige en *UI → Visualizer* (empieza en / bucle en). No desbloquea secretos.
+
+En el Archive, las fichas con `"preview": "visualizer"` en `catalog.json` muestran la pieza en vivo al pasar el
+ratón (una sola a la vez; se destruye al salir). En móvil, sin hover, se ve la portada.
