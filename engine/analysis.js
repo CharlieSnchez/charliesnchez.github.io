@@ -102,15 +102,21 @@ export function analyzeSong(buffer, { minBpm = 70, maxBpm = 180 } = {}) {
   const ibi = beats.slice(1).map((b, i) => b - beats[i]).sort((x, y) => x - y);
   const bpm = Math.round((60 / (ibi[ibi.length >> 1] || 0.5)) * 10) / 10;
 
-  // Kicks: peaks of the low-end flux above a local adaptive threshold, >= 180 ms apart.
+  // Kicks: only clearly audible low-end hits — a strong attack (well above the local average),
+  // loud bass at that moment, and on (or very near) a tracked beat. Subtle sounds are ignored.
   const onsets = [];
-  const win = RATE; let last = -1e9;
+  const win = RATE; let last = -1e9, bi = 0;
   for (let g = 2; g < n - 2; g++) {
     const lf = lowFlux[g]; if (lf <= 0) continue;
     let m2 = 0, sq = 0, cnt = 0;
     for (let j = Math.max(1, g - win / 2); j < Math.min(n, g + win / 2); j++) { const v = lowFlux[j]; m2 += v; sq += v * v; cnt++; }
     m2 /= cnt; const sd = Math.sqrt(Math.max(0, sq / cnt - m2 * m2));
-    if (lf > m2 + 2 * sd && lf >= lowFlux[g - 1] && lf >= lowFlux[g + 1] && g - last >= 0.18 * RATE) { onsets.push(Math.round((g / RATE) * 1000) / 1000); last = g; }
+    if (!(lf > m2 + 2.6 * sd && lf >= lowFlux[g - 1] && lf >= lowFlux[g + 1] && g - last >= 0.25 * RATE)) continue;
+    const peak = Math.max(low[g], low[g + 1] || 0, low[g + 2] || 0, low[g + 3] || 0); if (peak < 0.45) continue;
+    while (bi < beatF.length - 1 && beatF[bi + 1] <= g) bi++;
+    const near = Math.min(Math.abs(g - beatF[bi]), Math.abs((beatF[bi + 1] ?? 1e9) - g));
+    if (near > 0.07 * RATE) continue;
+    onsets.push(Math.round((g / RATE) * 1000) / 1000); last = g;
   }
 
   const q = (e) => toB64(Uint8Array.from(e, (v) => Math.round(v * 255)));

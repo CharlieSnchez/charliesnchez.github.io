@@ -25,7 +25,7 @@ LISTABLE = ("private/", "experiences/")
 
 def safe_rel(rel: str, allowed: tuple) -> Path | None:
     rel = rel.replace("\\", "/").lstrip("/")
-    if not rel.startswith(allowed):
+    if not (rel.rstrip("/") + "/").startswith(allowed):
         return None
     p = (ROOT / rel).resolve()
     return p if ROOT in p.parents else None

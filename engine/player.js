@@ -215,6 +215,7 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- run control ---------- */
   async function start(from = FROM()) {
     await actx.resume();
+    song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
     simulateTo(from);
     song.play(clock, from);
@@ -271,6 +272,7 @@ export async function createPlayer({ container = document.body, base = location.
     applyCamera(t);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
+    if (!STUDIO) ui.progress(t, !running);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     renderer.render(scene, camera);
     perf.sample(dt);
@@ -282,6 +284,7 @@ export async function createPlayer({ container = document.body, base = location.
   const hasSong = await prepareAudio();
   ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
   requestAnimationFrame(frameLoop);
+  if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), (t) => start(t));
   if (!STUDIO) {
     const from = params.has('from') ? +params.get('from') : null;
     ui.ready(from != null ? `Play from ${from}` : 'Play', () => start(from ?? FROM()));

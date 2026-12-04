@@ -43,6 +43,7 @@ async function picker() {
     pieces.length ? h('div', { class: 'list' }, pieces.map((p) => h('a', { class: 'item', href: `?piece=${p}` }, p))) : h('p', { class: 'hint' }, 'No pieces found. Run python tools/serve.py and create one.'),
     h('h3', {}, 'New piece'),
     h('div', { class: 'add' }, h('input', { id: 'newSlug', placeholder: 'slug (e.g. my-ludoclip)' }), h('input', { id: 'newTitle', placeholder: 'Title' }),
+      h('select', { id: 'newBase', title: 'Start from a copy of another piece (scene, logic, cues, song, analysis)' }, h('option', { value: '' }, 'Empty'), pieces.map((p) => h('option', { value: p }, 'Copy of ' + p))),
       h('button', { class: 'primary', onclick: createPiece }, 'Create')));
   document.body.append(h('div', { id: 'picker' }, box));
 }
@@ -50,6 +51,18 @@ async function picker() {
 async function createPiece() {
   const s = $('newSlug').value.trim(), title = $('newTitle').value.trim() || s;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) return alert('Slug: lowercase letters, numbers and dashes.');
+  const base = $('newBase')?.value;
+  if (base) {   // Duplicate: every file of the base piece, with the new slug/title.
+    const files = (await fetch(`/__dev/list?dir=experiences/${base}`).then((r) => r.json())).files.filter((f) => !f.includes('/'));
+    for (const f of files) {
+      let body = await fetch(`/experiences/${base}/${f}`).then((r) => r.arrayBuffer());
+      if (f === 'piece.json') { const d = JSON.parse(new TextDecoder().decode(body)); d.slug = s; d.title = title; body = JSON.stringify(d, null, 2); }
+      if (f === 'index.html') body = PLAYER_PAGE(title);
+      const r = await fetch(`/__dev/write?path=experiences/${s}/${f}`, { method: 'PUT', body });
+      if (!r.ok) return alert('Could not write ' + f);
+    }
+    location.href = `?piece=${s}`; return;
+  }
   const doc = {
     version: 1, slug: s, title, song: { file: '', from: 0, to: 30, credit: '' }, input: { scheme: 'AD' }, budget: { tier: 'mid' },
     camera: { anchor: '' }, frame: { exposure: 1.05 },
@@ -156,6 +169,9 @@ async function boot(slug) {
     // ui
     setUI(path, v) { setPath(doc.ui, path, v); touch('ui'); },
     addSecret(id, name) { (doc.ui.secrets ||= []).push({ id, name }); touch('ui', true); },
+    // chapters (player timeline split in parts)
+    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: String(c.title || '') })).sort((a, b) => a.t - b.t); touch('project', true); },
+    addChapter(t, title) { api.setChapters([...(doc.chapters || []), { t, title }]); },
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
     setCues(list, fromPanel = false) { player.setCues(list); if (!fromPanel) api.cueEditor?.setCues(list); markDirty('cues'); },
@@ -477,6 +493,12 @@ async function boot(slug) {
       row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
       row('Vibrate on press', input({ type: 'bool' }, u.haptics !== false, (v) => api.setUI('haptics', v))),
+      h('h3', {}, 'Chapters (timeline)', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addChapter(Math.round(player.t * 10) / 10, 'New part'); render(); } }, '+ At playhead')),
+      h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there.'),
+      h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},
+        h('td', {}, input({ type: 'number', step: 0.1 }, c.t, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, t: v }; api.setChapters(L); })),
+        h('td', {}, input({ type: 'text' }, c.title, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, title: v }; api.setChapters(L); })),
+        h('td', {}, h('button', { onclick: () => { api.setChapters(doc.chapters.filter((_, j) => j !== i)); render(); } }, '×'))))),
       h('h3', {}, 'Message choice (ui.choice)'),
       row('Left message', input({ type: 'text' }, u.choices?.left, (v) => api.setUI('choices.left', v))),
       row('Right message', input({ type: 'text' }, u.choices?.right, (v) => api.setUI('choices.right', v))),

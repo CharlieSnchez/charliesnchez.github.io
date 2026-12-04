@@ -1,0 +1,2130 @@
+{
+  "version": 1,
+  "slug": "tentacion",
+  "title": "Tentación",
+  "song": {
+    "file": "song.mp3",
+    "from": 0,
+    "to": 204.8,
+    "credit": "Tentación — Agorazein"
+  },
+  "input": {
+    "scheme": "AD"
+  },
+  "budget": {
+    "tier": "mid"
+  },
+  "camera": {
+    "anchor": "martyr"
+  },
+  "frame": {
+    "exposure": 1.05
+  },
+  "scene": {
+    "entities": [
+      {
+        "id": "sky",
+        "type": "sky"
+      },
+      {
+        "id": "sea",
+        "type": "sea"
+      },
+      {
+        "id": "fog",
+        "type": "fog"
+      },
+      {
+        "id": "ambient",
+        "type": "hemiLight"
+      },
+      {
+        "id": "tower",
+        "type": "steppedTower",
+        "params": {
+          "position": [
+            0,
+            -4,
+            -120
+          ],
+          "levels": 16,
+          "baseWidth": 34,
+          "shrink": 1.7,
+          "levelHeight": 6.5,
+          "color": "#6d0f1b",
+          "windowColor": "#ff8a7a",
+          "windowsEvery": 2
+        }
+      },
+      {
+        "id": "causeway",
+        "type": "causeway",
+        "params": {
+          "start": [
+            0,
+            0,
+            -100
+          ],
+          "slabs": 220,
+          "slabLength": 3.2,
+          "width": 5.2,
+          "stepWidth": 1,
+          "color": "#7e5258",
+          "height": 0.5
+        }
+      },
+      {
+        "id": "towerLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            0,
+            18,
+            -90
+          ],
+          "color": "#ff2030",
+          "intensity": 900,
+          "distance": 160
+        }
+      },
+      {
+        "id": "path",
+        "type": "path",
+        "params": {
+          "start": [
+            0,
+            0.5,
+            -70
+          ],
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "show": false
+        }
+      },
+      {
+        "id": "martyr",
+        "type": "character",
+        "params": {
+          "skin": "#d9bfae",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "path",
+          "start": -22,
+          "leader": ""
+        }
+      },
+      {
+        "id": "executioner",
+        "type": "character",
+        "params": {
+          "skin": "#3a3236",
+          "scale": 1.14,
+          "headwear": "mask",
+          "headwearColor": "#050505",
+          "eyeColor": "#ff2a2a",
+          "path": "path",
+          "start": 30,
+          "leader": "martyr"
+        }
+      },
+      {
+        "id": "moon",
+        "type": "moonLight",
+        "params": {
+          "target": "martyr",
+          "nightColor": "#9cc3d6",
+          "dawnColor": "#ffa070",
+          "nightIntensity": 1.6,
+          "dawnIntensity": 2.6,
+          "nightOffset": [
+            18,
+            26,
+            14
+          ],
+          "dawnOffset": [
+            0,
+            10,
+            -40
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "rim",
+        "type": "spotLight",
+        "params": {
+          "from": "executioner",
+          "to": "martyr",
+          "offset": [
+            0,
+            4,
+            -3
+          ],
+          "color": "#ff3040",
+          "intensity": 60,
+          "distance": 40,
+          "angle": 0.6
+        }
+      },
+      {
+        "id": "handL",
+        "type": "primitive",
+        "params": {
+          "shape": "cone",
+          "size": [
+            0.55,
+            1.8,
+            0.55
+          ],
+          "position": [
+            1.9,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#1a0508",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "handR",
+        "type": "primitive",
+        "params": {
+          "shape": "cone",
+          "size": [
+            0.55,
+            1.8,
+            0.55
+          ],
+          "position": [
+            -1.9,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#1a0508",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "phone",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.2,
+            0.38,
+            0.03
+          ],
+          "position": [
+            0.3,
+            1.15,
+            0.38
+          ],
+          "rotation": [
+            -15,
+            20,
+            0
+          ],
+          "color": "#08080a",
+          "glowColor": "#ff7080",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": false,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "lure",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "position": [
+            0,
+            1.6,
+            3.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#200608",
+          "glowColor": "#ff3a48",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "heart",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "size": [
+            0.42,
+            0.42,
+            0.42
+          ],
+          "position": [
+            0,
+            2.45,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3a0008",
+          "glowColor": "#ff1030",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": false,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "tvBase",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            10,
+            1,
+            8
+          ],
+          "position": [
+            60,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3a2226",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "tvBody",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            3.6,
+            2.6,
+            1.6
+          ],
+          "position": [
+            60,
+            1.9,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#151113",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.5,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "tvScreen",
+        "type": "primitive",
+        "params": {
+          "shape": "plane",
+          "size": [
+            3,
+            2,
+            0.1
+          ],
+          "position": [
+            60,
+            1.95,
+            0.81
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#060607",
+          "glowColor": "#3a0a12",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "bricks",
+        "type": "blockGrid",
+        "params": {
+          "position": [
+            60,
+            2.6,
+            0.83
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "rows": 4,
+          "cols": 9,
+          "cell": [
+            0.28,
+            0.11,
+            0.02
+          ],
+          "gap": 0.03,
+          "color": "#ff2a3a",
+          "colorB": "#a01020",
+          "unlit": true,
+          "order": "random"
+        }
+      },
+      {
+        "id": "paddle",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.62,
+            0.07,
+            0.02
+          ],
+          "position": [
+            60,
+            1.12,
+            0.84
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f2ece6",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "ball",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "size": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "position": [
+            60,
+            1.95,
+            0.86
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f2ece6",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "tvLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            60,
+            2.2,
+            3.5
+          ],
+          "color": "#ff3040",
+          "intensity": 40,
+          "distance": 14
+        }
+      },
+      {
+        "id": "moldBase",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            8,
+            1,
+            8
+          ],
+          "position": [
+            60,
+            0,
+            -16
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3a2226",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "clay",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "size": [
+            1.3,
+            2.4,
+            1.3
+          ],
+          "position": [
+            60,
+            1.7,
+            -16
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#7e5258",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "mark",
+        "type": "primitive",
+        "params": {
+          "shape": "torus",
+          "size": [
+            1.75,
+            1.75,
+            0.07
+          ],
+          "position": [
+            60,
+            2.42,
+            -16
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "color": "#f2ece6",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "moldLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            62,
+            4.5,
+            -12
+          ],
+          "color": "#ff6a5a",
+          "intensity": 30,
+          "distance": 14
+        }
+      },
+      {
+        "id": "limo",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            2,
+            1.25,
+            5.5
+          ],
+          "position": [
+            0,
+            0.65,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#040404",
+          "glowColor": "#ff1020",
+          "roughness": 0.25,
+          "unlit": false,
+          "shadows": true,
+          "attach": "martyr"
+        }
+      },
+      {
+        "id": "tail",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            1.9,
+            0.14,
+            0.05
+          ],
+          "position": [
+            0,
+            0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ff1a2a",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": "martyr"
+        }
+      }
+    ]
+  },
+  "shots": {
+    "towerTop": {
+      "type": "static",
+      "pos": [
+        26,
+        52,
+        -50
+      ],
+      "look": [
+        0,
+        64,
+        -120
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        26,
+        46,
+        -50
+      ],
+      "toLook": [
+        0,
+        54,
+        -120
+      ],
+      "toFov": null,
+      "duration": 3,
+      "easing": "linear"
+    },
+    "extremeLong": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        62,
+        8.5,
+        12.7
+      ],
+      "lookOffset": [
+        0,
+        0.9,
+        -1.3
+      ],
+      "fov": 24,
+      "roll": 0,
+      "toOffset": [
+        62,
+        8.5,
+        8.7
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 4,
+      "easing": "linear"
+    },
+    "frontLong": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        1.6,
+        11
+      ],
+      "lookOffset": [
+        0,
+        0.8,
+        -3
+      ],
+      "fov": 42,
+      "roll": 0.02,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "pullout": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        1.6,
+        11
+      ],
+      "lookOffset": [
+        0,
+        0.8,
+        -3
+      ],
+      "fov": 42,
+      "roll": 0,
+      "toOffset": [
+        0,
+        16.5,
+        36
+      ],
+      "toLookOffset": [
+        0,
+        8.5,
+        -45
+      ],
+      "toFov": 50,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "faceoff": {
+      "type": "twoShot",
+      "a": "martyr",
+      "b": "executioner",
+      "side": 1,
+      "base": 2.6,
+      "perMeter": 1.15,
+      "height": 1.65,
+      "lookHeight": 1.3,
+      "fov": 34,
+      "push": 0.35
+    },
+    "blindfold": {
+      "type": "dollyTo",
+      "target": "martyr",
+      "part": "head",
+      "endOffset": [
+        0.05,
+        0.02,
+        0.5
+      ],
+      "endFov": 22,
+      "endRoll": -1.5708,
+      "duration": 2.4,
+      "easing": "inOut"
+    },
+    "openTower": {
+      "type": "static",
+      "pos": [
+        30,
+        60,
+        -40
+      ],
+      "look": [
+        0,
+        70,
+        -120
+      ],
+      "fov": 38,
+      "roll": 0,
+      "toPos": [
+        26,
+        40,
+        -48
+      ],
+      "toLook": [
+        0,
+        48,
+        -120
+      ],
+      "toFov": null,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "walkFar": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        40,
+        6,
+        10
+      ],
+      "lookOffset": [
+        0,
+        1,
+        -2
+      ],
+      "fov": 26,
+      "roll": 0,
+      "toOffset": [
+        34,
+        5,
+        6
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 6,
+      "easing": "linear"
+    },
+    "walkFront": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0.8,
+        1.7,
+        5.5
+      ],
+      "lookOffset": [
+        0,
+        1.1,
+        -2
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.6,
+        1.6,
+        4.2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 4,
+      "easing": "inOut"
+    },
+    "elusion": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0,
+        2.6,
+        6.8
+      ],
+      "lookOffset": [
+        0,
+        0.9,
+        -1.5
+      ],
+      "fov": 48,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "interlude": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        -14,
+        3,
+        4
+      ],
+      "lookOffset": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 30,
+      "roll": 0,
+      "toOffset": [
+        -10,
+        2.2,
+        7
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 12,
+      "easing": "inOut"
+    },
+    "phoneClose": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "head",
+      "offset": [
+        1.5,
+        -0.25,
+        2.5
+      ],
+      "lookOffset": [
+        0.15,
+        -0.5,
+        0.3
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toOffset": [
+        1.15,
+        -0.25,
+        2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "longing": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        -1.6,
+        1.8,
+        -2.6
+      ],
+      "lookOffset": [
+        0,
+        1.5,
+        4
+      ],
+      "fov": 36,
+      "roll": 0,
+      "toOffset": [
+        -1.1,
+        1.7,
+        -1.6
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 9,
+      "easing": "inOut"
+    },
+    "pursuitSide": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        4.2,
+        2,
+        -1.8
+      ],
+      "lookOffset": [
+        0,
+        1.4,
+        -1.2
+      ],
+      "fov": 44,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "pursuitBack": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.4,
+        2.6,
+        7
+      ],
+      "lookOffset": [
+        0,
+        1.5,
+        -3
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "tv": {
+      "type": "static",
+      "pos": [
+        60,
+        2,
+        7.6
+      ],
+      "look": [
+        60,
+        1.95,
+        0
+      ],
+      "fov": 32,
+      "roll": 0,
+      "toPos": [
+        60,
+        1.97,
+        6
+      ],
+      "toLook": null,
+      "toFov": null,
+      "duration": 19,
+      "easing": "inOut"
+    },
+    "mold": {
+      "type": "static",
+      "pos": [
+        64,
+        3.3,
+        -11
+      ],
+      "look": [
+        60,
+        1.7,
+        -16
+      ],
+      "fov": 36,
+      "roll": 0,
+      "toPos": [
+        62.5,
+        2.9,
+        -12.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "duration": 13,
+      "easing": "inOut"
+    },
+    "limoBehind": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.6,
+        1.9,
+        -6.5
+      ],
+      "lookOffset": [
+        0,
+        1,
+        8
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "limoSide": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        7,
+        2.2,
+        2
+      ],
+      "lookOffset": [
+        0,
+        1,
+        3
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        6,
+        1.8,
+        4
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "duration": 10,
+      "easing": "inOut"
+    },
+    "finale": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        1.6,
+        6
+      ],
+      "lookOffset": [
+        0,
+        1.2,
+        -3
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0,
+        24,
+        55
+      ],
+      "toLookOffset": [
+        0,
+        10,
+        -80
+      ],
+      "toFov": 50,
+      "duration": 20,
+      "easing": "inOut"
+    }
+  },
+  "sheets": [
+    {
+      "id": "escape",
+      "label": "Huida",
+      "input": true,
+      "teach": "alternate",
+      "color": "#3ddc84",
+      "params": {
+        "targetRate": 6,
+        "runnerMax": 7.2,
+        "chaserSpeed": 5.4,
+        "runnerIdle": 4.1,
+        "startGap": 3,
+        "maxGap": 10,
+        "catchDistance": 0.55,
+        "secretWindow": 3,
+        "inertiaFade": 1.6,
+        "pressBoost": 0.55,
+        "chaserRamp": 1.5
+      },
+      "vars": {
+        "runnerSpeed": "runnerIdle",
+        "gap": "startGap",
+        "progress": "startGap / maxGap",
+        "rawEffort": 0,
+        "effort": 0,
+        "target": 0,
+        "stumble": 0,
+        "presses": 0,
+        "lastLane": -1,
+        "caughtAt": -1,
+        "caught": false
+      },
+      "onPress": [
+        {
+          "set": "presses",
+          "expr": "presses + 1"
+        },
+        {
+          "set": "stumble",
+          "expr": "lane == lastLane ? 1 : stumble"
+        },
+        {
+          "set": "runnerSpeed",
+          "expr": "caught ? runnerSpeed : (lane != lastLane ? min(runnerMax * 1.1, runnerSpeed + pressBoost) : runnerSpeed * 0.8)"
+        },
+        {
+          "set": "lastLane",
+          "expr": "lane"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "rawEffort",
+          "expr": "min(1.15, altRate(0.8) / targetRate) * (0.4 + 0.6 * alternation(1.2))"
+        },
+        {
+          "set": "effort",
+          "expr": "caught ? effort * 0.9 : effort + (min(1, rawEffort) - effort) * min(1, dt * 6)"
+        },
+        {
+          "set": "target",
+          "expr": "caught ? 0 : max(runnerIdle * max(0, 1 - since / inertiaFade), runnerMax * rawEffort) * (1 - stumble * 0.5)"
+        },
+        {
+          "set": "runnerSpeed",
+          "expr": "caught ? max(0, runnerSpeed - 12 * dt) : runnerSpeed + (target - runnerSpeed) * min(1, dt * 4)"
+        },
+        {
+          "set": "stumble",
+          "expr": "max(0, stumble - dt * 2.5)"
+        },
+        {
+          "set": "gap",
+          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - lerp(runnerIdle, chaserSpeed, min(1, since / chaserRamp))) * dt)"
+        },
+        {
+          "set": "caughtAt",
+          "expr": "caughtAt < 0 && gap <= catchDistance ? since : caughtAt"
+        },
+        {
+          "set": "caught",
+          "expr": "caughtAt >= 0"
+        },
+        {
+          "set": "progress",
+          "expr": "max(0, gap) / maxGap"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "secret",
+          "when": "caught && presses == 0 && caughtAt <= secretWindow"
+        },
+        {
+          "id": "caught",
+          "when": "caught"
+        }
+      ],
+      "default": "escaped"
+    },
+    {
+      "id": "aftermath",
+      "label": "Encuentro",
+      "input": false,
+      "teach": "",
+      "color": "#8899aa",
+      "params": {},
+      "vars": {
+        "vR": "escape.runnerSpeed",
+        "gap": "escape.gap",
+        "want": "outcome.escape == \"escaped\" ? 3.2 : 0.55"
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "vR",
+          "expr": "vR + (0 - vR) * min(1, dt * 1.6)"
+        },
+        {
+          "set": "gap",
+          "expr": "max(want, gap - clamp((gap - want) * 1.4, 0, 3.5) * dt)"
+        }
+      ],
+      "outcomes": [],
+      "default": ""
+    },
+    {
+      "id": "elusion",
+      "label": "Elusión",
+      "input": true,
+      "teach": "hold",
+      "color": "#ff7a3a",
+      "params": {
+        "dodge": 0.3
+      },
+      "vars": {
+        "lean": 0,
+        "cyc": 0,
+        "side": 1,
+        "ph": 0,
+        "strike": false,
+        "hits": 0,
+        "dodges": 0,
+        "hitFlash": 0,
+        "lastSide": 1,
+        "lastCycle": -1
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "lean",
+          "expr": "lean + ((held(1) ? 1 : 0) - (held(0) ? 1 : 0) - lean) * min(1, dt * 10)"
+        },
+        {
+          "set": "cyc",
+          "expr": "floor(beatIndex() / 2)"
+        },
+        {
+          "set": "side",
+          "expr": "cyc % 2 == 0 ? -1 : 1"
+        },
+        {
+          "set": "ph",
+          "expr": "((beatIndex() % 2) + beatPhase()) / 2"
+        },
+        {
+          "set": "strike",
+          "expr": "cyc != lastCycle && lastCycle >= 0"
+        },
+        {
+          "set": "hits",
+          "expr": "strike && lean * lastSide > -dodge ? hits + 1 : hits"
+        },
+        {
+          "set": "dodges",
+          "expr": "strike && lean * lastSide <= -dodge ? dodges + 1 : dodges"
+        },
+        {
+          "set": "hitFlash",
+          "expr": "strike && lean * lastSide > -dodge ? 1 : max(0, hitFlash - dt * 3)"
+        },
+        {
+          "set": "lastSide",
+          "expr": "side"
+        },
+        {
+          "set": "lastCycle",
+          "expr": "cyc"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "perfect",
+          "when": "hits == 0"
+        },
+        {
+          "id": "pure",
+          "when": "hits <= 2"
+        }
+      ],
+      "default": "tainted"
+    },
+    {
+      "id": "provocation",
+      "label": "Provocación",
+      "input": true,
+      "teach": "single",
+      "color": "#ff5aa0",
+      "params": {},
+      "vars": {
+        "choice": -1
+      },
+      "onPress": [
+        {
+          "set": "choice",
+          "expr": "choice < 0 ? lane : choice"
+        }
+      ],
+      "onRelease": [],
+      "update": [],
+      "outcomes": [
+        {
+          "id": "ignored",
+          "when": "choice == 0"
+        },
+        {
+          "id": "answered",
+          "when": "choice == 1"
+        }
+      ],
+      "default": "silent"
+    },
+    {
+      "id": "longing",
+      "label": "Anhelo",
+      "input": true,
+      "teach": "together",
+      "color": "#c04aff",
+      "params": {
+        "rise": 0.22,
+        "fall": 0.12
+      },
+      "vars": {
+        "fill": 0,
+        "touched": false,
+        "everHeld": false
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "fill",
+          "expr": "clamp(fill + (chord() ? rise : -fall) * dt, 0, 1)"
+        },
+        {
+          "set": "touched",
+          "expr": "touched || fill >= 1"
+        },
+        {
+          "set": "everHeld",
+          "expr": "everHeld || chord()"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "reached",
+          "when": "touched"
+        },
+        {
+          "id": "denied",
+          "when": "!everHeld"
+        }
+      ],
+      "default": "yearning"
+    },
+    {
+      "id": "pursuit",
+      "label": "Persecución",
+      "input": true,
+      "teach": "single",
+      "color": "#ff1030",
+      "params": {
+        "window": 0.16,
+        "heal": 0.09,
+        "hurt": 0.07,
+        "drain": 0.035
+      },
+      "vars": {
+        "ok": false,
+        "health": 0.7,
+        "bad": 0,
+        "good": 0,
+        "gap": 4.5
+      },
+      "onPress": [
+        {
+          "set": "ok",
+          "expr": "beatPhase() < window || beatPhase() > 1 - window"
+        },
+        {
+          "set": "health",
+          "expr": "clamp(health + (ok ? heal : -hurt), 0, 1)"
+        },
+        {
+          "set": "bad",
+          "expr": "ok ? bad : 1"
+        },
+        {
+          "set": "good",
+          "expr": "ok ? good + 1 : good"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "health",
+          "expr": "max(0, health - drain * dt)"
+        },
+        {
+          "set": "bad",
+          "expr": "max(0, bad - dt * 3)"
+        },
+        {
+          "set": "gap",
+          "expr": "lerp(1.0, 6, health)"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "steady",
+          "when": "health >= 0.85"
+        },
+        {
+          "id": "survived",
+          "when": "health >= 0.3"
+        }
+      ],
+      "default": "wounded"
+    },
+    {
+      "id": "constriction",
+      "label": "Constricción",
+      "input": true,
+      "teach": "hold",
+      "color": "#3ad0ff",
+      "params": {
+        "paddleSpeed": 2.4,
+        "width": 0.26,
+        "per": 0.1
+      },
+      "vars": {
+        "paddle": 0,
+        "bx": 0,
+        "by": 1,
+        "bottom": false,
+        "hits": 0,
+        "misses": 0,
+        "bricks": 1,
+        "missFlash": 0,
+        "lastB": -1
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "paddle",
+          "expr": "clamp(paddle + ((held(1) ? 1 : 0) - (held(0) ? 1 : 0)) * paddleSpeed * dt, -1, 1)"
+        },
+        {
+          "set": "bx",
+          "expr": "sin(since * 1.37) * 0.92"
+        },
+        {
+          "set": "by",
+          "expr": "abs(((beatIndex() % 2) + beatPhase()) - 1)"
+        },
+        {
+          "set": "bottom",
+          "expr": "beatIndex() != lastB && beatIndex() % 2 == 1 && lastB >= 0"
+        },
+        {
+          "set": "hits",
+          "expr": "bottom && abs(bx - paddle) < width ? hits + 1 : hits"
+        },
+        {
+          "set": "misses",
+          "expr": "bottom && abs(bx - paddle) >= width ? misses + 1 : misses"
+        },
+        {
+          "set": "missFlash",
+          "expr": "bottom && abs(bx - paddle) >= width ? 1 : max(0, missFlash - dt * 3)"
+        },
+        {
+          "set": "bricks",
+          "expr": "max(0, 1 - hits * per)"
+        },
+        {
+          "set": "lastB",
+          "expr": "beatIndex()"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "shattered",
+          "when": "bricks <= 0"
+        },
+        {
+          "id": "free",
+          "when": "hits >= 6"
+        }
+      ],
+      "default": "trapped"
+    },
+    {
+      "id": "risk",
+      "label": "Riesgo",
+      "input": true,
+      "teach": "together",
+      "color": "#ffd23a",
+      "params": {
+        "rate": 0.16,
+        "target": 0.8,
+        "tolerance": 0.1
+      },
+      "vars": {
+        "fill": 0,
+        "broken": false
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "fill",
+          "expr": "broken ? fill : min(1, fill + (chord() ? rate : 0) * dt)"
+        },
+        {
+          "set": "broken",
+          "expr": "broken || fill >= target + tolerance"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "broken",
+          "when": "broken"
+        },
+        {
+          "id": "shaped",
+          "when": "fill >= target - tolerance"
+        }
+      ],
+      "default": "unfinished"
+    },
+    {
+      "id": "limo",
+      "label": "Limusina",
+      "input": true,
+      "teach": "alternate",
+      "color": "#3ddc84",
+      "params": {
+        "targetRate": 6,
+        "runnerMax": 8,
+        "limoSpeed": 6.2,
+        "startGap": 14,
+        "reachAt": 1.6,
+        "pressBoost": 0.5
+      },
+      "vars": {
+        "rawEffort": 0,
+        "effort": 0,
+        "runnerSpeed": 5,
+        "gap": "startGap",
+        "stumble": 0,
+        "lastLane": -1,
+        "reached": false,
+        "progress": 0
+      },
+      "onPress": [
+        {
+          "set": "stumble",
+          "expr": "lane == lastLane ? 1 : stumble"
+        },
+        {
+          "set": "runnerSpeed",
+          "expr": "reached ? runnerSpeed : (lane != lastLane ? min(runnerMax * 1.1, runnerSpeed + pressBoost) : runnerSpeed * 0.85)"
+        },
+        {
+          "set": "lastLane",
+          "expr": "lane"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "rawEffort",
+          "expr": "min(1.15, altRate(0.8) / targetRate) * (0.4 + 0.6 * alternation(1.2))"
+        },
+        {
+          "set": "effort",
+          "expr": "effort + (min(1, rawEffort) - effort) * min(1, dt * 6)"
+        },
+        {
+          "set": "runnerSpeed",
+          "expr": "reached ? runnerSpeed + (limoSpeed - runnerSpeed) * min(1, dt * 3) : runnerSpeed + (max(4.5, runnerMax * rawEffort) * (1 - stumble * 0.5) - runnerSpeed) * min(1, dt * 4)"
+        },
+        {
+          "set": "stumble",
+          "expr": "max(0, stumble - dt * 2.5)"
+        },
+        {
+          "set": "gap",
+          "expr": "reached ? reachAt : clamp(gap - (runnerSpeed - limoSpeed) * dt, 0, 30)"
+        },
+        {
+          "set": "reached",
+          "expr": "reached || gap <= reachAt"
+        },
+        {
+          "set": "progress",
+          "expr": "clamp(1 - (gap - reachAt) / (startGap - reachAt), 0, 1)"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "reached",
+          "when": "reached"
+        }
+      ],
+      "default": "lost"
+    },
+    {
+      "id": "verdict",
+      "label": "Desenlace",
+      "input": false,
+      "teach": "",
+      "color": "#f2ece6",
+      "params": {},
+      "vars": {
+        "score": "(outcome.elusion != \"tainted\" ? 1 : 0) + (outcome.provocation == \"ignored\" ? 1 : 0) + (outcome.longing != \"reached\" ? 1 : 0) + (outcome.escape == \"escaped\" ? 1 : 0) + (outcome.pursuit != \"wounded\" ? 1 : 0) + (outcome.constriction != \"trapped\" ? 1 : 0) + (outcome.risk == \"shaped\" ? 1 : 0) + (outcome.limo == \"reached\" ? 1 : 0)"
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [],
+      "outcomes": [
+        {
+          "id": "free",
+          "when": "score >= 6"
+        },
+        {
+          "id": "loop",
+          "when": "score <= 3"
+        }
+      ],
+      "default": "torn"
+    }
+  ],
+  "bindings": [
+    {
+      "target": "martyr.speed",
+      "expr": "active.escape ? escape.runnerSpeed : (active.aftermath ? aftermath.vR : (active.pursuit ? 4.6 : (active.limo ? limo.runnerSpeed : (t >= 72.5 && t < 74.5 ? 4.1 : (t < 72.5 && !active.provocation && !active.longing ? 0.3 : 0)))))"
+    },
+    {
+      "target": "executioner.offset",
+      "expr": "-(active.aftermath ? aftermath.gap : (active.escape ? escape.gap : (active.pursuit ? pursuit.gap : (t < 72.9 ? 30 : 2.6))))",
+      "smooth": 6
+    },
+    {
+      "target": "executioner.visible",
+      "expr": "t < 143 ? 1 : 0"
+    },
+    {
+      "target": "martyr.caught",
+      "expr": "(active.escape || active.aftermath) && escape.caught == true ? 1 : 0",
+      "smooth": 3
+    },
+    {
+      "target": "executioner.reach",
+      "expr": "(active.escape || active.aftermath) && escape.caught == true ? 1 : (active.escape ? clamp(1 - escape.gap / 3, 0, 1) * 0.7 : (active.pursuit ? clamp(1 - pursuit.health * 1.5, 0, 1) * 0.8 : 0))",
+      "smooth": 3
+    },
+    {
+      "target": "martyr.turn",
+      "expr": "(t >= 89 && t < 93.6 && outcome.escape == \"escaped\") || t >= 186 ? 1 : 0",
+      "smooth": 2.5
+    },
+    {
+      "target": "martyr.lateral",
+      "expr": "active.elusion ? -elusion.lean * 1.4 : 0",
+      "smooth": 8
+    },
+    {
+      "target": "martyr.reach",
+      "expr": "active.longing ? longing.fill : (t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
+      "smooth": 4
+    },
+    {
+      "target": "handL.visible",
+      "expr": "active.elusion ? 1 : 0"
+    },
+    {
+      "target": "handR.visible",
+      "expr": "active.elusion ? 1 : 0"
+    },
+    {
+      "target": "handL.y",
+      "expr": "active.elusion && elusion.side < 0 ? lerp(-2.4, 0.3, pow(elusion.ph, 2)) : -2.4"
+    },
+    {
+      "target": "handR.y",
+      "expr": "active.elusion && elusion.side > 0 ? lerp(-2.4, 0.3, pow(elusion.ph, 2)) : -2.4"
+    },
+    {
+      "target": "handL.glow",
+      "expr": "active.elusion && elusion.side < 0 ? elusion.ph * 2 : 0"
+    },
+    {
+      "target": "handR.glow",
+      "expr": "active.elusion && elusion.side > 0 ? elusion.ph * 2 : 0"
+    },
+    {
+      "target": "handL.x",
+      "expr": "active.elusion ? elusion.lean * 1.4 : 0",
+      "smooth": 8
+    },
+    {
+      "target": "handR.x",
+      "expr": "active.elusion ? elusion.lean * 1.4 : 0",
+      "smooth": 8
+    },
+    {
+      "target": "phone.visible",
+      "expr": "t > 42.5 && t < 50 ? 1 : 0"
+    },
+    {
+      "target": "phone.glow",
+      "expr": "active.provocation ? (provocation.choice < 0 ? 0.55 + 0.25 * beat(3) : 1) : 0.2"
+    },
+    {
+      "target": "lure.visible",
+      "expr": "t > 58 && t < 71 ? 1 : 0"
+    },
+    {
+      "target": "lure.glow",
+      "expr": "active.longing ? 0.4 + longing.fill * 3 : 0.3"
+    },
+    {
+      "target": "lure.scale",
+      "expr": "active.longing ? 0.6 + longing.fill * 0.6 : 0.6",
+      "smooth": 5
+    },
+    {
+      "target": "heart.visible",
+      "expr": "t >= 93.6 && t < 111 ? 1 : 0"
+    },
+    {
+      "target": "heart.scale",
+      "expr": "active.pursuit ? 0.75 + 0.3 * beat(7) * (0.5 + pursuit.health) : 0.8"
+    },
+    {
+      "target": "heart.glow",
+      "expr": "active.pursuit ? 0.2 + pursuit.health * 1.6 : 0.5"
+    },
+    {
+      "target": "ball.x",
+      "expr": "t < 111 ? 0 : constriction.bx * 1.3"
+    },
+    {
+      "target": "ball.y",
+      "expr": "t < 111 ? 0 : lerp(-0.78, 0.22, constriction.by)"
+    },
+    {
+      "target": "paddle.x",
+      "expr": "t < 111 ? 0 : constriction.paddle * 1.3"
+    },
+    {
+      "target": "bricks.fill",
+      "expr": "t < 111 ? 1 : constriction.bricks"
+    },
+    {
+      "target": "tvScreen.glow",
+      "expr": "t < 111 ? 0.2 : 0.2 + 0.5 * constriction.missFlash"
+    },
+    {
+      "target": "clay.scaleY",
+      "expr": "t < 130 ? 0.02 : max(0.02, risk.fill)"
+    },
+    {
+      "target": "clay.y",
+      "expr": "t < 130 ? -1.18 : -1.2 * (1 - max(0.02, risk.fill))"
+    },
+    {
+      "target": "clay.glow",
+      "expr": "t < 130 ? 0 : (risk.broken ? 1.5 : risk.fill * 0.35)"
+    },
+    {
+      "target": "clay.rotY",
+      "expr": "t >= 130 && risk.broken ? sin(t * 40) * 0.01 : 0"
+    },
+    {
+      "target": "mark.glow",
+      "expr": "t >= 130 && abs(risk.fill - risk.target) < risk.tolerance ? 1 : 0"
+    },
+    {
+      "target": "limo.visible",
+      "expr": "t >= 144.5 && t < 180 ? 1 : 0"
+    },
+    {
+      "target": "tail.visible",
+      "expr": "t >= 144.5 && t < 180 ? 1 : 0"
+    },
+    {
+      "target": "limo.z",
+      "expr": "active.limo ? limo.gap + 2.75 : (t >= 179 ? 4.35 : 40)"
+    },
+    {
+      "target": "tail.z",
+      "expr": "active.limo ? limo.gap - 0.03 : (t >= 179 ? 1.57 : 40)"
+    },
+    {
+      "target": "limo.glow",
+      "expr": "0.12"
+    },
+    {
+      "target": "sky.dawn",
+      "expr": "active.verdict ? (verdict.score >= 6 ? 0.9 : (verdict.score <= 3 ? 0.05 : 0.4)) : (t < 82 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0))",
+      "smooth": 0.5
+    },
+    {
+      "target": "sea.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "fog.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "moon.dawn",
+      "expr": "sky.dawn"
+    },
+    {
+      "target": "ambient.intensity",
+      "expr": "lerp(0.9, 1.4, sky.dawn)"
+    },
+    {
+      "target": "towerLight.intensity",
+      "expr": "900 * (0.8 + 0.3 * kick(6))"
+    },
+    {
+      "target": "tower.glow",
+      "expr": "0.9 + 0.35 * downbeat(4)"
+    },
+    {
+      "target": "causeway.glow",
+      "expr": "0.12 * kick(8)"
+    },
+    {
+      "target": "sea.veinGlow",
+      "expr": "0.85 + 0.3 * low()",
+      "smooth": 3
+    },
+    {
+      "target": "tvLight.intensity",
+      "expr": "t >= 110 && t < 144 ? 40 * (0.8 + 0.4 * constriction.missFlash) : 0"
+    },
+    {
+      "target": "moldLight.intensity",
+      "expr": "t >= 125 && t < 144 ? 30 : 0"
+    },
+    {
+      "target": "frame.exposure",
+      "expr": "lerp(1.05, 1.25, sky.dawn)"
+    },
+    {
+      "target": "frame.aspect",
+      "expr": "t >= 111 && t < 144 ? 1.33 : (t < 74.5 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8))))",
+      "smooth": 2.2
+    },
+    {
+      "target": "frame.shake",
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.03 : (active.limo ? 0.03 + 0.04 * (1 - limo.progress) : 0))"
+    },
+    {
+      "target": "frame.fade",
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 111) / 0.5, 0, 1), clamp(1 - abs(t - 144.4) / 0.6, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
+    },
+    {
+      "target": "ui.intensity",
+      "expr": "active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.fill : (active.risk ? risk.fill : 0)))",
+      "smooth": 8
+    },
+    {
+      "target": "ui.quality",
+      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && elusion.hitFlash > 0.6) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
+    },
+    {
+      "target": "ui.pulse",
+      "expr": "active.pursuit ? beat(5) : 0"
+    },
+    {
+      "target": "ui.bar",
+      "expr": "active.pursuit ? pursuit.health : (active.risk ? risk.fill : (active.longing ? longing.fill : -1))"
+    },
+    {
+      "target": "ui.choice",
+      "expr": "active.provocation ? provocation.choice : -2"
+    },
+    {
+      "target": "ui.caption",
+      "expr": "active.provocation ? \"«Sé que estás despierta. Ven.»\" : (active.pursuit && t < 97 ? \"Pulsa con el latido\" : (active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : (active.elusion && t < 20 ? \"Apártate de las manos\" : \"\"))))"
+    }
+  ],
+  "rules": [
+    {
+      "when": "outcome.escape == \"secret\"",
+      "unlock": "mortar",
+      "toast": "Secreto · Mortero"
+    },
+    {
+      "when": "outcome.elusion == \"perfect\"",
+      "unlock": "wine",
+      "toast": "Secreto · Botella de vino"
+    },
+    {
+      "when": "outcome.provocation == \"silent\"",
+      "unlock": "shuriken",
+      "toast": "Secreto · Shuriken"
+    },
+    {
+      "when": "outcome.longing == \"denied\"",
+      "unlock": "ashtray",
+      "toast": "Secreto · Cenicero"
+    },
+    {
+      "when": "outcome.pursuit == \"steady\"",
+      "unlock": "clock",
+      "toast": "Secreto · Reloj"
+    },
+    {
+      "when": "outcome.constriction == \"shattered\"",
+      "unlock": "burger",
+      "toast": "Secreto · Hamburguesa"
+    },
+    {
+      "when": "outcome.risk == \"broken\"",
+      "unlock": "skull",
+      "toast": "Secreto · Calavera"
+    },
+    {
+      "when": "outcome.limo == \"reached\"",
+      "unlock": "king",
+      "toast": "Secreto · Rey de diamantes"
+    }
+  ],
+  "simulate": [
+    {
+      "id": "escaped",
+      "label": "escapa",
+      "pattern": "alternate",
+      "rate": 7.5
+    },
+    {
+      "id": "caught",
+      "label": "la atrapa",
+      "pattern": "alternate",
+      "rate": 3
+    },
+    {
+      "id": "secret",
+      "label": "no pulsa (secreto)",
+      "pattern": "none",
+      "rate": 0
+    }
+  ],
+  "ui": {
+    "start": {
+      "kicker": "Agorazein × Beast Arts",
+      "title": "Tentación",
+      "subtitle": "Ludoclip · la canción completa",
+      "hint": "Dos botones: A / D, o toca izquierda / derecha. Cada parte te pide algo distinto. Elige por dónde empezar abajo.",
+      "button": "Jugar"
+    },
+    "phaseIcon": "diamond",
+    "end": {
+      "kicker": "Tentación",
+      "sheet": "verdict",
+      "outcomes": {
+        "free": {
+          "title": "Libre",
+          "text": "Amanece y esta vez no vuelve a anochecer."
+        },
+        "torn": {
+          "title": "Entre dos aguas",
+          "text": "Escapaste a medias. La torre sigue ahí, encendida."
+        },
+        "loop": {
+          "title": "El bucle",
+          "text": "Vuelve a anochecer. Some things never end."
+        }
+      },
+      "replay": "Otra vez",
+      "replayFrom": null
+    },
+    "secrets": [
+      {
+        "id": "wine",
+        "name": "Botella de vino"
+      },
+      {
+        "id": "shuriken",
+        "name": "Shuriken"
+      },
+      {
+        "id": "ashtray",
+        "name": "Cenicero"
+      },
+      {
+        "id": "mortar",
+        "name": "Mortero"
+      },
+      {
+        "id": "clock",
+        "name": "Reloj"
+      },
+      {
+        "id": "burger",
+        "name": "Hamburguesa"
+      },
+      {
+        "id": "skull",
+        "name": "Calavera"
+      },
+      {
+        "id": "king",
+        "name": "Rey de diamantes"
+      }
+    ],
+    "choices": {
+      "left": "Ignorar",
+      "right": "Responder"
+    }
+  },
+  "chapters": [
+    {
+      "t": 0,
+      "title": "Intro"
+    },
+    {
+      "t": 17,
+      "title": "Elusión"
+    },
+    {
+      "t": 31,
+      "title": "Interludio"
+    },
+    {
+      "t": 43,
+      "title": "Provocación"
+    },
+    {
+      "t": 49.5,
+      "title": "Espera"
+    },
+    {
+      "t": 61,
+      "title": "Anhelo"
+    },
+    {
+      "t": 70,
+      "title": "Huida"
+    },
+    {
+      "t": 93.6,
+      "title": "Persecución"
+    },
+    {
+      "t": 111,
+      "title": "Constricción"
+    },
+    {
+      "t": 130,
+      "title": "Riesgo"
+    },
+    {
+      "t": 144.4,
+      "title": "Limusina"
+    },
+    {
+      "t": 180,
+      "title": "Final"
+    }
+  ]
+}

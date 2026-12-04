@@ -152,7 +152,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character') },
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0 },
+    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0 },   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities }, p) {
       const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: 0.78 }), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor });
@@ -170,7 +170,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         },
         place(props) {                           // position on the path (needed by shots during simulation too)
           const path = entities.get(p.path)?.inst;
-          if (path) { path.at(inst.dist, m.root.position); m.root.rotation.y = path.heading + Math.PI * props.turn; }
+          if (path) {
+            path.at(inst.dist, m.root.position); m.root.rotation.y = path.heading + Math.PI * props.turn;
+            m.root.position.x += Math.cos(path.heading) * (props.lateral || 0); m.root.position.z -= Math.sin(path.heading) * (props.lateral || 0);
+            m.root.position.y += props.lift || 0;
+          }
         },
         update(props, dt, t) {                   // presentation
           inst.place(props);
@@ -235,6 +239,67 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     props: { intensity: -1 },
     create({ scene }, p) { const l = new THREE.PointLight(p.color, p.intensity, p.distance, 1.6); l.position.copy(v3(p.position)); scene.add(l); return { object: l, update(props) { l.intensity = props.intensity >= 0 ? props.intensity : p.intensity; } }; },
   },
+
+  primitive: {
+    label: 'Shape (box, sphere, cylinder…)', category: 'Props',
+    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane']), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
+      rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
+      shadows: P.bool(true), attach: P.entity('') },
+    // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..)
+    props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0 },
+    create({ scene, entities }, p) {
+      const [w, h, d] = p.size;
+      const geo = { box: () => new THREE.BoxGeometry(w, h, d), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
+        cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h) }[p.shape]();
+      const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
+        : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
+      const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color);
+      const place = (props) => {
+        const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
+        mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); if (a) mesh.position.add(a);
+        mesh.rotation.set(rot.x, rot.y + props.rotY * Math.PI * 2, rot.z);
+        mesh.scale.set(props.scale, props.scale * props.scaleY, props.scale);
+      };
+      return { object: mesh, step: (props) => place(props), update(props) {
+        place(props);
+        if (p.unlit) mat.color.copy(baseC).lerp(glowC, Math.min(1, Math.max(0, props.glow))); else mat.emissiveIntensity = Math.max(0, props.glow);
+      }, anchor: () => mesh.position.clone() };
+    },
+  },
+
+  blockGrid: {
+    label: 'Block grid (bricks, windows, tiles)', category: 'Props',
+    params: { position: P.vec3([0, 1, 0]), rotation: P.vec3([0, 0, 0]), rows: P.num(5, 1, 60, 1), cols: P.num(8, 1, 60, 1), cell: P.vec3([0.5, 0.2, 0.1]),
+      gap: P.num(0.04, 0, 2), color: P.color('#ff2a3a'), colorB: P.color('#7e1020'), unlit: P.bool(true), order: P.select('top', ['top', 'random', 'center']) },
+    // fill: 0..1 how many blocks are visible (blocks vanish in "order") · glow: brightness · x/y/z offset
+    props: { fill: 1, glow: 1, x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const n = p.rows * p.cols, [cw, ch, cd] = p.cell;
+      const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: 0xffffff }) : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(cw, ch, cd), mat, n);
+      const g = new THREE.Group(); g.add(mesh); scene.add(g);
+      const base = v3(p.position); g.rotation.set(...v3(p.rotation).multiplyScalar(Math.PI / 180).toArray());
+      const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), m4 = new THREE.Matrix4(), cells = [];
+      for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+        const x = (c - (p.cols - 1) / 2) * (cw + p.gap), y = ((p.rows - 1) / 2 - r) * (ch + p.gap);
+        const rank = p.order === 'random' ? Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1 : p.order === 'center' ? -Math.hypot(x, y) : -r + c * 0.001;
+        cells.push({ x, y, rank, col: ca.clone().lerp(cb, (r + c) % 2 ? 0.6 : 0) });
+      }
+      const sorted = [...cells].sort((a, b) => a.rank - b.rank); sorted.forEach((cl, i) => { cl.k = i; });
+      let lastFill = -1, lastGlow = -1;
+      return { object: g, update(props) {
+        g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+        const shown = Math.round(Math.max(0, Math.min(1, props.fill)) * n);
+        if (shown === lastFill && props.glow === lastGlow) return; lastFill = shown; lastGlow = props.glow;
+        cells.forEach((cl, i) => {
+          m4.makeTranslation(cl.x, cl.y, 0); if (cl.k < n - shown) m4.scale(new THREE.Vector3(0, 0, 0));
+          mesh.setMatrixAt(i, m4); mesh.setColorAt(i, cl.col.clone().multiplyScalar(Math.max(0, props.glow)));
+        });
+        mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      } };
+    },
+  },
 };
 
 /** Default values for a prefab's params/props. */
@@ -260,7 +325,7 @@ export class SceneKit {
     if (!proto) { console.warn(`Unknown prefab "${e.type}"`); return; }
     const params = { ...defaultsOf(e.type).params, ...(e.def.params || {}) };
     e.params = params;
-    e.defaults = { ...proto.props };
+    e.defaults = { visible: 1, ...proto.props };   // every entity can be shown/hidden by a binding
     e.props = { ...e.defaults };
     e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer }, params);
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;
@@ -294,7 +359,12 @@ export class SceneKit {
   get(target) { const dot = target.indexOf('.'); const e = this.entities.get(target.slice(0, dot)); return e?.props[target.slice(dot + 1)]; }
 
   step(dt) { for (const e of this.entities.values()) e.inst?.step?.(e.props, dt); }
-  update(dt, t) { for (const e of this.entities.values()) e.inst?.update?.(e.props, dt, t); }
+  update(dt, t) {
+    for (const e of this.entities.values()) {
+      const o = e.inst?.object; if (o) o.visible = e.def.visible !== false && e.props.visible > 0.5;
+      e.inst?.update?.(e.props, dt, t);
+    }
+  }
   anchor(id, part) { return this.entities.get(id)?.inst?.anchor?.(part) || null; }
 
   /** Every bindable "entity.prop", for the Studio's target picker. */

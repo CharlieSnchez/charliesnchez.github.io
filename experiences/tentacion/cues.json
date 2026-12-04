@@ -1,0 +1,248 @@
+[
+  {
+    "t": 0,
+    "type": "shot",
+    "shot": "openTower",
+    "note": "Intro: la torre de noche"
+  },
+  {
+    "t": 7,
+    "type": "shot",
+    "shot": "walkFar",
+    "note": "La mártir camina con los ojos vendados"
+  },
+  {
+    "t": 13,
+    "type": "shot",
+    "shot": "walkFront",
+    "blend": 1.5
+  },
+  {
+    "t": 17,
+    "type": "shot",
+    "shot": "elusion",
+    "blend": 1
+  },
+  {
+    "t": 17.5,
+    "type": "mechanic.start",
+    "id": "elusion",
+    "note": "Elusión: mantén A/D para apartarte de la mano que sube"
+  },
+  {
+    "t": 31,
+    "type": "mechanic.end",
+    "id": "elusion"
+  },
+  {
+    "t": 31,
+    "type": "shot",
+    "shot": "interlude",
+    "blend": 1.5
+  },
+  {
+    "t": 43,
+    "type": "shot",
+    "shot": "phoneClose"
+  },
+  {
+    "t": 43.5,
+    "type": "mechanic.start",
+    "id": "provocation",
+    "note": "Provocación: un mensaje. Ignorar o responder"
+  },
+  {
+    "t": 49.5,
+    "type": "mechanic.end",
+    "id": "provocation"
+  },
+  {
+    "t": 49.5,
+    "type": "shot",
+    "shot": "walkFar"
+  },
+  {
+    "t": 55,
+    "type": "shot",
+    "shot": "walkFront",
+    "blend": 2
+  },
+  {
+    "t": 61,
+    "type": "shot",
+    "shot": "longing"
+  },
+  {
+    "t": 62,
+    "type": "mechanic.start",
+    "id": "longing",
+    "note": "Anhelo: mantén los dos para alcanzarlo"
+  },
+  {
+    "t": 70,
+    "type": "mechanic.end",
+    "id": "longing"
+  },
+  {
+    "t": 70,
+    "type": "shot",
+    "shot": "towerTop",
+    "note": "End of Longing: the tower at night"
+  },
+  {
+    "t": 73,
+    "type": "shot",
+    "shot": "extremeLong",
+    "note": "1:13 Cut to scene 4. Extra long shot: the Martyr chased by the Executioner, seen from far away"
+  },
+  {
+    "t": 74.5,
+    "type": "mechanic.start",
+    "id": "escape",
+    "pattern": "alternate",
+    "note": "Control: alternate A / D fast to flee"
+  },
+  {
+    "t": 77,
+    "type": "shot",
+    "shot": "frontLong",
+    "blend": 1.6,
+    "note": "1:17 The camera pans to a long shot in front of the Martyr, who flees towards it"
+  },
+  {
+    "t": 82,
+    "type": "shot",
+    "shot": "pullout",
+    "note": "1:22 Zoom out: the camera rises above sea level; dawn starts if she is escaping"
+  },
+  {
+    "t": 89,
+    "type": "mechanic.end",
+    "id": "escape"
+  },
+  {
+    "t": 89,
+    "type": "shot",
+    "shot": "faceoff",
+    "note": "1:29 She turns to face the Executioner. The sun goes down again"
+  },
+  {
+    "t": 89,
+    "type": "sheet.start",
+    "id": "aftermath",
+    "note": "He closes in, she stops and turns"
+  },
+  {
+    "t": 91,
+    "type": "shot",
+    "shot": "blindfold",
+    "note": "1:31 Transition to Pursuit: camera rotates 90° left towards her blindfold"
+  },
+  {
+    "t": 93.6,
+    "type": "sheet.end",
+    "id": "aftermath"
+  },
+  {
+    "t": 93.6,
+    "type": "shot",
+    "shot": "pursuitSide",
+    "note": "Persecución: pulsa con el latido"
+  },
+  {
+    "t": 93.8,
+    "type": "mechanic.start",
+    "id": "pursuit"
+  },
+  {
+    "t": 102,
+    "type": "shot",
+    "shot": "pursuitBack",
+    "blend": 1.5
+  },
+  {
+    "t": 110.8,
+    "type": "mechanic.end",
+    "id": "pursuit"
+  },
+  {
+    "t": 111,
+    "type": "shot",
+    "shot": "tv",
+    "note": "Constricción: arkanoid dentro de la tele"
+  },
+  {
+    "t": 111.5,
+    "type": "mechanic.start",
+    "id": "constriction"
+  },
+  {
+    "t": 129.6,
+    "type": "mechanic.end",
+    "id": "constriction"
+  },
+  {
+    "t": 130,
+    "type": "shot",
+    "shot": "mold",
+    "note": "Riesgo: llenar el molde sin pasarse"
+  },
+  {
+    "t": 130.5,
+    "type": "mechanic.start",
+    "id": "risk"
+  },
+  {
+    "t": 143.5,
+    "type": "mechanic.end",
+    "id": "risk"
+  },
+  {
+    "t": 144.4,
+    "type": "shot",
+    "shot": "limoBehind",
+    "note": "Persecución final: la limusina"
+  },
+  {
+    "t": 146,
+    "type": "mechanic.start",
+    "id": "limo"
+  },
+  {
+    "t": 162,
+    "type": "shot",
+    "shot": "limoSide",
+    "blend": 1.5
+  },
+  {
+    "t": 172,
+    "type": "shot",
+    "shot": "limoBehind",
+    "blend": 1.5
+  },
+  {
+    "t": 179,
+    "type": "mechanic.end",
+    "id": "limo"
+  },
+  {
+    "t": 180,
+    "type": "sheet.start",
+    "id": "verdict"
+  },
+  {
+    "t": 181,
+    "type": "shot",
+    "shot": "finale",
+    "note": "Final: amanece (o no)"
+  },
+  {
+    "t": 204.5,
+    "type": "sheet.end",
+    "id": "verdict"
+  },
+  {
+    "t": 204.6,
+    "type": "end"
+  }
+]

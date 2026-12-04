@@ -63,6 +63,14 @@ const CSS = `
 .bx-choices div.sel { background: var(--accent-hi); color: #fff; transform: scale(1.08); border-color: var(--accent-hi); }
 .bx-choices.decided div:not(.sel) { opacity: .15; }
 .bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
+.bx-chapters { position: fixed; left: 3vw; right: 3vw; bottom: 14px; z-index: 25; display: flex; gap: 3px; height: 18px; align-items: flex-end; opacity: 0; transition: opacity .35s; cursor: pointer; }
+.bx-chapters.on { opacity: 1; }
+.bx-chapters .seg { position: relative; flex: 1 1 0; height: 4px; background: rgba(242,236,230,.25); transition: height .12s; }
+.bx-chapters .seg:hover { height: 9px; }
+.bx-chapters .seg i { position: absolute; inset: 0; right: auto; width: 0; background: var(--accent-hi); }
+.bx-chapters .seg.cur { background: rgba(242,236,230,.4); }
+.bx-chapters .tip { position: absolute; bottom: 22px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: rgba(0,0,0,.8); padding: 6px 10px 4px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.bx-chapters:hover .tip { opacity: 1; }
 `;
 
 export class PieceUI {
@@ -76,7 +84,7 @@ export class PieceUI {
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
         <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div></div>
-      <section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>`;
+      <div class="bx-chapters"></div><section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>`;
     root.append(this.root);
     this.q = (s) => this.root.querySelector(s);
     this.bars = { l: this.q('[data-b=l]'), r: this.q('[data-b=r]'), t: this.q('[data-b=t]'), b: this.q('[data-b=b]') };
@@ -128,6 +136,34 @@ export class PieceUI {
     el.querySelector('[data-a=from]')?.addEventListener('click', () => onReplayFrom(e.replayFrom.t));
     el.classList.remove('bx-hidden');
   }
+  /**
+   * Chapter timeline (YouTube-like, split in parts): click a part to jump there.
+   * @param list [{t, title}] sorted · from/to: piece range · onSeek(t)
+   */
+  chapters(list = [], from = 0, to = 1, onSeek = null) {
+    const el = this.q('.bx-chapters'); el.innerHTML = '';
+    this.chap = null; if (!list.length || !onSeek) return;
+    const parts = list.map((c, i) => ({ ...c, end: list[i + 1]?.t ?? to })).filter((c) => c.end > c.t);
+    const tip = document.createElement('div'); tip.className = 'tip';
+    parts.forEach((c) => {
+      const seg = document.createElement('div'); seg.className = 'seg'; seg.style.flexGrow = String(c.end - c.t);
+      seg.innerHTML = '<i></i>'; seg.title = c.title;
+      seg.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); onSeek(c.t); };
+      seg.onpointerenter = () => { tip.textContent = c.title; const r = seg.getBoundingClientRect(), R = el.getBoundingClientRect(); tip.style.left = `${r.left - R.left + r.width / 2}px`; };
+      el.append(seg); c.el = seg; c.fill = seg.firstChild;
+    });
+    el.append(tip);
+    this.chap = { el, parts, idleAt: 0 };
+    const wake = (e) => { if (!e || e.clientY > innerHeight * 0.8) this.chap.idleAt = performance.now(); };
+    addEventListener('pointermove', wake); wake();
+  }
+  /** Update the chapter timeline: t = piece time · always = keep visible (menus). */
+  progress(t, always = false) {
+    const c = this.chap; if (!c) return;
+    for (const p of c.parts) { const k = Math.max(0, Math.min(1, (t - p.t) / (p.end - p.t))); p.fill.style.width = `${(k * 100).toFixed(2)}%`; p.el.classList.toggle('cur', t >= p.t && t < p.end); }
+    c.el.classList.toggle('on', always || performance.now() - c.idleAt < 2500);
+  }
+
   hideEnd() { this.q('[data-s=end]').classList.add('bx-hidden'); }
 
   teach(pattern) {

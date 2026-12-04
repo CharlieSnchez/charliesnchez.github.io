@@ -141,13 +141,22 @@ así que siguen los cambios de tempo entre secciones), los golpes de bombo y la 
 Funciones: `beat(k)` pulso 1→0 en cada beat, `downbeat(k)` solo en el primero del compás, `every(n, k)`,
 `beatPhase()`, `barPhase()`, `beatIndex()`, `kick(k)` pulso en cada golpe real, `low() mid() high() energy()`.
 Si el beat no cuadra al oído: *Click on beats* + Play, y corregir con *Nudge (ms)*, *Bar starts on beat* o pasar a
-*grid* (BPM fijo + primer beat). Ejemplos: `towerLight.intensity = 900 * (0.45 + 1.1 * kick(7))`,
-`frame.zoom = 1 - 0.02 * kick(10)`, `ui.pulse = beat(5)`.
+*grid* (BPM fijo + primer beat). `kick()` solo cuenta bombos claros (graves fuertes y sobre un beat): los sonidos
+sutiles no disparan nada. Regla de oro: pocos elementos, poca amplitud, y nunca mover la cámara con la música
+(la cámara tiene sus propios movimientos). Ejemplos: `towerLight.intensity = 900 * (0.8 + 0.3 * kick(6))`,
+`tower.glow = 0.9 + 0.35 * downbeat(4)`.
 
 **Respuesta del HUD.** Las flechas golpean y brillan en cada pulsación; `ui.intensity` (0..1) las hace crecer y
 llena el anillo del icono; `ui.quality < 0` marca una pulsación como mala (tiemblan, sin brillo); `ui.pulse` late
 el icono. Otros: `ui.bar` (barra de vida/progreso, -1 oculta), `ui.choice` + textos en *UI → Message choice*,
 `ui.caption`, `frame.flash`, `frame.zoom`.
+
+**Capítulos.** *UI → Chapters*: la línea de tiempo del reproductor se divide en esas partes (como los capítulos de
+YouTube); al pulsar una, la pieza salta ahí (también desde la pantalla de inicio).
+
+**Props genéricos.** *Shape* (caja, esfera, cilindro, cono, toro, plano) y *Block grid* (ladrillos/ventanas que
+desaparecen con `fill`), con `x y z rotY scale scaleY glow` enlazables y *attach* para seguir a un personaje.
+Toda entidad tiene `visible`; los personajes tienen `lateral` y `lift`. *New piece → Copy of…* duplica una pieza.
 
 ### Cues
 
