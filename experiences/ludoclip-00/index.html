@@ -40,6 +40,10 @@
     .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       padding: 72px 16px 24px; z-index: 30; background: radial-gradient(ellipse at center, rgba(0,0,0,.35) 0%, rgba(0,0,0,.82) 75%); }
     .hidden { display: none !important; }
+    #count { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; font-size: clamp(90px, 22vw, 220px); color: #fff; text-shadow: 0 0 40px rgba(255,42,42,.7); }
+    #count b { font-weight: inherit; }
+    #count b.pop { animation: countPop .58s ease-out both; }
+    @keyframes countPop { 0% { transform: scale(1.5); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 100% { transform: scale(.85); opacity: .15; } }
     .kicker { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
     h1 { font-family: "bold", sans-serif; font-weight: normal; font-size: clamp(40px, 9vw, 112px); line-height: .92; letter-spacing: .01em; }
     h1 em { font-style: normal; color: var(--accent); }
@@ -130,6 +134,7 @@
   </section>
 
   <!-- PAUSE -->
+  <div id="count" class="hidden"><b></b></div>
   <section id="pause" class="screen hidden">
     <div class="kicker">Paused</div>
     <button class="play" id="resumeBtn">RESUME</button>
@@ -561,8 +566,24 @@
       show('end');
     }
 
-    function pauseRun() { if (!running || paused) return; paused = true; synth.ctx.suspend(); show('pause'); }
-    async function resumeRun() { if (!paused) return; await synth.ctx.resume(); paused = false; hide('pause'); }
+    function pauseRun() { if (counting) { hide('count'); show('pause'); return; } if (!running || paused) return; paused = true; synth.ctx.suspend(); show('pause'); }
+    // Resume: 3 · 2 · 1 on the song's beat (world frozen, input ignored), then control comes back.
+    let counting = null;
+    async function resumeRun() {
+      if (!paused) return; if (counting) { await counting; if (!paused) return; }
+      hide('pause'); const el = $('count'), b = el.firstChild; show('count');
+      const beat = BEAT < 0.45 ? BEAT * 2 : BEAT;
+      counting = (async () => {
+        for (let n = 3; n > 0; n--) {
+          if (!paused || !$('pause').classList.contains('hidden')) break;
+          b.textContent = n; b.style.animationDuration = beat + 's'; restartAnim(b, 'pop');
+          await new Promise((r) => setTimeout(r, beat * 1000));
+        }
+        hide('count');
+        if (paused && $('pause').classList.contains('hidden')) { await synth.ctx.resume(); paused = false; }
+        counting = null;
+      })();
+    }
 
     const show = (id) => $(id).classList.remove('hidden');
     const hide = (id) => $(id).classList.add('hidden');

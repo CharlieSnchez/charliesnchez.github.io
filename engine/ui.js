@@ -96,6 +96,13 @@ const CSS = `
 .bx-choices div.sel { background: var(--accent-hi); color: #fff; transform: scale(1.08); border-color: var(--accent-hi); }
 .bx-choices.decided div:not(.sel) { opacity: .15; }
 .bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
+.bx-pause { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 21; width: 40px; height: 40px; padding: 9px; border: 1.6px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background: rgba(0,0,0,.25); color: var(--accent-hi); cursor: pointer; opacity: .55; transition: opacity .2s; }
+.bx-pause:hover { opacity: 1; } .bx-pause svg { width: 100%; height: 100%; display: block; }
+.bx-count { position: fixed; inset: 0; z-index: 22; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.05) 60%); }
+.bx-count b { font-family: var(--bx-title-font, Georgia, serif); font-weight: normal; font-size: clamp(90px, 22vw, 240px); line-height: 1; color: var(--accent-hi); text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 60%, transparent); }
+.bx-count b.pop { animation: bxCount var(--beat, .6s) ease-out both; }
+@keyframes bxCount { 0% { transform: scale(1.5); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 100% { transform: scale(.85); opacity: .15; } }
 .bx-chapters { position: fixed; left: 3vw; right: 3vw; bottom: 14px; z-index: 25; display: flex; gap: 3px; height: 18px; align-items: flex-end; opacity: 0; transition: opacity .35s; cursor: pointer; }
 .bx-chapters.on { opacity: 1; }
 .bx-chapters .seg { position: relative; flex: 1 1 0; height: 4px; background: rgba(242,236,230,.25); transition: height .12s; }
@@ -156,7 +163,9 @@ export class PieceUI {
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
         <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div></div>
-      <div class="bx-chapters"></div><section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>`;
+      <div class="bx-chapters"></div><section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>
+      <section class="bx-screen bx-hidden" data-s="pause"></section><div class="bx-count bx-hidden"><b></b></div>
+      <button class="bx-pause bx-hidden" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/></svg></button>`;
     root.append(this.root);
     this.q = (s) => this.root.querySelector(s);
     this.bars = { l: this.q('[data-b=l]'), r: this.q('[data-b=r]'), t: this.q('[data-b=t]'), b: this.q('[data-b=b]') };
@@ -171,9 +180,8 @@ export class PieceUI {
     const icon = this.q('.bx-icon');
     icon.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.holdStart = performance.now(); });
     addEventListener('pointerup', () => { this.holdStart = null; });
-    // Keyboard: holding Esc does the same as holding the centre icon (back to the menu).
-    addEventListener('keydown', (e) => { if (e.code === 'Escape' && !e.repeat) this.holdStart = performance.now(); });
-    addEventListener('keyup', (e) => { if (e.code === 'Escape') this.holdStart = null; });
+    this.q('.bx-pause').addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.q('.bx-pause').addEventListener('click', (e) => { e.stopPropagation(); this.onPause?.(); });
   }
 
   configure(ui = {}, { secretsHave = () => false } = {}) {
@@ -193,7 +201,8 @@ export class PieceUI {
     this.curIcon = null; this.setIcon(null);
     const ch = ui.choices || {};
     this.q('[data-c="0"]').textContent = tr(ch.left); this.q('[data-c="1"]').textContent = tr(ch.right);
-    this.q('.bx-icon').title = tr({ en: 'Hold 3 s (or Esc) to go back to the menu', es: 'Mantén 3 s (o Esc) para volver al menú' });
+    this.q('.bx-icon').title = tr({ en: 'Hold 3 s to go back to the menu', es: 'Mantén 3 s para volver al menú' });
+    this.q('.bx-pause').title = tr({ en: 'Pause (Esc)', es: 'Pausa (Esc)' });
     const s = ui.start || {}, scr = this.q('[data-s=start]');
     scr.classList.toggle('poster', s.layout === 'poster');
     if (s.layout === 'poster') {
@@ -288,6 +297,31 @@ export class PieceUI {
   }
 
   hideEnd() { this.q('[data-s=end]').classList.add('bx-hidden'); }
+
+  /** The pause button is shown while the piece plays. */
+  setPlaying(on) { this.q('.bx-pause').classList.toggle('bx-hidden', !on); }
+  /** Pause screen (null = hide). Sections stay on the chapter bar to jump anywhere. */
+  showPause(h) {
+    const el = this.q('[data-s=pause]');
+    if (!h) { el.classList.add('bx-hidden'); return; }
+    el.innerHTML = `<div class="bx-kicker">${esc(tr({ en: 'Paused', es: 'Pausa' }))}</div>
+      <button class="bx-btn" data-a="resume">${esc(tr({ en: 'Resume', es: 'Continuar' }))}</button>
+      <div class="bx-row"><button class="bx-btn ghost" data-a="restart">${esc(tr({ en: 'Restart', es: 'Reiniciar' }))}</button>
+      <button class="bx-btn ghost" data-a="menu">${esc(tr({ en: 'Menu', es: 'Menú' }))}</button></div>
+      <p class="bx-small">${esc(tr({ en: 'Or pick a section below', es: 'O elige una sección abajo' }))}</p>`;
+    el.querySelector('[data-a=resume]').onclick = h.onResume; el.querySelector('[data-a=restart]').onclick = h.onRestart; el.querySelector('[data-a=menu]').onclick = h.onMenu;
+    el.onpointerdown = (e) => e.stopPropagation();
+    el.classList.remove('bx-hidden');
+  }
+  /** Countdown before control comes back (n = 3, 2, 1… ; null = hide). beat = seconds per number. */
+  countdown(n, beat = 0.6) {
+    const el = this.q('.bx-count'), b = el.firstChild;
+    if (n == null) { el.classList.add('bx-hidden'); this._cd = null; return; }
+    el.classList.remove('bx-hidden');
+    if (this._cd === n) return; this._cd = n;
+    b.textContent = n; el.style.setProperty('--beat', beat + 's');
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  }
 
   teach(pattern) {
     const sides = [this.q('.bx-side.l'), this.q('.bx-side.r')];

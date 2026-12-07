@@ -105,7 +105,8 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- UI ---------- */
   const ui = new PieceUI(document.body);
-  ui.onExit = () => { running = false; song?.stop(); ui.hideEnd(); ui.showStart(true); };
+  ui.onExit = () => { running = false; paused = false; cd = null; song?.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true); };
+  ui.onPause = () => pause();
   ui.onVolume = (v) => { if (song) song.volume = v; };
 
   /* ---------- simulation ---------- */
@@ -267,15 +268,53 @@ export async function createPlayer({ container = document.body, base = location.
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
     simulateTo(from);
     song.play(clock, from);
-    running = true; lastT = from;
-    ui.showStart(false); ui.hideEnd();
+    running = true; lastT = from; paused = false; cd = null;
+    ui.showStart(false); ui.hideEnd(); ui.showPause(null); ui.countdown(null); ui.setPlaying(!VIS);
   }
+
+  /* ---------- pause · countdown (control comes back after 3 · 2 · 1, on the song's beat) ---------- */
+  let paused = false, cd = null;   // cd: { at, p0, beat } while counting down (world frozen, input ignored)
+  function pause() {
+    if (STUDIO || VIS) return;
+    if (cd) { cd = null; ui.countdown(null); }
+    else if (running) {
+      running = false; song.stop();
+      for (let l = 0; l < input.lanes; l++) if (input.held(l)) { sheets.release(l, lastT); ui.hold(l, false); }   // no stuck holds
+    } else return;
+    paused = true; ui.setPlaying(false);
+    ui.showPause({ onResume: () => resumeAt(lastT), onRestart: () => resumeAt(FROM()), onMenu: () => ui.onExit() });
+  }
+  /** Jump (or stay) at song time t and give control back after a countdown. Call from a click/tap/key. */
+  function resumeAt(t) {
+    if (STUDIO || VIS) return;
+    actx.resume();   // inside the gesture: sound may start when the count ends
+    song.stop(); running = false; paused = false;
+    ui.showPause(null); ui.showStart(false); ui.hideEnd(); ui.setPlaying(true);
+    if (Math.abs(t - lastT) > 1e-4 || cues.i === 0) simulateTo(t);
+    lastT = t;
+    let beat = audio.beatLen || 0.6; while (beat < 0.45) beat *= 2; beat = Math.min(1, beat);
+    cd = { at: t, p0: performance.now(), beat, n: 0 };
+  }
+  function countdownStep(now) {
+    const n = 3 - Math.floor(Math.max(0, now - cd.p0) / 1000 / cd.beat);
+    if (n > 0) { if (n !== cd.n) { cd.n = n; ui.countdown(n, cd.beat); tick(n === 1 ? 1320 : 880); } return; }
+    const at = cd.at; cd = null; ui.countdown(null);
+    free = null; song.play(clock, at, 0.05); running = true; lastT = at;
+  }
+  function tick(freq) {   // a short blip at the song's volume
+    if (actx.state !== 'running' || MUTED) return;
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime;
+    o.frequency.value = freq; o.type = 'triangle'; g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.18 * ui.volume + 0.0001, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.16);
+  }
+  if (!STUDIO && !VIS) document.addEventListener('visibilitychange', () => { if (document.hidden && (running || cd)) pause(); });
   let loopPending = false;
   const VIS_FROM = () => doc.ui?.visualizer?.from ?? FROM();
   function finish() {
     if (STUDIO) return;
     if (VIS) { loopPending = true; return; }
-    running = false; song.stop();
+    running = false; song.stop(); ui.setPlaying(false);
     if (doc.ui?.end?.returnToMenu) { ui.showStart(true); return; }   // like the original: the piece ends back on the title screen
     ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
   }
@@ -283,10 +322,14 @@ export async function createPlayer({ container = document.body, base = location.
   const input = bindLanes({
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
     onPress: (lane, ts) => {
-      if (!running && !STUDIO && !VIS && ui.startShown && ui.onPlay) { ui.onPlay(); return; }   // any game key starts from the title screen
+      if (!running && !cd && !paused && !STUDIO && !VIS && ui.startShown && ui.onPlay) { ui.onPlay(); return; }   // any game key starts from the title screen
       if (!running || simPreset) return; ui.flash(lane); ui.hold(lane, true); sheets.press(lane, clock.input(ts)); },
     onRelease: (lane, ts) => { ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
-    onOtherKey: (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO) { e.preventDefault(); start(); } },
+    onOtherKey: (e) => {
+      if (STUDIO || VIS) return;
+      if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (paused) resumeAt(lastT); else pause(); return; }
+      if ((e.code === 'Space' || e.code === 'Enter') && !running && !cd) { e.preventDefault(); if (paused) resumeAt(lastT); else if (ui.startShown) start(); }
+    },
   });
 
   /* ---------- director (Theatre) ---------- */
@@ -316,8 +359,10 @@ export async function createPlayer({ container = document.body, base = location.
       t = Math.min(TO(), Math.max(FROM(), director.position));
       if (t < lastT - 1e-4 || t - lastT > 0.25) simulateTo(t);
       else if (t > lastT) step(t, t - lastT);
-    } else if (running) {
-      t = Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now)));
+    } else if (cd) countdownStep(now);
+    else if (running) {
+      // never backwards: during the song's short lead-in the clock reads a bit before where play resumes
+      t = Math.max(lastT, Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now))));
       for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
       director?.seek(t);
       if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
@@ -327,7 +372,7 @@ export async function createPlayer({ container = document.body, base = location.
     applyCamera(t);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
-    if (!STUDIO) ui.progress(t, !running);
+    if (!STUDIO) ui.progress(t, !running && !cd);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     renderer.render(scene, camera);
     transition(t, dt);
@@ -346,7 +391,7 @@ export async function createPlayer({ container = document.body, base = location.
       if (!free) return; const at = lastT; await actx.resume(); song.play(clock, at); free = null;
     });
   }
-  if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), VIS ? null : (t) => start(t));
+  if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), VIS ? null : (t) => resumeAt(t));
   if (!STUDIO && !VIS) {
     const from = params.has('from') ? +params.get('from') : null;
     ui.ready(from != null ? `Play from ${from}` : tr({ en: 'Play', es: 'Jugar' }), () => start(from ?? FROM()));
