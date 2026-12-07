@@ -213,8 +213,19 @@
   {
     "t": 120.5,
     "type": "shot",
-    "shot": "mold",
-    "note": "(old version from here: Risk is part 4)"
+    "shot": "riskTower",
+    "note": "Riesgo: red desert, the slab skyscraper"
+  },
+  {
+    "t": 124.5,
+    "type": "shot",
+    "shot": "riskDunes",
+    "note": "A giant walks over the dunes"
+  },
+  {
+    "t": 129.6,
+    "type": "shot",
+    "shot": "riskLeap"
   },
   {
     "t": 130.5,
@@ -222,35 +233,46 @@
     "id": "risk"
   },
   {
+    "t": 130.6,
+    "type": "shot",
+    "shot": "riskOrbit",
+    "note": "The couple inside the mould: chip it away"
+  },
+  {
+    "t": 140.5,
+    "type": "shot",
+    "shot": "dawnOrbit",
+    "note": "Dawn"
+  },
+  {
     "t": 143.5,
     "type": "mechanic.end",
     "id": "risk"
   },
   {
-    "t": 144.4,
+    "t": 146.3,
     "type": "shot",
-    "shot": "limoBehind",
-    "note": "Persecución final: la limusina"
+    "shot": "nadir"
   },
   {
-    "t": 146,
+    "t": 148.6,
+    "type": "shot",
+    "shot": "outIn",
+    "note": "Outro: the giant white body"
+  },
+  {
+    "t": 151,
     "type": "mechanic.start",
     "id": "limo"
   },
   {
-    "t": 162,
+    "t": 151.1,
     "type": "shot",
-    "shot": "limoSide",
-    "blend": 1.5
+    "shot": "outChase",
+    "blend": 1.4
   },
   {
-    "t": 172,
-    "type": "shot",
-    "shot": "limoBehind",
-    "blend": 1.5
-  },
-  {
-    "t": 179,
+    "t": 179.8,
     "type": "mechanic.end",
     "id": "limo"
   },
@@ -260,10 +282,40 @@
     "id": "verdict"
   },
   {
-    "t": 181,
+    "t": 180.5,
     "type": "shot",
-    "shot": "finale",
-    "note": "Final: amanece (o no)"
+    "shot": "fallTop",
+    "note": "Falling to the beach"
+  },
+  {
+    "t": 184.3,
+    "type": "shot",
+    "shot": "beachWide"
+  },
+  {
+    "t": 187.3,
+    "type": "shot",
+    "shot": "martyrLow"
+  },
+  {
+    "t": 189.3,
+    "type": "shot",
+    "shot": "seaLimo"
+  },
+  {
+    "t": 191.3,
+    "type": "shot",
+    "shot": "legs"
+  },
+  {
+    "t": 193.3,
+    "type": "shot",
+    "shot": "graveyard"
+  },
+  {
+    "t": 195.3,
+    "type": "shot",
+    "shot": "dance"
   },
   {
     "t": 204.5,

@@ -177,160 +177,6 @@
         }
       },
       {
-        "id": "moldBase",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            8,
-            1,
-            8
-          ],
-          "position": [
-            60,
-            0,
-            -16
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#3a2226",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "clay",
-        "type": "primitive",
-        "params": {
-          "shape": "cylinder",
-          "size": [
-            1.3,
-            2.4,
-            1.3
-          ],
-          "position": [
-            60,
-            1.7,
-            -16
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#7e5258",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "mark",
-        "type": "primitive",
-        "params": {
-          "shape": "torus",
-          "size": [
-            1.75,
-            1.75,
-            0.07
-          ],
-          "position": [
-            60,
-            2.42,
-            -16
-          ],
-          "rotation": [
-            90,
-            0,
-            0
-          ],
-          "color": "#f2ece6",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": ""
-        }
-      },
-      {
-        "id": "moldLight",
-        "type": "pointLight",
-        "params": {
-          "position": [
-            62,
-            4.5,
-            -12
-          ],
-          "color": "#ff6a5a",
-          "intensity": 30,
-          "distance": 14
-        }
-      },
-      {
-        "id": "limo",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            2,
-            1.25,
-            5.5
-          ],
-          "position": [
-            0,
-            0.65,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#040404",
-          "glowColor": "#ff1020",
-          "roughness": 0.25,
-          "unlit": false,
-          "shadows": true,
-          "attach": "martyr"
-        }
-      },
-      {
-        "id": "tail",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            1.9,
-            0.14,
-            0.05
-          ],
-          "position": [
-            0,
-            0.8,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#ff1a2a",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": "martyr"
-        }
-      },
-      {
         "id": "introFog",
         "type": "fog",
         "params": {
@@ -1805,6 +1651,768 @@
           "intensity": 4,
           "distance": 12
         }
+      },
+      {
+        "id": "riskSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#2a0002",
+          "nightHorizon": "#ff3a3a",
+          "dawnTop": "#2a1610",
+          "dawnHorizon": "#ffd9a8",
+          "sunColor": "#000000",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "blueSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#05070c",
+          "nightHorizon": "#7fa9c6",
+          "dawnTop": "#05070c",
+          "dawnHorizon": "#7fa9c6",
+          "sunColor": "#ffd59a",
+          "sunDirection": [
+            0.3,
+            0.03,
+            1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "riskFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#a80c12",
+          "dawnColor": "#e8c4a0",
+          "nightDensity": 0.0045,
+          "dawnDensity": 0.008
+        }
+      },
+      {
+        "id": "blueFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#8fb2c8",
+          "dawnColor": "#8fb2c8",
+          "nightDensity": 0.006,
+          "dawnDensity": 0.006
+        }
+      },
+      {
+        "id": "riskAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#ff2a20",
+          "ground": "#1a0000",
+          "intensity": 1.6
+        }
+      },
+      {
+        "id": "riskAmbDawn",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#fff0dc",
+          "ground": "#5a4030",
+          "intensity": 1.6
+        }
+      },
+      {
+        "id": "riskTower",
+        "type": "slabTower",
+        "params": {
+          "position": [
+            -16,
+            0,
+            2978
+          ],
+          "count": 22,
+          "slab": [
+            7,
+            2.2,
+            6
+          ],
+          "turnJitter": 0.25,
+          "offsetJitter": 1.2,
+          "color": "#c9ccd2",
+          "colorB": "#2a2d33",
+          "roughness": 0.6,
+          "seed": 7
+        }
+      },
+      {
+        "id": "riskGiant",
+        "type": "character",
+        "params": {
+          "skin": "#4a120e",
+          "scale": 3,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            44,
+            0,
+            2800
+          ],
+          "facing": 0,
+          "castShadow": false,
+          "roughness": 0.9,
+          "metalness": 0,
+          "shards": 0
+        }
+      },
+      {
+        "id": "coupleA",
+        "type": "character",
+        "params": {
+          "skin": "#b0703f",
+          "scale": 3,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -0.95,
+            0,
+            3000
+          ],
+          "facing": 90,
+          "castShadow": true,
+          "roughness": 0.32,
+          "metalness": 0.7,
+          "shards": 60
+        }
+      },
+      {
+        "id": "coupleB",
+        "type": "character",
+        "params": {
+          "skin": "#c9ced6",
+          "scale": 3,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            0.95,
+            0,
+            3000
+          ],
+          "facing": -90,
+          "castShadow": true,
+          "roughness": 0.25,
+          "metalness": 0.8,
+          "shards": 60
+        }
+      },
+      {
+        "id": "riskKey",
+        "type": "moonLight",
+        "params": {
+          "target": "coupleA",
+          "nightColor": "#ff8a7a",
+          "dawnColor": "#ffd6a8",
+          "nightIntensity": 1.2,
+          "dawnIntensity": 3,
+          "nightOffset": [
+            14,
+            26,
+            18
+          ],
+          "dawnOffset": [
+            -10,
+            14,
+            24
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "riskHeart",
+        "type": "primitive",
+        "params": {
+          "shape": "heart",
+          "size": [
+            1.1,
+            1.1,
+            0.5
+          ],
+          "position": [
+            0,
+            8.4,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3a0006",
+          "glowColor": "#ff1a2a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "riskMold",
+        "type": "slabTower",
+        "params": {
+          "position": [
+            0,
+            4.6,
+            3000
+          ],
+          "count": 9,
+          "slab": [
+            6.2,
+            1.15,
+            4.2
+          ],
+          "turnJitter": 0.18,
+          "offsetJitter": 0.45,
+          "color": "#8c5a3e",
+          "colorB": "#2a1410",
+          "roughness": 0.75,
+          "seed": 3
+        }
+      },
+      {
+        "id": "riskDebris",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 14,
+          "color": "#a8a8b0",
+          "colorB": "#6a3020",
+          "size": 0.9,
+          "speed": 9,
+          "life": 2.6,
+          "gravity": -6,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            0,
+            9,
+            3000
+          ],
+          "unlit": false,
+          "seed": 4
+        }
+      },
+      {
+        "id": "riskBreak",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 70,
+          "color": "#8c5a3e",
+          "colorB": "#c9ced6",
+          "size": 1.1,
+          "speed": 12,
+          "life": 3,
+          "gravity": -8,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            0,
+            7,
+            3000
+          ],
+          "unlit": false,
+          "seed": 9
+        }
+      },
+      {
+        "id": "riskMarker",
+        "type": "marker",
+        "params": {
+          "color": "#ff2a3a",
+          "size": 1.5,
+          "thickness": 0.09,
+          "position": [
+            6,
+            9,
+            3003
+          ]
+        }
+      },
+      {
+        "id": "bodyTerrain",
+        "type": "terrain",
+        "params": {
+          "position": [
+            12000,
+            0,
+            0
+          ],
+          "size": [
+            62,
+            0,
+            430
+          ],
+          "segments": 220,
+          "height": 20,
+          "feature": 55,
+          "roundness": 0.95,
+          "color": "#efeeeb",
+          "colorB": "#8f8c86",
+          "roughness": 0.95,
+          "seed": 5
+        }
+      },
+      {
+        "id": "outSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#3a3a3c",
+          "nightHorizon": "#f4f4f2",
+          "dawnTop": "#3a3a3c",
+          "dawnHorizon": "#f4f4f2",
+          "sunColor": "#000000",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "outFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#ecebe9",
+          "dawnColor": "#ecebe9",
+          "nightDensity": 0.011,
+          "dawnDensity": 0.011
+        }
+      },
+      {
+        "id": "outAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#ffffff",
+          "ground": "#8a8884",
+          "intensity": 1
+        }
+      },
+      {
+        "id": "outCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "car",
+          "color": "#2c2c2e",
+          "windowColor": "#d8d8d8",
+          "trailColor": "#ffffff",
+          "lightColor": "#ffffff",
+          "lightIntensity": 0,
+          "position": [
+            12000,
+            0,
+            20
+          ],
+          "scale": 1,
+          "trailLength": 0,
+          "trailWidth": 0.09,
+          "ground": "bodyTerrain"
+        }
+      },
+      {
+        "id": "outKey",
+        "type": "moonLight",
+        "params": {
+          "target": "outCar",
+          "nightColor": "#ffffff",
+          "dawnColor": "#ffffff",
+          "nightIntensity": 2.4,
+          "dawnIntensity": 2.4,
+          "nightOffset": [
+            35,
+            18,
+            20
+          ],
+          "dawnOffset": [
+            35,
+            18,
+            20
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "outSnakeL",
+        "type": "snake",
+        "params": {
+          "start": [
+            11973,
+            1.5,
+            0
+          ],
+          "length": 430,
+          "radius": 5,
+          "amplitude": 4,
+          "wavelength": 70,
+          "color": "#9a9792",
+          "colorB": "#4a4844",
+          "segments": 240,
+          "headAt": "end"
+        }
+      },
+      {
+        "id": "outSnakeR",
+        "type": "snake",
+        "params": {
+          "start": [
+            12027,
+            1.5,
+            0
+          ],
+          "length": 430,
+          "radius": 5,
+          "amplitude": 4,
+          "wavelength": 70,
+          "color": "#9a9792",
+          "colorB": "#4a4844",
+          "segments": 240,
+          "headAt": "end"
+        }
+      },
+      {
+        "id": "beachSand",
+        "type": "terrain",
+        "params": {
+          "position": [
+            15000,
+            -0.25,
+            -80
+          ],
+          "size": [
+            320,
+            0,
+            220
+          ],
+          "segments": 200,
+          "height": 0.5,
+          "feature": 50,
+          "roundness": 0.9,
+          "color": "#7a5a40",
+          "colorB": "#3a2a1e",
+          "roughness": 1,
+          "seed": 11
+        }
+      },
+      {
+        "id": "beachSea",
+        "type": "sea",
+        "params": {
+          "deep": "#2a2f33",
+          "crest": "#9aa4a8",
+          "vein": "#ff6a20",
+          "veinAmount": 0,
+          "dawnTint": "#3a2a22",
+          "scale": 0.3,
+          "speed": 0.08,
+          "size": 520,
+          "position": [
+            15000,
+            0.05,
+            400
+          ],
+          "sharpness": 0
+        }
+      },
+      {
+        "id": "beachSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#0a0a0e",
+          "nightHorizon": "#3a3430",
+          "dawnTop": "#4a4040",
+          "dawnHorizon": "#f2e4d6",
+          "sunColor": "#fff4dc",
+          "sunDirection": [
+            0.25,
+            0.03,
+            1
+          ],
+          "sunRise": 0.04
+        }
+      },
+      {
+        "id": "beachFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#1a1816",
+          "dawnColor": "#d6cec6",
+          "nightDensity": 0.01,
+          "dawnDensity": 0.011
+        }
+      },
+      {
+        "id": "beachAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#f0e6dc",
+          "ground": "#3a2a20",
+          "intensity": 1.3
+        }
+      },
+      {
+        "id": "beachMartyr",
+        "type": "character",
+        "params": {
+          "skin": "#a8724c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#121212",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            15000,
+            0,
+            20
+          ],
+          "facing": 0,
+          "castShadow": true,
+          "roughness": 0.6,
+          "metalness": 0,
+          "shards": 0
+        }
+      },
+      {
+        "id": "beachSun",
+        "type": "moonLight",
+        "params": {
+          "target": "beachMartyr",
+          "nightColor": "#6a7a9a",
+          "dawnColor": "#ffd8a8",
+          "nightIntensity": 0.4,
+          "dawnIntensity": 2.4,
+          "nightOffset": [
+            -10,
+            20,
+            40
+          ],
+          "dawnOffset": [
+            8,
+            10,
+            40
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "skyCoupleA",
+        "type": "character",
+        "params": {
+          "skin": "#e6e8ec",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            15009.9,
+            32,
+            140
+          ],
+          "facing": 90,
+          "castShadow": false,
+          "roughness": 0.3,
+          "metalness": 0.5,
+          "shards": 0
+        }
+      },
+      {
+        "id": "skyCoupleB",
+        "type": "character",
+        "params": {
+          "skin": "#cfd4dc",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            15014.1,
+            32,
+            140
+          ],
+          "facing": -90,
+          "castShadow": false,
+          "roughness": 0.25,
+          "metalness": 0.6,
+          "shards": 0
+        }
+      },
+      {
+        "id": "beachTombs",
+        "type": "scatter",
+        "params": {
+          "shape": "tombstone",
+          "count": 46,
+          "center": [
+            15006,
+            0,
+            46
+          ],
+          "area": [
+            44,
+            0,
+            30
+          ],
+          "clear": 0,
+          "lane": 0,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.8,
+            1.05,
+            0.25
+          ],
+          "sizeJitter": 0.3,
+          "turnJitter": 0.08,
+          "tiltJitter": 0.05,
+          "color": "#a8a8a6",
+          "colorB": "#7a7a78",
+          "roughness": 0.85,
+          "seed": 21,
+          "shadows": true
+        }
+      },
+      {
+        "id": "beachEmbers",
+        "type": "scatter",
+        "params": {
+          "shape": "box",
+          "count": 70,
+          "center": [
+            15007,
+            0.04,
+            34
+          ],
+          "area": [
+            22,
+            0,
+            16
+          ],
+          "clear": 0,
+          "lane": 0,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.18,
+            0.04,
+            0.12
+          ],
+          "sizeJitter": 0.6,
+          "turnJitter": 0.08,
+          "tiltJitter": 0.05,
+          "color": "#ff6a10",
+          "colorB": "#ffb040",
+          "roughness": 0.85,
+          "seed": 5,
+          "shadows": false
+        }
+      },
+      {
+        "id": "beachLimo",
+        "type": "vehicle",
+        "params": {
+          "kind": "limo",
+          "color": "#1a1412",
+          "windowColor": "#ff6a10",
+          "trailColor": "#ff6a10",
+          "lightColor": "#ff7a20",
+          "lightIntensity": 900,
+          "position": [
+            14990,
+            0.1,
+            152
+          ],
+          "scale": 1,
+          "trailLength": 0,
+          "trailWidth": 0.09,
+          "ground": ""
+        }
+      },
+      {
+        "id": "beachFire",
+        "type": "burst",
+        "params": {
+          "shape": "star",
+          "count": 40,
+          "color": "#ff5a10",
+          "colorB": "#ffd040",
+          "size": 0.6,
+          "speed": 2.5,
+          "life": 1.4,
+          "gravity": 3,
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "spread": 0.5,
+          "position": [
+            14990,
+            1.2,
+            152
+          ],
+          "unlit": true,
+          "seed": 3
+        }
+      },
+      {
+        "id": "beachCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "car",
+          "color": "#2c2c2e",
+          "windowColor": "#d8d8d8",
+          "trailColor": "#ffffff",
+          "lightColor": "#ffffff",
+          "lightIntensity": 0,
+          "position": [
+            15020,
+            0,
+            70
+          ],
+          "scale": 1,
+          "trailLength": 0,
+          "trailWidth": 0.09,
+          "ground": ""
+        }
       }
     ]
   },
@@ -1961,108 +2569,6 @@
       "toLookOffset": null,
       "toFov": null,
       "duration": 7,
-      "easing": "inOut"
-    },
-    "mold": {
-      "type": "static",
-      "pos": [
-        64,
-        3.3,
-        -11
-      ],
-      "look": [
-        60,
-        1.7,
-        -16
-      ],
-      "fov": 36,
-      "roll": 0,
-      "toPos": [
-        62.5,
-        2.9,
-        -12.5
-      ],
-      "toLook": null,
-      "toFov": null,
-      "duration": 13,
-      "easing": "inOut"
-    },
-    "limoBehind": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        1.6,
-        1.9,
-        -6.5
-      ],
-      "lookOffset": [
-        0,
-        1,
-        8
-      ],
-      "fov": 46,
-      "roll": 0,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 0,
-      "easing": "inOut"
-    },
-    "limoSide": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        7,
-        2.2,
-        2
-      ],
-      "lookOffset": [
-        0,
-        1,
-        3
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toOffset": [
-        6,
-        1.8,
-        4
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 10,
-      "easing": "inOut"
-    },
-    "finale": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        1.2,
-        1.6,
-        6
-      ],
-      "lookOffset": [
-        0,
-        1.2,
-        -3
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toOffset": [
-        0,
-        24,
-        55
-      ],
-      "toLookOffset": [
-        0,
-        10,
-        -80
-      ],
-      "toFov": 50,
-      "duration": 20,
       "easing": "inOut"
     },
     "introA": {
@@ -2782,6 +3288,357 @@
       "toRoll": 0.17,
       "duration": 5,
       "easing": "inOut"
+    },
+    "riskTower": {
+      "type": "static",
+      "pos": [
+        -10.5,
+        1.4,
+        2991
+      ],
+      "look": [
+        0,
+        8,
+        2955
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toPos": [
+        -10,
+        1.6,
+        2989.5
+      ],
+      "toLook": [
+        1,
+        8.4,
+        2955
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 4,
+      "easing": "linear"
+    },
+    "riskDunes": {
+      "type": "static",
+      "pos": [
+        42,
+        3,
+        3040
+      ],
+      "look": [
+        45,
+        9,
+        2900
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        42,
+        3.2,
+        3036
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 5,
+      "easing": "linear"
+    },
+    "riskLeap": {
+      "type": "follow",
+      "target": "riskGiant",
+      "part": "chest",
+      "offset": [
+        -14,
+        -6,
+        26
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "riskOrbit": {
+      "type": "orbit",
+      "target": "riskHeart",
+      "part": "root",
+      "radius": 25,
+      "height": -3,
+      "lookHeight": -1,
+      "angle": -30,
+      "toAngle": 40,
+      "toRadius": null,
+      "toHeight": null,
+      "fov": 46,
+      "roll": 0,
+      "duration": 10,
+      "easing": "linear"
+    },
+    "dawnOrbit": {
+      "type": "orbit",
+      "target": "riskHeart",
+      "part": "root",
+      "radius": 15,
+      "height": 0.5,
+      "lookHeight": -0.5,
+      "angle": 150,
+      "toAngle": 205,
+      "toRadius": null,
+      "toHeight": null,
+      "fov": 44,
+      "roll": 0,
+      "duration": 5.8,
+      "easing": "inOut"
+    },
+    "nadir": {
+      "type": "static",
+      "pos": [
+        0.3,
+        34,
+        3000.2
+      ],
+      "look": [
+        0,
+        0,
+        3000
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        0.3,
+        24,
+        3000.2
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.6,
+      "easing": "in"
+    },
+    "outIn": {
+      "type": "static",
+      "pos": [
+        12000,
+        34,
+        -24
+      ],
+      "look": [
+        12000,
+        0,
+        70
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        12000,
+        20,
+        -6
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2.6,
+      "easing": "out"
+    },
+    "outChase": {
+      "type": "chase",
+      "target": "outCar",
+      "part": "root",
+      "offset": [
+        0,
+        9,
+        -24
+      ],
+      "lookOffset": [
+        0,
+        -1,
+        30
+      ],
+      "fov": 48,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "fallTop": {
+      "type": "follow",
+      "target": "beachCar",
+      "part": "root",
+      "offset": [
+        0.4,
+        16,
+        0.4
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toOffset": [
+        0.3,
+        9,
+        0.3
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3.8,
+      "easing": "in"
+    },
+    "beachWide": {
+      "type": "static",
+      "pos": [
+        15004,
+        1.4,
+        -24
+      ],
+      "look": [
+        15009,
+        22,
+        120
+      ],
+      "fov": 48,
+      "roll": 0,
+      "toPos": [
+        15004,
+        1.6,
+        -21
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3,
+      "easing": "linear"
+    },
+    "martyrLow": {
+      "type": "follow",
+      "target": "beachMartyr",
+      "part": "chest",
+      "offset": [
+        0.5,
+        -0.9,
+        -1.9
+      ],
+      "lookOffset": [
+        0,
+        0.15,
+        0
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "seaLimo": {
+      "type": "static",
+      "pos": [
+        15002,
+        1.6,
+        112
+      ],
+      "look": [
+        14990,
+        0.6,
+        152
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": null,
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "legs": {
+      "type": "follow",
+      "target": "beachMartyr",
+      "part": "root",
+      "offset": [
+        1.2,
+        0.5,
+        -2.6
+      ],
+      "lookOffset": [
+        0,
+        0.55,
+        0
+      ],
+      "fov": 42,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "graveyard": {
+      "type": "static",
+      "pos": [
+        15003,
+        1.6,
+        -18
+      ],
+      "look": [
+        15009,
+        16,
+        90
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        15003,
+        1.7,
+        -15
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2,
+      "easing": "linear"
+    },
+    "dance": {
+      "type": "static",
+      "pos": [
+        15000,
+        1.6,
+        9.5
+      ],
+      "look": [
+        15001.5,
+        3,
+        40
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toPos": [
+        15000,
+        1.7,
+        10.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 9,
+      "easing": "linear"
     }
   },
   "sheets": [
@@ -2925,130 +3782,6 @@
       }
     },
     {
-      "id": "risk",
-      "label": "Riesgo",
-      "input": true,
-      "teach": "together",
-      "color": "#ffd23a",
-      "params": {
-        "rate": 0.16,
-        "target": 0.8,
-        "tolerance": 0.1
-      },
-      "vars": {
-        "fill": 0,
-        "broken": false
-      },
-      "onPress": [],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "fill",
-          "expr": "broken ? fill : min(1, fill + (chord() ? rate : 0) * dt)"
-        },
-        {
-          "set": "broken",
-          "expr": "broken || fill >= target + tolerance"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "broken",
-          "when": "broken"
-        },
-        {
-          "id": "shaped",
-          "when": "fill >= target - tolerance"
-        }
-      ],
-      "default": "unfinished",
-      "auto": {
-        "left": "fill < 0.79",
-        "right": "fill < 0.79"
-      }
-    },
-    {
-      "id": "limo",
-      "label": "Limusina",
-      "input": true,
-      "teach": "alternate",
-      "color": "#3ddc84",
-      "params": {
-        "targetRate": 6,
-        "runnerMax": 8,
-        "limoSpeed": 6.2,
-        "startGap": 14,
-        "reachAt": 1.6,
-        "pressBoost": 0.5
-      },
-      "vars": {
-        "rawEffort": 0,
-        "effort": 0,
-        "runnerSpeed": 5,
-        "gap": "startGap",
-        "stumble": 0,
-        "lastLane": -1,
-        "reached": false,
-        "progress": 0
-      },
-      "onPress": [
-        {
-          "set": "stumble",
-          "expr": "lane == lastLane ? 1 : stumble"
-        },
-        {
-          "set": "runnerSpeed",
-          "expr": "reached ? runnerSpeed : (lane != lastLane ? min(runnerMax * 1.1, runnerSpeed + pressBoost) : runnerSpeed * 0.85)"
-        },
-        {
-          "set": "lastLane",
-          "expr": "lane"
-        }
-      ],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "rawEffort",
-          "expr": "min(1.15, altRate(0.8) / targetRate) * (0.4 + 0.6 * alternation(1.2))"
-        },
-        {
-          "set": "effort",
-          "expr": "effort + (min(1, rawEffort) - effort) * min(1, dt * 6)"
-        },
-        {
-          "set": "runnerSpeed",
-          "expr": "reached ? runnerSpeed + (limoSpeed - runnerSpeed) * min(1, dt * 3) : runnerSpeed + (max(4.5, runnerMax * rawEffort) * (1 - stumble * 0.5) - runnerSpeed) * min(1, dt * 4)"
-        },
-        {
-          "set": "stumble",
-          "expr": "max(0, stumble - dt * 2.5)"
-        },
-        {
-          "set": "gap",
-          "expr": "reached ? reachAt : clamp(gap - (runnerSpeed - limoSpeed) * dt, 0, 30)"
-        },
-        {
-          "set": "reached",
-          "expr": "reached || gap <= reachAt"
-        },
-        {
-          "set": "progress",
-          "expr": "clamp(1 - (gap - reachAt) / (startGap - reachAt), 0, 1)"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "reached",
-          "when": "reached"
-        }
-      ],
-      "default": "lost",
-      "auto": {
-        "left": "floor(since * 8) % 2 == 0",
-        "right": "floor(since * 8) % 2 == 1"
-      }
-    },
-    {
       "id": "verdict",
       "label": "Desenlace",
       "input": false,
@@ -3056,7 +3789,7 @@
       "color": "#f2ece6",
       "params": {},
       "vars": {
-        "score": "(outcome.elusion != \"tainted\" ? 1 : 0) + (outcome.provocation == \"ignored\" ? 1 : 0) + (outcome.longing != \"reached\" ? 1 : 0) + (outcome.escape == \"escaped\" ? 1 : 0) + (outcome.pursuit != \"heart\" ? 1 : 0) + (outcome.constriction != \"trapped\" ? 1 : 0) + (outcome.risk == \"shaped\" ? 1 : 0) + (outcome.limo == \"reached\" ? 1 : 0)"
+        "score": "(outcome.elusion != \"fell\" ? 1 : 0) + (outcome.provocation == \"silent\" ? 1 : 0) + (outcome.longing != \"burst\" ? 1 : 0) + (outcome.escape == \"escaped\" ? 1 : 0) + (outcome.pursuit != \"heart\" ? 1 : 0) + (outcome.constriction != \"trapped\" ? 1 : 0) + (outcome.risk == \"carved\" ? 1 : 0) + (outcome.limo == \"dodged\" ? 1 : 0)"
       },
       "onPress": [],
       "onRelease": [],
@@ -3574,12 +4307,196 @@
         "left": "bx < paddle - 0.06 && fract(since * 7) < 0.4",
         "right": "bx > paddle + 0.06 && fract(since * 7) < 0.4"
       }
+    },
+    {
+      "id": "risk",
+      "label": "Riesgo",
+      "input": true,
+      "teach": "holdTap",
+      "color": "#ffd23a",
+      "params": {
+        "need": 14,
+        "kickP": 0.24,
+        "cool": 0.55,
+        "limit": 1
+      },
+      "vars": {
+        "progress": 0,
+        "pressure": 0,
+        "taps": 0,
+        "broken": false,
+        "tapT": -10,
+        "brokeT": -10,
+        "good": false
+      },
+      "onPress": [
+        {
+          "set": "good",
+          "expr": "held(1 - lane) && !broken"
+        },
+        {
+          "set": "taps",
+          "expr": "good ? taps + 1 : taps"
+        },
+        {
+          "set": "progress",
+          "expr": "good ? min(1, progress + 1 / need) : progress"
+        },
+        {
+          "set": "pressure",
+          "expr": "good && progress < 1 ? pressure + kickP : pressure"
+        },
+        {
+          "set": "tapT",
+          "expr": "good ? t : tapT"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "pressure",
+          "expr": "max(0, pressure - cool * dt)"
+        },
+        {
+          "set": "brokeT",
+          "expr": "!broken && pressure > limit ? t : brokeT"
+        },
+        {
+          "set": "broken",
+          "expr": "broken || pressure > limit"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "broken",
+          "when": "broken"
+        },
+        {
+          "id": "carved",
+          "when": "progress >= 1"
+        }
+      ],
+      "default": "unfinished",
+      "auto": {
+        "left": "true",
+        "right": "fract(since * 1.6) < 0.3"
+      }
+    },
+    {
+      "id": "limo",
+      "label": "Limusina",
+      "input": true,
+      "teach": "alternate",
+      "color": "#f2ece6",
+      "params": {
+        "speed": 14,
+        "kick": 0.3,
+        "decay": 1.2,
+        "maxYaw": 0.6,
+        "follow": 3,
+        "drift": 0.55,
+        "z0": 20,
+        "sx": 27,
+        "amp": 4,
+        "wave": 70,
+        "slither": 0.08,
+        "narrow": 8,
+        "sr": 5.5,
+        "hurt": 0.25,
+        "drain": 0.006
+      },
+      "vars": {
+        "x": 0,
+        "z": 0,
+        "yaw": 0,
+        "steer": 0,
+        "push": 0,
+        "health": 1,
+        "hits": 0,
+        "hit": false,
+        "hitT": -10,
+        "sxNow": 27,
+        "gapP": 27,
+        "gapN": 27
+      },
+      "onPress": [
+        {
+          "set": "steer",
+          "expr": "clamp(steer + (lane == 0 ? kick : -kick), -1, 1)"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "steer",
+          "expr": "steer * max(0, 1 - decay * dt)"
+        },
+        {
+          "set": "push",
+          "expr": "drift * (sin(since * 0.5) + 0.6 * sin(since * 1.3 + 1))"
+        },
+        {
+          "set": "yaw",
+          "expr": "yaw + (clamp(steer * maxYaw + push * 0.5, -1, 1) - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "x",
+          "expr": "clamp(x + sin(yaw) * speed * dt, -sxNow + 1, sxNow - 1)"
+        },
+        {
+          "set": "z",
+          "expr": "z + cos(yaw) * speed * dt"
+        },
+        {
+          "set": "sxNow",
+          "expr": "sx - narrow * smoothstep(150, 176, t)"
+        },
+        {
+          "set": "gapP",
+          "expr": "sxNow + amp * sin(2 * PI() * (z + z0) / wave + 2 * PI() * slither * t) - x"
+        },
+        {
+          "set": "gapN",
+          "expr": "x - (-sxNow + amp * sin(2 * PI() * (z + z0) / wave + 2 * PI() * slither * t))"
+        },
+        {
+          "set": "hit",
+          "expr": "t - hitT > 1 && min(gapP, gapN) < sr"
+        },
+        {
+          "set": "steer",
+          "expr": "hit ? (gapP < gapN ? -0.8 : 0.8) : steer"
+        },
+        {
+          "set": "hits",
+          "expr": "hit ? hits + 1 : hits"
+        },
+        {
+          "set": "hitT",
+          "expr": "hit ? t : hitT"
+        },
+        {
+          "set": "health",
+          "expr": "clamp(health - drain * dt - (hit ? hurt : 0), 0, 1)"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "dodged",
+          "when": "hits == 0"
+        }
+      ],
+      "default": "hit",
+      "auto": {
+        "left": "gapP - gapN > 3 && fract(since * 2.2) < 0.3",
+        "right": "gapN - gapP > 3 && fract(since * 2.2) < 0.3"
+      }
     }
   ],
   "bindings": [
     {
       "target": "martyr.speed",
-      "expr": "active.escape ? escape.runnerSpeed : (active.limo ? limo.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0))"
+      "expr": "active.escape ? escape.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0)"
     },
     {
       "target": "executioner.offset",
@@ -3588,7 +4505,7 @@
     },
     {
       "target": "executioner.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) && t < 143 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
@@ -3602,57 +4519,12 @@
     },
     {
       "target": "martyr.turn",
-      "expr": "(t >= 89 && t < 93.6 && outcome.escape == \"escaped\") || t >= 186 ? 1 : 0",
+      "expr": "t >= 89 && t < 93.6 && outcome.escape == \"escaped\" ? 1 : 0",
       "smooth": 2.5
     },
     {
-      "target": "martyr.reach",
-      "expr": "(t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
-      "smooth": 4
-    },
-    {
-      "target": "clay.scaleY",
-      "expr": "t < 130 ? 0.02 : max(0.02, risk.fill)"
-    },
-    {
-      "target": "clay.y",
-      "expr": "t < 130 ? -1.18 : -1.2 * (1 - max(0.02, risk.fill))"
-    },
-    {
-      "target": "clay.glow",
-      "expr": "t < 130 ? 0 : (risk.broken ? 1.5 : risk.fill * 0.35)"
-    },
-    {
-      "target": "clay.rotY",
-      "expr": "t >= 130 && risk.broken ? sin(t * 40) * 0.01 : 0"
-    },
-    {
-      "target": "mark.glow",
-      "expr": "t >= 130 && abs(risk.fill - risk.target) < risk.tolerance ? 1 : 0"
-    },
-    {
-      "target": "limo.visible",
-      "expr": "t >= 144.5 && t < 180 ? 1 : 0"
-    },
-    {
-      "target": "tail.visible",
-      "expr": "t >= 144.5 && t < 180 ? 1 : 0"
-    },
-    {
-      "target": "limo.z",
-      "expr": "active.limo ? limo.gap + 2.75 : (t >= 179 ? 4.35 : 40)"
-    },
-    {
-      "target": "tail.z",
-      "expr": "active.limo ? limo.gap - 0.03 : (t >= 179 ? 1.57 : 40)"
-    },
-    {
-      "target": "limo.glow",
-      "expr": "0.12"
-    },
-    {
       "target": "sky.dawn",
-      "expr": "active.verdict ? (verdict.score >= 6 ? 0.9 : (verdict.score <= 3 ? 0.05 : 0.4)) : (t < 82 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0))",
+      "expr": "t < 82 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0)",
       "smooth": 0.5
     },
     {
@@ -3689,34 +4561,30 @@
       "smooth": 3
     },
     {
-      "target": "moldLight.intensity",
-      "expr": "t >= 125 && t < 144 ? 30 : 0"
-    },
-    {
       "target": "frame.exposure",
       "expr": "lerp(1.05, 1.25, sky.dawn)"
     },
     {
       "target": "frame.aspect",
-      "expr": "t >= 89 && t < 144 ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
+      "expr": "(t >= 89 && t < 130.5) || (t >= 148.6 && t < 180.3) ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
       "smooth": 2.2
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? 0.03 + 0.04 * (1 - limo.progress) : 0))"
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? 0.02 + (t - limo.hitT < 0.5 ? 0.07 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 88.95) / 0.35, 0, 1), clamp(1 - abs(t - 144.4) / 0.6, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 88.95) / 0.35, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
     },
     {
       "target": "ui.intensity",
-      "expr": "active.pursuit ? abs(pursuit.steer) : (active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.charge : (active.risk ? risk.fill : 0)))))",
+      "expr": "active.pursuit ? abs(pursuit.steer) : (active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? abs(limo.steer) : (active.longing ? longing.charge : (active.risk ? min(1, risk.pressure) : 0)))))",
       "smooth": 8
     },
     {
       "target": "ui.quality",
-      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.longing && longing.flash > 0.7) || (active.pursuit && t - pursuit.hitT < 0.5) || (active.constriction && t - constriction.missT < 0.4) ? -1 : 1"
+      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && t - limo.hitT < 0.5) || (active.elusion && abs(elusion.lean) > 0.9) || (active.longing && longing.flash > 0.7) || (active.pursuit && t - pursuit.hitT < 0.5) || (active.constriction && t - constriction.missT < 0.4) || (active.risk && (risk.broken || risk.pressure > 0.75)) ? -1 : 1"
     },
     {
       "target": "ui.pulse",
@@ -3724,7 +4592,7 @@
     },
     {
       "target": "ui.bar",
-      "expr": "t >= 93.6 && t < 108.3 ? (active.pursuit ? pursuit.health : 1) : (active.risk ? risk.fill : -1)"
+      "expr": "t >= 93.6 && t < 108.3 ? (active.pursuit ? pursuit.health : 1) : (t >= 149.5 && t < 180 ? (active.limo ? limo.health : 1) : -1)"
     },
     {
       "target": "ui.choice",
@@ -3732,43 +4600,43 @@
     },
     {
       "target": "ui.caption",
-      "expr": "(active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : \"\"))"
+      "expr": "\"\""
     },
     {
       "target": "sky.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "sea.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "tower.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "causeway.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "towerLight.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "martyr.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "moon.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "rim.visible",
-      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
     },
     {
       "target": "introFog.visible",
@@ -3848,11 +4716,11 @@
     },
     {
       "target": "sand.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "(t >= 37.5 && t < 75.8) || (t >= 120.5 && t < 148.6) ? 1 : 0"
     },
     {
       "target": "dunes.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "(t >= 37.5 && t < 75.8) || (t >= 120.5 && t < 148.6) ? 1 : 0"
     },
     {
       "target": "tombs.visible",
@@ -4012,7 +4880,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + clamp(1 - abs(t - 37.45) / 0.3, 0, 1) * 0.9"
+      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + clamp(1 - abs(t - 37.45) / 0.3, 0, 1) * 0.9 + clamp((t - 147.6) / 0.9, 0, 1) * clamp((149.4 - t) / 0.9, 0, 1)"
     },
     {
       "target": "pagoda.litMask",
@@ -4330,6 +5198,439 @@
       "target": "ui.barArt",
       "expr": "active.constriction && constriction.hits >= constriction.limoAfter ? 1 : 0",
       "smooth": 1.5
+    },
+    {
+      "target": "riskTower.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskAmb.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskKey.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskSky.visible",
+      "expr": "t >= 120.5 && t < 148.6 && !(t >= 140.5 && risk.progress >= 1 && !risk.broken) ? 1 : 0"
+    },
+    {
+      "target": "riskFog.visible",
+      "expr": "riskSky.visible"
+    },
+    {
+      "target": "blueSky.visible",
+      "expr": "t >= 140.5 && t < 148.6 && risk.progress >= 1 && !risk.broken ? 1 : 0"
+    },
+    {
+      "target": "blueFog.visible",
+      "expr": "blueSky.visible"
+    },
+    {
+      "target": "riskAmbDawn.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskSky.dawn",
+      "expr": "risk.progress * (risk.broken ? 0.3 : 1)",
+      "smooth": 2
+    },
+    {
+      "target": "riskFog.dawn",
+      "expr": "riskSky.dawn"
+    },
+    {
+      "target": "riskKey.dawn",
+      "expr": "blueSky.visible ? 1 : riskSky.dawn"
+    },
+    {
+      "target": "riskAmb.intensity",
+      "expr": "blueSky.visible ? 0 : 0.9 * (1 - riskSky.dawn)"
+    },
+    {
+      "target": "riskAmbDawn.intensity",
+      "expr": "blueSky.visible ? 2.2 : 1.8 * riskSky.dawn"
+    },
+    {
+      "target": "riskGiant.visible",
+      "expr": "t >= 124.5 && t < 131 ? 1 : 0"
+    },
+    {
+      "target": "riskGiant.speed",
+      "expr": "t < 129.6 ? 1.6 : 0"
+    },
+    {
+      "target": "riskGiant.z",
+      "expr": "t < 129.6 ? (t - 124.5) * 30 : 153 + (t - 129.6) * 20"
+    },
+    {
+      "target": "riskGiant.lift",
+      "expr": "t < 129.6 ? 0 : 60 * (t - 129.6) - 30 * pow(t - 129.6, 2)"
+    },
+    {
+      "target": "riskGiant.armL",
+      "expr": "t < 129.6 ? 0 : 1"
+    },
+    {
+      "target": "riskGiant.armR",
+      "expr": "t < 129.6 ? 0 : 1"
+    },
+    {
+      "target": "riskGiant.legL",
+      "expr": "t < 129.6 ? 0 : 0.6"
+    },
+    {
+      "target": "riskGiant.legR",
+      "expr": "t < 129.6 ? 0 : -0.7"
+    },
+    {
+      "target": "riskGiant.scale",
+      "expr": "9"
+    },
+    {
+      "target": "coupleA.visible",
+      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "coupleA.scale",
+      "expr": "6"
+    },
+    {
+      "target": "coupleA.hug",
+      "expr": "1"
+    },
+    {
+      "target": "coupleA.shatter",
+      "expr": "risk.broken ? t - risk.brokeT - 0.6 : 0"
+    },
+    {
+      "target": "coupleB.visible",
+      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "coupleB.scale",
+      "expr": "6"
+    },
+    {
+      "target": "coupleB.hug",
+      "expr": "1"
+    },
+    {
+      "target": "coupleB.shatter",
+      "expr": "risk.broken ? t - risk.brokeT - 0.6 : 0"
+    },
+    {
+      "target": "riskMold.visible",
+      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskMold.peel",
+      "expr": "risk.progress",
+      "smooth": 3
+    },
+    {
+      "target": "riskMold.collapse",
+      "expr": "risk.broken ? clamp((t - risk.brokeT) / 1.2, 0, 1) : 0"
+    },
+    {
+      "target": "riskHeart.visible",
+      "expr": "t >= 129.6 && t < 148.6 && !(risk.broken && t - risk.brokeT > 0.6) ? 1 : 0"
+    },
+    {
+      "target": "riskHeart.glow",
+      "expr": "(0.4 + 2.2 * smoothstep(0.4, 1, risk.progress)) * (0.8 + 0.3 * kick(6))"
+    },
+    {
+      "target": "riskHeart.rotY",
+      "expr": "0.25"
+    },
+    {
+      "target": "riskDebris.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskDebris.time",
+      "expr": "t - risk.tapT"
+    },
+    {
+      "target": "riskBreak.visible",
+      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+    },
+    {
+      "target": "riskBreak.time",
+      "expr": "risk.broken ? t - risk.brokeT : 0"
+    },
+    {
+      "target": "riskMarker.visible",
+      "expr": "t >= 130.5 && t < 143.5 ? 1 : 0"
+    },
+    {
+      "target": "riskMarker.rotY",
+      "expr": "t * 0.3"
+    },
+    {
+      "target": "riskMarker.y",
+      "expr": "0.4 * sin(t * 1.3)"
+    },
+    {
+      "target": "riskMarker.glow",
+      "expr": "1 + 2 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1)"
+    },
+    {
+      "target": "bodyTerrain.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outSky.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outFog.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outAmb.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outCar.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outKey.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outSnakeL.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outSnakeR.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outCar.x",
+      "expr": "limo.x"
+    },
+    {
+      "target": "outCar.z",
+      "expr": "active.limo ? limo.z : (t < 151 ? (t - 151) * 14 : limo.z + (t - 179.8) * 14)"
+    },
+    {
+      "target": "outCar.heading",
+      "expr": "limo.yaw / (2 * PI())"
+    },
+    {
+      "target": "outCar.tilt",
+      "expr": "-limo.steer * 0.01 + (t - limo.hitT < 0.5 ? 0.03 * sin(t * 50) : 0)"
+    },
+    {
+      "target": "outCar.y",
+      "expr": "0.25 + 0.06 * sin(t * 13)"
+    },
+    {
+      "target": "outSnakeL.slither",
+      "expr": "t * 0.08"
+    },
+    {
+      "target": "outSnakeR.slither",
+      "expr": "t * 0.08"
+    },
+    {
+      "target": "outSnakeL.x",
+      "expr": "limo.sx - limo.sxNow"
+    },
+    {
+      "target": "outSnakeR.x",
+      "expr": "-(limo.sx - limo.sxNow)"
+    },
+    {
+      "target": "outSnakeL.glow",
+      "expr": "1 + 2 * clamp(1 - (t - limo.hitT) / 0.6, 0, 1)"
+    },
+    {
+      "target": "outSnakeR.glow",
+      "expr": "outSnakeL.glow"
+    },
+    {
+      "target": "beachSand.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachSea.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachSky.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachFog.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachAmb.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachSun.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachSky.dawn",
+      "expr": "1 - smoothstep(199.5, 204.3, t)"
+    },
+    {
+      "target": "beachFog.dawn",
+      "expr": "beachSky.dawn"
+    },
+    {
+      "target": "beachSea.dawn",
+      "expr": "beachSky.dawn"
+    },
+    {
+      "target": "beachSun.dawn",
+      "expr": "beachSky.dawn"
+    },
+    {
+      "target": "beachAmb.intensity",
+      "expr": "0.25 + 1.05 * beachSky.dawn"
+    },
+    {
+      "target": "beachCar.visible",
+      "expr": "t >= 180.5 && t < 184.3 ? 1 : 0"
+    },
+    {
+      "target": "beachCar.y",
+      "expr": "max(0, 60 - 16 * (t - 180.5))"
+    },
+    {
+      "target": "beachCar.heading",
+      "expr": "(t - 180.5) * 0.12"
+    },
+    {
+      "target": "beachCar.tilt",
+      "expr": "(t - 180.5) * 0.07"
+    },
+    {
+      "target": "skyCoupleA.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "skyCoupleA.scale",
+      "expr": "14"
+    },
+    {
+      "target": "skyCoupleA.hug",
+      "expr": "1"
+    },
+    {
+      "target": "skyCoupleA.lift",
+      "expr": "0.8 * sin(t * 0.4)"
+    },
+    {
+      "target": "skyCoupleB.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "skyCoupleB.scale",
+      "expr": "14"
+    },
+    {
+      "target": "skyCoupleB.hug",
+      "expr": "1"
+    },
+    {
+      "target": "skyCoupleB.lift",
+      "expr": "0.8 * sin(t * 0.4)"
+    },
+    {
+      "target": "beachTombs.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "beachEmbers.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "beachEmbers.glow",
+      "expr": "2.2 + 0.8 * sin(t * 7) * 0.5 + 0.4 * kick(4)"
+    },
+    {
+      "target": "beachLimo.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "beachLimo.glow",
+      "expr": "1.2 + 0.4 * sin(t * 11) * sin(t * 4.3)"
+    },
+    {
+      "target": "beachLimo.tilt",
+      "expr": "0.04"
+    },
+    {
+      "target": "beachLimo.heading",
+      "expr": "0.18"
+    },
+    {
+      "target": "beachLimo.y",
+      "expr": "-0.5"
+    },
+    {
+      "target": "beachFire.visible",
+      "expr": "t >= 184.3 ? 1 : 0"
+    },
+    {
+      "target": "beachFire.time",
+      "expr": "fract(t * 0.7) * 1.4 + 0.01"
+    },
+    {
+      "target": "beachMartyr.visible",
+      "expr": "t >= 187.3 ? 1 : 0"
+    },
+    {
+      "target": "beachMartyr.z",
+      "expr": "t < 191.3 ? 3.6 : (t < 193.6 ? 3.6 - (t - 191.3) * 1.55 : 0)"
+    },
+    {
+      "target": "beachMartyr.speed",
+      "expr": "t >= 191.3 && t < 193.6 ? 1.55 : 0"
+    },
+    {
+      "target": "beachMartyr.armL",
+      "expr": "t < 189.3 ? 1 : (t < 195.4 ? 0 : (t < 202 ? 0.55 + 0.35 * sin(t * 2.2) : lerp(0.55 + 0.35 * sin(t * 2.2), 0.3, smoothstep(202, 203.5, t))))",
+      "smooth": 4
+    },
+    {
+      "target": "beachMartyr.armR",
+      "expr": "t < 189.3 ? 0.9 : (t < 195.4 ? 0 : (t < 202 ? 0.55 + 0.35 * sin(t * 2.2 + PI()) : lerp(0.55 + 0.35 * sin(t * 2.2 + PI()), 0.85, smoothstep(202, 203.5, t))))",
+      "smooth": 4
+    },
+    {
+      "target": "beachMartyr.lean",
+      "expr": "t >= 195.4 && t < 202 ? 0.14 * sin(t * 1.1) : (t >= 202 ? 0.12 * smoothstep(202, 203.5, t) : 0)",
+      "smooth": 3
+    },
+    {
+      "target": "beachMartyr.legL",
+      "expr": "t >= 195.4 && t < 202 ? 0.25 * max(0, sin(t * 2.2)) : (t >= 202 ? -0.6 * smoothstep(202, 203.5, t) : 0)",
+      "smooth": 4
+    },
+    {
+      "target": "beachMartyr.legR",
+      "expr": "t >= 195.4 && t < 202 ? 0.25 * max(0, -sin(t * 2.2)) : 0",
+      "smooth": 4
+    },
+    {
+      "target": "beachMartyr.bend",
+      "expr": "t < 189.3 ? -0.25 : (t >= 202 ? -0.1 * smoothstep(202, 203.5, t) : 0)",
+      "smooth": 4
+    },
+    {
+      "target": "beachMartyr.turn",
+      "expr": "t >= 195.4 ? 0.08 * sin(t * 0.55) : 0",
+      "smooth": 3
     }
   ],
   "rules": [
@@ -4390,7 +5691,7 @@
       }
     },
     {
-      "when": "outcome.limo == \"reached\"",
+      "when": "outcome.limo == \"dodged\"",
       "unlock": "king",
       "toast": {
         "es": "Secreto · Rey de diamantes",

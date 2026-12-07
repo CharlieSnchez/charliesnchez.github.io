@@ -57,6 +57,19 @@ export const SHOT_TYPES = {
       return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0 };
     },
   },
+  orbit: {
+    label: 'Orbit (circle round a target, from one angle to another)',
+    // angle in degrees round the target (0 = in front along +z, 90 = to its +x side) · height above it · lookHeight: where it looks (above the target)
+    fields: { target: F.entity(), part: PART, radius: F.num(12, 0.5, 500, 0.5), height: F.num(3, -100, 300, 0.1), lookHeight: F.num(1.5, -100, 300, 0.1),
+      angle: F.num(0, -720, 720, 1), toAngle: F.num(null, -720, 720, 1), toRadius: F.num(null, 0.5, 500, 0.5), toHeight: F.num(null, -100, 300, 0.1),
+      fov: F.num(45, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01), ...ANIM },
+    resolve(s, k, ctx) {
+      const c = ctx.anchor(s.target, s.part || 'root'); if (!c) return null;
+      const e = progress(s, k), a = ((s.toAngle != null ? mix(s.angle, s.toAngle, e) : s.angle) * Math.PI) / 180;
+      const r = s.toRadius != null ? mix(s.radius, s.toRadius, e) : s.radius, h = s.toHeight != null ? mix(s.height, s.toHeight, e) : s.height;
+      return { pos: [c.x + Math.sin(a) * r, c.y + h, c.z + Math.cos(a) * r], look: [c.x, c.y + s.lookHeight, c.z], fov: s.fov, roll: s.roll || 0 };
+    },
+  },
   twoShot: {
     label: 'Two-shot (side view framing two characters)',
     fields: { a: F.entity(), b: F.entity(), side: F.num(1, -1, 1, 2), base: F.num(2.6, 0, 50), perMeter: F.num(1.15, 0, 5, 0.05), height: F.num(1.65, -10, 50),

@@ -230,3 +230,16 @@ Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herr
 - **Arreglos del motor**: leer desde fuera un *param* de una hoja que está corriendo (`constriction.limoAfter`) devolvía vacío; ahora cae en los params. Una binding con `smooth` que recibía un valor no numérico (NaN) se quedaba rota para siempre (le pasaba al formato de la Huida desde 1:16); ahora los valores vacíos o NaN se ignoran.
 - **Persecución, como se ha montado (hoja `pursuit`)**: cada pulsación gira el volante un poco hacia ese lado y se endereza solo (`steer` → `yaw` → `x/z`). El corazón va por delante en zigzag y cada ~5 s deja que te acerques, siempre fuera de la carretera; tocarlo resta vida, lo hace estallar y rompe las estatuas cercanas (`b1…b6` = momento en que se rompió cada una). Final `road` (secreto del reloj: seguir la carretera sin tocar el corazón), `heart` o `lost`.
 - **Constricción (hoja `constriction`)**: arkanoid entero en fórmulas: rebotes, ladrillos con `bit/setbit`, pala con impulso por pulsación, y tras la segunda devolución la limusina entra y empuja la pala contra la pared hasta inmovilizarla. Final `untouched` (secreto de la hamburguesa: no devolver la bola nunca), `free` (la bola llega al corazón) o `trapped`.
+
+### Parte 4 (Riesgo + Outro)
+
+- **Plano `orbit`**: la cámara da vueltas alrededor de un objetivo (`angle` → `toAngle` en grados, `radius`/`height` también animables, `lookHeight` = a qué altura mira).
+- **Nuevos prefabs**:
+  - `slabTower`: pila de losas giradas y desplazadas (el rascacielos dentado del desierto, y el molde de la estatua). `peel` 0..1 arranca las losas una a una y las lanza fuera; `collapse` derrumba la pila entera.
+  - `terrain`: terreno orgánico (dunas, el cuerpo blanco gigante, la playa) que va desde `position` hacia +z. Un `vehicle` con `ground` = ese terreno circula sobre él (altura + cabeceo por la pendiente); fuera de sus bordes no hay nada.
+  - `snake`: serpiente gigante a lo largo de +z con onda `x = amplitude · sin(2π · z / wavelength + 2π · slither)`; usa la misma fórmula en la hoja para saber dónde está.
+  - `marker`: el rombo con flecha del HUD (◇→) como objeto 3D.
+- **`character.hug`** (0..1): brazos alrededor de quien tiene delante (la pareja abrazada).
+- **Riesgo (hoja `risk`)**: mantener un lado y tocar el otro (`teach: holdTap`). Cada toque bueno quita un trozo del molde (`progress`) pero sube la `pressure`, que se enfría sola; si pasa de `limit` el molde se rompe y la estatua estalla. Final `carved` (amanece, cielo azul), `broken` (secreto de la calavera) o `unfinished`.
+- **Outro (hoja `limo`)**: conducir por el cuerpo blanco con el mismo volante que la Persecución; una deriva (`push`) empuja el coche hacia las serpientes de los lados, que se van cerrando (`sxNow`). Tocar una resta vida y rebota. Final `dodged` (secreto del rey de diamantes: no tocarlas nunca) o `hit`. Después: caída a la playa, la pareja flotando en el cielo, la limusina ardiendo en el mar, baile entre las tumbas y anochece.
+- Ojo al probar desde la consola sin reproducir: un plano con `blend` se calcula con el tiempo de reproducción, no con el simulado; pon `live.shot.blend = 0` para la captura.

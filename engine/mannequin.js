@@ -78,7 +78,7 @@ export class Mannequin {
    * @param {number} [p.reach]  0..1 arms reaching forward (chaser grabbing)
    * @param {number} [p.time]   for idle breathing
    */
-  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0 }) {
+  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0, hug = 0 }) {
     const φ = this.phase, k = run;
     const sL = Math.sin(φ), sR = Math.sin(φ + Math.PI);
     const breath = Math.sin(time * 2.2) * 0.02 * (1 - k);
@@ -97,6 +97,8 @@ export class Mannequin {
       else if (arm < 0) { side.shoulder.rotation.x += arm * 0.5; side.elbow.rotation.x += arm * 1.5; }
       // leg: + = lifted forward, - = stretched back
       side.thigh.rotation.x += -leg * 0.9; side.knee.rotation.x += Math.max(0, leg) * 0.5;
+      // hug: arms forward and round someone in front
+      if (hug) { side.shoulder.rotation.x -= hug * 1.25; side.shoulder.rotation.z += (side === this.L ? -1 : 1) * hug * 0.35; side.elbow.rotation.x -= hug * 1.1; }
     }
     this.spine.rotation.x += bend * 0.6;
   }

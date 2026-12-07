@@ -232,8 +232,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0 },
-    // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT
+    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
+    // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities }, p) {
       const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness }), scale: p.scale,
@@ -275,7 +275,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             shards.update(m.root.position.clone().add(new THREE.Vector3(0, 1.1 * sc, 0)), props.shatter, 1, props.visible > 0.5, sc);
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
-          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend });
+          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug });
         },
         anchor(part = 'root') {
           if (part === 'head') return m.head.getWorldPosition(new THREE.Vector3());
@@ -405,11 +405,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   vehicle: {
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
-      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01) },
+      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', 'terrain') },   // ground: a terrain it drives on (height + pitch)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
-    create({ scene }, p) {
+    create({ scene, entities }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : 4.2, W = 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.35, metalness: 0.2, emissive: p.windowColor, emissiveIntensity: 0.15 });
@@ -438,7 +438,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         object: g,
         reset() { trails.forEach((t) => { t.pts.length = 0; }); },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
-        place(props) { g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2); },
+        place(props) {
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          let pitch = 0; const ter = p.ground && entities.get(p.ground)?.inst;
+          if (ter?.heightAt) {   // on the terrain: its height (+ y) and the slope ahead; off its edges it keeps y (falls)
+            const a = props.heading * Math.PI * 2, fx = Math.sin(a) * 1.6, fz = Math.cos(a) * 1.6, x = g.position.x, z = g.position.z;
+            const h = ter.heightAt(x, z), h1 = ter.heightAt(x + fx, z + fz), h0 = ter.heightAt(x - fx, z - fz);
+            if (Number.isFinite(h)) { g.position.y = h + props.y; if (Number.isFinite(h1) && Number.isFinite(h0)) pitch = -Math.atan2(h1 - h0, 3.2); }
+          }
+          g.rotation.set(pitch, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ');
+        },
         step(props) { inst.place(props); },
         update(props) {
           inst.place(props);
@@ -710,6 +719,139 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         },
         anchor() { g.updateMatrixWorld(true); return screen.getWorldPosition(new THREE.Vector3()); },
       };
+    },
+  },
+
+  slabTower: {
+    label: 'Slab tower (jagged skyscraper / mould of stacked slabs)', category: 'Architecture',
+    params: { position: P.vec3([0, 0, 0]), count: P.num(16, 1, 200, 1), slab: P.vec3([6, 1.5, 6]), turnJitter: P.num(0.12, 0, 1, 0.01), offsetJitter: P.num(0.5, 0, 10, 0.05),
+      color: P.color('#8d929a'), colorB: P.color('#3f434a'), roughness: P.num(0.7, 0, 1), seed: P.num(1, 0, 999, 1) },
+    // peel 0..1: slabs blown off one by one (random order), flying outwards · collapse 0..1: the whole stack tumbles down
+    // x/y/z offset · scale · glow (emissive, colour = colorB)
+    props: { peel: 0, collapse: 0, x: 0, y: 0, z: 0, scale: 1, glow: 0 },
+    create({ scene }, p) {
+      const [sw, sh, sd] = p.slab, n = p.count | 0;
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.colorB, emissiveIntensity: 0 });
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, n); mesh.castShadow = mesh.receiveShadow = true;
+      const g = new THREE.Group(); g.add(mesh); scene.add(g);
+      let sd0 = (p.seed * 9301 + 49297) % 233280; const rnd = () => ((sd0 = (sd0 * 9301 + 49297) % 233280) / 233280);
+      const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), items = [];
+      for (let i = 0; i < n; i++) {
+        const k = 0.8 + rnd() * 0.45, out = new THREE.Vector3(rnd() - 0.5, 0.3 + rnd() * 0.6, rnd() - 0.5).normalize();
+        items.push({ pos: new THREE.Vector3((rnd() - 0.5) * p.offsetJitter, (i + 0.5) * sh, (rnd() - 0.5) * p.offsetJitter), yaw: (rnd() - 0.5) * p.turnJitter * Math.PI * 2,
+          tilt: (rnd() - 0.5) * 0.12, scl: new THREE.Vector3(sw * k, sh * (0.85 + rnd() * 0.3), sd * k), rank: rnd(), out, spin: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(6),
+          fall: new THREE.Vector3((rnd() - 0.5) * 2, 0, (rnd() - 0.5) * 2) });
+        mesh.setColorAt(i, ca.clone().lerp(cb, rnd() * 0.8));
+      }
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pp = new THREE.Vector3(), sc = new THREE.Vector3(), base = v3(p.position), H = n * sh;
+      let key = '';
+      return { object: g, update(props) {
+        g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); g.scale.setScalar(Math.max(0.001, props.scale));
+        mat.emissiveIntensity = Math.max(0, props.glow);
+        const pe = clamp01(props.peel), co = clamp01(props.collapse), k = `${pe.toFixed(3)}|${co.toFixed(3)}`; if (k === key) return; key = k;
+        items.forEach((it, i) => {
+          const f = clamp01((pe - it.rank * 0.9) / 0.1);                       // this slab's own "blown off" progress
+          pp.copy(it.pos).addScaledVector(it.out, f * f * 3 * H);
+          pp.y -= co * co * it.pos.y; pp.addScaledVector(it.fall, co * H * 0.25 * (it.pos.y / H));
+          e.set(it.tilt + it.spin.x * f + co * it.fall.x * 0.8, it.yaw + it.spin.y * f, it.spin.z * f + co * it.fall.z * 0.8); q.setFromEuler(e);
+          sc.copy(it.scl).multiplyScalar(Math.max(0, 1 - f * 0.85));
+          m4.compose(pp, q, sc); mesh.setMatrixAt(i, m4);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      }, anchor: () => g.position.clone().add(new THREE.Vector3(0, H * g.scale.y * 0.5, 0)) };
+    },
+  },
+
+  terrain: {
+    label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
+    params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
+      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1) },
+    // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
+    // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
+    props: { x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const [W, , L] = p.size, n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
+      const seed = p.seed * 13.37, hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + seed) * 43758.5453; return s - Math.floor(s); };
+      const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+        return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
+      const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
+        const r = s / 0.888; return p.height * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+      const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
+      const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide }));
+      mesh.receiveShadow = true; mesh.castShadow = true; scene.add(mesh);
+      const base = v3(p.position);
+      const inst = { object: mesh,
+        update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); },
+        /** Ground height (world y) at world x/z, or NaN off the edge. */
+        heightAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; if (Math.abs(lx) > W / 2 || lz < 0 || lz > L) return NaN; return mesh.position.y + h(lx, lz); },
+        anchor: () => mesh.position.clone() };
+      inst.step = inst.update;
+      return inst;
+    },
+  },
+
+  snake: {
+    label: 'Snake (giant, slithering along a line)', category: 'Characters',
+    params: { start: P.vec3([0, 0, 0]), length: P.num(200, 2, 3000, 1), radius: P.num(3, 0.05, 50, 0.05), amplitude: P.num(3, 0, 100, 0.1), wavelength: P.num(60, 1, 1000, 1),
+      color: P.color('#8b8882'), colorB: P.color('#4a4844'), segments: P.num(240, 8, 2000, 1), headAt: P.select('end', ['end', 'start']) },
+    // its body runs along +z from start, waving sideways · slither: phase (animate with t) · x/y/z offset · glow: eye brightness
+    props: { slither: 0, x: 0, y: 0, z: 0, glow: 1 },
+    create({ scene }, p) {
+      const n = Math.max(4, p.segments | 0), R = 10, geo = new THREE.CylinderGeometry(1, 1, 1, R, n, true);
+      const cnt = geo.attributes.position.count, col = new Float32Array(cnt * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
+      const ring = [], ang = [];   // per vertex: which ring (0 = tail end) and angle
+      for (let i = 0; i < cnt; i++) {
+        const y = geo.attributes.position.getY(i), x = geo.attributes.position.getX(i), z = geo.attributes.position.getZ(i);
+        ring.push(Math.round((0.5 - y) * n)); ang.push(Math.atan2(z, x));
+        const scale = (Math.sin(ring[i] * 2.1 + ang[i] * 5) > 0.2 ? 1 : 0.72) * (0.85 + 0.15 * Math.sin(ang[i] * 3)); c.copy(cb).lerp(ca, scale * (0.6 + 0.4 * Math.max(0, Math.sin(ang[i])))); col.set([c.r, c.g, c.b], i * 3);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide });
+      const body = new THREE.Mesh(geo, mat); body.frustumCulled = false; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat); head.scale.set(p.radius * 1.3, p.radius * 0.85, p.radius * 1.9);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+      for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), eyeMat); e.position.set(s * 0.62, 0.35, 0.55); head.add(e); }
+      const g = new THREE.Group(); g.add(body, head); scene.add(g);
+      const base = v3(p.start), P0 = geo.attributes.position;
+      const center = (k, ph) => { const z = k * p.length; return new THREE.Vector3(p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength + ph), 0, z); };
+      const thick = (k) => p.radius * Math.min(1, (p.headAt === 'end' ? k : 1 - k) * 8 + 0.15) ;
+      let last = null;
+      return { object: g, update(props) {
+        g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); eyeMat.color.setRGB(Math.max(0, props.glow), 0.16 * props.glow, 0.16 * props.glow);
+        if (last === props.slither) return; last = props.slither;
+        const ph = props.slither * Math.PI * 2;
+        for (let i = 0; i < cnt; i++) {
+          const k = ring[i] / n, cpt = center(k, ph), r = thick(k);
+          P0.setXYZ(i, cpt.x + Math.cos(ang[i]) * r, r * 0.8 + Math.sin(ang[i]) * r * 0.8, cpt.z);
+        }
+        P0.needsUpdate = true; geo.computeVertexNormals();
+        const hk = p.headAt === 'end' ? 1 : 0, hp = center(hk, ph), hp2 = center(hk + (hk ? -0.01 : 0.01), ph);
+        head.position.copy(hp).add(new THREE.Vector3(0, p.radius * 0.8, 0)); head.lookAt(head.position.clone().add(hp.clone().sub(hp2)));
+      } };
+    },
+  },
+
+  marker: {
+    label: 'Indicator (the HUD diamond ◇→, in the world)', category: 'Effects',
+    params: { color: P.color('#ff2a3a'), size: P.num(1, 0.05, 50, 0.05), thickness: P.num(0.06, 0.005, 2, 0.005), position: P.vec3([0, 1, 0]) },
+    // x/y/z offset · rotY / tilt (turns) · scale · glow (brightness)
+    props: { x: 0, y: 0, z: 0, rotY: 0, tilt: 0, scale: 1, glow: 1 },
+    create({ scene }, p) {
+      const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: p.color, fog: false }), base = v3(p.position), c0 = new THREE.Color(p.color);
+      const s = p.size / 36, pts = [[[23, 5], [41, 23], [23, 41], [5, 23], [23, 5]], [[5, 23], [31, 23]], [[25, 17], [31, 23], [25, 29]]];
+      for (const line of pts) for (let i = 0; i < line.length - 1; i++) {
+        const a = new THREE.Vector3((line[i][0] - 23) * s, (23 - line[i][1]) * s, 0), b = new THREE.Vector3((line[i + 1][0] - 23) * s, (23 - line[i + 1][1]) * s, 0);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b) + p.thickness, p.thickness, p.thickness), mat);
+        m.position.copy(a).add(b).multiplyScalar(0.5); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); g.add(m);
+      }
+      scene.add(g);
+      return { object: g, update(props) {
+        g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); g.rotation.set(props.tilt * Math.PI * 2, props.rotY * Math.PI * 2, 0, 'YXZ');
+        g.scale.setScalar(Math.max(0.001, props.scale)); mat.color.copy(c0).multiplyScalar(Math.max(0, props.glow));
+      }, anchor: () => g.position.clone() };
     },
   },
 
