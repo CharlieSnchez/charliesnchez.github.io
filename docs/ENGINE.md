@@ -215,3 +215,18 @@ Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herr
 - **`causeway.glowColor`** (la calzada se enciende en otro color) y **`sea.veins`** (anchura de las grietas rojas).
 - Las bindings ya no escriben `undefined` (p. ej. leer una variable de una hoja que aún no ha empezado): se ignora y la propiedad conserva su valor.
 - Ojo con `sea`: su shader escribe color lineal, así que los colores se ven más oscuros que el hex elegido; usa tonos más claros.
+
+### Parte 3 (Caída + Persecución + Constricción)
+
+- **Plano `chase`**: como `follow`, pero el offset va en los ejes del objetivo (x = a su izquierda, y = arriba, z = delante): gira con el coche. `SceneKit.yaw(id)` dice hacia dónde mira una entidad.
+- **Nuevos prefabs**:
+  - `road`: cinta luminosa por la curva `x = amplitude · sin(2π · z / wavelength)`; usa la misma fórmula en la hoja para saber dónde está la carretera. `reveal` la dibuja poco a poco.
+  - `trail`: estela que sigue a otra entidad (el corazón).
+  - `burst`: piezas que salen despedidas (`shard`, `star`, `panel`, `paper`); `time` = segundos desde la explosión (≤ 0 oculta), sin estado, así que saltar en el tiempo funciona.
+  - `crt`: tele antigua con pantalla de arcade (breakout). La hoja manda el estado (`ballX/ballY`, `paddleX/paddleW`, `bricks` como máscara de bits, `heart`, `intruderX` = la limusina que empuja desde la derecha) y `tint` pasa de la paleta ámbar a la roja.
+- **Cambios en prefabs**: `character` con `roughness`/`metalness` (estatuas negras brillantes) y `shards` + prop `shatter` (se rompe en pedazos); `primitive` con forma `heart` y prop `hue` (corazón multicolor); `scatter` con formas `tv` y `paper`, `lane` (deja libre una franja, p. ej. la carretera) y `facing: lane` (las pantallas miran a la carretera); `vehicle.trailWidth`; `sea` se ve también desde abajo (un mar como techo).
+- **Fórmulas**: `hypot`, y máscaras de bits `bit(m, i)`, `setbit(m, i, on)`, `bits(m)` (ladrillos en pie, estatuas rotas…).
+- **UI**: `barStyle: "life"` (la barra como línea de vida arriba a la izquierda con un rombo) y `barArt: { icon, color }` + binding `ui.barArt` (dibujos —serpientes— en las franjas negras del formato). Icono nuevo `snake`.
+- **Arreglos del motor**: leer desde fuera un *param* de una hoja que está corriendo (`constriction.limoAfter`) devolvía vacío; ahora cae en los params. Una binding con `smooth` que recibía un valor no numérico (NaN) se quedaba rota para siempre (le pasaba al formato de la Huida desde 1:16); ahora los valores vacíos o NaN se ignoran.
+- **Persecución, como se ha montado (hoja `pursuit`)**: cada pulsación gira el volante un poco hacia ese lado y se endereza solo (`steer` → `yaw` → `x/z`). El corazón va por delante en zigzag y cada ~5 s deja que te acerques, siempre fuera de la carretera; tocarlo resta vida, lo hace estallar y rompe las estatuas cercanas (`b1…b6` = momento en que se rompió cada una). Final `road` (secreto del reloj: seguir la carretera sin tocar el corazón), `heart` o `lost`.
+- **Constricción (hoja `constriction`)**: arkanoid entero en fórmulas: rebotes, ladrillos con `bit/setbit`, pala con impulso por pulsación, y tras la segunda devolución la limusina entra y empuja la pala contra la pared hasta inmovilizarla. Final `untouched` (secreto de la hamburguesa: no devolver la bola nunca), `free` (la bola llega al corazón) o `trapped`.

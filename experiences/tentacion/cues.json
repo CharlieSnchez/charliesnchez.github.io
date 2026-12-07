@@ -133,69 +133,88 @@
   {
     "t": 89,
     "type": "shot",
-    "shot": "faceoff",
-    "note": "1:29 She turns to face the Executioner. The sun goes down again"
+    "shot": "fallA",
+    "note": "1:29 She sinks through the sea, blindfolded, papers around her"
   },
   {
-    "t": 89,
-    "type": "sheet.start",
-    "id": "aftermath",
-    "note": "He closes in, she stops and turns"
-  },
-  {
-    "t": 91,
+    "t": 92.3,
     "type": "shot",
-    "shot": "blindfold",
-    "note": "1:31 Transition to Pursuit: camera rotates 90° left towards her blindfold"
+    "shot": "fallB"
   },
   {
-    "t": 93.6,
-    "type": "sheet.end",
-    "id": "aftermath"
-  },
-  {
-    "t": 93.6,
+    "t": 94.6,
     "type": "shot",
-    "shot": "pursuitSide",
-    "note": "Persecución: pulsa con el latido"
+    "shot": "pursIn",
+    "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart"
   },
   {
-    "t": 93.8,
+    "t": 95,
     "type": "mechanic.start",
     "id": "pursuit"
   },
   {
-    "t": 102,
+    "t": 96.2,
     "type": "shot",
-    "shot": "pursuitBack",
-    "blend": 1.5
+    "shot": "pursChase",
+    "blend": 0.8
   },
   {
-    "t": 110.8,
+    "t": 101.5,
+    "type": "shot",
+    "shot": "pursLow",
+    "blend": 1.2,
+    "note": "Walls of old TVs, giant statues of her"
+  },
+  {
+    "t": 108.2,
     "type": "mechanic.end",
     "id": "pursuit"
   },
   {
-    "t": 111,
+    "t": 108.3,
     "type": "shot",
-    "shot": "tv",
-    "note": "Constricción: arkanoid dentro de la tele"
+    "shot": "pursEyes",
+    "note": "End of the road: red eyes in the dark"
   },
   {
-    "t": 111.5,
+    "t": 109.4,
+    "type": "shot",
+    "shot": "pursFace",
+    "note": "The Executioner, lit red; the TVs burst towards us"
+  },
+  {
+    "t": 112.5,
+    "type": "shot",
+    "shot": "crtIn",
+    "note": "Constricción: arkanoid inside an old TV"
+  },
+  {
+    "t": 112.6,
     "type": "mechanic.start",
     "id": "constriction"
   },
   {
-    "t": 129.6,
+    "t": 113.7,
+    "type": "shot",
+    "shot": "crtOut",
+    "note": "Out of the screen: the TV floats over the ocean"
+  },
+  {
+    "t": 115.6,
+    "type": "shot",
+    "shot": "crtFloat",
+    "blend": 1
+  },
+  {
+    "t": 120.3,
     "type": "mechanic.end",
     "id": "constriction"
   },
   {
-    "t": 130,
+    "t": 120.5,
     "type": "shot",
     "shot": "mold",
-    "note": "Riesgo: llenar el molde sin pasarse"
+    "note": "(old version from here: Risk is part 4)"
   },
   {
     "t": 130.5,

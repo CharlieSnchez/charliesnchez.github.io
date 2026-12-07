@@ -20,6 +20,11 @@ const FUNCS = {
   ease: (k) => { k = Math.min(1, Math.max(0, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
   noise: (x) => Math.sin(x * 12.9898) * 0.5 + Math.sin(x * 4.1414 + 1.7) * 0.5,
   between: (x, a, b) => x >= a && x < b,
+  hypot: Math.hypot,
+  // bit masks (e.g. which bricks / floors / statues are still standing): bit(m, i) → true if bit i is on · setbit(m, i, on) → new mask · bits(m) → how many are on
+  bit: (m, i) => i >= 0 && Math.floor(m / 2 ** Math.floor(i)) % 2 === 1,
+  setbit: (m, i, on = 1) => { if (i < 0) return m; const k = 2 ** Math.floor(i), has = Math.floor(m / k) % 2 === 1; return on ? (has ? m : m + k) : has ? m - k : m; },
+  bits: (m) => { let n = 0; for (let x = Math.floor(m); x > 0; x = Math.floor(x / 2)) n += x % 2; return n; },
 };
 export const FUNCTION_NAMES = Object.keys(FUNCS);
 

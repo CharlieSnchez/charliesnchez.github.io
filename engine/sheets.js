@@ -135,7 +135,7 @@ export class SheetRunner {
   }
 
   isActive(id) { return this.active.has(id); }
-  value(id, name) { const s = this.state.get(id); return s ? s[name] : this.defs.get(id)?.params?.[name]; }
+  value(id, name) { const s = this.state.get(id); return s && name in s ? s[name] : this.defs.get(id)?.params?.[name]; }   // vars, else params
   values(id) { return { ...(this.defs.get(id)?.params || {}), ...(this.state.get(id) || {}) }; }
 }
 
@@ -159,6 +159,7 @@ export class Bindings {
       if (b.enabled === false) continue;
       let v;
       try { v = b.fn(env); } catch (e) { this.errors.set(b.i, e.message); continue; }
+      if (v === undefined || v === null || (typeof v === 'number' && !Number.isFinite(v))) continue;   // e.g. a sheet var read before its sheet starts: keep the resting / last value
       if (b.smooth && typeof v === 'number') {
         const c = this.cur.has(b.i) ? this.cur.get(b.i) : v;
         v = c + (v - c) * Math.min(1, dt * b.smooth);

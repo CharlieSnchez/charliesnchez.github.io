@@ -27,7 +27,7 @@ const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
 const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0 };
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
-const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '' };
+const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0 };
 
 async function fetchJSON(url, fallback) {
   try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) { /* missing */ }
@@ -189,7 +189,7 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   /* ---------- camera ---------- */
-  const ctx = { anchor: (id, part) => kit.anchor(id, part), prev: null };
+  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), prev: null };
   function poseFor(shot, t) {
     const def = doc.shots?.[shot.name]; if (!def) return shot.prev || null;
     ctx.prev = shot.prev;

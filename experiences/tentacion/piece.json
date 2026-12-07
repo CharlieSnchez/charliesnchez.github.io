@@ -177,216 +177,6 @@
         }
       },
       {
-        "id": "heart",
-        "type": "primitive",
-        "params": {
-          "shape": "sphere",
-          "size": [
-            0.42,
-            0.42,
-            0.42
-          ],
-          "position": [
-            0,
-            2.45,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#3a0008",
-          "glowColor": "#ff1030",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": false,
-          "attach": "martyr"
-        }
-      },
-      {
-        "id": "tvBase",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            10,
-            1,
-            8
-          ],
-          "position": [
-            60,
-            0,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#3a2226",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "tvBody",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            3.6,
-            2.6,
-            1.6
-          ],
-          "position": [
-            60,
-            1.9,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#151113",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.5,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "tvScreen",
-        "type": "primitive",
-        "params": {
-          "shape": "plane",
-          "size": [
-            3,
-            2,
-            0.1
-          ],
-          "position": [
-            60,
-            1.95,
-            0.81
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#060607",
-          "glowColor": "#3a0a12",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": ""
-        }
-      },
-      {
-        "id": "bricks",
-        "type": "blockGrid",
-        "params": {
-          "position": [
-            60,
-            2.6,
-            0.83
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "rows": 4,
-          "cols": 9,
-          "cell": [
-            0.28,
-            0.11,
-            0.02
-          ],
-          "gap": 0.03,
-          "color": "#ff2a3a",
-          "colorB": "#a01020",
-          "unlit": true,
-          "order": "random"
-        }
-      },
-      {
-        "id": "paddle",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            0.62,
-            0.07,
-            0.02
-          ],
-          "position": [
-            60,
-            1.12,
-            0.84
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#f2ece6",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": ""
-        }
-      },
-      {
-        "id": "ball",
-        "type": "primitive",
-        "params": {
-          "shape": "sphere",
-          "size": [
-            0.1,
-            0.1,
-            0.1
-          ],
-          "position": [
-            60,
-            1.95,
-            0.86
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#f2ece6",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": ""
-        }
-      },
-      {
-        "id": "tvLight",
-        "type": "pointLight",
-        "params": {
-          "position": [
-            60,
-            2.2,
-            3.5
-          ],
-          "color": "#ff3040",
-          "intensity": 40,
-          "distance": 14
-        }
-      },
-      {
         "id": "moldBase",
         "type": "primitive",
         "params": {
@@ -1277,36 +1067,748 @@
           "darkColor": "#1c0306",
           "burstColor": "#ff3a1a"
         }
+      },
+      {
+        "id": "fallFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#0c2a30",
+          "dawnColor": "#3a2328",
+          "nightDensity": 0.006,
+          "dawnDensity": 0.006
+        }
+      },
+      {
+        "id": "fallSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#0b2a30",
+          "nightHorizon": "#12404a",
+          "dawnTop": "#1a1229",
+          "dawnHorizon": "#d95c38",
+          "sunColor": "#ffa066",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "fallWater",
+        "type": "sea",
+        "params": {
+          "deep": "#2a6f7a",
+          "crest": "#a4e4ea",
+          "vein": "#730d14",
+          "veinAmount": 0,
+          "dawnTint": "#4d1f0f",
+          "scale": 0.55,
+          "speed": 0.45,
+          "size": 400,
+          "position": [
+            6000,
+            -3.5,
+            0
+          ],
+          "sharpness": 0.5
+        }
+      },
+      {
+        "id": "fallAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#ffe6d2",
+          "ground": "#2a6f7a",
+          "intensity": 1.5
+        }
+      },
+      {
+        "id": "fallMartyr",
+        "type": "character",
+        "params": {
+          "skin": "#d6b49a",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#151515",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            6000,
+            0,
+            0
+          ],
+          "facing": 20,
+          "castShadow": false,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0
+        },
+        "props": {
+          "armL": 1,
+          "armR": 0.5,
+          "bend": 0.35,
+          "lean": 1.6,
+          "legL": 0.4,
+          "legR": -0.3
+        }
+      },
+      {
+        "id": "fallPapers",
+        "type": "scatter",
+        "params": {
+          "shape": "paper",
+          "count": 40,
+          "center": [
+            6000,
+            0.5,
+            0
+          ],
+          "area": [
+            7,
+            5,
+            7
+          ],
+          "clear": 1.2,
+          "lane": 0,
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.32,
+            0.42,
+            1
+          ],
+          "sizeJitter": 0.3,
+          "turnJitter": 1,
+          "tiltJitter": 1.5,
+          "color": "#f2f2ee",
+          "colorB": "#cfd3d4",
+          "roughness": 0.85,
+          "seed": 7,
+          "shadows": false
+        }
+      },
+      {
+        "id": "pursSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#000000",
+          "nightHorizon": "#3a0508",
+          "dawnTop": "#1a1229",
+          "dawnHorizon": "#d95c38",
+          "sunColor": "#ffa066",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "pursFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#020202",
+          "dawnColor": "#3a2328",
+          "nightDensity": 0.009,
+          "dawnDensity": 0.009
+        }
+      },
+      {
+        "id": "pursCeiling",
+        "type": "sea",
+        "params": {
+          "deep": "#123a42",
+          "crest": "#7cc6ce",
+          "vein": "#730d14",
+          "veinAmount": 0,
+          "dawnTint": "#4d1f0f",
+          "scale": 0.05,
+          "speed": 0.05,
+          "size": 900,
+          "position": [
+            -6000,
+            15,
+            100
+          ],
+          "sharpness": 0.3
+        }
+      },
+      {
+        "id": "pursAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#2d6a72",
+          "ground": "#000000",
+          "intensity": 0.55
+        }
+      },
+      {
+        "id": "pursRed",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -6000,
+            8,
+            280
+          ],
+          "color": "#ff1420",
+          "intensity": 5000,
+          "distance": 320
+        }
+      },
+      {
+        "id": "pursCyanA",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -6000,
+            4,
+            90
+          ],
+          "color": "#6ff4ff",
+          "intensity": 500,
+          "distance": 45
+        }
+      },
+      {
+        "id": "pursCyanB",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -6000,
+            4,
+            160
+          ],
+          "color": "#6ff4ff",
+          "intensity": 500,
+          "distance": 45
+        }
+      },
+      {
+        "id": "pursRoad",
+        "type": "road",
+        "params": {
+          "position": [
+            -6000,
+            0.02,
+            0
+          ],
+          "length": 230,
+          "width": 0.55,
+          "amplitude": 4,
+          "wavelength": 90,
+          "color": "#ffffff",
+          "edgeColor": "#8fc4ff",
+          "segments": 300,
+          "fog": true
+        }
+      },
+      {
+        "id": "pursCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "car",
+          "color": "#2b3236",
+          "windowColor": "#9ff3ff",
+          "trailColor": "#ffffff",
+          "lightColor": "#7ff0ff",
+          "lightIntensity": 35,
+          "position": [
+            -6000,
+            0,
+            0
+          ],
+          "scale": 0.8,
+          "trailLength": 45,
+          "trailWidth": 0.22
+        }
+      },
+      {
+        "id": "pursHeart",
+        "type": "primitive",
+        "params": {
+          "shape": "heart",
+          "size": [
+            1.1,
+            1.1,
+            0.35
+          ],
+          "position": [
+            -6000,
+            1.3,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ffd6f2",
+          "glowColor": "#ff3fd0",
+          "roughness": 0.3,
+          "unlit": false,
+          "shadows": false,
+          "attach": ""
+        },
+        "props": {
+          "z": 14,
+          "glow": 2.2
+        }
+      },
+      {
+        "id": "pursHeartTrail",
+        "type": "trail",
+        "params": {
+          "target": "pursHeart",
+          "color": "#ff4fd8",
+          "colorB": "#ffd23a",
+          "width": 0.16,
+          "length": 50,
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "pursHeartBurst",
+        "type": "burst",
+        "params": {
+          "shape": "star",
+          "count": 16,
+          "color": "#ff3fd0",
+          "colorB": "#b44bff",
+          "size": 0.8,
+          "speed": 8,
+          "life": 0.9,
+          "gravity": -4,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            -6000,
+            1.3,
+            0
+          ],
+          "unlit": true,
+          "seed": 3
+        }
+      },
+      {
+        "id": "pursTVs",
+        "type": "scatter",
+        "params": {
+          "shape": "tv",
+          "count": 170,
+          "center": [
+            -6000,
+            3,
+            125
+          ],
+          "area": [
+            46,
+            7,
+            200
+          ],
+          "clear": 0,
+          "lane": 9.5,
+          "screenColor": "#8ff8ff",
+          "size": [
+            2.6,
+            2.6,
+            2.6
+          ],
+          "sizeJitter": 0.25,
+          "turnJitter": 0.1,
+          "tiltJitter": 0.12,
+          "color": "#1b2326",
+          "colorB": "#0d1214",
+          "roughness": 0.85,
+          "seed": 11,
+          "shadows": false,
+          "facing": "lane"
+        },
+        "props": {
+          "glow": 1.5
+        }
+      },
+      {
+        "id": "pursStatue1",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -5993.571150438746,
+            0,
+            55
+          ],
+          "facing": -130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": 1,
+          "armR": 0.4,
+          "bend": 0.2
+        }
+      },
+      {
+        "id": "pursStatue2",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -6012.939231012049,
+            0,
+            70
+          ],
+          "facing": 130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": 0.3,
+          "armR": 1,
+          "bend": 0
+        }
+      },
+      {
+        "id": "pursStatue3",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -5987.535898384862,
+            0,
+            105
+          ],
+          "facing": -130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": -1,
+          "armR": 0.8,
+          "bend": 0.4
+        }
+      },
+      {
+        "id": "pursStatue4",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -6005.535898384862,
+            0,
+            120
+          ],
+          "facing": 130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": 1,
+          "armR": -1,
+          "bend": 0.1
+        }
+      },
+      {
+        "id": "pursStatue5",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -5994.464101615138,
+            0,
+            150
+          ],
+          "facing": -130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": 0.6,
+          "armR": 1,
+          "bend": 0.3
+        }
+      },
+      {
+        "id": "pursStatue6",
+        "type": "character",
+        "params": {
+          "skin": "#14191c",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#1a1d20",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -6012.464101615138,
+            0,
+            165
+          ],
+          "facing": 130,
+          "castShadow": false,
+          "roughness": 0.18,
+          "metalness": 0.35,
+          "shards": 70
+        },
+        "props": {
+          "scale": 3.4,
+          "armL": 1,
+          "armR": 0.2,
+          "bend": 0
+        }
+      },
+      {
+        "id": "pursExec",
+        "type": "character",
+        "params": {
+          "skin": "#0c0606",
+          "scale": 1,
+          "headwear": "mask",
+          "headwearColor": "#2a0507",
+          "eyeColor": "#ff2a14",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -5999.168353236729,
+            0,
+            222
+          ],
+          "facing": 180,
+          "castShadow": false,
+          "roughness": 0.55,
+          "metalness": 0,
+          "shards": 0
+        },
+        "props": {
+          "scale": 4.2
+        }
+      },
+      {
+        "id": "pursExecRed",
+        "type": "spotLight",
+        "params": {
+          "from": "",
+          "to": "pursExec",
+          "offset": [
+            -5999.168353236729,
+            3,
+            206
+          ],
+          "color": "#ff1a10",
+          "intensity": 1400,
+          "distance": 70,
+          "angle": 0.55,
+          "shadows": false,
+          "penumbra": 0.7
+        }
+      },
+      {
+        "id": "pursShards",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 46,
+          "color": "#8ff8ff",
+          "colorB": "#effeff",
+          "size": 0.55,
+          "speed": 12,
+          "life": 1.6,
+          "gravity": 0,
+          "direction": [
+            0,
+            -0.05,
+            -1
+          ],
+          "spread": 0.55,
+          "position": [
+            -5999.168353236729,
+            7,
+            219.5
+          ],
+          "unlit": true,
+          "seed": 5
+        }
+      },
+      {
+        "id": "crtSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#0a0906",
+          "nightHorizon": "#3a2c12",
+          "dawnTop": "#1a1229",
+          "dawnHorizon": "#d95c38",
+          "sunColor": "#ffa066",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "crtFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#1d170c",
+          "dawnColor": "#3a2328",
+          "nightDensity": 0.012,
+          "dawnDensity": 0.012
+        }
+      },
+      {
+        "id": "crtOcean",
+        "type": "sea",
+        "params": {
+          "deep": "#163c44",
+          "crest": "#8fd0d6",
+          "vein": "#ffc36a",
+          "veinAmount": 0.35,
+          "dawnTint": "#4d1f0f",
+          "scale": 0.11,
+          "speed": 0.18,
+          "size": 500,
+          "position": [
+            9000,
+            -9,
+            0
+          ],
+          "sharpness": 0.15
+        }
+      },
+      {
+        "id": "crtAmb",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#bfe3e6",
+          "ground": "#3a2810",
+          "intensity": 0.9
+        }
+      },
+      {
+        "id": "crtSun",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            8987,
+            -4,
+            -3
+          ],
+          "color": "#ffc477",
+          "intensity": 1600,
+          "distance": 60
+        }
+      },
+      {
+        "id": "crt",
+        "type": "crt",
+        "params": {
+          "position": [
+            9000,
+            0,
+            0
+          ],
+          "rotation": [
+            -28,
+            0,
+            3
+          ],
+          "size": 4,
+          "caseColor": "#3b3936",
+          "screen": "breakout",
+          "rows": 3,
+          "cols": 7,
+          "bricksBottom": 0.66,
+          "rowHeight": 0.05,
+          "paddleY": 0.1,
+          "bg": "#5a3e1a",
+          "fg": "#ffb444",
+          "bgB": "#140404",
+          "fgB": "#ff3a1c",
+          "intruderColor": "#f4efe8"
+        }
+      },
+      {
+        "id": "crtGlow",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            8999.6,
+            1.6,
+            2.6
+          ],
+          "color": "#ff8a5a",
+          "intensity": 4,
+          "distance": 12
+        }
       }
     ]
   },
   "shots": {
-    "faceoff": {
-      "type": "twoShot",
-      "a": "martyr",
-      "b": "executioner",
-      "side": 1,
-      "base": 2.6,
-      "perMeter": 1.15,
-      "height": 1.65,
-      "lookHeight": 1.3,
-      "fov": 34,
-      "push": 0.35
-    },
-    "blindfold": {
-      "type": "dollyTo",
-      "target": "martyr",
-      "part": "head",
-      "endOffset": [
-        0.05,
-        0.02,
-        0.5
-      ],
-      "endFov": 22,
-      "endRoll": -1.5708,
-      "duration": 2.4,
-      "easing": "inOut"
-    },
     "openTower": {
       "type": "static",
       "pos": [
@@ -1459,74 +1961,6 @@
       "toLookOffset": null,
       "toFov": null,
       "duration": 7,
-      "easing": "inOut"
-    },
-    "pursuitSide": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        4.2,
-        2,
-        -1.8
-      ],
-      "lookOffset": [
-        0,
-        1.4,
-        -1.2
-      ],
-      "fov": 44,
-      "roll": 0,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 0,
-      "easing": "inOut"
-    },
-    "pursuitBack": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        1.4,
-        2.6,
-        7
-      ],
-      "lookOffset": [
-        0,
-        1.5,
-        -3
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 0,
-      "easing": "inOut"
-    },
-    "tv": {
-      "type": "static",
-      "pos": [
-        60,
-        2,
-        7.6
-      ],
-      "look": [
-        60,
-        1.95,
-        0
-      ],
-      "fov": 32,
-      "roll": 0,
-      "toPos": [
-        60,
-        1.97,
-        6
-      ],
-      "toLook": null,
-      "toFov": null,
-      "duration": 19,
       "easing": "inOut"
     },
     "mold": {
@@ -2094,6 +2528,260 @@
       "toRoll": null,
       "duration": 7,
       "easing": "inOut"
+    },
+    "fallA": {
+      "type": "follow",
+      "target": "fallMartyr",
+      "part": "head",
+      "offset": [
+        0.35,
+        1.1,
+        0.7
+      ],
+      "lookOffset": [
+        0,
+        -0.15,
+        0
+      ],
+      "fov": 44,
+      "roll": 0.4,
+      "toOffset": [
+        0.5,
+        1.4,
+        0.2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 1.9,
+      "duration": 3.3,
+      "easing": "linear"
+    },
+    "fallB": {
+      "type": "follow",
+      "target": "fallMartyr",
+      "part": "chest",
+      "offset": [
+        -0.6,
+        2.4,
+        1.2
+      ],
+      "lookOffset": [
+        0,
+        -0.4,
+        0
+      ],
+      "fov": 50,
+      "roll": 2.4,
+      "toOffset": [
+        -0.2,
+        2.9,
+        0.4
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 3.1,
+      "duration": 2.3,
+      "easing": "linear"
+    },
+    "pursIn": {
+      "type": "chase",
+      "target": "pursCar",
+      "part": "root",
+      "offset": [
+        0,
+        4.6,
+        -11
+      ],
+      "lookOffset": [
+        0,
+        0.4,
+        16
+      ],
+      "fov": 62,
+      "roll": 0.95,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0,
+      "duration": 1.5,
+      "easing": "out"
+    },
+    "pursChase": {
+      "type": "chase",
+      "target": "pursCar",
+      "part": "root",
+      "offset": [
+        0,
+        5.2,
+        -13
+      ],
+      "lookOffset": [
+        0,
+        0.5,
+        18
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "pursLow": {
+      "type": "chase",
+      "target": "pursCar",
+      "part": "root",
+      "offset": [
+        1.2,
+        2.6,
+        -9.5
+      ],
+      "lookOffset": [
+        0,
+        1.6,
+        16
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "pursEyes": {
+      "type": "static",
+      "pos": [
+        -5996.404823814803,
+        2.4,
+        196
+      ],
+      "look": [
+        -5999.168353236729,
+        7.2,
+        222
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toPos": [
+        -5996.118817094896,
+        2.6,
+        199
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.1,
+      "easing": "linear"
+    },
+    "pursFace": {
+      "type": "static",
+      "pos": [
+        -5997.968353236729,
+        6.2,
+        211
+      ],
+      "look": [
+        -5999.168353236729,
+        7.3,
+        222
+      ],
+      "fov": 32,
+      "roll": 0,
+      "toPos": [
+        -5998.568353236728,
+        6.6,
+        214.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3.2,
+      "easing": "inOut"
+    },
+    "crtIn": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        0,
+        1.291,
+        2.428
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "crtOut": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        0,
+        1.291,
+        2.428
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        2.6,
+        7.2,
+        9.4
+      ],
+      "toLookOffset": [
+        0.3,
+        -0.6,
+        0
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.9,
+      "easing": "inOut"
+    },
+    "crtFloat": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        2.6,
+        7.2,
+        9.4
+      ],
+      "lookOffset": [
+        0.3,
+        -0.6,
+        0
+      ],
+      "fov": 40,
+      "roll": 0.1,
+      "toOffset": [
+        1.4,
+        6.6,
+        10.6
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0.17,
+      "duration": 5,
+      "easing": "inOut"
     }
   },
   "sheets": [
@@ -2203,33 +2891,6 @@
       }
     },
     {
-      "id": "aftermath",
-      "label": "Encuentro",
-      "input": false,
-      "teach": "",
-      "color": "#8899aa",
-      "params": {},
-      "vars": {
-        "vR": "escape.runnerSpeed",
-        "gap": "escape.gap",
-        "want": "outcome.escape == \"escaped\" ? 3.2 : 0.55"
-      },
-      "onPress": [],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "vR",
-          "expr": "vR + (0 - vR) * min(1, dt * 1.6)"
-        },
-        {
-          "set": "gap",
-          "expr": "max(want, gap - clamp((gap - want) * 1.4, 0, 3.5) * dt)"
-        }
-      ],
-      "outcomes": [],
-      "default": ""
-    },
-    {
       "id": "provocation",
       "label": "Provocation",
       "input": true,
@@ -2261,152 +2922,6 @@
       "auto": {
         "left": "since > 1.8 && since < 2.0",
         "right": ""
-      }
-    },
-    {
-      "id": "pursuit",
-      "label": "Persecución",
-      "input": true,
-      "teach": "single",
-      "color": "#ff1030",
-      "params": {
-        "window": 0.16,
-        "heal": 0.09,
-        "hurt": 0.07,
-        "drain": 0.035
-      },
-      "vars": {
-        "ok": false,
-        "health": 0.7,
-        "bad": 0,
-        "good": 0,
-        "gap": 4.5
-      },
-      "onPress": [
-        {
-          "set": "ok",
-          "expr": "beatPhase() < window || beatPhase() > 1 - window"
-        },
-        {
-          "set": "health",
-          "expr": "clamp(health + (ok ? heal : -hurt), 0, 1)"
-        },
-        {
-          "set": "bad",
-          "expr": "ok ? bad : 1"
-        },
-        {
-          "set": "good",
-          "expr": "ok ? good + 1 : good"
-        }
-      ],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "health",
-          "expr": "max(0, health - drain * dt)"
-        },
-        {
-          "set": "bad",
-          "expr": "max(0, bad - dt * 3)"
-        },
-        {
-          "set": "gap",
-          "expr": "lerp(1.0, 6, health)"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "steady",
-          "when": "health >= 0.85"
-        },
-        {
-          "id": "survived",
-          "when": "health >= 0.3"
-        }
-      ],
-      "default": "wounded",
-      "auto": {
-        "left": "beatPhase() < 0.08",
-        "right": ""
-      }
-    },
-    {
-      "id": "constriction",
-      "label": "Constricción",
-      "input": true,
-      "teach": "hold",
-      "color": "#3ad0ff",
-      "params": {
-        "paddleSpeed": 2.4,
-        "width": 0.26,
-        "per": 0.1
-      },
-      "vars": {
-        "paddle": 0,
-        "bx": 0,
-        "by": 1,
-        "bottom": false,
-        "hits": 0,
-        "misses": 0,
-        "bricks": 1,
-        "missFlash": 0,
-        "lastB": -1
-      },
-      "onPress": [],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "paddle",
-          "expr": "clamp(paddle + ((held(1) ? 1 : 0) - (held(0) ? 1 : 0)) * paddleSpeed * dt, -1, 1)"
-        },
-        {
-          "set": "bx",
-          "expr": "sin(since * 1.37) * 0.92"
-        },
-        {
-          "set": "by",
-          "expr": "abs(((beatIndex() % 2) + beatPhase()) - 1)"
-        },
-        {
-          "set": "bottom",
-          "expr": "beatIndex() != lastB && beatIndex() % 2 == 1 && lastB >= 0"
-        },
-        {
-          "set": "hits",
-          "expr": "bottom && abs(bx - paddle) < width ? hits + 1 : hits"
-        },
-        {
-          "set": "misses",
-          "expr": "bottom && abs(bx - paddle) >= width ? misses + 1 : misses"
-        },
-        {
-          "set": "missFlash",
-          "expr": "bottom && abs(bx - paddle) >= width ? 1 : max(0, missFlash - dt * 3)"
-        },
-        {
-          "set": "bricks",
-          "expr": "max(0, 1 - hits * per)"
-        },
-        {
-          "set": "lastB",
-          "expr": "beatIndex()"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "shattered",
-          "when": "bricks <= 0"
-        },
-        {
-          "id": "free",
-          "when": "hits >= 6"
-        }
-      ],
-      "default": "trapped",
-      "auto": {
-        "left": "bx - paddle < -0.05",
-        "right": "bx - paddle > 0.05"
       }
     },
     {
@@ -2541,7 +3056,7 @@
       "color": "#f2ece6",
       "params": {},
       "vars": {
-        "score": "(outcome.elusion != \"tainted\" ? 1 : 0) + (outcome.provocation == \"ignored\" ? 1 : 0) + (outcome.longing != \"reached\" ? 1 : 0) + (outcome.escape == \"escaped\" ? 1 : 0) + (outcome.pursuit != \"wounded\" ? 1 : 0) + (outcome.constriction != \"trapped\" ? 1 : 0) + (outcome.risk == \"shaped\" ? 1 : 0) + (outcome.limo == \"reached\" ? 1 : 0)"
+        "score": "(outcome.elusion != \"tainted\" ? 1 : 0) + (outcome.provocation == \"ignored\" ? 1 : 0) + (outcome.longing != \"reached\" ? 1 : 0) + (outcome.escape == \"escaped\" ? 1 : 0) + (outcome.pursuit != \"heart\" ? 1 : 0) + (outcome.constriction != \"trapped\" ? 1 : 0) + (outcome.risk == \"shaped\" ? 1 : 0) + (outcome.limo == \"reached\" ? 1 : 0)"
       },
       "onPress": [],
       "onRelease": [],
@@ -2735,30 +3250,354 @@
         "left": "fract(since / 1.6) < 0.6",
         "right": "fract(since / 1.6) < 0.6"
       }
+    },
+    {
+      "id": "pursuit",
+      "label": "Persecución",
+      "input": true,
+      "teach": "alternate",
+      "color": "#ff1030",
+      "params": {
+        "speed": 14,
+        "kick": 0.3,
+        "decay": 1.2,
+        "amp": 4,
+        "wave": 90,
+        "roadHalf": 1.1,
+        "wall": 8.5,
+        "lead": 14,
+        "zig": 5.5,
+        "catchR": 1.6,
+        "drain": 0.03,
+        "hurt": 0.2,
+        "breakR": 45,
+        "Z1": 55,
+        "Z2": 70,
+        "Z3": 105,
+        "Z4": 120,
+        "Z5": 150,
+        "Z6": 165,
+        "maxYaw": 0.9,
+        "follow": 3
+      },
+      "vars": {
+        "x": 0,
+        "z": 0,
+        "yaw": 0,
+        "steer": 0,
+        "health": 1,
+        "hits": 0,
+        "hit": false,
+        "hitT": -10,
+        "hitX": 0,
+        "hitZ": 0,
+        "onRoad": 0,
+        "roadX": 0,
+        "hx": 0,
+        "hz": 14,
+        "b1": 0,
+        "b2": 0,
+        "b3": 0,
+        "b4": 0,
+        "b5": 0,
+        "b6": 0
+      },
+      "onPress": [
+        {
+          "set": "steer",
+          "expr": "clamp(steer + (lane == 0 ? kick : -kick), -1, 1)"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "steer",
+          "expr": "steer * max(0, 1 - decay * dt)"
+        },
+        {
+          "set": "yaw",
+          "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "x",
+          "expr": "clamp(x + sin(yaw) * speed * dt, -wall, wall)"
+        },
+        {
+          "set": "z",
+          "expr": "z + cos(yaw) * speed * dt"
+        },
+        {
+          "set": "roadX",
+          "expr": "amp * sin(2 * PI() * z / wave)"
+        },
+        {
+          "set": "onRoad",
+          "expr": "abs(x - roadX) < roadHalf ? onRoad + dt : onRoad"
+        },
+        {
+          "set": "hz",
+          "expr": "z + lead * (0.55 + 0.45 * cos(since * 1.25))"
+        },
+        {
+          "set": "hx",
+          "expr": "clamp(amp * sin(2 * PI() * hz / wave) + zig * sin(since * 0.625) + sin(since * 3.1), -8, 8)"
+        },
+        {
+          "set": "hit",
+          "expr": "t - hitT > 1.5 && hypot(hx - x, hz - z) < catchR"
+        },
+        {
+          "set": "hits",
+          "expr": "hit ? hits + 1 : hits"
+        },
+        {
+          "set": "hitX",
+          "expr": "hit ? hx : hitX"
+        },
+        {
+          "set": "hitZ",
+          "expr": "hit ? hz : hitZ"
+        },
+        {
+          "set": "hitT",
+          "expr": "hit ? t : hitT"
+        },
+        {
+          "set": "health",
+          "expr": "clamp(health - drain * dt - (hit ? hurt : 0), 0, 1)"
+        },
+        {
+          "set": "b1",
+          "expr": "b1 == 0 && hit && hitZ > Z1 - breakR && hitZ < Z1 + 8 ? t : b1"
+        },
+        {
+          "set": "b2",
+          "expr": "b2 == 0 && hit && hitZ > Z2 - breakR && hitZ < Z2 + 8 ? t : b2"
+        },
+        {
+          "set": "b3",
+          "expr": "b3 == 0 && hit && hitZ > Z3 - breakR && hitZ < Z3 + 8 ? t : b3"
+        },
+        {
+          "set": "b4",
+          "expr": "b4 == 0 && hit && hitZ > Z4 - breakR && hitZ < Z4 + 8 ? t : b4"
+        },
+        {
+          "set": "b5",
+          "expr": "b5 == 0 && hit && hitZ > Z5 - breakR && hitZ < Z5 + 8 ? t : b5"
+        },
+        {
+          "set": "b6",
+          "expr": "b6 == 0 && hit && hitZ > Z6 - breakR && hitZ < Z6 + 8 ? t : b6"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "road",
+          "when": "hits == 0 && onRoad > since * 0.7"
+        },
+        {
+          "id": "heart",
+          "when": "hits >= 1"
+        }
+      ],
+      "default": "lost",
+      "auto": {
+        "left": "hx - x > 0.6 && fract(since * 2.2) < 0.3",
+        "right": "hx - x < -0.6 && fract(since * 2.2) < 0.3"
+      }
+    },
+    {
+      "id": "constriction",
+      "label": "Constricción",
+      "input": true,
+      "teach": "alternate",
+      "color": "#ff7a2a",
+      "params": {
+        "kick": 1.4,
+        "friction": 3.5,
+        "pw": 0.17,
+        "py": 0.1,
+        "rows": 3,
+        "cols": 7,
+        "by0": 0.66,
+        "bh": 0.05,
+        "limoAfter": 2,
+        "limoSpeed": 0.6
+      },
+      "vars": {
+        "bx": 0,
+        "by": 0.3,
+        "vx": 0.62,
+        "vy": 0.95,
+        "paddle": 0,
+        "pv": 0,
+        "mask": 2097151,
+        "hits": 0,
+        "misses": 0,
+        "heart": false,
+        "limoX": 1.2,
+        "row": -1,
+        "col": -1,
+        "cell": -1,
+        "brick": false,
+        "hitP": false,
+        "miss": false,
+        "missT": -10,
+        "hitT": -10
+      },
+      "onPress": [
+        {
+          "set": "pv",
+          "expr": "clamp(pv + (lane == 0 ? -kick : kick), -2.2, 2.2)"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "bx",
+          "expr": "bx + vx * dt"
+        },
+        {
+          "set": "by",
+          "expr": "by + vy * dt"
+        },
+        {
+          "set": "vx",
+          "expr": "bx > 1 ? -abs(vx) : (bx < -1 ? abs(vx) : vx)"
+        },
+        {
+          "set": "bx",
+          "expr": "clamp(bx, -1, 1)"
+        },
+        {
+          "set": "vy",
+          "expr": "by > 1 ? -abs(vy) : vy"
+        },
+        {
+          "set": "row",
+          "expr": "floor((by - by0) / bh)"
+        },
+        {
+          "set": "col",
+          "expr": "floor((bx + 1) / 2 * cols + mod(row, 2) * 0.5)"
+        },
+        {
+          "set": "cell",
+          "expr": "row >= 0 && row < rows && col >= 0 && col < cols ? row * cols + col : -1"
+        },
+        {
+          "set": "brick",
+          "expr": "bit(mask, cell)"
+        },
+        {
+          "set": "mask",
+          "expr": "brick ? setbit(mask, cell, 0) : mask"
+        },
+        {
+          "set": "vy",
+          "expr": "brick ? -vy : vy"
+        },
+        {
+          "set": "heart",
+          "expr": "heart || (by > by0 + rows * bh + 0.05 && abs(bx) < 0.08)"
+        },
+        {
+          "set": "limoX",
+          "expr": "hits >= limoAfter ? max(-1 + 2 * pw + 0.02, limoX - limoSpeed * dt) : limoX"
+        },
+        {
+          "set": "pv",
+          "expr": "pv * max(0, 1 - friction * dt)"
+        },
+        {
+          "set": "paddle",
+          "expr": "clamp(paddle + pv * dt, -1 + pw, min(1 - pw, limoX - pw - 0.01))"
+        },
+        {
+          "set": "hitP",
+          "expr": "vy < 0 && by < py + 0.02 && by > py - 0.05 && abs(bx - paddle) < pw + 0.025"
+        },
+        {
+          "set": "vx",
+          "expr": "hitP ? clamp(vx + (bx - paddle) / pw * 0.45, -1.1, 1.1) : vx"
+        },
+        {
+          "set": "vy",
+          "expr": "hitP ? abs(vy) : vy"
+        },
+        {
+          "set": "hits",
+          "expr": "hitP ? hits + 1 : hits"
+        },
+        {
+          "set": "hitT",
+          "expr": "hitP ? t : hitT"
+        },
+        {
+          "set": "miss",
+          "expr": "by < -0.04"
+        },
+        {
+          "set": "misses",
+          "expr": "miss ? misses + 1 : misses"
+        },
+        {
+          "set": "missT",
+          "expr": "miss ? t : missT"
+        },
+        {
+          "set": "bx",
+          "expr": "miss ? clamp(paddle, -0.9, 0.9) : bx"
+        },
+        {
+          "set": "vy",
+          "expr": "miss ? abs(vy) : vy"
+        },
+        {
+          "set": "by",
+          "expr": "miss ? 0.3 : by"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "untouched",
+          "when": "hits == 0"
+        },
+        {
+          "id": "free",
+          "when": "heart"
+        }
+      ],
+      "default": "trapped",
+      "auto": {
+        "left": "bx < paddle - 0.06 && fract(since * 7) < 0.4",
+        "right": "bx > paddle + 0.06 && fract(since * 7) < 0.4"
+      }
     }
   ],
   "bindings": [
     {
       "target": "martyr.speed",
-      "expr": "active.escape ? escape.runnerSpeed : (active.aftermath ? aftermath.vR : (active.pursuit ? 4.6 : (active.limo ? limo.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0))))"
+      "expr": "active.escape ? escape.runnerSpeed : (active.limo ? limo.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0))"
     },
     {
       "target": "executioner.offset",
-      "expr": "-(active.aftermath ? aftermath.gap : (active.escape ? escape.gap : (active.pursuit ? pursuit.gap : (t < 75.9 ? 30 : 2.6))))",
+      "expr": "-(active.escape ? escape.gap : (t < 75.9 ? 30 : 2.6))",
       "smooth": 6
     },
     {
       "target": "executioner.visible",
-      "expr": "t >= 75.8 && t < 143 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) && t < 143 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
-      "expr": "(active.escape || active.aftermath) && escape.caught == true ? 1 : 0",
+      "expr": "active.escape && escape.caught == true ? 1 : 0",
       "smooth": 3
     },
     {
       "target": "executioner.reach",
-      "expr": "(active.escape || active.aftermath) && escape.caught == true ? 1 : (active.escape ? clamp(1 - escape.gap / 3, 0, 1) * 0.7 : (active.pursuit ? clamp(1 - pursuit.health * 1.5, 0, 1) * 0.8 : 0))",
+      "expr": "active.escape && escape.caught == true ? 1 : (active.escape ? clamp(1 - escape.gap / 3, 0, 1) * 0.7 : 0)",
       "smooth": 3
     },
     {
@@ -2770,38 +3609,6 @@
       "target": "martyr.reach",
       "expr": "(t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
       "smooth": 4
-    },
-    {
-      "target": "heart.visible",
-      "expr": "t >= 93.6 && t < 111 ? 1 : 0"
-    },
-    {
-      "target": "heart.scale",
-      "expr": "active.pursuit ? 0.75 + 0.3 * beat(7) * (0.5 + pursuit.health) : 0.8"
-    },
-    {
-      "target": "heart.glow",
-      "expr": "active.pursuit ? 0.2 + pursuit.health * 1.6 : 0.5"
-    },
-    {
-      "target": "ball.x",
-      "expr": "t < 111 ? 0 : constriction.bx * 1.3"
-    },
-    {
-      "target": "ball.y",
-      "expr": "t < 111 ? 0 : lerp(-0.78, 0.22, constriction.by)"
-    },
-    {
-      "target": "paddle.x",
-      "expr": "t < 111 ? 0 : constriction.paddle * 1.3"
-    },
-    {
-      "target": "bricks.fill",
-      "expr": "t < 111 ? 1 : constriction.bricks"
-    },
-    {
-      "target": "tvScreen.glow",
-      "expr": "t < 111 ? 0.2 : 0.2 + 0.5 * constriction.missFlash"
     },
     {
       "target": "clay.scaleY",
@@ -2882,10 +3689,6 @@
       "smooth": 3
     },
     {
-      "target": "tvLight.intensity",
-      "expr": "t >= 110 && t < 144 ? 40 * (0.8 + 0.4 * constriction.missFlash) : 0"
-    },
-    {
       "target": "moldLight.intensity",
       "expr": "t >= 125 && t < 144 ? 30 : 0"
     },
@@ -2895,33 +3698,33 @@
     },
     {
       "target": "frame.aspect",
-      "expr": "t >= 111 && t < 144 ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
+      "expr": "t >= 89 && t < 144 ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
       "smooth": 2.2
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.03 : (active.limo ? 0.03 + 0.04 * (1 - limo.progress) : 0))"
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? 0.03 + 0.04 * (1 - limo.progress) : 0))"
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 111) / 0.5, 0, 1), clamp(1 - abs(t - 144.4) / 0.6, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 88.95) / 0.35, 0, 1), clamp(1 - abs(t - 144.4) / 0.6, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
     },
     {
       "target": "ui.intensity",
-      "expr": "active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.charge : (active.risk ? risk.fill : 0))))",
+      "expr": "active.pursuit ? abs(pursuit.steer) : (active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.charge : (active.risk ? risk.fill : 0)))))",
       "smooth": 8
     },
     {
       "target": "ui.quality",
-      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.longing && longing.flash > 0.7) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
+      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.longing && longing.flash > 0.7) || (active.pursuit && t - pursuit.hitT < 0.5) || (active.constriction && t - constriction.missT < 0.4) ? -1 : 1"
     },
     {
       "target": "ui.pulse",
-      "expr": "active.pursuit ? beat(5) : 0"
+      "expr": "0"
     },
     {
       "target": "ui.bar",
-      "expr": "active.pursuit ? pursuit.health : (active.risk ? risk.fill : -1)"
+      "expr": "t >= 93.6 && t < 108.3 ? (active.pursuit ? pursuit.health : 1) : (active.risk ? risk.fill : -1)"
     },
     {
       "target": "ui.choice",
@@ -2929,43 +3732,43 @@
     },
     {
       "target": "ui.caption",
-      "expr": "(active.pursuit && t < 97 ? \"Pulsa con el latido\" : (active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : \"\")))"
+      "expr": "(active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : \"\"))"
     },
     {
       "target": "sky.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "sea.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "tower.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "causeway.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "towerLight.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "martyr.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "moon.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "rim.visible",
-      "expr": "t >= 75.8 ? 1 : 0"
+      "expr": "t >= 75.8 && (t < 89 || t >= 120.5) ? 1 : 0"
     },
     {
       "target": "introFog.visible",
@@ -3246,6 +4049,287 @@
     {
       "target": "sea.veins",
       "expr": "1 + 1.3 * smoothstep(79, 82.5, t) * (t < 93.6 ? 1 : 0)"
+    },
+    {
+      "target": "fallMartyr.lift",
+      "expr": "-(t - 89) * 0.35"
+    },
+    {
+      "target": "fallPapers.y",
+      "expr": "(t - 89) * 0.25"
+    },
+    {
+      "target": "fallFog.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallSky.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallWater.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallAmb.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallMartyr.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallPapers.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue1.shatter",
+      "expr": "pursuit.b1 > 0 ? t - pursuit.b1 : 0"
+    },
+    {
+      "target": "pursStatue1.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue2.shatter",
+      "expr": "pursuit.b2 > 0 ? t - pursuit.b2 : 0"
+    },
+    {
+      "target": "pursStatue2.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue3.shatter",
+      "expr": "pursuit.b3 > 0 ? t - pursuit.b3 : 0"
+    },
+    {
+      "target": "pursStatue3.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue4.shatter",
+      "expr": "pursuit.b4 > 0 ? t - pursuit.b4 : 0"
+    },
+    {
+      "target": "pursStatue4.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue5.shatter",
+      "expr": "pursuit.b5 > 0 ? t - pursuit.b5 : 0"
+    },
+    {
+      "target": "pursStatue5.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursStatue6.shatter",
+      "expr": "pursuit.b6 > 0 ? t - pursuit.b6 : 0"
+    },
+    {
+      "target": "pursStatue6.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursExecRed.intensity",
+      "expr": "smoothstep(109.1, 109.6, t) * 600"
+    },
+    {
+      "target": "pursShards.time",
+      "expr": "t - 111.2"
+    },
+    {
+      "target": "pursSky.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursFog.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursCeiling.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursAmb.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursRed.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursCyanA.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursCyanB.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursRoad.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursCar.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursTVs.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursExec.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursExecRed.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursShards.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursHeartTrail.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursHeartBurst.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursCar.x",
+      "expr": "pursuit.x"
+    },
+    {
+      "target": "pursCar.z",
+      "expr": "pursuit.z"
+    },
+    {
+      "target": "pursCar.heading",
+      "expr": "pursuit.yaw / (2 * PI())"
+    },
+    {
+      "target": "pursCar.tilt",
+      "expr": "-pursuit.steer * 0.012"
+    },
+    {
+      "target": "pursHeart.x",
+      "expr": "pursuit.hx"
+    },
+    {
+      "target": "pursHeart.z",
+      "expr": "pursuit.hz"
+    },
+    {
+      "target": "pursHeart.y",
+      "expr": "0.35 * sin(t * 3.1)"
+    },
+    {
+      "target": "pursHeart.rotY",
+      "expr": "t * 0.45"
+    },
+    {
+      "target": "pursHeart.hue",
+      "expr": "t * 0.13"
+    },
+    {
+      "target": "pursHeart.visible",
+      "expr": "t >= 94.6 && t < 108.3 && !(t - pursuit.hitT < 0.7) ? 1 : 0"
+    },
+    {
+      "target": "pursHeartBurst.time",
+      "expr": "t - pursuit.hitT"
+    },
+    {
+      "target": "pursHeartBurst.x",
+      "expr": "pursuit.hitX"
+    },
+    {
+      "target": "pursHeartBurst.z",
+      "expr": "pursuit.hitZ"
+    },
+    {
+      "target": "crtSky.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crtFog.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crtOcean.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crtAmb.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crtSun.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crt.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crtGlow.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "crt.tint",
+      "expr": "smoothstep(113.6, 114.6, t)"
+    },
+    {
+      "target": "crt.y",
+      "expr": "0.22 * sin(t * 0.8)"
+    },
+    {
+      "target": "crt.rotY",
+      "expr": "0.02 * sin(t * 0.5)"
+    },
+    {
+      "target": "crt.tilt",
+      "expr": "0.012 * sin(t * 0.7)"
+    },
+    {
+      "target": "crt.ballX",
+      "expr": "constriction.bx"
+    },
+    {
+      "target": "crt.ballY",
+      "expr": "constriction.by"
+    },
+    {
+      "target": "crt.paddleX",
+      "expr": "constriction.paddle"
+    },
+    {
+      "target": "crt.paddleW",
+      "expr": "constriction.pw"
+    },
+    {
+      "target": "crt.bricks",
+      "expr": "constriction.mask"
+    },
+    {
+      "target": "crt.intruderX",
+      "expr": "constriction.limoX"
+    },
+    {
+      "target": "crt.heart",
+      "expr": "constriction.heart == true ? 0 : 1"
+    },
+    {
+      "target": "crt.glow",
+      "expr": "active.constriction ? 1 + 0.4 * clamp(1 - (t - constriction.missT) / 0.4, 0, 1) : 1"
+    },
+    {
+      "target": "ui.barArt",
+      "expr": "active.constriction && constriction.hits >= constriction.limoAfter ? 1 : 0",
+      "smooth": 1.5
     }
   ],
   "rules": [
@@ -3282,7 +4366,7 @@
       }
     },
     {
-      "when": "outcome.pursuit == \"steady\"",
+      "when": "outcome.pursuit == \"road\"",
       "unlock": "clock",
       "toast": {
         "es": "Secreto · Reloj",
@@ -3290,7 +4374,7 @@
       }
     },
     {
-      "when": "outcome.constriction == \"shattered\"",
+      "when": "outcome.constriction == \"untouched\"",
       "unlock": "burger",
       "toast": {
         "es": "Secreto · Hamburguesa",
@@ -3447,7 +4531,12 @@
     "hud": "trio",
     "choiceStyle": "chat",
     "titleFont": "\"Bodoni Moda\", Didot, \"Bodoni 72\", \"Playfair Display\", Georgia, serif",
-    "fontsUrl": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&display=swap"
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&display=swap",
+    "barStyle": "life",
+    "barArt": {
+      "icon": "snake",
+      "color": "#b0101c"
+    }
   },
   "chapters": [
     {
@@ -3498,7 +4587,7 @@
       "icon": "clock"
     },
     {
-      "t": 111,
+      "t": 112.5,
       "title": {
         "es": "Constricción",
         "en": "Constriction"

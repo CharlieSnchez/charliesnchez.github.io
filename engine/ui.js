@@ -6,6 +6,8 @@
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
 //   ui.hud "classic" (side chevrons) | "trio" (top-centre ◇ icon ◇; the icon is the current chapter's "icon")
 //   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓)
+//   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
+//   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
@@ -27,6 +29,7 @@ export const ICON_LIBRARY = {
   king: '<rect x="9" y="5" width="26" height="34" rx="2"/><path d="M14 18 L16 11 L19 15 L22 10 L25 15 L28 11 L30 18 Z M22 23 L26 28 L22 33 L18 28 Z"/>',
   figure: '<rect x="5" y="5" width="34" height="34"/><circle cx="20" cy="12" r="3"/><path d="M20 15 V27 L16 37 M20 27 L25 37 M20 18 L12 24 M20 18 L28 16 L36 20"/>',
   heart: '<path d="M22 36 C10 27 6 20 9 14 C12 8 19 9 22 15 C25 9 32 8 35 14 C38 20 34 27 22 36 Z"/>',
+  snake: '<path d="M8 38 H27 C34 38 34 29 27 29 H16 C9 29 9 20 16 20 H26 C31 20 33 16 31 12 C29 8 23 8 22 12"/><path d="M33 13 L37 11 M33 13 L37 15" /><circle cx="29.5" cy="11.5" r="0.8"/>',
 };
 const icon44 = (name) => (ICON_LIBRARY[name] ? `<svg viewBox="0 0 44 44" aria-hidden="true" class="ic"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON_LIBRARY[name]}</g></svg>` : '');
 const DIAMOND = '<svg viewBox="0 0 46 46" aria-hidden="true"><path class="dm" d="M23 5 L41 23 L23 41 L5 23 Z"/><path class="tk" d="M5 23 H31 M25 17 L31 23 L25 29"/></svg>';
@@ -43,7 +46,10 @@ const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<'
 
 const CSS = `
 .bx-ui { --accent: #c8102e; --accent-hi: #ff3048; --fg: #f2ece6; --muted: rgba(242,236,230,.6); font-family: var(--bx-font, "teko", sans-serif); color: var(--fg); }
-.bx-bar { position: fixed; background: #000; z-index: 5; pointer-events: none; }
+.bx-bar { position: fixed; background: #000; z-index: 5; pointer-events: none; overflow: hidden; }
+.bx-art { position: absolute; inset: 0; opacity: 0; background-repeat: repeat; background-position: center; background-size: 96px 96px; }
+.bar-life .bx-bar-ui { left: max(22px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); transform: none; width: min(30vw, 300px); height: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.bar-life .bx-bar-ui::before { content: ''; position: absolute; left: -14px; top: -5px; width: 8px; height: 8px; border: 1.6px solid var(--accent-hi); transform: rotate(45deg); }
 .bx-fade { position: fixed; inset: 0; z-index: 8; background: #000; pointer-events: none; }
 .bx-grain { position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; background-size: 128px 128px; }
 .bx-vignette { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
@@ -144,8 +150,8 @@ export class PieceUI {
     if (!document.getElementById('bxCss')) { const s = document.createElement('style'); s.id = 'bxCss'; s.textContent = CSS; document.head.append(s); }
     this.root = document.createElement('div'); this.root.className = 'bx-ui';
     this.root.innerHTML = `<div class="bx-grain"></div><div class="bx-vignette"></div>
-      <div class="bx-bar" data-b="l" style="left:0;top:0;bottom:0"></div><div class="bx-bar" data-b="r" style="right:0;top:0;bottom:0"></div>
-      <div class="bx-bar" data-b="t" style="left:0;right:0;top:0"></div><div class="bx-bar" data-b="b" style="left:0;right:0;bottom:0"></div>
+      <div class="bx-bar" data-b="l" style="left:0;top:0;bottom:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="r" style="right:0;top:0;bottom:0"><i class="bx-art"></i></div>
+      <div class="bx-bar" data-b="t" style="left:0;right:0;top:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="b" style="left:0;right:0;bottom:0"><i class="bx-art"></i></div>
       <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
@@ -175,6 +181,10 @@ export class PieceUI {
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);
     if (ui.fontsUrl && !document.querySelector(`link[data-bx-font="${ui.fontsUrl}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ui.fontsUrl; l.dataset.bxFont = ui.fontsUrl; document.head.append(l); }
     this.trio = ui.hud === 'trio';
+    this.root.classList.toggle('bar-life', ui.barStyle === 'life');
+    const art = ui.barArt?.icon && ICON_LIBRARY[ui.barArt.icon]
+      ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 60 60'><g fill='none' stroke='${ui.barArt.color || '#c0101c'}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'>${ICON_LIBRARY[ui.barArt.icon]}</g></svg>`)}")` : '';
+    this.root.querySelectorAll('.bx-art').forEach((a) => { a.style.backgroundImage = art; });
     this.root.classList.toggle('hud-trio', this.trio); this.root.classList.toggle('choice-chat', ui.choiceStyle === 'chat');
     this.q('.bx-side.l').innerHTML = this.q('.bx-side.r').innerHTML = this.trio ? DIAMOND : CHEVRON;
     this.curIcon = null; this.setIcon(null);
@@ -331,6 +341,7 @@ export class PieceUI {
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';
     this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px';
+    const artK = Math.max(0, Math.min(1, u.barArt || 0)).toFixed(2); if (this._artK !== artK) { this._artK = artK; this.root.querySelectorAll('.bx-art').forEach((a) => { a.style.opacity = artK; }); }
     this.q('.bx-fade').style.opacity = Math.max(0, Math.min(1, fade)).toFixed(3);
     // hold-to-exit ring
     const k = this.holdStart ? Math.min(1, (performance.now() - this.holdStart) / 3000) : 0;

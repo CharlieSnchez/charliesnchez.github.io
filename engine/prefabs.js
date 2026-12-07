@@ -18,6 +18,78 @@ const P = {
 };
 const lerp = (a, b, k) => a + (b - a) * k;
 const v3 = (a) => new THREE.Vector3(...(a || [0, 0, 0]));
+const clamp01 = (x) => Math.max(0, Math.min(1, x || 0));
+
+/** A flat glowing ribbon that follows a moving point (light trails, comet tails). push() it every frame. */
+function makeRibbon(scene, { length = 60, width = 0.09, color = '#ffffff', colorB = null, minStep = 0.2 }) {
+  const N = Math.max(2, length | 0), pos = new Float32Array(N * 6), col = new Float32Array(N * 6), idx = [];
+  for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  mesh.frustumCulled = false; scene.add(mesh);
+  const ca = new THREE.Color(color), cb = new THREE.Color(colorB || color), c = new THREE.Color(), side = new THREE.Vector3(), pts = [];
+  return {
+    mesh,
+    reset() { pts.length = 0; },
+    dispose() { mesh.parent?.remove(mesh); geo.dispose(); mesh.material.dispose(); },
+    push(p, opacity = 1, visible = true) {
+      mesh.visible = visible;
+      const last = pts[0], d2 = last ? last.distanceToSquared(p) : 1;
+      if (d2 > 400) pts.length = 0;                                   // teleport (seek) → restart
+      if (!pts.length || d2 > minStep * minStep) { pts.unshift(p.clone()); if (pts.length > N) pts.pop(); }
+      const n = pts.length, op = clamp01(opacity);
+      for (let i = 0; i < N; i++) {
+        const a = pts[Math.min(i, n - 1)], b = pts[Math.min(i + 1, n - 1)];
+        side.subVectors(a, b); side.set(-side.z, 0, side.x); if (side.lengthSq() < 1e-8) side.set(1, 0, 0); side.normalize().multiplyScalar(width);
+        pos.set([a.x - side.x, a.y, a.z - side.z, a.x + side.x, a.y, a.z + side.z], i * 6);
+        const f = i < n ? Math.pow(1 - i / N, 1.4) * op : 0; c.copy(ca).lerp(cb, i / N);
+        col.set([c.r * f, c.g * f, c.b * f, c.r * f, c.g * f, c.b * f], i * 6);
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    },
+  };
+}
+
+/** Pieces flying out of a point. update(origin, time): time = seconds since it went off (≤ 0 or ≥ life → hidden). Stateless, so seeking works. */
+function makeBurst(scene, { count = 60, color = '#ff40c0', colorB = null, size = 0.4, speed = 8, life = 1.6, gravity = -4, direction = [0, 0, 0], spread = 1, shape = 'shard', seed = 1, unlit = true }) {
+  const geo = ({ shard: () => new THREE.TetrahedronGeometry(0.5), star: () => new THREE.ConeGeometry(0.16, 1.6, 4).translate(0, 0.8, 0),
+    panel: () => new THREE.BoxGeometry(1, 0.75, 0.08), paper: () => new THREE.PlaneGeometry(0.75, 1) }[shape] || (() => new THREE.TetrahedronGeometry(0.5)))();
+  const mat = unlit ? new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true })
+    : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide, transparent: true });
+  const mesh = new THREE.InstancedMesh(geo, mat, count); mesh.frustumCulled = false; scene.add(mesh);
+  let sd = (seed * 9301 + 49297) % 233280; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+  const dir0 = v3(direction), aimed = dir0.lengthSq() > 1e-6, ca = new THREE.Color(color), cb = new THREE.Color(colorB || color), items = [];
+  if (aimed) dir0.normalize();
+  for (let i = 0; i < count; i++) {
+    const r = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); if (r.lengthSq() < 1e-4) r.set(0, 1, 0); r.normalize();
+    const d = aimed ? dir0.clone().addScaledVector(r, spread).normalize() : r;
+    items.push({ d, v: speed * (0.45 + rnd() * 0.8), s: size * (0.5 + rnd()), axis: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), spin: (rnd() - 0.5) * 14,
+      q0: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d) });
+    mesh.setColorAt(i, ca.clone().lerp(cb, rnd()));
+  }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pp = new THREE.Vector3(), sc = new THREE.Vector3();
+  return {
+    mesh,
+    update(o, time, glow = 1, visible = true, k = 1) {   // k: scale of the whole burst (sizes, distances)
+      const on = visible && time > 0 && time < life; mesh.visible = on; if (!on) return;
+      mat.opacity = Math.min(1, (1 - time / life) * 1.6) * Math.min(1, glow);
+      items.forEach((it, i) => {
+        if (shape === 'star') { pp.copy(o).addScaledVector(it.d, it.v * time * 0.15 * k); q.copy(it.q0); sc.setScalar(it.s * k * (0.6 + 3 * Math.sqrt(time / life))); }
+        else { pp.copy(o).addScaledVector(it.d, it.v * time * k); pp.y += 0.5 * gravity * time * time * k; q.setFromAxisAngle(it.axis, it.spin * time).premultiply(it.q0); sc.setScalar(it.s * k); }
+        m4.compose(pp, q, sc); mesh.setMatrixAt(i, m4);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+/** Heart outline (unit size, centred) for extrusion. */
+function heartShape() {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.5); s.bezierCurveTo(-0.15, -0.36, -0.5, -0.12, -0.5, 0.15); s.bezierCurveTo(-0.5, 0.42, -0.18, 0.55, 0, 0.3);
+  s.bezierCurveTo(0.18, 0.55, 0.5, 0.42, 0.5, 0.15); s.bezierCurveTo(0.5, -0.12, 0.15, -0.36, 0, -0.5);
+  return s;
+}
 
 export const PREFABS = {
   sky: {
@@ -80,6 +152,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 #include <fog_fragment>
 }`,
       });
+      mat.side = THREE.DoubleSide;   // also seen from below: a sea overhead
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
       mesh.rotation.x = -Math.PI / 2; mesh.position.copy(v3(p.position)); scene.add(mesh);
       return { object: mesh, update(props, dt, t) { mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); } };
@@ -156,17 +229,21 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Character (humanoid placeholder)', category: 'Characters',
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
-      position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true) },   // position/facing: used when there is no path
+      position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1 },
+    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0 },
+    // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities }, p) {
-      const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: 0.78 }), scale: p.scale,
+      const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness }), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor });
       scene.add(m.root);
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
+      const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
       const inst = {
         object: m.root, dist: p.start, vel: 0,
+        dispose() { if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
         reset() { inst.dist = p.start; inst.vel = 0; },
         step(props, dt) {                        // simulation (also during fast-forward)
           const before = inst.dist;
@@ -192,6 +269,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         },
         update(props, dt, t) {                   // presentation
           inst.place(props);
+          if (shards) {
+            const sc = (props.scale ?? 1) * p.scale;
+            if (props.shatter > 0) m.root.visible = false;
+            shards.update(m.root.position.clone().add(new THREE.Vector3(0, 1.1 * sc, 0)), props.shatter, 1, props.visible > 0.5, sc);
+          }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend });
         },
@@ -259,19 +341,20 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   primitive: {
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
-    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane']), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
+    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart']), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
       shadows: P.bool(true), attach: P.entity('') },
-    // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..)
-    props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0 },
+    // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
+    props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities }, p) {
       const [w, h, d] = p.size;
       const geo = { box: () => new THREE.BoxGeometry(w, h, d), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
-        cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h) }[p.shape]();
+        cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h),
+        heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d) }[p.shape]();
       const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
         : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
-      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color);
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color), hueC = new THREE.Color();
       const place = (props) => {
         const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
         mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); if (a) mesh.position.add(a);
@@ -280,7 +363,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       };
       return { object: mesh, step: (props) => place(props), update(props) {
         place(props);
-        if (p.unlit) mat.color.copy(baseC).lerp(glowC, Math.min(1, Math.max(0, props.glow))); else mat.emissiveIntensity = Math.max(0, props.glow);
+        const gc = props.hue ? hueC.copy(glowC).offsetHSL(props.hue % 1, 0, 0) : glowC;
+        if (p.unlit) mat.color.copy(baseC).lerp(gc, Math.min(1, Math.max(0, props.glow))); else { mat.emissive.copy(gc); mat.emissiveIntensity = Math.max(0, props.glow); }
       }, anchor: () => mesh.position.clone() };
     },
   },
@@ -321,7 +405,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   vehicle: {
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
-      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1) },
+      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01) },
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
@@ -369,7 +453,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const n = t.pts.length, op = Math.max(0, Math.min(1, props.trail));
             for (let i = 0; i < N; i++) {
               const a = t.pts[Math.min(i, n - 1)], b = t.pts[Math.min(i + 1, n - 1)];
-              side.subVectors(a, b); side.set(-side.z, 0, side.x); if (side.lengthSq() < 1e-8) side.set(1, 0, 0); side.normalize().multiplyScalar(0.09 * p.scale);
+              side.subVectors(a, b); side.set(-side.z, 0, side.x); if (side.lengthSq() < 1e-8) side.set(1, 0, 0); side.normalize().multiplyScalar(p.trailWidth * p.scale);
               t.pos.set([a.x - side.x, a.y, a.z - side.z, a.x + side.x, a.y, a.z + side.z], i * 6);
               const f = i < n ? Math.pow(1 - i / N, 1.4) * op : 0;
               t.col.set([tc.r * f, tc.g * f, tc.b * f, tc.r * f, tc.g * f, tc.b * f], i * 6);
@@ -384,35 +468,43 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   scatter: {
-    label: 'Scatter (tombstones, rocks, debris, pillars)', category: 'Props',
-    params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
-      clear: P.num(0, 0, 200, 0.5), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
+    label: 'Scatter (tombstones, rocks, debris, pillars, old TVs, papers)', category: 'Props',
+    params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
+      clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane']), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
       color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true) },
-    // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · fill: 0..1 how many are visible · glow: emissive (0..) · x/y/z offset
+    // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
+    // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety)
+    // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
     props: { fill: 1, glow: 0, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[new THREE.BoxGeometry(1, 0.8, 1), 0.4], [new THREE.CylinderGeometry(0.5, 0.5, 1, 18, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), 0.8]],
-        rock: [[new THREE.IcosahedronGeometry(0.5, 0), 0.25]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]] }[p.shape];
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0 });
+        rock: [[new THREE.IcosahedronGeometry(0.5, 0), 0.25]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
+        tv: [[new THREE.BoxGeometry(1, 0.78, 0.8), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
+        paper: [[new THREE.PlaneGeometry(1, 1), 0.5]] }[p.shape];
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide });
+      const screenMat = new THREE.MeshBasicMaterial({ color: p.screenColor }), screenC = new THREE.Color(p.screenColor), hasScreen = parts.some((q) => q[2] === 'screen');
       const g = new THREE.Group(); scene.add(g);
       let seed = (p.seed * 9301 + 49297) % 233280; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
       const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c0 = v3(p.center), items = [];
       for (let i = 0; i < p.count; i++) {
         let x, z, tries = 0;
-        do { x = (rnd() - 0.5) * p.area[0]; z = (rnd() - 0.5) * p.area[2]; } while (p.clear && Math.hypot(x, z) < p.clear && ++tries < 30);
+        do { x = (rnd() - 0.5) * p.area[0]; z = (rnd() - 0.5) * p.area[2]; } while (((p.clear && Math.hypot(x, z) < p.clear) || (p.lane && Math.abs(x) < p.lane)) && ++tries < 30);
         const k = 1 + (rnd() * 2 - 1) * p.sizeJitter, y = (rnd() - 0.5) * p.area[1];
         items.push({ pos: new THREE.Vector3(c0.x + x, c0.y + y, c0.z + z), scl: new THREE.Vector3(sw * k, sh * k, sd * k),
-          q: new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * p.tiltJitter * 2, (rnd() - 0.5) * p.turnJitter * Math.PI * 2, (rnd() - 0.5) * p.tiltJitter * 2)),
+          q: new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * p.tiltJitter * 2, (p.facing === 'lane' ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : 0) + (rnd() - 0.5) * p.turnJitter * Math.PI * 2, (rnd() - 0.5) * p.tiltJitter * 2, 'YXZ')),
           col: ca.clone().lerp(cb, rnd()), rank: rnd() });
       }
-      const meshes = parts.map(([geo, y]) => { geo.translate(0, y, 0); const m = new THREE.InstancedMesh(geo, mat, p.count); m.castShadow = m.receiveShadow = p.shadows; g.add(m); return m; });
+      const meshes = parts.map(([geo, y, kind]) => { geo.translate(0, y, 0); const m = new THREE.InstancedMesh(geo, kind === 'screen' ? screenMat : mat, p.count); m.userData.screen = kind === 'screen';
+        m.castShadow = m.receiveShadow = p.shadows && kind !== 'screen'; g.add(m); return m; });
+      const white = new THREE.Color(1, 1, 1);
       const m4 = new THREE.Matrix4(), zero = new THREE.Vector3(0, 0, 0);
       let last = -1;
       return { object: g, update(props) {
-        g.position.set(props.x, props.y, props.z); mat.emissiveIntensity = Math.max(0, props.glow);
+        g.position.set(props.x, props.y, props.z);
+        if (hasScreen) screenMat.color.copy(screenC).multiplyScalar(Math.max(0, props.glow)); else mat.emissiveIntensity = Math.max(0, props.glow);
         const f = Math.max(0, Math.min(1, props.fill)); if (f === last) return; last = f;
-        items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, it.col); }); });
+        items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, m.userData.screen ? white.clone().multiplyScalar(0.7 + 0.3 * it.rank) : it.col); }); });
         meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
       } };
     },
@@ -487,6 +579,140 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       };
     },
   },
+
+  trail: {
+    label: 'Trail (glowing ribbon behind a moving entity)', category: 'Effects',
+    params: { target: P.entity(''), color: P.color('#ff4fd8'), colorB: P.color('#ffd23a'), width: P.num(0.25, 0.01, 10, 0.01), length: P.num(40, 2, 400, 1), offset: P.vec3([0, 0, 0]) },
+    // opacity 0..1 · it follows the target's position (+ offset) and is hidden with it
+    props: { opacity: 1 },
+    create({ scene, entities }, p) {
+      const r = makeRibbon(scene, { length: p.length, width: p.width, color: p.color, colorB: p.colorB }), g = new THREE.Group(), off = v3(p.offset), q = new THREE.Vector3();
+      scene.add(g);
+      return { object: g, reset: () => r.reset(), dispose: () => r.dispose(),
+        update(props) {
+          const e = entities.get(p.target), a = e?.inst?.anchor?.('root');
+          if (!a) { r.mesh.visible = false; return; }
+          r.push(q.copy(a).add(off), props.opacity, props.visible > 0.5 && (e.props.visible ?? 1) > 0.5);
+        } };
+    },
+  },
+
+  road: {
+    label: 'Road / ribbon (glowing strip along a gentle curve)', category: 'Architecture',
+    params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
+      color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true) },
+    // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
+    // glow: brightness · reveal: 0..1 how much of it is drawn (from the start) · x/y/z offset
+    props: { glow: 1, reveal: 1, x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const n = Math.max(2, p.segments | 0), pos = new Float32Array((n + 1) * 3 * 3), col = new Float32Array((n + 1) * 3 * 3), idx = [];
+      const cx = (z) => p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength), mid = new THREE.Color(p.color), edge = new THREE.Color(p.edgeColor);
+      for (let i = 0; i <= n; i++) {
+        const z = (i / n) * p.length, dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx), nz = -dx * nx, x = cx(z), hw = p.width / 2;
+        pos.set([x - nx * hw, 0, z - nz * hw, x, 0.002, z, x + nx * hw, 0, z + nz * hw], i * 9);
+        col.set([edge.r, edge.g, edge.b, mid.r, mid.g, mid.b, edge.r, edge.g, edge.b], i * 9);
+        if (i < n) { const a = i * 3, b = a + 3; idx.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); }
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog });
+      const mesh = new THREE.Mesh(geo, mat), base = v3(p.position); scene.add(mesh);
+      return { object: mesh, update(props) {
+        mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+        mat.color.setScalar(Math.max(0, props.glow));
+        geo.setDrawRange(0, Math.round(clamp01(props.reveal) * n) * 12);
+      }, anchor: () => mesh.position.clone() };
+    },
+  },
+
+  burst: {
+    label: 'Burst (shards, star, panels or papers flying out)', category: 'Effects',
+    params: { shape: P.select('shard', ['shard', 'star', 'panel', 'paper']), count: P.num(60, 1, 1000, 1), color: P.color('#ff3fd0'), colorB: P.color('#ffffff'),
+      size: P.num(0.4, 0.01, 20, 0.01), speed: P.num(8, 0, 200, 0.1), life: P.num(1.6, 0.1, 20, 0.1), gravity: P.num(-4, -50, 50, 0.1),
+      direction: P.vec3([0, 0, 0]), spread: P.num(1, 0, 2, 0.05), position: P.vec3([0, 0, 0]), unlit: P.bool(true), seed: P.num(1, 0, 999, 1) },
+    // time: seconds since it went off (≤ 0 = hidden), e.g. t - pursuit.hitT · x/y/z: where (offset from position) · glow: opacity
+    // direction (0,0,0) = all around; otherwise pieces fly that way, spread = how wide
+    props: { time: 0, x: 0, y: 0, z: 0, glow: 1 },
+    create({ scene }, p) {
+      const b = makeBurst(scene, p), base = v3(p.position), o = new THREE.Vector3();
+      return { object: b.mesh, update(props) { o.set(base.x + props.x, base.y + props.y, base.z + props.z); b.update(o, props.time, props.glow, props.visible > 0.5); }, anchor: () => o.clone() };
+    },
+  },
+
+  crt: {
+    label: 'Old TV (CRT) with an arcade screen', category: 'Props',
+    params: { position: P.vec3([0, 1, 0]), rotation: P.vec3([0, 0, 0]), size: P.num(1.6, 0.2, 50, 0.1), caseColor: P.color('#3b3936'), screen: P.select('breakout', ['breakout', 'glow']),
+      rows: P.num(3, 1, 8, 1), cols: P.num(7, 1, 16, 1), bricksBottom: P.num(0.66, 0, 1, 0.01), rowHeight: P.num(0.05, 0.01, 0.2, 0.005), paddleY: P.num(0.1, 0, 0.5, 0.01),
+      bg: P.color('#4a3418'), fg: P.color('#ffb040'), bgB: P.color('#120303'), fgB: P.color('#ff3418'), intruderColor: P.color('#f4efe8') },
+    // Breakout state, in screen units (x −1 left … 1 right, y 0 bottom … 1 top) — drive it from a sheet:
+    //   ballX ballY · paddleX paddleW (half width) · bricks: bit mask, bit r·cols+c (row 0 = lowest; odd rows shifted half a brick; −1 = all)
+    //   heart 0/1 (above the bricks) · intruderX: left end of a limousine pushing in from the right at paddle height (≥ 1 = hidden)
+    // tint 0..1: palette fg/bg → fgB/bgB · glow: brightness · x/y/z offset · rotY / tilt: extra turn / tilt (turns)
+    props: { ballX: 0, ballY: 0.3, paddleX: 0, paddleW: 0.16, bricks: -1, heart: 1, intruderX: 2, tint: 0, glow: 1, x: 0, y: 0, z: 0, rotY: 0, tilt: 0 },
+    create({ scene }, p) {
+      const W = p.size, H = W * 0.78, D = W * 0.72, g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
+      const mCase = new THREE.MeshStandardMaterial({ color: p.caseColor, roughness: 0.55, metalness: 0.1 }), mDark = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
+      const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; body.add(b); return b; };
+      box(W, H, D, mCase, 0, 0, 0);                                                   // cabinet
+      box(W * 0.7, H * 0.7, D * 0.5, mCase, 0, 0, -D * 0.6);                          // tube housing
+      box(W * 0.9, H * 0.06, D * 0.9, mDark, 0, -H * 0.53, 0);                        // base
+      const sw = W * 0.7, sh = sw * 0.75, sx = -W * 0.1;                               // screen (4:3) on the left, controls on the right
+      box(sw * 1.06, sh * 1.08, 0.02, mDark, sx, 0, D / 2 + 0.005);                    // bezel
+      box(W * 0.18, H * 0.34, 0.02, mDark, W * 0.38, H * 0.18, D / 2 + 0.005);         // control panel
+      box(W * 0.18, H * 0.3, 0.02, mDark, W * 0.38, -H * 0.22, D / 2 + 0.005);         // speaker grille
+      for (const ky of [0.26, 0.1]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.03, W * 0.03, 0.03, 16), mCase); k.rotation.x = Math.PI / 2; k.position.set(W * 0.38, H * ky, D / 2 + 0.03); body.add(k); }
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const cx = cv.getContext('2d');
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+      screen.position.set(sx, 0, D / 2 + 0.02); body.add(screen);
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180);
+      const cA = [new THREE.Color(p.bg), new THREE.Color(p.fg)], cB = [new THREE.Color(p.bgB), new THREE.Color(p.fgB)], tmp = new THREE.Color();
+      const css = (a, b, k, m = 1) => '#' + tmp.copy(a).lerp(b, k).multiplyScalar(m).getHexString();
+      let key = '';
+      const draw = (s) => {
+        const k = clamp01(s.tint), gl = Number.isFinite(+s.glow) ? Math.max(0, +s.glow) : 1, bg = css(cA[0], cB[0], k, Math.min(1, gl)), fg = css(cA[1], cB[1], k, Math.min(1.2, gl));
+        const Wc = cv.width, Hc = cv.height, X = (x) => ((x + 1) / 2) * Wc, Y = (y) => (1 - y) * Hc;
+        const grd = cx.createRadialGradient(Wc / 2, Hc / 2, Hc * 0.1, Wc / 2, Hc / 2, Wc * 0.62); grd.addColorStop(0, bg); grd.addColorStop(1, '#000');
+        cx.globalAlpha = 1; cx.shadowBlur = 0; cx.fillStyle = grd; cx.fillRect(0, 0, Wc, Hc);
+        if (p.screen === 'breakout') {
+          cx.fillStyle = fg; cx.shadowColor = fg; cx.shadowBlur = 14;
+          const bw = 2 / p.cols, mask = s.bricks < 0 ? -1 : Math.floor(s.bricks);
+          for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+            const i = r * p.cols + c; if (mask >= 0 && Math.floor(mask / 2 ** i) % 2 !== 1) continue;
+            const x0 = -1 + (c - (r % 2) * 0.5) * bw, y0 = p.bricksBottom + r * p.rowHeight;
+            const l = Math.max(X(-1), X(x0) + 3), rr = Math.min(X(1), X(x0 + bw) - 3);
+            if (rr > l) cx.fillRect(l, Y(y0 + p.rowHeight) + 3, rr - l, (p.rowHeight * Hc) - 6);
+          }
+          if (s.heart > 0.5) {   // a small heart above the bricks
+            const hx = X(0), hy = Y(p.bricksBottom + p.rows * p.rowHeight + 0.08), r = Hc * 0.028;
+            cx.beginPath(); cx.moveTo(hx, hy + r * 1.1); cx.bezierCurveTo(hx - r * 1.6, hy, hx - r * 1.1, hy - r * 1.4, hx, hy - r * 0.5);
+            cx.bezierCurveTo(hx + r * 1.1, hy - r * 1.4, hx + r * 1.6, hy, hx, hy + r * 1.1); cx.fill();
+          }
+          const py = Y(p.paddleY), ph = Hc * 0.022;
+          cx.fillRect(X(s.paddleX - s.paddleW), py - ph / 2, X(s.paddleX + s.paddleW) - X(s.paddleX - s.paddleW), ph);
+          cx.beginPath(); cx.arc(X(s.ballX), Y(s.ballY), Hc * 0.017, 0, Math.PI * 2); cx.fill();
+          if (s.intruderX < 1) {   // the limousine, pushing in from the right
+            const lx = X(s.intruderX), lh = Hc * 0.05;
+            cx.fillStyle = '#' + new THREE.Color(p.intruderColor).multiplyScalar(Math.min(1, gl)).getHexString(); cx.shadowColor = cx.fillStyle;
+            cx.fillRect(lx, py - lh * 0.7, Wc - lx, lh); cx.fillRect(lx + lh * 0.8, py - lh * 1.25, Wc - lx - lh * 0.8, lh * 0.6);
+            cx.fillStyle = fg; cx.shadowBlur = 6; for (let wx = lx + lh * 1.1; wx < Wc - 10; wx += lh * 1.2) cx.fillRect(wx, py - lh * 1.15, lh * 0.7, lh * 0.38);
+          }
+        }
+        cx.shadowBlur = 0; cx.globalAlpha = 0.18; cx.fillStyle = '#000';   // scanlines
+        for (let y = 0; y < Hc; y += 4) cx.fillRect(0, y, Wc, 2);
+        cx.globalAlpha = 1; tex.needsUpdate = true;
+      };
+      return { object: g,
+        update(props) {
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          g.rotation.set(rot.x + props.tilt * Math.PI * 2, rot.y + props.rotY * Math.PI * 2, rot.z, 'YXZ');
+          const k = ['ballX', 'ballY', 'paddleX', 'paddleW', 'bricks', 'heart', 'intruderX', 'tint', 'glow'].map((n) => (+props[n] || 0).toFixed(3)).join('|');
+          if (k !== key) { key = k; draw(props); }
+        },
+        anchor() { g.updateMatrixWorld(true); return screen.getWorldPosition(new THREE.Vector3()); },
+      };
+    },
+  },
+
 };
 
 /** Default values for a prefab's params/props. */
@@ -555,6 +781,12 @@ export class SceneKit {
     }
   }
   anchor(id, part) { return this.entities.get(id)?.inst?.anchor?.(part) || null; }
+  /** Which way an entity faces (radians about y; 0 = +z) — chase shots turn with it. */
+  yaw(id) {
+    const o = this.entities.get(id)?.inst?.object; if (!o) return 0;
+    o.updateWorldMatrix(true, false); const d = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+    return Math.atan2(d.x, d.z);
+  }
 
   /** Every bindable "entity.prop", for the Studio's target picker. */
   targets() { const out = []; for (const e of this.entities.values()) for (const k of Object.keys(e.props)) out.push(`${e.id}.${k}`); return out; }
