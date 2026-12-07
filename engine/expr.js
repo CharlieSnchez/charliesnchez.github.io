@@ -14,6 +14,7 @@ const FUNCS = {
   remap: (x, a, b, c, d) => c + ((x - a) / (b - a || 1)) * (d - c),
   min: Math.min, max: Math.max, abs: Math.abs, sign: Math.sign, floor: Math.floor, ceil: Math.ceil, round: Math.round,
   sqrt: Math.sqrt, pow: Math.pow, exp: Math.exp, sin: Math.sin, cos: Math.cos, PI: () => Math.PI,
+  atan2: Math.atan2, fract: (x) => x - Math.floor(x), mod: (x, m) => ((x % m) + m) % m,
   step: (edge, x) => (x >= edge ? 1 : 0),
   smoothstep: (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a || 1))); return k * k * (3 - 2 * k); },
   ease: (k) => { k = Math.min(1, Math.max(0, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },

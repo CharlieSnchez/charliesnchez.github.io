@@ -38,6 +38,8 @@ export const PREFABS = {
             c += sun * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.5) * dawn;
             gl_FragColor = vec4(c, 1.0); }`,
       }));
+      mesh.frustumCulled = false;
+      mesh.onBeforeRender = (r, sc, cam) => { mesh.matrixWorld.setPosition(cam.position); };   // the sky is always around the camera
       scene.add(mesh);
       const base = v3(p.sunDirection);
       return { object: mesh, update(props) { u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize(); } };
@@ -47,20 +49,21 @@ export const PREFABS = {
   sea: {
     label: 'Sea (turbulent shader)', category: 'Environment',
     params: { deep: P.color('#04121a'), crest: P.color('#175459'), vein: P.color('#730d14'), veinAmount: P.num(0.85, 0, 1),
-      dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50) },
+      dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50),
+      position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1) },   // sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
     props: { dawn: 0, veinGlow: 1 },   // veinGlow: brightness of the red veins (pulse it with the music)
     create({ scene }, p) {
       const mat = new THREE.ShaderMaterial({
         fog: true,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, dawn: { value: 0 }, glow: { value: 1 }, deep: { value: new THREE.Color(p.deep) },
           crest: { value: new THREE.Color(p.crest) }, vein: { value: new THREE.Color(p.vein) }, veinAmt: { value: p.veinAmount }, tint: { value: new THREE.Color(p.dawnTint) },
-          sc: { value: p.scale }, sp: { value: p.speed } }]),
+          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness } }]),
         vertexShader: `varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow; uniform vec3 deep, crest, vein, tint; varying vec3 vW;
+        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp; uniform vec3 deep, crest, vein, tint; varying vec3 vW;
 #include <common>
 #include <fog_pars_fragment>
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -69,7 +72,7 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
 float fbm(vec2 p){ float v = 0., a = .5; for (int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + 7.1; a *= .5; } return v; }
 void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   float n = fbm(p + vec2(t, -t*0.7) + fbm(p*0.7 - t)*1.6);
-  vec3 base = mix(deep, crest, smoothstep(0.35,0.85,n));
+  vec3 base = mix(deep, crest, smoothstep(mix(0.35, 0.62, sharp), mix(0.85, 0.66, sharp), n));
   float v = 1.0 - smoothstep(0.0, 0.035, abs(n - 0.52));
   base = mix(base, vein * glow, v*veinAmt);
   base += tint * dawn * smoothstep(0.4,0.9,n);
@@ -78,7 +81,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 }`,
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
-      mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+      mesh.rotation.x = -Math.PI / 2; mesh.position.copy(v3(p.position)); scene.add(mesh);
       return { object: mesh, update(props, dt, t) { mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); } };
     },
   },
@@ -90,7 +93,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     create({ scene }, p) {
       const fog = new THREE.FogExp2(p.nightColor, p.nightDensity); scene.fog = fog;
       const a = new THREE.Color(p.nightColor), b = new THREE.Color(p.dawnColor);
-      return { object: null, update(props) { fog.color.copy(a).lerp(b, props.dawn); fog.density = lerp(p.nightDensity, p.dawnDensity, props.dawn); }, dispose() { if (scene.fog === fog) scene.fog = null; } };
+      // Several fogs can exist (one per place); the visible one is the scene's fog.
+      return { object: null, update(props) { if (props.visible > 0.5) scene.fog = fog; fog.color.copy(a).lerp(b, props.dawn); fog.density = lerp(p.nightDensity, p.dawnDensity, props.dawn); }, dispose() { if (scene.fog === fog) scene.fog = null; } };
     },
   },
 
@@ -98,8 +102,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Stepped tower (brutalist)', category: 'Architecture',
     params: { position: P.vec3([0, -4, -120]), levels: P.num(16, 1, 60, 1), baseWidth: P.num(34, 2, 200, 0.5), shrink: P.num(1.7, 0, 10, 0.1),
       levelHeight: P.num(6.5, 0.5, 30, 0.5), color: P.color('#6d0f1b'), windowColor: P.color('#ff8a7a'), windowsEvery: P.num(2, 0, 10, 1) },
-    // glow: window brightness multiplier · emissive: the concrete itself glows (0..1)
-    props: { glow: 1, emissive: 0 },
+    // glow: window brightness multiplier · emissive: the concrete itself glows (0..1) · x/y/z: offset (m), e.g. rising from the ground
+    props: { glow: 1, emissive: 0, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const g = new THREE.Group(); g.position.copy(v3(p.position)); scene.add(g);
       const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.95, emissive: p.color, emissiveIntensity: 0 }), win = new THREE.MeshBasicMaterial({ color: p.windowColor });
@@ -110,7 +114,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         m.position.y = i * p.levelHeight + p.levelHeight / 2; m.rotation.y = (i % 3) * 0.06; g.add(m);
         if (p.windowsEvery && i % p.windowsEvery === 0) { const r = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.25, 0.2), win); r.position.set(0, m.position.y + 1.2, d / 2 + 0.11); g.add(r); }
       }
-      return { object: g, update(props) { win.color.copy(winBase).multiplyScalar(Math.max(0, props.glow)); mat.emissiveIntensity = Math.max(0, props.emissive); } };
+      const base = g.position.clone();
+      return { object: g, update(props) { g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); win.color.copy(winBase).multiplyScalar(Math.max(0, props.glow)); mat.emissiveIntensity = Math.max(0, props.emissive); } };
     },
   },
 
@@ -150,13 +155,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   character: {
     label: 'Character (humanoid placeholder)', category: 'Characters',
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
-      eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character') },
+      eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
+      position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true) },   // position/facing: used when there is no path
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0 },   // lateral: metres to the right of the path · lift: metres up
+    props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1 },
+    // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities }, p) {
       const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: 0.78 }), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor });
       scene.add(m.root);
+      m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       const inst = {
         object: m.root, dist: p.start, vel: 0,
         reset() { inst.dist = p.start; inst.vel = 0; },
@@ -170,6 +178,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         },
         place(props) {                           // position on the path (needed by shots during simulation too)
           const path = entities.get(p.path)?.inst;
+          if (!path) {
+            m.root.position.set(p.position[0] + (props.x || 0), p.position[1] + (props.lift || 0), p.position[2] + (props.z || 0));
+            m.root.rotation.y = (p.facing * Math.PI) / 180 + Math.PI * props.turn;
+          }
+          m.root.rotation.z = -(props.lean || 0) * 0.9;
+          m.root.scale.setScalar(props.scale ?? 1);
           if (path) {
             path.at(inst.dist, m.root.position); m.root.rotation.y = path.heading + Math.PI * props.turn;
             m.root.position.x += Math.cos(path.heading) * (props.lateral || 0); m.root.position.z -= Math.sin(path.heading) * (props.lateral || 0);
@@ -179,7 +193,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         update(props, dt, t) {                   // presentation
           inst.place(props);
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
-          m.pose({ run, caught: props.caught, reach: props.reach, time: t });
+          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend });
         },
         anchor(part = 'root') {
           if (part === 'head') return m.head.getWorldPosition(new THREE.Vector3());
@@ -221,10 +235,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   spotLight: {
     label: 'Spot light (from one entity onto another)', category: 'Lights',
-    params: { from: P.entity(''), to: P.entity(''), offset: P.vec3([0, 4, -3]), color: P.color('#ff3040'), intensity: P.num(60, 0, 2000), distance: P.num(40, 0, 500), angle: P.num(0.6, 0.05, 1.5) },
+    params: { from: P.entity(''), to: P.entity(''), offset: P.vec3([0, 4, -3]), color: P.color('#ff3040'), intensity: P.num(60, 0, 2000), distance: P.num(40, 0, 500), angle: P.num(0.6, 0.05, 1.5),
+      shadows: P.bool(false), penumbra: P.num(0.6, 0, 1) },   // "from" empty → offset is an absolute position · "to" empty → aims at (0,0,0)
     props: { intensity: -1 },
     create({ scene, entities }, p) {
-      const l = new THREE.SpotLight(p.color, p.intensity, p.distance, p.angle, 0.6, 1.2); scene.add(l, l.target);
+      const l = new THREE.SpotLight(p.color, p.intensity, p.distance, p.angle, p.penumbra, 1.2); scene.add(l, l.target);
+      if (p.shadows) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0004; }
+      if (!p.from) l.position.copy(v3(p.offset));
       return { object: l, update(props) {
         const f = entities.get(p.from)?.inst?.anchor?.('root'), t = entities.get(p.to)?.inst?.anchor?.('root');
         if (f) l.position.copy(f).add(v3(p.offset)); if (t) l.target.position.copy(t);
@@ -300,6 +317,106 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       } };
     },
   },
+
+  vehicle: {
+    label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
+    params: { kind: P.select('limo', ['limo', 'car']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
+      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1) },
+    // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
+    // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
+    create({ scene }, p) {
+      const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
+      const L = p.kind === 'limo' ? 6.2 : 4.2, W = 1.9;
+      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.35, metalness: 0.2, emissive: p.windowColor, emissiveIntensity: 0.15 });
+      const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor });
+      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
+      box(W, 0.55, L, mBody, 0, 0.55, 0);                                   // chassis
+      box(W * 0.92, 0.5, L * 0.62, mBody, 0, 1.05, -L * 0.04);             // cabin
+      box(W * 0.94, 0.3, L * 0.6, mWin, 0, 1.05, -L * 0.04);               // window band
+      box(W * 0.8, 0.12, 0.05, mLamp, 0, 0.62, L / 2 + 0.01);              // headlights
+      box(W * 0.8, 0.12, 0.05, mWin, 0, 0.62, -L / 2 - 0.01);              // tail lights
+      const wheels = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14), mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+      for (const sx of [-1, 1]) for (const sz of [-0.36, 0.36]) { const w = new THREE.Mesh(wheels, mTyre); w.rotation.z = Math.PI / 2; w.position.set(sx * W * 0.5, 0.36, sz * L); body.add(w); }
+      const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
+      body.scale.setScalar(p.scale);
+      // light trails: two flat ribbons following the tail lights
+      const N = Math.max(2, p.trailLength | 0), trails = [0, 1].map(() => {
+        const pos = new Float32Array(N * 2 * 3), col = new Float32Array(N * 2 * 3), idx = [];
+        for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        mesh.frustumCulled = false; scene.add(mesh); return { mesh, pos, col, pts: [] };
+      });
+      const tc = new THREE.Color(p.trailColor), base = v3(p.position), tmp = new THREE.Vector3(), side = new THREE.Vector3(), winC = new THREE.Color(p.windowColor);
+      const inst = {
+        object: g,
+        reset() { trails.forEach((t) => { t.pts.length = 0; }); },
+        dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
+        place(props) { g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2); },
+        step(props) { inst.place(props); },
+        update(props) {
+          inst.place(props);
+          const k = Math.max(0, props.glow); mWin.color.copy(winC).multiplyScalar(k); mBody.emissiveIntensity = 0.15 * k; light.intensity = p.lightIntensity * k;
+          trails.forEach((t) => { t.mesh.visible = g.visible; });
+          g.updateMatrixWorld(true);
+          trails.forEach((t, j) => {
+            tmp.set((j ? 1 : -1) * W * 0.35, 0.62, -L / 2).applyMatrix4(body.matrixWorld);
+            const last = t.pts[0], d2 = last ? last.distanceToSquared(tmp) : 1;
+            if (d2 > 400) t.pts.length = 0;                           // teleport (seek) → restart the trail
+            if (!t.pts.length || d2 > 0.04) { t.pts.unshift(tmp.clone()); if (t.pts.length > N) t.pts.pop(); }
+            const n = t.pts.length, op = Math.max(0, Math.min(1, props.trail));
+            for (let i = 0; i < N; i++) {
+              const a = t.pts[Math.min(i, n - 1)], b = t.pts[Math.min(i + 1, n - 1)];
+              side.subVectors(a, b); side.set(-side.z, 0, side.x); if (side.lengthSq() < 1e-8) side.set(1, 0, 0); side.normalize().multiplyScalar(0.09 * p.scale);
+              t.pos.set([a.x - side.x, a.y, a.z - side.z, a.x + side.x, a.y, a.z + side.z], i * 6);
+              const f = i < n ? Math.pow(1 - i / N, 1.4) * op : 0;
+              t.col.set([tc.r * f, tc.g * f, tc.b * f, tc.r * f, tc.g * f, tc.b * f], i * 6);
+            }
+            t.mesh.geometry.attributes.position.needsUpdate = true; t.mesh.geometry.attributes.color.needsUpdate = true;
+          });
+        },
+        anchor() { return g.position.clone(); },
+      };
+      return inst;
+    },
+  },
+
+  scatter: {
+    label: 'Scatter (tombstones, rocks, debris, pillars)', category: 'Props',
+    params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
+      clear: P.num(0, 0, 200, 0.5), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
+      color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true) },
+    // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · fill: 0..1 how many are visible · glow: emissive (0..) · x/y/z offset
+    props: { fill: 1, glow: 0, x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const [sw, sh, sd] = p.size;
+      const parts = { tombstone: [[new THREE.BoxGeometry(1, 0.8, 1), 0.4], [new THREE.CylinderGeometry(0.5, 0.5, 1, 18, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), 0.8]],
+        rock: [[new THREE.IcosahedronGeometry(0.5, 0), 0.25]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]] }[p.shape];
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0 });
+      const g = new THREE.Group(); scene.add(g);
+      let seed = (p.seed * 9301 + 49297) % 233280; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c0 = v3(p.center), items = [];
+      for (let i = 0; i < p.count; i++) {
+        let x, z, tries = 0;
+        do { x = (rnd() - 0.5) * p.area[0]; z = (rnd() - 0.5) * p.area[2]; } while (p.clear && Math.hypot(x, z) < p.clear && ++tries < 30);
+        const k = 1 + (rnd() * 2 - 1) * p.sizeJitter, y = (rnd() - 0.5) * p.area[1];
+        items.push({ pos: new THREE.Vector3(c0.x + x, c0.y + y, c0.z + z), scl: new THREE.Vector3(sw * k, sh * k, sd * k),
+          q: new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * p.tiltJitter * 2, (rnd() - 0.5) * p.turnJitter * Math.PI * 2, (rnd() - 0.5) * p.tiltJitter * 2)),
+          col: ca.clone().lerp(cb, rnd()), rank: rnd() });
+      }
+      const meshes = parts.map(([geo, y]) => { geo.translate(0, y, 0); const m = new THREE.InstancedMesh(geo, mat, p.count); m.castShadow = m.receiveShadow = p.shadows; g.add(m); return m; });
+      const m4 = new THREE.Matrix4(), zero = new THREE.Vector3(0, 0, 0);
+      let last = -1;
+      return { object: g, update(props) {
+        g.position.set(props.x, props.y, props.z); mat.emissiveIntensity = Math.max(0, props.glow);
+        const f = Math.max(0, Math.min(1, props.fill)); if (f === last) return; last = f;
+        items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, it.col); }); });
+        meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+      } };
+    },
+  },
 };
 
 /** Default values for a prefab's params/props. */
@@ -325,7 +442,9 @@ export class SceneKit {
     if (!proto) { console.warn(`Unknown prefab "${e.type}"`); return; }
     const params = { ...defaultsOf(e.type).params, ...(e.def.params || {}) };
     e.params = params;
-    e.defaults = { visible: 1, ...proto.props };   // every entity can be shown/hidden by a binding
+    // every entity can be shown/hidden by a binding · def.props: the entity's resting values (set in the inspector)
+    const rest = Object.fromEntries(Object.entries(e.def.props || {}).filter(([k]) => k === 'visible' || k in proto.props));
+    e.defaults = { visible: 1, ...proto.props, ...rest };
     e.props = { ...e.defaults };
     e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer }, params);
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;

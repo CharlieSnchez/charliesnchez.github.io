@@ -18,7 +18,7 @@ import { SongPlayer, loadSong } from './song.js';
 import { SheetRunner, Bindings, Rules, makeScope } from './sheets.js';
 import { SceneKit } from './prefabs.js';
 import { resolveShot, blendPose, easeInOut } from './shots.js';
-import { PieceUI } from './ui.js';
+import { PieceUI, tr } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
 import { AudioFeatures } from './analysis.js';
@@ -98,6 +98,7 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- UI ---------- */
   const ui = new PieceUI(document.body);
   ui.onExit = () => { running = false; song?.stop(); ui.hideEnd(); ui.showStart(true); };
+  ui.onVolume = (v) => { if (song) song.volume = v; };
 
   /* ---------- simulation ---------- */
   let simulating = false, running = false, simPreset = VIS ? 'auto' : (params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null));
@@ -136,6 +137,7 @@ export async function createPlayer({ container = document.body, base = location.
       want.forEach((on, l) => {
         if (on === bot.held[l]) return; bot.held[l] = on;
         if (on) { sheets.press(l, t); if (!simulating) ui.flash(l, false); } else sheets.release(l, t);
+        if (!simulating) ui.hold(l, on);
       });
       return;
     }
@@ -219,7 +221,7 @@ export async function createPlayer({ container = document.body, base = location.
   let song = null;
   async function prepareAudio() {
     const buf = doc.song?.file ? await loadSong(actx, url(doc.song.file)) : null;
-    if (buf) { song = new SongPlayer(actx, buf, { startsAt: 0 }); return true; }
+    if (buf) { song = new SongPlayer(actx, buf, { startsAt: 0 }); song.volume = ui.volume; return true; }
     song = new SongPlayer(actx, actx.createBuffer(2, Math.ceil(actx.sampleRate * (TO() + 2)), actx.sampleRate), { startsAt: 0 });   // silence
     return false;
   }
@@ -246,13 +248,14 @@ export async function createPlayer({ container = document.body, base = location.
     if (STUDIO) return;
     if (VIS) { loopPending = true; return; }
     running = false; song.stop();
+    if (doc.ui?.end?.returnToMenu) { ui.showStart(true); return; }   // like the original: the piece ends back on the title screen
     ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
   }
 
   const input = bindLanes({
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
-    onPress: (lane, ts) => { if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); },
-    onRelease: (lane, ts) => { if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
+    onPress: (lane, ts) => { if (!running || simPreset) return; ui.flash(lane); ui.hold(lane, true); sheets.press(lane, clock.input(ts)); },
+    onRelease: (lane, ts) => { ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
     onOtherKey: (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO) { e.preventDefault(); start(); } },
   });
 
@@ -311,10 +314,11 @@ export async function createPlayer({ container = document.body, base = location.
     if (!MUTED) stage.addEventListener('pointerdown', async () => {   // click = sound on, same moment
       if (!free) return; const at = lastT; await actx.resume(); song.play(clock, at); free = null;
     });
-  } else if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), (t) => start(t));
+  }
+  if (!STUDIO) ui.chapters((doc.chapters || []).slice().sort((a, b) => a.t - b.t), FROM(), TO(), VIS ? null : (t) => start(t));
   if (!STUDIO && !VIS) {
     const from = params.has('from') ? +params.get('from') : null;
-    ui.ready(from != null ? `Play from ${from}` : 'Play', () => start(from ?? FROM()));
+    ui.ready(from != null ? `Play from ${from}` : tr({ en: 'Play', es: 'Jugar' }), () => start(from ?? FROM()));
   } else ui.showStart(false);
 
   const player = {

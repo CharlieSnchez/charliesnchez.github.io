@@ -194,3 +194,16 @@ silencio y sin clic. El tramo se elige en *UI → Visualizer* (empieza en / bucl
 
 En el Archive, las fichas con `"preview": "visualizer"` en `catalog.json` muestran la pieza en vivo al pasar el
 ratón (una sola a la vez; se destruye al salir). En móvil, sin hover, se ve la portada.
+
+## Portar un prototipo fielmente (Tentación, parte 1)
+
+Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herramientas.
+
+- **Varios lugares en una pieza**: cada fase vive en su zona del mundo (Intro x=−3000, Elusión x=+3000, Provocación z=+3000) y las bindings `entidad.visible` deciden qué se ve. El cielo siempre rodea a la cámara; con varias nieblas, la visible es la de la escena.
+- **Valores de reposo** (Scene → propiedades): cada propiedad enlazable tiene un valor fijo editable (p. ej. la pose de una escultura) sin necesidad de binding.
+- **Poses del personaje**: `armL/armR` (−1 móvil · 0 reposo · 1 arriba), `legL/legR`, `bend`, `lean` (inclinación lateral), `x/z`, `scale`; sin `path` se coloca con `position` + `facing`.
+- **Nuevos prefabs**: `vehicle` (limusina/coche luminoso con estelas de luz; consejo para girar en círculo en su comentario), `scatter` (lápidas, rocas, escombros, pilares, dunas). `spotLight` admite sombras (siluetas en el telón). `sea` tiene `position` y `sharpness` (terreno negro brillante). `steppedTower` puede emerger (`y`).
+- **Fórmulas**: `atan2`, `fract`, `mod`. Ojo: `PI()` es una función.
+- **Planos**: `toRoll` en static/follow (transiciones con giro de cámara).
+- **UI**: `hud: "trio"` (◇ icono ◇ arriba, el rombo se rellena mientras se pulsa; el icono es el del capítulo actual), `choiceStyle: "chat"` (burbujas con ✓✓), `start.layout: "poster"` (pantalla de título del original: coleccionables, marca, volumen, crédito; clic para empezar), `end.returnToMenu`.
+- **Idiomas**: cualquier texto puede ser `{ "es": "…", "en": "…" }`; manda el idioma del navegador del visitante (si no, inglés). En la pestaña UI se elige qué idioma se está editando.

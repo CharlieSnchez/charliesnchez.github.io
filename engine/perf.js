@@ -70,7 +70,7 @@ export class PerfMeter {
   setDpr(v) {
     this.dpr = Math.round(v * 100) / 100; this.slowFor = 0; this.fastFor = 0;
     this.r.setPixelRatio(this.dpr);
-    const s = this.r.getSize({ x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } });
+    const s = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; return this; } }; this.r.getSize(s);
     this.r.setSize(s.x, s.y, false);
   }
 

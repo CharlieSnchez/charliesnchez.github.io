@@ -6,6 +6,7 @@ import { createPlayer } from '/engine/player.js';
 import { createCueEditor } from '/engine/cue-editor.js';
 import { saveToRepo } from '/engine/director.js';
 import { PREFABS, defaultsOf } from '/engine/prefabs.js';
+import { ICON_LIBRARY } from '/engine/ui.js';
 import { SHOT_TYPES, shotDefaults } from '/engine/shots.js';
 import { tryCompile, FUNCTION_NAMES } from '/engine/expr.js';
 import { analyzeSong, AUDIO_FUNCTION_NAMES } from '/engine/analysis.js';
@@ -134,6 +135,8 @@ async function boot(slug) {
     // scene
     addEntity(type, id, params = {}) { if (ent(id)) throw new Error(`"${id}" already exists`); doc.scene.entities.push({ id, type, params: { ...defaultsOf(type).params, ...params } }); touch('entity:' + id, true, true); state.entity = id; },
     setParam(id, key, v) { const e = ent(id); e.params ||= {}; e.params[key] = v; touch('entity:' + id); },
+    /** Resting value of a bindable property (used when no binding drives it). v = null clears it. */
+    setRest(id, key, v) { const e = ent(id); e.props ||= {}; if (v === null || v === '') delete e.props[key]; else e.props[key] = +v; if (!Object.keys(e.props).length) delete e.props; touch('entity:' + id); },
     removeEntity(id) { doc.scene.entities = doc.scene.entities.filter((e) => e.id !== id); touch('entity:' + id, true, true); },
     moveEntity(id, dir) { const L = doc.scene.entities, i = L.findIndex((e) => e.id === id), j = i + dir; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch('scene', true, true); },
     // shots
@@ -168,9 +171,10 @@ async function boot(slug) {
     removeSim(i) { doc.simulate.splice(i, 1); touch('ui', true); fillSim(); },
     // ui
     setUI(path, v) { setPath(doc.ui, path, v); touch('ui'); },
-    addSecret(id, name) { (doc.ui.secrets ||= []).push({ id, name }); touch('ui', true); },
+    addSecret(id, name, icon) { (doc.ui.secrets ||= []).push({ id, name, ...(icon ? { icon } : {}) }); touch('ui', true); },
     // chapters (player timeline split in parts)
-    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: String(c.title || '') })).sort((a, b) => a.t - b.t); touch('project', true); },
+    /** list: [{ t, title (text or { es, en }), icon? (ICON_LIBRARY name, shown by the trio HUD) }] */
+    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.icon ? { icon: c.icon } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
     addChapter(t, title) { api.setChapters([...(doc.chapters || []), { t, title }]); },
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
@@ -243,7 +247,7 @@ async function boot(slug) {
   } else status('Theatre.js could not load (offline?) — editing still works');
 
   /* ======================= panels ======================= */
-  const state = { tab: 'scene', entity: doc.scene.entities[0]?.id, shot: Object.keys(doc.shots)[0], sheet: doc.sheets[0]?.id };
+  const state = { lang: 'en', tab: 'scene', entity: doc.scene.entities[0]?.id, shot: Object.keys(doc.shots)[0], sheet: doc.sheets[0]?.id };
   const TABS = { project: 'Project', scene: 'Scene', shots: 'Shots', sheets: 'Sheets', bindings: 'Bindings', rules: 'Rules', ui: 'UI' };
   function renderTabs() {
     $('tabs').innerHTML = '';
@@ -366,8 +370,11 @@ async function boot(slug) {
       h('p', { class: 'hint' }, proto.label));
     for (const [k, schema] of Object.entries(proto.params)) b.append(row(k, input(schema, e.params?.[k], (v) => api.setParam(e.id, k, v))));
     if (Object.keys(proto.props).length) {
-      b.append(h('h3', {}, 'Bindable properties'), h('p', { class: 'hint' }, 'Drive these from the Bindings tab. Live values:'));
-      for (const k of Object.keys(proto.props)) b.append(row(`${e.id}.${k}`, watch(() => player.kit.entities.get(e.id)?.props[k])));
+      b.append(h('h3', {}, 'Bindable properties'), h('p', { class: 'hint' }, 'Resting value (left, used when no binding drives it; empty = default) · live value (right). Drive them over time from the Bindings tab.'));
+      for (const k of ['visible', ...Object.keys(proto.props)]) {
+        const rest = h('input', { type: 'number', step: 'any', class: 'rest', placeholder: String(k === 'visible' ? 1 : proto.props[k]), value: e.props?.[k] ?? '', onchange: (ev) => api.setRest(e.id, k, ev.target.value) });
+        b.append(row(`${e.id}.${k}`, rest, watch(() => player.kit.entities.get(e.id)?.props[k])));
+      }
       if (e.type === 'character') b.append(row(`${e.id}.distance`, watch(() => player.kit.entities.get(e.id)?.inst?.dist)));
     }
   }
@@ -479,19 +486,33 @@ async function boot(slug) {
       const [ex, er] = exprInput(r.when, (x) => api.setRule(i, { when: x }));
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', ex), er,
         row('Unlock secret', input({ type: 'select', options: [''].concat((doc.ui.secrets || []).map((s) => s.id)) }, r.unlock || '', (v) => api.setRule(i, { unlock: v || undefined }))),
-        row('Toast', input({ type: 'text' }, r.toast, (v) => api.setRule(i, { toast: v }))),
+        row(`Toast (${state.lang})`, lt(r.toast, (v) => api.setRule(i, { toast: v }))),
         h('button', { class: 'small danger', onclick: () => api.removeRule(i) }, 'Delete rule')));
     });
     b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addRule({ when: 'false', toast: '' }) }, '+ Rule')));
   }
 
+  // Texts are written per language: { es, en }. The visitor's browser language picks one (fallback en). The UI tab chooses which language is being edited.
+  function lt(cur, set) {
+    const val = cur && typeof cur === 'object' ? cur[state.lang] ?? '' : state.lang === 'en' ? cur ?? '' : '';
+    return input({ type: 'text' }, val, (v) => { const o = cur && typeof cur === 'object' ? { ...cur } : cur ? { en: cur } : {}; o[state.lang] = v; set(o); });
+  }
+
   /* ---------- UI ---------- */
   function renderUI(b) {
     const u = doc.ui; u.start ||= {}; u.end ||= {}; u.end.outcomes ||= {};
-    b.append(h('h3', {}, 'Start screen'),
-      ...['kicker', 'title', 'subtitle', 'hint', 'button'].map((k) => row(k, input({ type: 'text' }, u.start[k], (v) => api.setUI(`start.${k}`, v)))),
+    const lang = h('select', { onchange: (e) => { state.lang = e.target.value; render(); } }, ['en', 'es'].map((l) => h('option', { value: l, selected: state.lang === l }, l === 'en' ? 'English' : 'Español')));
+    const icons = [''].concat(Object.keys(ICON_LIBRARY));
+    b.append(row('Editing texts in', lang), h('h3', {}, 'Start screen'),
+      row('Layout', input({ type: 'select', options: ['card', 'poster'] }, u.start.layout || 'card', (v) => { api.setUI('start.layout', v); render(); })),
+      ...(u.start.layout === 'poster' ? ['title', 'brand', 'hint', 'credit'] : ['kicker', 'title', 'subtitle', 'hint', 'button']).map((k) => row(k, lt(u.start[k], (v) => api.setUI(`start.${k}`, v)))),
+      ...(u.start.layout === 'poster' ? [row('Beast logo', input({ type: 'bool' }, u.start.beastMark !== false, (v) => api.setUI('start.beastMark', v)))] : []),
       h('h3', {}, 'Look'),
-      row('Phase icon', input({ type: 'select', options: ['diamond', 'heart', 'none'] }, u.phaseIcon, (v) => api.setUI('phaseIcon', v))),
+      row('HUD', input({ type: 'select', options: ['classic', 'trio'] }, u.hud || 'classic', (v) => api.setUI('hud', v))),
+      row('Choice style', input({ type: 'select', options: ['boxes', 'chat'] }, u.choiceStyle || 'boxes', (v) => api.setUI('choiceStyle', v))),
+      row('Phase icon', input({ type: 'select', options: [...new Set(['diamond', 'heart', 'none', ...Object.keys(ICON_LIBRARY)])] }, u.phaseIcon, (v) => api.setUI('phaseIcon', v))),
+      row('Title font', input({ type: 'text' }, u.titleFont || '', (v) => api.setUI('titleFont', v))),
+      row('Fonts stylesheet URL', input({ type: 'text' }, u.fontsUrl || '', (v) => api.setUI('fontsUrl', v))),
       row('Custom icon SVG', (() => { const t = h('textarea', { rows: 2, class: 'mono', placeholder: '<path …/> (44×44 viewBox)' }, u.phaseIconSvg || ''); t.oninput = () => api.setUI('phaseIconSvg', t.value); return t; })()),
       row('Accent', input({ type: 'color' }, u.accent || '#c8102e', (v) => api.setUI('accent', v))),
       row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
@@ -503,28 +524,30 @@ async function boot(slug) {
       row('Loop at (s, empty = end)', input({ type: 'number', step: 0.1 }, u.visualizer?.to ?? '', (v) => api.setUI('visualizer.to', v === '' || v == null || Number.isNaN(v) ? null : v))),
       row('', h('a', { href: `/experiences/${slug}/?visualizer`, target: '_blank' }, h('button', {}, 'Open visualizer ↗'))),
       h('h3', {}, 'Chapters (timeline)', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addChapter(Math.round(player.t * 10) / 10, 'New part'); render(); } }, '+ At playhead')),
-      h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there.'),
+      h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there. The icon is shown by the trio HUD during that part.'),
       h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},
         h('td', {}, input({ type: 'number', step: 0.1 }, c.t, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, t: v }; api.setChapters(L); })),
-        h('td', {}, input({ type: 'text' }, c.title, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, title: v }; api.setChapters(L); })),
+        h('td', {}, lt(c.title, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, title: v }; api.setChapters(L); })),
+        h('td', {}, input({ type: 'select', options: icons }, c.icon || '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, icon: v }; api.setChapters(L); })),
         h('td', {}, h('button', { onclick: () => { api.setChapters(doc.chapters.filter((_, j) => j !== i)); render(); } }, '×'))))),
       h('h3', {}, 'Message choice (ui.choice)'),
-      row('Left message', input({ type: 'text' }, u.choices?.left, (v) => api.setUI('choices.left', v))),
-      row('Right message', input({ type: 'text' }, u.choices?.right, (v) => api.setUI('choices.right', v))),
+      row('Left message', lt(u.choices?.left, (v) => api.setUI('choices.left', v))),
+      row('Right message', lt(u.choices?.right, (v) => api.setUI('choices.right', v))),
+      row('Ends on title screen', input({ type: 'bool' }, !!u.end.returnToMenu, (v) => { api.setUI('end.returnToMenu', v); render(); })),
       h('h3', {}, 'End card'),
-      row('Kicker', input({ type: 'text' }, u.end.kicker, (v) => api.setUI('end.kicker', v))),
+      row('Kicker', lt(u.end.kicker, (v) => api.setUI('end.kicker', v))),
       row('Outcome of', input({ type: 'select', options: [''].concat(doc.sheets.map((s) => s.id)) }, u.end.sheet, (v) => { api.setUI('end.sheet', v); render(); })));
     const sh = sheet(u.end.sheet);
     const outs = sh ? [...new Set(sh.outcomes.map((o) => o.id).concat(sh.default ? [sh.default] : []))] : [];
     outs.forEach((o) => { u.end.outcomes[o] ||= { title: o, text: '' };
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:4px 0' }, h('span', { class: 'mono' }, o),
-        row('Title', input({ type: 'text' }, u.end.outcomes[o].title, (v) => api.setUI(`end.outcomes.${o}.title`, v))),
-        row('Text', input({ type: 'text' }, u.end.outcomes[o].text, (v) => api.setUI(`end.outcomes.${o}.text`, v))))); });
-    b.append(row('Replay label', input({ type: 'text' }, u.end.replay, (v) => api.setUI('end.replay', v))),
-      row('Replay-from label', input({ type: 'text' }, u.end.replayFrom?.label, (v) => api.setUI('end.replayFrom.label', v))),
+        row('Title', lt(u.end.outcomes[o].title, (v) => api.setUI(`end.outcomes.${o}.title`, v))),
+        row('Text', lt(u.end.outcomes[o].text, (v) => api.setUI(`end.outcomes.${o}.text`, v))))); });
+    b.append(row('Replay label', lt(u.end.replay, (v) => api.setUI('end.replay', v))),
+      row('Replay-from label', lt(u.end.replayFrom?.label, (v) => api.setUI('end.replayFrom.label', v))),
       row('Replay-from (s)', input({ type: 'number', step: 0.1 }, u.end.replayFrom?.t, (v) => api.setUI('end.replayFrom.t', v))),
       h('h3', {}, 'Secrets (collectibles)'));
-    (u.secrets || []).forEach((s, i) => b.append(h('div', { class: 'formula' }, input({ type: 'text' }, s.id, (v) => { s.id = v; touch('ui'); }), input({ type: 'text' }, s.name, (v) => { s.name = v; touch('ui'); }), h('button', { class: 'small danger', onclick: () => api.removeSecret(i) }, '×'))));
+    (u.secrets || []).forEach((s, i) => b.append(h('div', { class: 'formula' }, input({ type: 'text' }, s.id, (v) => { s.id = v; touch('ui'); }), lt(s.name, (v) => { s.name = v; touch('ui'); }), input({ type: 'select', options: icons }, s.icon || '', (v) => { s.icon = v || undefined; touch('ui'); }), h('button', { class: 'small danger', onclick: () => api.removeSecret(i) }, '×'))));
     const si = h('input', { placeholder: 'id' }), sn = h('input', { placeholder: 'name' });
     b.append(h('div', { class: 'add' }, si, sn, h('button', { onclick: () => { if (si.value.trim()) api.addSecret(si.value.trim(), sn.value.trim()); } }, '+')));
   }

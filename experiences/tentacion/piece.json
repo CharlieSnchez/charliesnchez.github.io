@@ -172,90 +172,6 @@
         }
       },
       {
-        "id": "handL",
-        "type": "primitive",
-        "params": {
-          "shape": "cone",
-          "size": [
-            0.55,
-            1.8,
-            0.55
-          ],
-          "position": [
-            1.9,
-            0,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#1a0508",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": "martyr"
-        }
-      },
-      {
-        "id": "handR",
-        "type": "primitive",
-        "params": {
-          "shape": "cone",
-          "size": [
-            0.55,
-            1.8,
-            0.55
-          ],
-          "position": [
-            -1.9,
-            0,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#1a0508",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": "martyr"
-        }
-      },
-      {
-        "id": "phone",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            0.2,
-            0.38,
-            0.03
-          ],
-          "position": [
-            0.3,
-            1.15,
-            0.38
-          ],
-          "rotation": [
-            -15,
-            20,
-            0
-          ],
-          "color": "#08080a",
-          "glowColor": "#ff7080",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": false,
-          "attach": "martyr"
-        }
-      },
-      {
         "id": "lure",
         "type": "primitive",
         "params": {
@@ -645,6 +561,738 @@
           "unlit": true,
           "shadows": false,
           "attach": "martyr"
+        }
+      },
+      {
+        "id": "introFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#000000",
+          "dawnColor": "#000000",
+          "nightDensity": 0.03,
+          "dawnDensity": 0.03
+        }
+      },
+      {
+        "id": "introFloor",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            60,
+            0.1,
+            60
+          ],
+          "position": [
+            -3000,
+            -0.05,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#070707",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.95,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "d1",
+        "type": "character",
+        "params": {
+          "skin": "#8e8e8e",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -3000,
+            0,
+            0
+          ],
+          "facing": 12,
+          "castShadow": true
+        },
+        "props": {
+          "armR": 0.85,
+          "armL": 0.3,
+          "legL": -0.6,
+          "lean": 0.12,
+          "bend": -0.1
+        }
+      },
+      {
+        "id": "d2",
+        "type": "character",
+        "params": {
+          "skin": "#8e8e8e",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -3002.3,
+            0,
+            -1.2
+          ],
+          "facing": -25,
+          "castShadow": true
+        },
+        "props": {
+          "armL": 0.9,
+          "armR": 0.25,
+          "legR": 0.7,
+          "lean": -0.12
+        }
+      },
+      {
+        "id": "d3",
+        "type": "character",
+        "params": {
+          "skin": "#8e8e8e",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -3000.6,
+            0,
+            -2.4
+          ],
+          "facing": 30,
+          "castShadow": true
+        },
+        "props": {
+          "armR": 1,
+          "armL": 1,
+          "legL": 0.45
+        }
+      },
+      {
+        "id": "d4",
+        "type": "character",
+        "params": {
+          "skin": "#8e8e8e",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -2997.3,
+            0,
+            -1.6
+          ],
+          "facing": -40,
+          "castShadow": true
+        },
+        "props": {
+          "armL": 0.6,
+          "armR": -0.2,
+          "bend": 0.6,
+          "legR": -0.5
+        }
+      },
+      {
+        "id": "d5",
+        "type": "character",
+        "params": {
+          "skin": "#8e8e8e",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -2998.9,
+            0,
+            -3.1
+          ],
+          "facing": 5,
+          "castShadow": true
+        },
+        "props": {
+          "armR": 0.95,
+          "armL": -0.3,
+          "legR": 0.9,
+          "lean": 0.2
+        }
+      },
+      {
+        "id": "curtain",
+        "type": "primitive",
+        "params": {
+          "shape": "plane",
+          "size": [
+            28,
+            12,
+            1
+          ],
+          "position": [
+            -3000,
+            6,
+            -6.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#6e0a0e",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "introKey",
+        "type": "spotLight",
+        "params": {
+          "from": "",
+          "to": "curtain",
+          "offset": [
+            -2998.8,
+            1.3,
+            6.5
+          ],
+          "color": "#ffece4",
+          "intensity": 140,
+          "distance": 45,
+          "angle": 0.75,
+          "shadows": true,
+          "penumbra": 0.35
+        }
+      },
+      {
+        "id": "introRed",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -3000,
+            0.25,
+            0.6
+          ],
+          "color": "#ff1020",
+          "intensity": 6,
+          "distance": 7
+        }
+      },
+      {
+        "id": "limoCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "limo",
+          "color": "#f4efe8",
+          "windowColor": "#ff7a2a",
+          "trailColor": "#4f9dff",
+          "lightColor": "#ff6a2a",
+          "lightIntensity": 60,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "trailLength": 60
+        }
+      },
+      {
+        "id": "elusFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#000000",
+          "dawnColor": "#000000",
+          "nightDensity": 0.018,
+          "dawnDensity": 0.018
+        }
+      },
+      {
+        "id": "terrain",
+        "type": "sea",
+        "params": {
+          "deep": "#000000",
+          "crest": "#7a7a7a",
+          "vein": "#ff1414",
+          "veinAmount": 1,
+          "dawnTint": "#000000",
+          "scale": 0.22,
+          "speed": 0.02,
+          "size": 420,
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "sharpness": 1
+        }
+      },
+      {
+        "id": "dancerE",
+        "type": "character",
+        "params": {
+          "skin": "#c4c4c4",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "facing": 25,
+          "castShadow": true
+        },
+        "props": {
+          "armL": 0.55,
+          "armR": 0.55
+        }
+      },
+      {
+        "id": "debris",
+        "type": "scatter",
+        "params": {
+          "shape": "rock",
+          "count": 16,
+          "center": [
+            3000,
+            0,
+            0
+          ],
+          "area": [
+            7,
+            0,
+            7
+          ],
+          "clear": 1.3,
+          "size": [
+            0.34,
+            0.22,
+            0.3
+          ],
+          "sizeJitter": 0.5,
+          "turnJitter": 1,
+          "tiltJitter": 0.6,
+          "color": "#a0a0a0",
+          "colorB": "#585858",
+          "roughness": 0.85,
+          "seed": 7,
+          "shadows": true
+        }
+      },
+      {
+        "id": "elusLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            3002,
+            7,
+            4
+          ],
+          "color": "#d8e0ff",
+          "intensity": 90,
+          "distance": 24
+        }
+      },
+      {
+        "id": "provSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#08182e",
+          "nightHorizon": "#1c5a84",
+          "dawnTop": "#6c9cc8",
+          "dawnHorizon": "#f1cdb6",
+          "sunColor": "#fff4df",
+          "sunDirection": [
+            -0.55,
+            0.05,
+            -1
+          ],
+          "sunRise": 0.12
+        }
+      },
+      {
+        "id": "redSky",
+        "type": "sky",
+        "params": {
+          "nightTop": "#250000",
+          "nightHorizon": "#d31212",
+          "dawnTop": "#250000",
+          "dawnHorizon": "#d31212",
+          "sunColor": "#000000",
+          "sunDirection": [
+            0,
+            0.02,
+            -1
+          ],
+          "sunRise": 0.05
+        }
+      },
+      {
+        "id": "provFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#12304c",
+          "dawnColor": "#e6c9ae",
+          "nightDensity": 0.014,
+          "dawnDensity": 0.007
+        }
+      },
+      {
+        "id": "redFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#7a0606",
+          "dawnColor": "#7a0606",
+          "nightDensity": 0.012,
+          "dawnDensity": 0.012
+        }
+      },
+      {
+        "id": "sand",
+        "type": "primitive",
+        "params": {
+          "shape": "plane",
+          "size": [
+            520,
+            520,
+            1
+          ],
+          "position": [
+            0,
+            0,
+            3000
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "color": "#c9a46b",
+          "glowColor": "#ff2a3a",
+          "roughness": 1,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "dunes",
+        "type": "scatter",
+        "params": {
+          "shape": "rock",
+          "count": 46,
+          "center": [
+            0,
+            -4,
+            3000
+          ],
+          "area": [
+            760,
+            0,
+            760
+          ],
+          "clear": 170,
+          "size": [
+            70,
+            14,
+            44
+          ],
+          "sizeJitter": 0.5,
+          "turnJitter": 1,
+          "tiltJitter": 0.05,
+          "color": "#c19a60",
+          "colorB": "#a8814f",
+          "roughness": 0.85,
+          "seed": 11,
+          "shadows": false
+        }
+      },
+      {
+        "id": "tombs",
+        "type": "scatter",
+        "params": {
+          "shape": "tombstone",
+          "count": 80,
+          "center": [
+            0,
+            0,
+            2975
+          ],
+          "area": [
+            110,
+            0,
+            50
+          ],
+          "clear": 0,
+          "size": [
+            0.75,
+            1.05,
+            0.22
+          ],
+          "sizeJitter": 0.3,
+          "turnJitter": 0.06,
+          "tiltJitter": 0.04,
+          "color": "#3f9f93",
+          "colorB": "#56b8aa",
+          "roughness": 0.85,
+          "seed": 3,
+          "shadows": true
+        }
+      },
+      {
+        "id": "stoneBase",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            1.65,
+            0.14,
+            0.55
+          ],
+          "position": [
+            0,
+            0.07,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#4cb2a4",
+          "glowColor": "#ff1a1a",
+          "roughness": 0.6,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "stoneBody",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            1.3,
+            1.55,
+            0.32
+          ],
+          "position": [
+            0,
+            0.92,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#4cb2a4",
+          "glowColor": "#ff1a1a",
+          "roughness": 0.6,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "stoneTop",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "size": [
+            1.3,
+            0.32,
+            1
+          ],
+          "position": [
+            0,
+            1.69,
+            3000
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "color": "#4cb2a4",
+          "glowColor": "#ff1a1a",
+          "roughness": 0.6,
+          "unlit": false,
+          "shadows": true,
+          "attach": ""
+        }
+      },
+      {
+        "id": "stoneScreen",
+        "type": "primitive",
+        "params": {
+          "shape": "plane",
+          "size": [
+            0.92,
+            1.3,
+            1
+          ],
+          "position": [
+            0,
+            1.12,
+            3000.165
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#b9efe0",
+          "glowColor": "#ff2a2a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": ""
+        }
+      },
+      {
+        "id": "stoneText",
+        "type": "blockGrid",
+        "params": {
+          "position": [
+            0,
+            1.14,
+            3000.172
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "rows": 10,
+          "cols": 1,
+          "cell": [
+            0.7,
+            0.04,
+            0.01
+          ],
+          "gap": 0.075,
+          "color": "#ffffff",
+          "colorB": "#8fd8c4",
+          "unlit": true,
+          "order": "top"
+        }
+      },
+      {
+        "id": "provPath",
+        "type": "path",
+        "params": {
+          "start": [
+            2.5,
+            0,
+            2997
+          ],
+          "direction": [
+            -0.36,
+            0,
+            0.93
+          ],
+          "show": false
+        }
+      },
+      {
+        "id": "provMartyr",
+        "type": "character",
+        "params": {
+          "skin": "#d6b49a",
+          "scale": 1,
+          "headwear": "blindfold",
+          "headwearColor": "#c8742c",
+          "eyeColor": "#ff2a2a",
+          "path": "provPath",
+          "start": 0,
+          "leader": "",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "facing": 0,
+          "castShadow": true
+        },
+        "props": {
+          "armL": -1,
+          "armR": -1,
+          "bend": 0.15
+        }
+      },
+      {
+        "id": "sun",
+        "type": "moonLight",
+        "params": {
+          "target": "provMartyr",
+          "nightColor": "#5a84b8",
+          "dawnColor": "#ffd6a2",
+          "nightIntensity": 0.5,
+          "dawnIntensity": 3,
+          "nightOffset": [
+            12,
+            30,
+            20
+          ],
+          "dawnOffset": [
+            -22,
+            16,
+            34
+          ],
+          "shadows": true
+        }
+      },
+      {
+        "id": "redAmbient",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#ff2a2a",
+          "ground": "#3a0000",
+          "intensity": 0
+        }
+      },
+      {
+        "id": "provTower",
+        "type": "steppedTower",
+        "params": {
+          "position": [
+            0,
+            0,
+            2830
+          ],
+          "levels": 16,
+          "baseWidth": 34,
+          "shrink": 1.7,
+          "levelHeight": 6.5,
+          "color": "#8c0f14",
+          "windowColor": "#ff9a7a",
+          "windowsEvery": 2
         }
       }
     ]
@@ -1131,6 +1779,285 @@
       "toFov": 50,
       "duration": 20,
       "easing": "inOut"
+    },
+    "introA": {
+      "type": "static",
+      "pos": [
+        -2999.8,
+        1.35,
+        9.5
+      ],
+      "look": [
+        -3000,
+        1.05,
+        0
+      ],
+      "fov": 32,
+      "roll": 0,
+      "toPos": [
+        -2999.9,
+        1.3,
+        6.2
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 5.2,
+      "easing": "inOut"
+    },
+    "introB": {
+      "type": "static",
+      "pos": [
+        -2999.6,
+        1.5,
+        6.4
+      ],
+      "look": [
+        -3000.1,
+        1.1,
+        -1
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        -2999.7,
+        1.6,
+        8.4
+      ],
+      "toLook": [
+        -3000,
+        1.25,
+        -1.4
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 9.6,
+      "easing": "inOut"
+    },
+    "introC": {
+      "type": "static",
+      "pos": [
+        -2999.7,
+        1.6,
+        8.8
+      ],
+      "look": [
+        -3000,
+        1.9,
+        -2
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toPos": [
+        -2999.7,
+        1.55,
+        8.3
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2.5,
+      "easing": "inOut"
+    },
+    "introCrash": {
+      "type": "static",
+      "pos": [
+        -3003.2,
+        0.7,
+        2.6
+      ],
+      "look": [
+        -2996,
+        0.9,
+        -0.6
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toPos": [
+        -3003.6,
+        0.6,
+        2.9
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0.8,
+      "easing": "inOut"
+    },
+    "elusA": {
+      "type": "static",
+      "pos": [
+        3015,
+        17,
+        15
+      ],
+      "look": [
+        3000,
+        0,
+        0
+      ],
+      "fov": 36,
+      "roll": 0,
+      "toPos": [
+        3011,
+        14.5,
+        18.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "elusB": {
+      "type": "static",
+      "pos": [
+        2987,
+        9.5,
+        12
+      ],
+      "look": [
+        3000,
+        0.4,
+        0
+      ],
+      "fov": 36,
+      "roll": 0,
+      "toPos": [
+        2985,
+        8.5,
+        8
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 6,
+      "easing": "inOut"
+    },
+    "elusC": {
+      "type": "static",
+      "pos": [
+        3007.5,
+        5.2,
+        10.5
+      ],
+      "look": [
+        3000,
+        0.7,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        3006.2,
+        4.6,
+        8.8
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 6.5,
+      "easing": "inOut"
+    },
+    "provTilt": {
+      "type": "follow",
+      "target": "provMartyr",
+      "part": "chest",
+      "offset": [
+        1.6,
+        0.2,
+        1.4
+      ],
+      "lookOffset": [
+        0,
+        -0.05,
+        0
+      ],
+      "fov": 40,
+      "roll": 0.75,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0,
+      "duration": 1.1,
+      "easing": "out"
+    },
+    "provTrack": {
+      "type": "follow",
+      "target": "provMartyr",
+      "part": "chest",
+      "offset": [
+        1.6,
+        0.1,
+        2.4
+      ],
+      "lookOffset": [
+        -0.5,
+        -0.15,
+        0
+      ],
+      "fov": 36,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "provStone": {
+      "type": "static",
+      "pos": [
+        0,
+        1.15,
+        3011
+      ],
+      "look": [
+        0,
+        1.1,
+        3000
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toPos": [
+        0,
+        1.12,
+        3008.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 12,
+      "easing": "inOut"
+    },
+    "provVertigo": {
+      "type": "static",
+      "pos": [
+        0,
+        1.12,
+        3008.5
+      ],
+      "look": [
+        0,
+        1.1,
+        3000
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toPos": [
+        0,
+        1.7,
+        3026
+      ],
+      "toLook": [
+        0,
+        16,
+        2830
+      ],
+      "toFov": 22,
+      "toRoll": null,
+      "duration": 6,
+      "easing": "inOut"
     }
   },
   "sheets": [
@@ -1267,89 +2194,8 @@
       "default": ""
     },
     {
-      "id": "elusion",
-      "label": "Elusión",
-      "input": true,
-      "teach": "hold",
-      "color": "#ff7a3a",
-      "params": {
-        "dodge": 0.3
-      },
-      "vars": {
-        "lean": 0,
-        "cyc": 0,
-        "side": 1,
-        "ph": 0,
-        "strike": false,
-        "hits": 0,
-        "dodges": 0,
-        "hitFlash": 0,
-        "lastSide": 1,
-        "lastCycle": -1
-      },
-      "onPress": [],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "lean",
-          "expr": "lean + ((held(1) ? 1 : 0) - (held(0) ? 1 : 0) - lean) * min(1, dt * 10)"
-        },
-        {
-          "set": "cyc",
-          "expr": "floor(beatIndex() / 2)"
-        },
-        {
-          "set": "side",
-          "expr": "cyc % 2 == 0 ? -1 : 1"
-        },
-        {
-          "set": "ph",
-          "expr": "((beatIndex() % 2) + beatPhase()) / 2"
-        },
-        {
-          "set": "strike",
-          "expr": "cyc != lastCycle && lastCycle >= 0"
-        },
-        {
-          "set": "hits",
-          "expr": "strike && lean * lastSide > -dodge ? hits + 1 : hits"
-        },
-        {
-          "set": "dodges",
-          "expr": "strike && lean * lastSide <= -dodge ? dodges + 1 : dodges"
-        },
-        {
-          "set": "hitFlash",
-          "expr": "strike && lean * lastSide > -dodge ? 1 : max(0, hitFlash - dt * 3)"
-        },
-        {
-          "set": "lastSide",
-          "expr": "side"
-        },
-        {
-          "set": "lastCycle",
-          "expr": "cyc"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "perfect",
-          "when": "hits == 0"
-        },
-        {
-          "id": "pure",
-          "when": "hits <= 2"
-        }
-      ],
-      "default": "tainted",
-      "auto": {
-        "left": "ph > 0.25 && side > 0",
-        "right": "ph > 0.25 && side < 0"
-      }
-    },
-    {
       "id": "provocation",
-      "label": "Provocación",
+      "label": "Provocation",
       "input": true,
       "teach": "single",
       "color": "#ff5aa0",
@@ -1367,17 +2213,17 @@
       "update": [],
       "outcomes": [
         {
-          "id": "ignored",
+          "id": "wave",
           "when": "choice == 0"
         },
         {
-          "id": "answered",
+          "id": "finger",
           "when": "choice == 1"
         }
       ],
       "default": "silent",
       "auto": {
-        "left": "since > 1.5 && since < 1.7",
+        "left": "since > 1.8 && since < 2.0",
         "right": ""
       }
     },
@@ -1722,6 +2568,79 @@
         }
       ],
       "default": "torn"
+    },
+    {
+      "id": "elusion",
+      "label": "Elusion",
+      "input": true,
+      "teach": "alternate",
+      "color": "#ff7a3a",
+      "params": {
+        "drift": 0.9,
+        "push": 0.2,
+        "fallAfter": 2.2
+      },
+      "vars": {
+        "lean": 0,
+        "pull": -1,
+        "toward": 0,
+        "fallen": false,
+        "lastLane": -1,
+        "lastAt": -9,
+        "centered": 0
+      },
+      "onPress": [
+        {
+          "set": "lean",
+          "expr": "fallen ? lean : clamp(lean + (held(0) && held(1) ? 0 : (lane == 1 ? push : -push)), -1, 1)"
+        },
+        {
+          "set": "lastLane",
+          "expr": "lane"
+        },
+        {
+          "set": "lastAt",
+          "expr": "since"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "pull",
+          "expr": "floor(beatIndex() / 8) % 2 == 0 ? -1 : 1"
+        },
+        {
+          "set": "lean",
+          "expr": "fallen ? lean : clamp(lean + pull * drift * dt * (0.5 + abs(lean)), -1, 1)"
+        },
+        {
+          "set": "toward",
+          "expr": "!fallen && abs(lean) > 0.85 && (lean < 0 ? lastLane == 0 : lastLane == 1) && since - lastAt < 0.8 ? toward + dt : max(0, toward - dt * 0.5)"
+        },
+        {
+          "set": "fallen",
+          "expr": "fallen || toward > fallAfter"
+        },
+        {
+          "set": "centered",
+          "expr": "abs(lean) < 0.35 ? centered + dt : centered"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "fell",
+          "when": "fallen"
+        },
+        {
+          "id": "balanced",
+          "when": "centered > 9"
+        }
+      ],
+      "default": "swayed",
+      "auto": {
+        "left": "lean > 0.12 && fract(since * 5) < 0.5",
+        "right": "lean < -0.12 && fract(since * 5) < 0.5"
+      }
     }
   ],
   "bindings": [
@@ -1736,7 +2655,7 @@
     },
     {
       "target": "executioner.visible",
-      "expr": "t < 143 ? 1 : 0"
+      "expr": "t >= 61 && t < 143 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
@@ -1754,56 +2673,9 @@
       "smooth": 2.5
     },
     {
-      "target": "martyr.lateral",
-      "expr": "active.elusion ? -elusion.lean * 1.4 : 0",
-      "smooth": 8
-    },
-    {
       "target": "martyr.reach",
       "expr": "active.longing ? longing.fill : (t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
       "smooth": 4
-    },
-    {
-      "target": "handL.visible",
-      "expr": "active.elusion ? 1 : 0"
-    },
-    {
-      "target": "handR.visible",
-      "expr": "active.elusion ? 1 : 0"
-    },
-    {
-      "target": "handL.y",
-      "expr": "active.elusion && elusion.side < 0 ? lerp(-2.4, 0.3, pow(elusion.ph, 2)) : -2.4"
-    },
-    {
-      "target": "handR.y",
-      "expr": "active.elusion && elusion.side > 0 ? lerp(-2.4, 0.3, pow(elusion.ph, 2)) : -2.4"
-    },
-    {
-      "target": "handL.glow",
-      "expr": "active.elusion && elusion.side < 0 ? elusion.ph * 2 : 0"
-    },
-    {
-      "target": "handR.glow",
-      "expr": "active.elusion && elusion.side > 0 ? elusion.ph * 2 : 0"
-    },
-    {
-      "target": "handL.x",
-      "expr": "active.elusion ? elusion.lean * 1.4 : 0",
-      "smooth": 8
-    },
-    {
-      "target": "handR.x",
-      "expr": "active.elusion ? elusion.lean * 1.4 : 0",
-      "smooth": 8
-    },
-    {
-      "target": "phone.visible",
-      "expr": "t > 42.5 && t < 50 ? 1 : 0"
-    },
-    {
-      "target": "phone.glow",
-      "expr": "active.provocation ? (provocation.choice < 0 ? 0.55 + 0.25 * beat(3) : 1) : 0.2"
     },
     {
       "target": "lure.visible",
@@ -1909,7 +2781,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "lerp(0.9, 1.4, sky.dawn)"
+      "expr": "t < 18 ? 0.04 : (t < 37.5 ? 0.2 : (t < 61 ? lerp(0.3, 1.25, provSky.dawn) : lerp(0.9, 1.4, sky.dawn)))"
     },
     {
       "target": "towerLight.intensity",
@@ -1955,12 +2827,12 @@
     },
     {
       "target": "ui.intensity",
-      "expr": "active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.fill : (active.risk ? risk.fill : 0)))",
+      "expr": "active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.fill : (active.risk ? risk.fill : 0))))",
       "smooth": 8
     },
     {
       "target": "ui.quality",
-      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && elusion.hitFlash > 0.6) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
+      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
     },
     {
       "target": "ui.pulse",
@@ -1976,49 +2848,361 @@
     },
     {
       "target": "ui.caption",
-      "expr": "active.provocation ? \"«Sé que estás despierta. Ven.»\" : (active.pursuit && t < 97 ? \"Pulsa con el latido\" : (active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : (active.elusion && t < 20 ? \"Apártate de las manos\" : \"\"))))"
+      "expr": "(active.pursuit && t < 97 ? \"Pulsa con el latido\" : (active.risk && risk.broken ? \"Se ha roto\" : (active.risk && t < 133 ? \"Mantén los dos · suelta en la marca\" : \"\")))"
+    },
+    {
+      "target": "sky.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "sea.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "fog.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "tower.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "causeway.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "towerLight.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "martyr.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "moon.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "rim.visible",
+      "expr": "t >= 61 ? 1 : 0"
+    },
+    {
+      "target": "introFog.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "introFloor.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "d1.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "introKey.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "d2.visible",
+      "expr": "t >= 5.6 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "d3.visible",
+      "expr": "t >= 7.6 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "d4.visible",
+      "expr": "t >= 9.6 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "d5.visible",
+      "expr": "t >= 11.6 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "curtain.visible",
+      "expr": "t >= 14.8 && t < 18.2 ? 1 : 0"
+    },
+    {
+      "target": "introRed.visible",
+      "expr": "t >= 0 && t < 7 ? 1 : 0"
+    },
+    {
+      "target": "introRed.intensity",
+      "expr": "6 * clamp(1 - t / 7, 0, 1)"
+    },
+    {
+      "target": "introKey.intensity",
+      "expr": "60 * smoothstep(0.3, 4.5, t)"
+    },
+    {
+      "target": "elusFog.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "terrain.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "dancerE.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "debris.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "elusLight.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "provSky.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "provFog.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "sand.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "dunes.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "tombs.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "stoneBase.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "stoneBody.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "stoneTop.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "stoneScreen.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "stoneText.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "sun.visible",
+      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "redSky.visible",
+      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "redFog.visible",
+      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "provTower.visible",
+      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
+    },
+    {
+      "target": "provMartyr.visible",
+      "expr": "t >= 37.5 && t < 42.8 ? 1 : 0"
+    },
+    {
+      "target": "d2.lean",
+      "expr": "t < 17.35 ? -0.12 : lerp(-0.12, -1.75, clamp((t - 17.35) / 0.35, 0, 1))"
+    },
+    {
+      "target": "d3.lean",
+      "expr": "t < 17.4 ? 0 : lerp(0, 1.75, clamp((t - 17.4) / 0.35, 0, 1))"
+    },
+    {
+      "target": "d4.lean",
+      "expr": "t < 17.25 ? 0 : lerp(0, -1.75, clamp((t - 17.25) / 0.3, 0, 1))"
+    },
+    {
+      "target": "d5.lean",
+      "expr": "t < 17.45 ? 0.2 : lerp(0.2, 1.75, clamp((t - 17.45) / 0.4, 0, 1))"
+    },
+    {
+      "target": "d1.armR",
+      "expr": "0.85 + 0.05 * sin(t * 0.9)"
+    },
+    {
+      "target": "curtain.y",
+      "expr": "t < 17.3 ? 0 : -pow(t - 17.3, 2) * 30"
+    },
+    {
+      "target": "limoCar.visible",
+      "expr": "t >= 17.1 && t < 37.6 ? 1 : 0"
+    },
+    {
+      "target": "limoCar.x",
+      "expr": "t < 18 ? -3000 + 16 - 34 * clamp((t - 17.1) / 0.75, 0, 1) : (t < 36.3 ? 3000 + 4.6 * sin((t - 18) * 0.8) : lerp(3000 + 4.6 * sin(14.64), 3000 + 6.2, pow(clamp((t - 36.3) / 1.2, 0, 1), 2)))"
+    },
+    {
+      "target": "limoCar.z",
+      "expr": "t < 18 ? -0.4 : (t < 36.3 ? 4.6 * cos((t - 18) * 0.8) : lerp(4.6 * cos(14.64), 8.6, pow(clamp((t - 36.3) / 1.2, 0, 1), 2)))"
+    },
+    {
+      "target": "limoCar.y",
+      "expr": "t < 36.3 ? 0 : lerp(0, 3.6, pow(clamp((t - 36.3) / 1.2, 0, 1), 2))"
+    },
+    {
+      "target": "limoCar.heading",
+      "expr": "t < 18 ? -0.25 : (t < 36.3 ? (t - 18) * 0.8 / (2 * PI()) + 0.25 : atan2(3000 + 6.2 - (3000 + 4.6 * sin(14.64)), 8.6 - 4.6 * cos(14.64)) / (2 * PI()))"
+    },
+    {
+      "target": "limoCar.glow",
+      "expr": "2.6 + 0.3 * kick(6)"
+    },
+    {
+      "target": "terrain.veinGlow",
+      "expr": "0.15 + 1.5 * downbeat(2.2)"
+    },
+    {
+      "target": "dancerE.lean",
+      "expr": "active.elusion || t >= 36 ? (elusion.fallen ? sign(elusion.lean) * 1.75 : elusion.lean * 0.42) : 0",
+      "smooth": 6
+    },
+    {
+      "target": "dancerE.x",
+      "expr": "active.elusion || t >= 36 ? elusion.lean * 0.6 : 0",
+      "smooth": 5
+    },
+    {
+      "target": "dancerE.armL",
+      "expr": "active.elusion ? 0.55 + max(0, elusion.lean) * 0.35 : 0.55",
+      "smooth": 6
+    },
+    {
+      "target": "dancerE.armR",
+      "expr": "active.elusion ? 0.55 + max(0, -elusion.lean) * 0.35 : 0.55",
+      "smooth": 6
+    },
+    {
+      "target": "provMartyr.speed",
+      "expr": "t >= 37.5 && t < 42.8 ? 0.85 : 0"
+    },
+    {
+      "target": "provSky.dawn",
+      "expr": "1 - smoothstep(45.5, 53, t)"
+    },
+    {
+      "target": "provFog.dawn",
+      "expr": "provSky.dawn"
+    },
+    {
+      "target": "sun.dawn",
+      "expr": "provSky.dawn"
+    },
+    {
+      "target": "stoneText.fill",
+      "expr": "clamp((t - 42.6) / 3.5, 0.25, 1)"
+    },
+    {
+      "target": "stoneScreen.glow",
+      "expr": "smoothstep(54.1, 54.6, t)"
+    },
+    {
+      "target": "stoneBody.glow",
+      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+    },
+    {
+      "target": "stoneTop.glow",
+      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+    },
+    {
+      "target": "stoneBase.glow",
+      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+    },
+    {
+      "target": "stoneText.glow",
+      "expr": "1 - smoothstep(54.1, 54.5, t) * 0.7"
+    },
+    {
+      "target": "redAmbient.intensity",
+      "expr": "t >= 54.2 && t < 61 ? 2.6 : 0"
+    },
+    {
+      "target": "provTower.y",
+      "expr": "t < 55 ? -140 : lerp(-140, 0, ease((t - 55) / 5))"
+    },
+    {
+      "target": "frame.flash",
+      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + clamp(1 - abs(t - 37.45) / 0.3, 0, 1) * 0.9"
     }
   ],
   "rules": [
     {
       "when": "outcome.escape == \"secret\"",
       "unlock": "mortar",
-      "toast": "Secreto · Mortero"
+      "toast": {
+        "es": "Secreto · Mortero",
+        "en": "Secret · Mortar"
+      }
     },
     {
-      "when": "outcome.elusion == \"perfect\"",
+      "when": "outcome.elusion == \"fell\"",
       "unlock": "wine",
-      "toast": "Secreto · Botella de vino"
+      "toast": {
+        "es": "Secreto · Botella de vino",
+        "en": "Secret · Wine bottle"
+      }
     },
     {
       "when": "outcome.provocation == \"silent\"",
       "unlock": "shuriken",
-      "toast": "Secreto · Shuriken"
+      "toast": {
+        "es": "Secreto · Shuriken",
+        "en": "Secret · Shuriken"
+      }
     },
     {
       "when": "outcome.longing == \"denied\"",
       "unlock": "ashtray",
-      "toast": "Secreto · Cenicero"
+      "toast": {
+        "es": "Secreto · Cenicero",
+        "en": "Secret · Ashtray"
+      }
     },
     {
       "when": "outcome.pursuit == \"steady\"",
       "unlock": "clock",
-      "toast": "Secreto · Reloj"
+      "toast": {
+        "es": "Secreto · Reloj",
+        "en": "Secret · Clock"
+      }
     },
     {
       "when": "outcome.constriction == \"shattered\"",
       "unlock": "burger",
-      "toast": "Secreto · Hamburguesa"
+      "toast": {
+        "es": "Secreto · Hamburguesa",
+        "en": "Secret · Burger"
+      }
     },
     {
       "when": "outcome.risk == \"broken\"",
       "unlock": "skull",
-      "toast": "Secreto · Calavera"
+      "toast": {
+        "es": "Secreto · Calavera",
+        "en": "Secret · Skull"
+      }
     },
     {
       "when": "outcome.limo == \"reached\"",
       "unlock": "king",
-      "toast": "Secreto · Rey de diamantes"
+      "toast": {
+        "es": "Secreto · Rey de diamantes",
+        "en": "Secret · King of diamonds"
+      }
     }
   ],
   "simulate": [
@@ -2043,11 +3227,18 @@
   ],
   "ui": {
     "start": {
-      "kicker": "Agorazein × Beast Arts",
+      "layout": "poster",
       "title": "Tentación",
-      "subtitle": "Ludoclip · la canción completa",
-      "hint": "Dos botones: A / D, o toca izquierda / derecha. Cada parte te pide algo distinto. Elige por dónde empezar abajo.",
-      "button": "Jugar"
+      "brand": "AGZ.",
+      "beastMark": true,
+      "hint": {
+        "es": "Pulsa para empezar",
+        "en": "Press to start"
+      },
+      "credit": {
+        "es": "Una experiencia gamificada de tres minutos dirigida por Charlie Sánchez, producida por Beast Arts.\nCanción original 'Tentación' de Agorazein, interpretada por C. Tangana, Sticky M.A. y Agorazein",
+        "en": "A three-minute gamified experience directed by Charlie Sánchez, produced by Beast Arts.\nOriginal song 'Tentación' by Agorazein, performed by C. Tangana, Sticky M.A. & Agorazein"
+      }
     },
     "phaseIcon": "diamond",
     "end": {
@@ -2073,94 +3264,153 @@
     "secrets": [
       {
         "id": "wine",
-        "name": "Botella de vino"
+        "name": {
+          "es": "Botella de vino",
+          "en": "Wine bottle"
+        },
+        "icon": "wine"
       },
       {
         "id": "shuriken",
-        "name": "Shuriken"
+        "name": {
+          "es": "Shuriken",
+          "en": "Shuriken"
+        },
+        "icon": "shuriken"
       },
       {
         "id": "ashtray",
-        "name": "Cenicero"
+        "name": {
+          "es": "Cenicero",
+          "en": "Ashtray"
+        },
+        "icon": "ashtray"
       },
       {
         "id": "mortar",
-        "name": "Mortero"
+        "name": {
+          "es": "Mortero",
+          "en": "Mortar"
+        },
+        "icon": "mortar"
       },
       {
         "id": "clock",
-        "name": "Reloj"
+        "name": {
+          "es": "Reloj",
+          "en": "Clock"
+        },
+        "icon": "clock"
       },
       {
         "id": "burger",
-        "name": "Hamburguesa"
+        "name": {
+          "es": "Hamburguesa",
+          "en": "Burger"
+        },
+        "icon": "burger"
       },
       {
         "id": "skull",
-        "name": "Calavera"
+        "name": {
+          "es": "Calavera",
+          "en": "Skull"
+        },
+        "icon": "skull"
       },
       {
         "id": "king",
-        "name": "Rey de diamantes"
+        "name": {
+          "es": "Rey de diamantes",
+          "en": "King of diamonds"
+        },
+        "icon": "king"
       }
     ],
     "choices": {
-      "left": "Ignorar",
-      "right": "Responder"
+      "left": "👋👋",
+      "right": "🖕🖕"
     },
     "visualizer": {
-      "from": 76.8,
-      "to": 111
-    }
+      "from": 18,
+      "to": 58
+    },
+    "hud": "trio",
+    "choiceStyle": "chat",
+    "titleFont": "\"Bodoni Moda\", Didot, \"Bodoni 72\", \"Playfair Display\", Georgia, serif",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&display=swap"
   },
   "chapters": [
     {
       "t": 0,
-      "title": "Intro"
+      "title": {
+        "es": "Intro",
+        "en": "Intro"
+      }
     },
     {
-      "t": 17,
-      "title": "Elusión"
+      "t": 18,
+      "title": {
+        "es": "Elusión",
+        "en": "Elusion"
+      },
+      "icon": "wine"
     },
     {
-      "t": 31,
-      "title": "Interludio"
+      "t": 37.5,
+      "title": {
+        "es": "Provocación",
+        "en": "Provocation"
+      },
+      "icon": "shuriken"
     },
     {
-      "t": 43,
-      "title": "Provocación"
+      "t": 58,
+      "title": {
+        "es": "Anhelo",
+        "en": "Longing"
+      },
+      "icon": "ashtray"
     },
     {
-      "t": 49.5,
-      "title": "Espera"
-    },
-    {
-      "t": 61,
-      "title": "Anhelo"
-    },
-    {
-      "t": 70,
-      "title": "Huida"
+      "t": 74.5,
+      "title": {
+        "es": "Huida",
+        "en": "Escape"
+      },
+      "icon": "mortar"
     },
     {
       "t": 93.6,
-      "title": "Persecución"
+      "title": {
+        "es": "Persecución",
+        "en": "Pursuit"
+      },
+      "icon": "clock"
     },
     {
       "t": 111,
-      "title": "Constricción"
+      "title": {
+        "es": "Constricción",
+        "en": "Constriction"
+      },
+      "icon": "burger"
     },
     {
       "t": 130,
-      "title": "Riesgo"
+      "title": {
+        "es": "Riesgo",
+        "en": "Risk"
+      },
+      "icon": "skull"
     },
     {
-      "t": 144.4,
-      "title": "Limusina"
-    },
-    {
-      "t": 180,
-      "title": "Final"
+      "t": 143.5,
+      "title": {
+        "es": "Outro",
+        "en": "Outro"
+      },
+      "icon": "king"
     }
   ]
 }

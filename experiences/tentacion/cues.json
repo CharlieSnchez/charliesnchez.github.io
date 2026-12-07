@@ -2,70 +2,78 @@
   {
     "t": 0,
     "type": "shot",
-    "shot": "openTower",
-    "note": "Intro: la torre de noche"
+    "shot": "introA"
   },
   {
-    "t": 7,
+    "t": 5.2,
     "type": "shot",
-    "shot": "walkFar",
-    "note": "La mártir camina con los ojos vendados"
+    "shot": "introB"
   },
   {
-    "t": 13,
+    "t": 14.8,
     "type": "shot",
-    "shot": "walkFront",
-    "blend": 1.5
+    "shot": "introC"
   },
   {
-    "t": 17,
+    "t": 17.25,
     "type": "shot",
-    "shot": "elusion",
-    "blend": 1
+    "shot": "introCrash"
   },
   {
-    "t": 17.5,
+    "t": 18,
+    "type": "shot",
+    "shot": "elusA"
+  },
+  {
+    "t": 19,
     "type": "mechanic.start",
-    "id": "elusion",
-    "note": "Elusión: mantén A/D para apartarte de la mano que sube"
+    "id": "elusion"
+  },
+  {
+    "t": 25,
+    "type": "shot",
+    "shot": "elusB"
   },
   {
     "t": 31,
+    "type": "shot",
+    "shot": "elusC"
+  },
+  {
+    "t": 36.3,
     "type": "mechanic.end",
     "id": "elusion"
   },
   {
-    "t": 31,
+    "t": 37.5,
     "type": "shot",
-    "shot": "interlude",
-    "blend": 1.5
+    "shot": "provTilt"
   },
   {
-    "t": 43,
+    "t": 38.6,
     "type": "shot",
-    "shot": "phoneClose"
+    "shot": "provTrack",
+    "blend": 0.6
+  },
+  {
+    "t": 42.8,
+    "type": "shot",
+    "shot": "provStone"
   },
   {
     "t": 43.5,
     "type": "mechanic.start",
-    "id": "provocation",
-    "note": "Provocación: un mensaje. Ignorar o responder"
+    "id": "provocation"
   },
   {
-    "t": 49.5,
+    "t": 48.5,
     "type": "mechanic.end",
     "id": "provocation"
   },
   {
-    "t": 49.5,
-    "type": "shot",
-    "shot": "walkFar"
-  },
-  {
     "t": 55,
     "type": "shot",
-    "shot": "walkFront",
-    "blend": 2
+    "shot": "provVertigo"
   },
   {
     "t": 61,

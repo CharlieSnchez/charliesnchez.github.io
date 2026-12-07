@@ -3,9 +3,35 @@
 //   ui.start   { kicker, title, subtitle, hint, button }
 //   ui.phaseIcon   "diamond" | "heart" | "none"  — or ui.phaseIconSvg: "<svg …>" (paste your own)
 //   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t } }
-//   ui.secrets [ { id, name } ]   ui.font, ui.accent, ui.titleFont
+//   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
+//   ui.hud "classic" (side chevrons) | "trio" (top-centre ◇ icon ◇; the icon is the current chapter's "icon")
+//   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓)
+//   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
+// Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
 //   alternate · single · together · hold · holdTap · breathe
+
+export const LANG = ((typeof navigator !== 'undefined' && navigator.language) || 'en').slice(0, 2).toLowerCase();
+/** Localised text: "text" or { es, en, … } → string in the visitor's language. */
+export const tr = (v) => (v == null ? '' : typeof v === 'object' && !Array.isArray(v) ? (v[LANG] ?? v.en ?? Object.values(v)[0] ?? '') : String(v));
+
+// Outline icons (44×44, stroke = currentColor) for phases and collectibles.
+export const ICON_LIBRARY = {
+  wine: '<path d="M14 7 H30 C30 17 27 22 22 22 C17 22 14 17 14 7 Z M22 22 V35 M15 37 H29"/>',
+  shuriken: '<path d="M22 4 L25 17 L38 14 L28 23 L35 36 L22 29 L9 36 L16 23 L6 14 L19 17 Z"/><circle cx="22" cy="21" r="3"/>',
+  ashtray: '<path d="M6 25 H38 L35 33 H9 Z M10 25 C12 19 32 19 34 25 M26 22 L37 13"/><path d="M37 13 L39 11" stroke-dasharray="1 2"/>',
+  mortar: '<path d="M9 22 H35 C35 30 30 35 22 35 C14 35 9 30 9 22 Z M16 35 L14 39 H30 L28 35 M25 21 L34 7 L37 9 L28 22"/>',
+  clock: '<circle cx="22" cy="23" r="14"/><path d="M22 14 V23 L28 27 M18 6 H26 M22 6 V9"/>',
+  burger: '<path d="M9 19 C9 10 35 10 35 19 Z M8 23 H36 M9 27 C14 25 18 29 22 27 C26 25 30 29 35 27 M9 31 H35 C35 35 33 36 30 36 H14 C11 36 9 35 9 31 Z"/>',
+  skull: '<path d="M22 6 C13 6 8 12 8 20 C8 25 11 28 14 29 V35 H30 V29 C33 28 36 25 36 20 C36 12 31 6 22 6 Z M18 35 V31 M22 35 V31 M26 35 V31"/><circle cx="16.5" cy="20" r="3.4"/><circle cx="27.5" cy="20" r="3.4"/>',
+  king: '<rect x="9" y="5" width="26" height="34" rx="2"/><path d="M14 18 L16 11 L19 15 L22 10 L25 15 L28 11 L30 18 Z M22 23 L26 28 L22 33 L18 28 Z"/>',
+  figure: '<rect x="5" y="5" width="34" height="34"/><circle cx="20" cy="12" r="3"/><path d="M20 15 V27 L16 37 M20 27 L25 37 M20 18 L12 24 M20 18 L28 16 L36 20"/>',
+  heart: '<path d="M22 36 C10 27 6 20 9 14 C12 8 19 9 22 15 C25 9 32 8 35 14 C38 20 34 27 22 36 Z"/>',
+};
+const icon44 = (name) => (ICON_LIBRARY[name] ? `<svg viewBox="0 0 44 44" aria-hidden="true" class="ic"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON_LIBRARY[name]}</g></svg>` : '');
+const DIAMOND = '<svg viewBox="0 0 46 46" aria-hidden="true"><path class="dm" d="M23 5 L41 23 L23 41 L5 23 Z"/><path class="tk" d="M5 23 H31 M25 17 L31 23 L25 29"/></svg>';
+const SPEAKER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 17 H16 L25 9 V35 L16 27 H9 Z" fill="currentColor"/><path d="M30 16 C33 19 33 25 30 28 M33 12 C38 17 38 27 33 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const CUBE = '<svg viewBox="0 0 44 44" aria-hidden="true" class="cube"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 4 L38 13 V31 L22 40 L6 31 V13 Z M22 22 L6 13 M22 22 V40 M22 22 L33 16"/></g></svg>';
 
 const ICONS = {
   diamond: '<path d="M22 6 L36 22 L22 38 L8 22 Z" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M22 14 C26 18 26 22 22 30 C18 22 18 18 22 14 Z" fill="var(--accent)"/>',
@@ -34,6 +60,7 @@ const CSS = `
 .bx-side.t-single.l { animation: bxPulse .6s infinite; }
 .bx-side.t-hold { animation: none; opacity: 1; } .bx-side.r.t-holdTap { animation: bxPulse .4s infinite; } .bx-side.l.t-holdTap { opacity: 1; }
 @keyframes bxPulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.bx-side:not(.on) { animation: none !important; }
 .bx-screen { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; background: rgba(0,0,0,.82); }
 .bx-hidden { display: none !important; }
 .bx-title { font-family: var(--bx-title-font, Georgia, "Times New Roman", serif); font-size: clamp(54px, 11vw, 120px); color: var(--accent); line-height: 1; }
@@ -71,6 +98,45 @@ const CSS = `
 .bx-chapters .seg.cur { background: rgba(242,236,230,.4); }
 .bx-chapters .tip { position: absolute; bottom: 22px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: rgba(0,0,0,.8); padding: 6px 10px 4px; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .bx-chapters:hover .tip { opacity: 1; }
+/* trio HUD: ◇ icon ◇ at the top centre */
+.hud-trio .bx-icon { width: 34px; height: 34px; color: color-mix(in srgb, var(--accent) 70%, #fff 30%); opacity: 0; transition: opacity .4s; }
+.hud-trio .bx-icon.on { opacity: .9; }
+.hud-trio .bx-icon .ic { position: absolute; inset: 0; }
+.hud-trio .bx-side { top: max(16px, env(safe-area-inset-top)); margin-top: 6px; width: 22px; height: 22px; }
+.hud-trio .bx-side.l { left: calc(50% - 50px); } .hud-trio .bx-side.r { right: calc(50% - 50px); }
+.hud-trio .bx-side .dm { fill: none; stroke: var(--accent); stroke-width: 4; transition: fill .08s; }
+.hud-trio .bx-side .tk { fill: none; stroke: var(--accent); stroke-width: 3.4; }
+.hud-trio .bx-side.down .dm, .hud-trio .bx-side.hit .dm { fill: var(--accent); }
+.hud-trio .bx-side.bad .dm { stroke: #6d6a6a; fill: none; }
+.hud-trio .bx-bar-ui { top: calc(max(16px, env(safe-area-inset-top)) + 46px); width: min(24vw, 220px); height: 3px; }
+/* chat bubbles */
+.choice-chat .bx-choices { top: 38%; bottom: auto; padding: 0 13vw; align-items: center; }
+.choice-chat .bx-choices div { position: relative; min-width: 14vw; text-align: center; font-family: system-ui, "Segoe UI Emoji", "Apple Color Emoji", sans-serif; font-size: clamp(22px, 3.6vw, 48px);
+  letter-spacing: 0; padding: .35em .8em .55em; border: 0; border-radius: 6px; background: rgba(150,232,196,.86); color: #10352b; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+.choice-chat .bx-choices div::after { content: "✓✓"; position: absolute; right: .55em; bottom: .2em; font-size: 11px; letter-spacing: -2px; color: #3a7f6c; }
+.choice-chat .bx-choices div[data-c="0"]::before, .choice-chat .bx-choices div[data-c="1"]::before { content: ""; position: absolute; bottom: 8px; border: 7px solid transparent; }
+.choice-chat .bx-choices div[data-c="0"]::before { right: -12px; border-left-color: rgba(150,232,196,.86); }
+.choice-chat .bx-choices div[data-c="1"]::before { left: -12px; border-right-color: rgba(150,232,196,.86); }
+.choice-chat .bx-choices div.sel { background: rgba(190,255,222,.98); color: #10352b; transform: scale(1.12); }
+/* poster start screen */
+.bx-screen.poster { background: transparent; padding: 0; gap: 0; }
+.bx-screen.poster::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(ellipse 34% 9% at 50% 90%, rgba(200,16,46,.45), transparent 70%), radial-gradient(circle at 50% 46%, rgba(120,8,20,.35), transparent 24%), #000; }
+.poster .p-top { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 3.5vw; right: 3.5vw; display: flex; align-items: flex-start; justify-content: space-between; color: var(--accent); }
+.poster .p-btn { width: clamp(28px, 4.4vw, 46px); height: clamp(28px, 4.4vw, 46px); padding: 0; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; display: grid; place-items: center; }
+.poster .p-btn svg { width: 82%; height: 82%; } .poster .p-btn:hover { color: var(--accent-hi); border-color: var(--accent-hi); }
+.poster .p-brand { display: flex; align-items: center; gap: .6em; font-family: system-ui, sans-serif; font-weight: 800; font-style: italic; font-size: clamp(14px, 2.2vw, 24px); letter-spacing: -.02em; color: var(--accent); }
+.poster .p-brand .x { font-weight: 300; font-style: normal; opacity: .45; } .poster .p-brand svg { width: 1.6em; height: 1.6em; }
+.poster .p-vol { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.poster .p-vol input { writing-mode: vertical-lr; direction: rtl; width: 16px; height: clamp(80px, 26vh, 200px); accent-color: var(--accent); background: transparent; cursor: pointer; }
+.poster .bx-title { font-size: clamp(44px, 8.6vw, 112px); letter-spacing: .02em; text-transform: uppercase; }
+.poster .p-hint { margin-top: 2.2em; font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); animation: bxPulse 2.4s infinite; }
+.poster .p-credit { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 6vw; right: 6vw; font-size: clamp(10px, 1.25vw, 14px); line-height: 1.45; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); white-space: pre-line; }
+.poster .bx-small { display: none; }
+.poster .p-panel { position: absolute; inset: 0; background: rgba(0,0,0,.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.poster .p-panel .grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 18px; color: rgba(242,236,230,.25); }
+.poster .p-panel .grid div { display: grid; justify-items: center; gap: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.poster .p-panel .grid div.got { color: var(--accent-hi); } .poster .p-panel svg { width: 44px; height: 44px; }
 `;
 
 export class PieceUI {
@@ -107,31 +173,71 @@ export class PieceUI {
     if (ui.accentHi) this.root.style.setProperty('--accent-hi', ui.accentHi);
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);
-    const iconSvg = ui.phaseIconSvg || ICONS[ui.phaseIcon || 'diamond'] || '';
-    this.q('.bx-icon').innerHTML = iconSvg ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${iconSvg}</svg>` : '';
+    if (ui.fontsUrl && !document.querySelector(`link[data-bx-font="${ui.fontsUrl}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ui.fontsUrl; l.dataset.bxFont = ui.fontsUrl; document.head.append(l); }
+    this.trio = ui.hud === 'trio';
+    this.root.classList.toggle('hud-trio', this.trio); this.root.classList.toggle('choice-chat', ui.choiceStyle === 'chat');
+    this.q('.bx-side.l').innerHTML = this.q('.bx-side.r').innerHTML = this.trio ? DIAMOND : CHEVRON;
+    this.curIcon = null; this.setIcon(null);
     const ch = ui.choices || {};
-    this.q('[data-c="0"]').textContent = ch.left || ''; this.q('[data-c="1"]').textContent = ch.right || '';
-    this.q('.bx-icon').title = 'Hold 3 s to go back to the menu';
-    const s = ui.start || {};
-    this.q('[data-s=start]').innerHTML = `${s.kicker ? `<div class="bx-kicker">${esc(s.kicker)}</div>` : ''}
-      <div class="bx-title">${esc(s.title || 'Untitled')}</div>${s.subtitle ? `<div class="bx-kicker">${esc(s.subtitle)}</div>` : ''}
-      <button class="bx-btn" data-a="play" disabled>…</button>${s.hint ? `<p class="bx-hint">${esc(s.hint)}</p>` : ''}<p class="bx-small" data-a="note"></p>`;
+    this.q('[data-c="0"]').textContent = tr(ch.left); this.q('[data-c="1"]').textContent = tr(ch.right);
+    this.q('.bx-icon').title = tr({ en: 'Hold 3 s to go back to the menu', es: 'Mantén 3 s para volver al menú' });
+    const s = ui.start || {}, scr = this.q('[data-s=start]');
+    scr.classList.toggle('poster', s.layout === 'poster');
+    if (s.layout === 'poster') {
+      scr.innerHTML = `<div class="p-top"><button class="p-btn" data-a="secrets" title="${esc(tr({ en: 'Collectibles', es: 'Coleccionables' }))}">${icon44('figure').replace('class="ic"', '')}</button>
+        <div class="p-brand">${s.brand ? `<span>${esc(tr(s.brand))}</span>` : ''}${s.brand && s.beastMark !== false ? '<span class="x">×</span>' : ''}${s.beastMark !== false ? CUBE : ''}</div>
+        <div class="p-vol"><button class="p-btn" data-a="mute" title="${esc(tr({ en: 'Volume', es: 'Volumen' }))}">${SPEAKER}</button><input type="range" min="0" max="1" step="0.01" data-a="vol" aria-label="volume"></div></div>
+        <div class="bx-title">${esc(tr(s.title) || 'Untitled')}</div>${s.hint ? `<p class="p-hint">${esc(tr(s.hint))}</p>` : ''}
+        <p class="bx-small" data-a="note"></p>${s.credit ? `<div class="p-credit">${esc(tr(s.credit))}</div>` : ''}<button class="bx-hidden" data-a="play" disabled></button>`;
+      const vol = scr.querySelector('[data-a=vol]'); vol.value = this.volume;
+      const setV = (v) => { this.volume = v; vol.value = v; try { localStorage.setItem('ba.volume', String(v)); } catch (e) { /* n/a */ } this.onVolume?.(v); };
+      vol.oninput = (e) => setV(+e.target.value);
+      scr.querySelector('[data-a=mute]').onclick = (e) => { e.stopPropagation(); setV(this.volume > 0 ? 0 : 1); };
+      scr.querySelector('[data-a=secrets]').onclick = (e) => { e.stopPropagation(); this.secretsPanel(); };
+      scr.querySelector('.p-top').onpointerdown = (e) => e.stopPropagation();
+      scr.onclick = (e) => { if (e.target.closest('.p-top, .p-panel')) return; this.onPlay?.(); };
+    } else {
+      scr.onclick = null;
+      scr.innerHTML = `${s.kicker ? `<div class="bx-kicker">${esc(tr(s.kicker))}</div>` : ''}
+      <div class="bx-title">${esc(tr(s.title) || 'Untitled')}</div>${s.subtitle ? `<div class="bx-kicker">${esc(tr(s.subtitle))}</div>` : ''}
+      <button class="bx-btn" data-a="play" disabled>…</button>${s.hint ? `<p class="bx-hint">${esc(tr(s.hint))}</p>` : ''}<p class="bx-small" data-a="note"></p>`;
+    }
     this.q('.bx-grain').style.opacity = ui.grain ?? 0.1;
     this.q('.bx-vignette').style.display = ui.vignette === false ? 'none' : '';
   }
 
-  ready(label = 'Play', onPlay) { const b = this.q('[data-a=play]'); b.disabled = false; b.textContent = (this.cfg.start?.button) || label; b.onclick = onPlay; }
-  note(text) { const n = this.q('[data-a=note]'); if (n) n.textContent = text || ''; }
+  ready(label = 'Play', onPlay) { const b = this.q('[data-a=play]'); b.disabled = false; b.textContent = tr(this.cfg.start?.button) || label; b.onclick = onPlay; this.onPlay = onPlay; }
+  note(text) { const n = this.q('[data-a=note]'); if (n) n.textContent = tr(text); }
+  get volume() { if (this._vol == null) { const v = parseFloat(localStorage.getItem('ba.volume')); this._vol = Number.isFinite(v) ? v : 1; } return this._vol; }
+  set volume(v) { this._vol = v; }
+  /** Collectibles screen (poster layout): every secret's icon, lit if found on this device. */
+  secretsPanel() {
+    const scr = this.q('[data-s=start]'), list = this.cfg.secrets || [];
+    const el = document.createElement('div'); el.className = 'p-panel';
+    el.innerHTML = `<div class="bx-kicker">${esc(tr({ en: 'Secrets', es: 'Secretos' }))} · ${list.filter((x) => this.secretsHave(x.id)).length}/${list.length}</div>
+      <div class="grid">${list.map((x) => `<div class="${this.secretsHave(x.id) ? 'got' : ''}">${icon44(x.icon || 'heart')}<span>${esc(this.secretsHave(x.id) ? tr(x.name) : '?')}</span></div>`).join('')}</div>
+      <button class="bx-btn ghost">${esc(tr({ en: 'Back', es: 'Volver' }))}</button>`;
+    el.onclick = (e) => { e.stopPropagation(); el.remove(); };
+    scr.append(el);
+  }
+  /** Centre icon of the trio HUD (a name from ICON_LIBRARY; null = the piece's default). */
+  setIcon(name) {
+    if (name === this.curIcon && this.q('.bx-icon').innerHTML) return; this.curIcon = name;
+    const ui = this.cfg || {};
+    const inner = this.trio ? (icon44(name || ui.phaseIcon) || '') : (ui.phaseIconSvg || ICONS[ui.phaseIcon || 'diamond'] || '');
+    const rings = '<svg viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/></svg>';
+    this.q('.bx-icon').innerHTML = this.trio ? rings + inner : inner ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${inner}</svg>` : '';
+  }
   showStart(on) { this.q('[data-s=start]').classList.toggle('bx-hidden', !on); }
 
   showEnd(outcome, { onReplay, onReplayFrom }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };
-    const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}" title="${esc(this.secretsHave(s.id) ? s.name : '?')}"></i>`).join('');
+    const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}" title="${esc(this.secretsHave(s.id) ? tr(s.name) : '?')}"></i>`).join('');
     const el = this.q('[data-s=end]');
-    el.innerHTML = `${e.kicker ? `<div class="bx-kicker">${esc(e.kicker)}</div>` : ''}<div class="bx-outcome">${esc(o.title)}</div>
-      <p class="bx-hint">${esc(o.text || '')}</p>${secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}
-      <div class="bx-row"><button class="bx-btn" data-a="again">${esc(e.replay || 'Again')}</button>
-      ${e.replayFrom ? `<button class="bx-btn ghost" data-a="from">${esc(e.replayFrom.label)}</button>` : ''}</div>`;
+    el.innerHTML = `${e.kicker ? `<div class="bx-kicker">${esc(tr(e.kicker))}</div>` : ''}<div class="bx-outcome">${esc(tr(o.title))}</div>
+      <p class="bx-hint">${esc(tr(o.text))}</p>${secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}
+      <div class="bx-row"><button class="bx-btn" data-a="again">${esc(tr(e.replay) || 'Again')}</button>
+      ${e.replayFrom ? `<button class="bx-btn ghost" data-a="from">${esc(tr(e.replayFrom.label))}</button>` : ''}</div>`;
     el.querySelector('[data-a=again]').onclick = onReplay;
     el.querySelector('[data-a=from]')?.addEventListener('click', () => onReplayFrom(e.replayFrom.t));
     el.classList.remove('bx-hidden');
@@ -142,18 +248,20 @@ export class PieceUI {
    */
   chapters(list = [], from = 0, to = 1, onSeek = null) {
     const el = this.q('.bx-chapters'); el.innerHTML = '';
-    this.chap = null; if (!list.length || !onSeek) return;
+    this.chap = null; if (!list.length) return;
     const parts = list.map((c, i) => ({ ...c, end: list[i + 1]?.t ?? to })).filter((c) => c.end > c.t);
     const tip = document.createElement('div'); tip.className = 'tip';
     parts.forEach((c) => {
       const seg = document.createElement('div'); seg.className = 'seg'; seg.style.flexGrow = String(c.end - c.t);
-      seg.innerHTML = '<i></i>'; seg.title = c.title;
+      c.title = tr(c.title); seg.innerHTML = '<i></i>'; seg.title = c.title;
       seg.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); onSeek(c.t); };
       seg.onpointerenter = () => { tip.textContent = c.title; const r = seg.getBoundingClientRect(), R = el.getBoundingClientRect(); tip.style.left = `${r.left - R.left + r.width / 2}px`; };
       el.append(seg); c.el = seg; c.fill = seg.firstChild;
     });
     el.append(tip);
     this.chap = { el, parts, idleAt: 0 };
+    if (!onSeek) { el.style.display = 'none'; return; }   // icons only (visualizer)
+    el.style.display = '';
     const wake = (e) => { if (!e || e.clientY > innerHeight * 0.8) this.chap.idleAt = performance.now(); };
     addEventListener('pointermove', wake); wake();
   }
@@ -161,6 +269,7 @@ export class PieceUI {
   progress(t, always = false) {
     const c = this.chap; if (!c) return;
     for (const p of c.parts) { const k = Math.max(0, Math.min(1, (t - p.t) / (p.end - p.t))); p.fill.style.width = `${(k * 100).toFixed(2)}%`; p.el.classList.toggle('cur', t >= p.t && t < p.end); }
+    if (this.trio) this.setIcon(c.parts.find((p) => t >= p.t && t < p.end)?.icon || null);
     c.el.classList.toggle('on', always || performance.now() - c.idleAt < 2500);
   }
 
@@ -173,7 +282,9 @@ export class PieceUI {
     sides.forEach((s) => s.classList.add('t-' + pattern));
     clearTimeout(this._teach); this._teach = setTimeout(() => sides.forEach((s) => s.classList.remove('t-' + pattern)), 2600);
   }
-  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.indOn = on; }
+  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.q('.bx-icon').classList.toggle('on', on); this.indOn = on; }
+  /** A lane is held / released (the trio diamonds stay filled while held). */
+  hold(lane, on) { this.q(lane ? '.bx-side.r' : '.bx-side.l').classList.toggle('down', on); }
 
   /** A press happened (called immediately from the input event — zero added latency). */
   flash(lane, haptic = true) {
@@ -182,7 +293,7 @@ export class PieceUI {
     const el = this.q(lane ? '.bx-side.r' : '.bx-side.l'); el.classList.add('hit'); clearTimeout(this['_h' + lane]); this['_h' + lane] = setTimeout(() => el.classList.remove('hit'), 110);
     if (haptic && this.cfg?.haptics !== false && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
   }
-  toast(text) { const t = this.q('.bx-toast'); t.textContent = text; t.classList.add('show'); clearTimeout(this._toast); this._toast = setTimeout(() => t.classList.remove('show'), 2600); }
+  toast(text) { const t = this.q('.bx-toast'); t.textContent = tr(text); t.classList.add('show'); clearTimeout(this._toast); this._toast = setTimeout(() => t.classList.remove('show'), 2600); }
 
   /**
    * Frame-level presentation: aspect bars, fade, flash, plus the reactive HUD driven by ui.* bindings:
@@ -210,6 +321,7 @@ export class PieceUI {
     }
     const icon = this.q('.bx-icon'); icon.style.transform = `translateX(-50%) scale(${(1 + 0.14 * (u.pulse || 0)).toFixed(3)})`;
     const meter = this.q('.bx-icon .meter'); if (meter) meter.style.strokeDashoffset = (144.5 * (1 - inten)).toFixed(1);
+    if (this.trio) icon.style.opacity = this.indOn ? '' : '0';
     this.q('.bx-flash').style.opacity = Math.max(0, Math.min(1, flash)).toFixed(3);
     const bar = this.q('.bx-bar-ui'); bar.style.opacity = u.bar >= 0 ? 1 : 0; bar.firstElementChild.style.width = `${Math.max(0, Math.min(1, u.bar || 0)) * 100}%`;
     const ch = this.q('.bx-choices'); ch.style.opacity = u.choice > -2 ? 1 : 0; ch.classList.toggle('decided', u.choice >= 0);
