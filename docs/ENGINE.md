@@ -207,3 +207,11 @@ Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herr
 - **Planos**: `toRoll` en static/follow (transiciones con giro de cámara).
 - **UI**: `hud: "trio"` (◇ icono ◇ arriba, el rombo se rellena mientras se pulsa; el icono es el del capítulo actual), `choiceStyle: "chat"` (burbujas con ✓✓), `start.layout: "poster"` (pantalla de título del original: coleccionables, marca, volumen, crédito; clic para empezar), `end.returnToMenu`.
 - **Idiomas**: cualquier texto puede ser `{ "es": "…", "en": "…" }`; manda el idioma del navegador del visitante (si no, inglés). En la pestaña UI se elige qué idioma se está editando.
+
+### Parte 2 (Anhelo + Huida)
+
+- **`pagoda`**: torre de plantas con aleros y habitaciones con persianas. `litMask` / `burstMask` (bit 0 = planta baja) encienden o revientan plantas; `active` + `charge` calientan la planta en curso; su *anchor* es la planta en foco, así un plano `follow` sube la torre al ritmo del jugador.
+- **Bits en fórmulas**: `mask + pow(2, n)` enciende la planta `n`.
+- **`causeway.glowColor`** (la calzada se enciende en otro color) y **`sea.veins`** (anchura de las grietas rojas).
+- Las bindings ya no escriben `undefined` (p. ej. leer una variable de una hoja que aún no ha empezado): se ignora y la propiedad conserva su valor.
+- Ojo con `sea`: su shader escribe color lineal, así que los colores se ven más oscuros que el hex elegido; usa tonos más claros.

@@ -51,19 +51,19 @@ export const PREFABS = {
     params: { deep: P.color('#04121a'), crest: P.color('#175459'), vein: P.color('#730d14'), veinAmount: P.num(0.85, 0, 1),
       dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50),
       position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1) },   // sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
-    props: { dawn: 0, veinGlow: 1 },   // veinGlow: brightness of the red veins (pulse it with the music)
+    props: { dawn: 0, veinGlow: 1, veins: 1 },   // veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
     create({ scene }, p) {
       const mat = new THREE.ShaderMaterial({
         fog: true,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, dawn: { value: 0 }, glow: { value: 1 }, deep: { value: new THREE.Color(p.deep) },
           crest: { value: new THREE.Color(p.crest) }, vein: { value: new THREE.Color(p.vein) }, veinAmt: { value: p.veinAmount }, tint: { value: new THREE.Color(p.dawnTint) },
-          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness } }]),
+          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness }, vw: { value: 1 } }]),
         vertexShader: `varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp; uniform vec3 deep, crest, vein, tint; varying vec3 vW;
+        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp, vw; uniform vec3 deep, crest, vein, tint; varying vec3 vW;
 #include <common>
 #include <fog_pars_fragment>
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -73,7 +73,7 @@ float fbm(vec2 p){ float v = 0., a = .5; for (int i=0;i<5;i++){ v += a*noise(p);
 void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   float n = fbm(p + vec2(t, -t*0.7) + fbm(p*0.7 - t)*1.6);
   vec3 base = mix(deep, crest, smoothstep(mix(0.35, 0.62, sharp), mix(0.85, 0.66, sharp), n));
-  float v = 1.0 - smoothstep(0.0, 0.035, abs(n - 0.52));
+  float v = 1.0 - smoothstep(0.0, 0.035 * vw, abs(n - 0.52));
   base = mix(base, vein * glow, v*veinAmt);
   base += tint * dawn * smoothstep(0.4,0.9,n);
   gl_FragColor = vec4(base, 1.0);
@@ -82,7 +82,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
       mesh.rotation.x = -Math.PI / 2; mesh.position.copy(v3(p.position)); scene.add(mesh);
-      return { object: mesh, update(props, dt, t) { mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); } };
+      return { object: mesh, update(props, dt, t) { mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); } };
     },
   },
 
@@ -122,10 +122,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   causeway: {
     label: 'Stepped causeway', category: 'Architecture',
     params: { start: P.vec3([0, 0, -100]), slabs: P.num(70, 1, 400, 1), slabLength: P.num(3.2, 0.5, 20, 0.1), width: P.num(5.2, 1, 40, 0.1),
-      stepWidth: P.num(1, 0, 10, 0.1), color: P.color('#7e5258'), height: P.num(0.5, 0.05, 5, 0.05) },
+      stepWidth: P.num(1, 0, 10, 0.1), color: P.color('#7e5258'), height: P.num(0.5, 0.05, 5, 0.05), glowColor: P.color('') },   // glowColor empty = the stone's own colour
     props: { glow: 0 },   // glow: the stone lights up (0..1) — e.g. on the kick
     create({ scene }, p) {
-      const cmat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.92, emissive: p.color, emissiveIntensity: 0 });
+      const cmat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.92, emissive: p.glowColor || p.color, emissiveIntensity: 0 });
       const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cmat, p.slabs * 2);
       mesh.receiveShadow = true;
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s0 = v3(p.start);
@@ -417,6 +417,76 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       } };
     },
   },
+
+  pagoda: {
+    label: 'Pagoda tower (floors of rooms that light up)', category: 'Architecture',
+    params: { position: P.vec3([0, 0, -60]), levels: P.num(9, 1, 40, 1), width: P.num(9, 2, 80, 0.5), taper: P.num(0.035, 0, 0.1, 0.005), levelHeight: P.num(5.5, 1, 30, 0.5),
+      eave: P.num(1.8, 0, 10, 0.1), eaveHeight: P.num(1.3, 0.1, 10, 0.1), twist: P.num(7, 0, 45, 1), roomsPerSide: P.num(2, 1, 6, 1), slats: P.num(7, 0, 20, 1),
+      color: P.color('#8c0f14'), roomColor: P.color('#fff1e6'), darkColor: P.color('#1c0306'), burstColor: P.color('#ff3a1a') },
+    // litMask / burstMask: floors (bit 0 = ground floor) lit / with burst bulbs · active: floor being charged (-1 none) · charge 0..1: its rooms warming up
+    // flash 0..1: burst flash · glow: brightness · x/y/z offset (e.g. rising) · anchor = the floor in focus (follow shots climb with it)
+    props: { litMask: 0, burstMask: 0, active: -1, charge: 0, flash: 0, glow: 1, x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const g = new THREE.Group(); scene.add(g);
+      const base = v3(p.position);
+      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.9 });
+      const slatMat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.8 });
+      const roomMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const n = p.levels, perLevel = 4 * p.roomsPerSide;
+      const rooms = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), roomMat, n * perLevel);
+      const nSlats = n * perLevel * p.slats, slats = nSlats ? new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), slatMat, nSlats) : null;
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      const levelY = [];
+      let ri = 0, si = 0;
+      for (let i = 0; i < n; i++) {
+        const w = Math.max(1, p.width * (1 - i * p.taper)), y0 = i * p.levelHeight, bodyH = p.levelHeight - p.eaveHeight;
+        const lv = new THREE.Group(); lv.rotation.y = ((i % 2 ? -1 : 1) * p.twist * Math.PI) / 180; g.add(lv);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, bodyH, w), mat); body.position.y = y0 + p.eaveHeight + bodyH / 2; body.castShadow = body.receiveShadow = true; lv.add(body);
+        // eave: a square slab wider at the top (the pagoda's flared floors)
+        const eave = new THREE.Mesh(new THREE.CylinderGeometry(((w + p.eave * 2) / 2) * Math.SQRT2, (w / 2) * Math.SQRT2, p.eaveHeight, 4, 1), mat);
+        eave.rotation.y = Math.PI / 4; eave.position.y = y0 + p.eaveHeight / 2; lv.add(eave);
+        levelY.push(y0 + p.eaveHeight + bodyH / 2);
+        lv.updateMatrix();
+        const rw = (w / p.roomsPerSide) * 0.62, rh = bodyH * 0.62;
+        for (let s = 0; s < 4; s++) for (let r = 0; r < p.roomsPerSide; r++) {
+          const ang = (s * Math.PI) / 2, along = (r - (p.roomsPerSide - 1) / 2) * (w / p.roomsPerSide);
+          const local = new THREE.Vector3(along, levelY[i], w / 2 + 0.02).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+          e.set(0, ang, 0); q.setFromEuler(e);
+          m4.compose(local, q, new THREE.Vector3(rw, rh, 1)).premultiply(lv.matrix); rooms.setMatrixAt(ri++, m4);
+          for (let k = 0; k < p.slats; k++) {
+            const off = new THREE.Vector3(along + (k - (p.slats - 1) / 2) * (rw / p.slats), levelY[i], w / 2 + 0.08).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+            m4.compose(off, q, new THREE.Vector3((rw / p.slats) * 0.35, rh * 1.02, 0.08)).premultiply(lv.matrix); slats.setMatrixAt(si++, m4);
+          }
+        }
+      }
+      g.add(rooms); if (slats) g.add(slats);
+      const cRoom = new THREE.Color(p.roomColor), cDark = new THREE.Color(p.darkColor), cBurst = new THREE.Color(p.burstColor), c = new THREE.Color();
+      for (let i = 0; i < n * perLevel; i++) rooms.setColorAt(i, cDark);   // colours must exist before the first render (shader variant)
+      let key = '', focusY = levelY[0];
+      return { object: g,
+        update(props, dt) {
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
+          const lit = num(props.litMask) | 0, burst = num(props.burstMask) | 0, act = Math.round(num(props.active, -1)), charge = num(props.charge), flash = num(props.flash), glow = num(props.glow, 1);
+          // the floor in focus: the one being charged, else the highest lit/burst one
+          let f = act >= 0 ? act : -1; if (f < 0) for (let i = n - 1; i >= 0; i--) if (((lit | burst) >> i) & 1) { f = i; break; }
+          const ty = levelY[Math.max(0, Math.min(n - 1, f < 0 ? 0 : f))];
+          focusY += (ty - focusY) * Math.min(1, (dt || 0) * 2.5);
+          const k = `${lit}|${burst}|${act}|${charge.toFixed(2)}|${flash.toFixed(2)}|${glow.toFixed(2)}`;
+          if (k === key) return; key = k;
+          for (let i = 0; i < n; i++) {
+            if ((burst >> i) & 1) c.copy(cDark).lerp(cBurst, Math.max(0, Math.min(1, flash)));
+            else if ((lit >> i) & 1) c.copy(cRoom).multiplyScalar(Math.max(0, glow));
+            else if (i === act) c.copy(cDark).lerp(cRoom, Math.max(0, Math.min(1, charge)) * 0.75);
+            else c.copy(cDark);
+            for (let r = 0; r < perLevel; r++) rooms.setColorAt(i * perLevel + r, c);
+          }
+          if (rooms.instanceColor) rooms.instanceColor.needsUpdate = true;
+        },
+        anchor() { return new THREE.Vector3(g.position.x, g.position.y + focusY, g.position.z); },
+      };
+    },
+  },
 };
 
 /** Default values for a prefab's params/props. */
@@ -472,7 +542,7 @@ export class SceneKit {
   set(target, value) {
     const dot = target.indexOf('.'); if (dot < 0) return false;
     const e = this.entities.get(target.slice(0, dot)), k = target.slice(dot + 1);
-    if (!e || !(k in e.props)) return false;
+    if (!e || !(k in e.props) || value === undefined || value === null) return false;   // e.g. a sheet var read before the sheet started
     e.props[k] = value; return true;
   }
   get(target) { const dot = target.indexOf('.'); const e = this.entities.get(target.slice(0, dot)); return e?.props[target.slice(dot + 1)]; }

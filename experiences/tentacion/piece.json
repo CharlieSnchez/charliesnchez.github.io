@@ -28,7 +28,11 @@
       },
       {
         "id": "sea",
-        "type": "sea"
+        "type": "sea",
+        "params": {
+          "crest": "#96d4dc",
+          "deep": "#3f7f8a"
+        }
       },
       {
         "id": "fog",
@@ -70,7 +74,8 @@
           "width": 5.2,
           "stepWidth": 1,
           "color": "#7e5258",
-          "height": 0.5
+          "height": 0.5,
+          "glowColor": "#c0101c"
         }
       },
       {
@@ -169,34 +174,6 @@
           "intensity": 60,
           "distance": 40,
           "angle": 0.6
-        }
-      },
-      {
-        "id": "lure",
-        "type": "primitive",
-        "params": {
-          "shape": "sphere",
-          "size": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "position": [
-            0,
-            1.6,
-            3.4
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#200608",
-          "glowColor": "#ff3a48",
-          "roughness": 0.8,
-          "unlit": false,
-          "shadows": true,
-          "attach": "martyr"
         }
       },
       {
@@ -1278,132 +1255,32 @@
         }
       },
       {
-        "id": "provTower",
-        "type": "steppedTower",
+        "id": "pagoda",
+        "type": "pagoda",
         "params": {
           "position": [
             0,
             0,
-            2830
+            2930
           ],
-          "levels": 16,
-          "baseWidth": 34,
-          "shrink": 1.7,
-          "levelHeight": 6.5,
+          "levels": 9,
+          "width": 9,
+          "taper": 0.035,
+          "levelHeight": 5.5,
+          "eave": 1.8,
+          "eaveHeight": 1.3,
+          "twist": 7,
+          "roomsPerSide": 2,
+          "slats": 7,
           "color": "#8c0f14",
-          "windowColor": "#ff9a7a",
-          "windowsEvery": 2
+          "roomColor": "#fff1e6",
+          "darkColor": "#1c0306",
+          "burstColor": "#ff3a1a"
         }
       }
     ]
   },
   "shots": {
-    "towerTop": {
-      "type": "static",
-      "pos": [
-        26,
-        52,
-        -50
-      ],
-      "look": [
-        0,
-        64,
-        -120
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toPos": [
-        26,
-        46,
-        -50
-      ],
-      "toLook": [
-        0,
-        54,
-        -120
-      ],
-      "toFov": null,
-      "duration": 3,
-      "easing": "linear"
-    },
-    "extremeLong": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        62,
-        8.5,
-        12.7
-      ],
-      "lookOffset": [
-        0,
-        0.9,
-        -1.3
-      ],
-      "fov": 24,
-      "roll": 0,
-      "toOffset": [
-        62,
-        8.5,
-        8.7
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 4,
-      "easing": "linear"
-    },
-    "frontLong": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        1.2,
-        1.6,
-        11
-      ],
-      "lookOffset": [
-        0,
-        0.8,
-        -3
-      ],
-      "fov": 42,
-      "roll": 0.02,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 0,
-      "easing": "inOut"
-    },
-    "pullout": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        1.2,
-        1.6,
-        11
-      ],
-      "lookOffset": [
-        0,
-        0.8,
-        -3
-      ],
-      "fov": 42,
-      "roll": 0,
-      "toOffset": [
-        0,
-        16.5,
-        36
-      ],
-      "toLookOffset": [
-        0,
-        8.5,
-        -45
-      ],
-      "toFov": 50,
-      "duration": 7,
-      "easing": "inOut"
-    },
     "faceoff": {
       "type": "twoShot",
       "a": "martyr",
@@ -1582,32 +1459,6 @@
       "toLookOffset": null,
       "toFov": null,
       "duration": 7,
-      "easing": "inOut"
-    },
-    "longing": {
-      "type": "follow",
-      "target": "martyr",
-      "part": "root",
-      "offset": [
-        -1.6,
-        1.8,
-        -2.6
-      ],
-      "lookOffset": [
-        0,
-        1.5,
-        4
-      ],
-      "fov": 36,
-      "roll": 0,
-      "toOffset": [
-        -1.1,
-        1.7,
-        -1.6
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "duration": 9,
       "easing": "inOut"
     },
     "pursuitSide": {
@@ -2056,7 +1907,192 @@
       ],
       "toFov": 22,
       "toRoll": null,
-      "duration": 6,
+      "duration": 3,
+      "easing": "inOut"
+    },
+    "longWide": {
+      "type": "static",
+      "pos": [
+        9,
+        1.6,
+        3012
+      ],
+      "look": [
+        0,
+        16,
+        2930
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toPos": [
+        8,
+        2.2,
+        2978
+      ],
+      "toLook": [
+        0,
+        12,
+        2930
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3,
+      "easing": "inOut"
+    },
+    "longClimb": {
+      "type": "follow",
+      "target": "pagoda",
+      "part": "root",
+      "offset": [
+        20,
+        2,
+        22
+      ],
+      "lookOffset": [
+        0,
+        1,
+        0
+      ],
+      "fov": 40,
+      "roll": 0.06,
+      "toOffset": [
+        16,
+        3,
+        18
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": -0.08,
+      "duration": 7,
+      "easing": "inOut"
+    },
+    "longClose": {
+      "type": "follow",
+      "target": "pagoda",
+      "part": "root",
+      "offset": [
+        11,
+        1,
+        13
+      ],
+      "lookOffset": [
+        0,
+        0.5,
+        0
+      ],
+      "fov": 44,
+      "roll": -0.22,
+      "toOffset": [
+        9,
+        2,
+        11
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": -0.3,
+      "duration": 4,
+      "easing": "inOut"
+    },
+    "longTop": {
+      "type": "static",
+      "pos": [
+        5,
+        1.5,
+        2942
+      ],
+      "look": [
+        0,
+        50,
+        2930
+      ],
+      "fov": 52,
+      "roll": 0.35,
+      "toPos": [
+        4,
+        6,
+        2940
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": 0.5,
+      "duration": 4,
+      "easing": "in"
+    },
+    "escHigh": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0,
+        9,
+        -11
+      ],
+      "lookOffset": [
+        0,
+        0,
+        6
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0,
+        6,
+        -10
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2.2,
+      "easing": "inOut"
+    },
+    "escChase": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0.3,
+        6,
+        -17
+      ],
+      "lookOffset": [
+        0,
+        0,
+        6
+      ],
+      "fov": 50,
+      "roll": 0.02,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut"
+    },
+    "escLow": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0,
+        9,
+        -19
+      ],
+      "lookOffset": [
+        0,
+        0,
+        6
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        0,
+        8,
+        -16
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 7,
       "easing": "inOut"
     }
   },
@@ -2225,53 +2261,6 @@
       "auto": {
         "left": "since > 1.8 && since < 2.0",
         "right": ""
-      }
-    },
-    {
-      "id": "longing",
-      "label": "Anhelo",
-      "input": true,
-      "teach": "together",
-      "color": "#c04aff",
-      "params": {
-        "rise": 0.22,
-        "fall": 0.12
-      },
-      "vars": {
-        "fill": 0,
-        "touched": false,
-        "everHeld": false
-      },
-      "onPress": [],
-      "onRelease": [],
-      "update": [
-        {
-          "set": "fill",
-          "expr": "clamp(fill + (chord() ? rise : -fall) * dt, 0, 1)"
-        },
-        {
-          "set": "touched",
-          "expr": "touched || fill >= 1"
-        },
-        {
-          "set": "everHeld",
-          "expr": "everHeld || chord()"
-        }
-      ],
-      "outcomes": [
-        {
-          "id": "reached",
-          "when": "touched"
-        },
-        {
-          "id": "denied",
-          "when": "!everHeld"
-        }
-      ],
-      "default": "yearning",
-      "auto": {
-        "left": "since > 1 && since < 5.5",
-        "right": "since > 1 && since < 5.5"
       }
     },
     {
@@ -2641,21 +2630,126 @@
         "left": "lean > 0.12 && fract(since * 5) < 0.5",
         "right": "lean < -0.12 && fract(since * 5) < 0.5"
       }
+    },
+    {
+      "id": "longing",
+      "label": "Longing",
+      "input": true,
+      "teach": "breathe",
+      "color": "#c04aff",
+      "params": {
+        "inhale": 1,
+        "sweet": 0.55,
+        "overhold": 0.45,
+        "levels": 9
+      },
+      "vars": {
+        "charge": 0,
+        "holdFull": 0,
+        "next": 0,
+        "litMask": 0,
+        "burstMask": 0,
+        "lit": 0,
+        "bursts": 0,
+        "flash": 0,
+        "pop": false,
+        "good": false
+      },
+      "onPress": [],
+      "onRelease": [
+        {
+          "set": "good",
+          "expr": "charge >= sweet && next < levels"
+        },
+        {
+          "set": "litMask",
+          "expr": "good ? litMask + pow(2, next) : litMask"
+        },
+        {
+          "set": "lit",
+          "expr": "good ? lit + 1 : lit"
+        },
+        {
+          "set": "next",
+          "expr": "good ? next + 1 : next"
+        },
+        {
+          "set": "charge",
+          "expr": "0"
+        },
+        {
+          "set": "good",
+          "expr": "false"
+        }
+      ],
+      "update": [
+        {
+          "set": "charge",
+          "expr": "next >= levels ? 0 : (chord() ? min(1, charge + dt / inhale) : max(0, charge - dt * 3))"
+        },
+        {
+          "set": "holdFull",
+          "expr": "chord() && charge >= 1 ? holdFull + dt : 0"
+        },
+        {
+          "set": "pop",
+          "expr": "holdFull > overhold && next < levels"
+        },
+        {
+          "set": "burstMask",
+          "expr": "pop ? burstMask + pow(2, next) : burstMask"
+        },
+        {
+          "set": "bursts",
+          "expr": "pop ? bursts + 1 : bursts"
+        },
+        {
+          "set": "flash",
+          "expr": "pop ? 1 : max(0, flash - dt * 1.5)"
+        },
+        {
+          "set": "next",
+          "expr": "pop ? next + 1 : next"
+        },
+        {
+          "set": "charge",
+          "expr": "pop ? 0 : charge"
+        },
+        {
+          "set": "holdFull",
+          "expr": "pop ? 0 : holdFull"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "burst",
+          "when": "bursts >= levels"
+        },
+        {
+          "id": "lit",
+          "when": "lit >= 6"
+        }
+      ],
+      "default": "dim",
+      "auto": {
+        "left": "fract(since / 1.6) < 0.6",
+        "right": "fract(since / 1.6) < 0.6"
+      }
     }
   ],
   "bindings": [
     {
       "target": "martyr.speed",
-      "expr": "active.escape ? escape.runnerSpeed : (active.aftermath ? aftermath.vR : (active.pursuit ? 4.6 : (active.limo ? limo.runnerSpeed : (t >= 72.5 && t < 74.5 ? 4.1 : (t < 72.5 && !active.provocation && !active.longing ? 0.3 : 0)))))"
+      "expr": "active.escape ? escape.runnerSpeed : (active.aftermath ? aftermath.vR : (active.pursuit ? 4.6 : (active.limo ? limo.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0))))"
     },
     {
       "target": "executioner.offset",
-      "expr": "-(active.aftermath ? aftermath.gap : (active.escape ? escape.gap : (active.pursuit ? pursuit.gap : (t < 72.9 ? 30 : 2.6))))",
+      "expr": "-(active.aftermath ? aftermath.gap : (active.escape ? escape.gap : (active.pursuit ? pursuit.gap : (t < 75.9 ? 30 : 2.6))))",
       "smooth": 6
     },
     {
       "target": "executioner.visible",
-      "expr": "t >= 61 && t < 143 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 143 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
@@ -2674,21 +2768,8 @@
     },
     {
       "target": "martyr.reach",
-      "expr": "active.longing ? longing.fill : (t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
+      "expr": "(t >= 178 && outcome.limo == \"reached\" && t < 186 ? 0.8 : 0)",
       "smooth": 4
-    },
-    {
-      "target": "lure.visible",
-      "expr": "t > 58 && t < 71 ? 1 : 0"
-    },
-    {
-      "target": "lure.glow",
-      "expr": "active.longing ? 0.4 + longing.fill * 3 : 0.3"
-    },
-    {
-      "target": "lure.scale",
-      "expr": "active.longing ? 0.6 + longing.fill * 0.6 : 0.6",
-      "smooth": 5
     },
     {
       "target": "heart.visible",
@@ -2793,7 +2874,7 @@
     },
     {
       "target": "causeway.glow",
-      "expr": "0.12 * kick(8)"
+      "expr": "0.12 * kick(8) + 0.85 * smoothstep(79, 82, t) * (t < 89 ? 1 : 0)"
     },
     {
       "target": "sea.veinGlow",
@@ -2814,7 +2895,7 @@
     },
     {
       "target": "frame.aspect",
-      "expr": "t >= 111 && t < 144 ? 1.33 : (t < 74.5 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8))))",
+      "expr": "t >= 111 && t < 144 ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
       "smooth": 2.2
     },
     {
@@ -2827,12 +2908,12 @@
     },
     {
       "target": "ui.intensity",
-      "expr": "active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.fill : (active.risk ? risk.fill : 0))))",
+      "expr": "active.elusion ? abs(elusion.lean) : (active.escape ? escape.effort : (active.limo ? limo.effort : (active.longing ? longing.charge : (active.risk ? risk.fill : 0))))",
       "smooth": 8
     },
     {
       "target": "ui.quality",
-      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
+      "expr": "(active.escape && escape.stumble > 0.6) || (active.limo && limo.stumble > 0.6) || (active.elusion && abs(elusion.lean) > 0.9) || (active.longing && longing.flash > 0.7) || (active.pursuit && pursuit.bad > 0.6) || (active.constriction && constriction.missFlash > 0.6) ? -1 : 1"
     },
     {
       "target": "ui.pulse",
@@ -2840,7 +2921,7 @@
     },
     {
       "target": "ui.bar",
-      "expr": "active.pursuit ? pursuit.health : (active.risk ? risk.fill : (active.longing ? longing.fill : -1))"
+      "expr": "active.pursuit ? pursuit.health : (active.risk ? risk.fill : -1)"
     },
     {
       "target": "ui.choice",
@@ -2852,39 +2933,39 @@
     },
     {
       "target": "sky.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "sea.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "tower.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "causeway.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "towerLight.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "martyr.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "moon.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "rim.visible",
-      "expr": "t >= 61 ? 1 : 0"
+      "expr": "t >= 75.8 ? 1 : 0"
     },
     {
       "target": "introFog.visible",
@@ -2956,59 +3037,55 @@
     },
     {
       "target": "provSky.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "provFog.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "sand.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "dunes.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "tombs.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "stoneBase.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "stoneBody.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "stoneTop.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "stoneScreen.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "stoneText.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "sun.visible",
-      "expr": "t >= 37.5 && t < 61 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "redSky.visible",
-      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "redFog.visible",
-      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
-    },
-    {
-      "target": "provTower.visible",
-      "expr": "t >= 54.3 && t < 61 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
     },
     {
       "target": "provMartyr.visible",
@@ -3128,15 +3205,47 @@
     },
     {
       "target": "redAmbient.intensity",
-      "expr": "t >= 54.2 && t < 61 ? 2.6 : 0"
-    },
-    {
-      "target": "provTower.y",
-      "expr": "t < 55 ? -140 : lerp(-140, 0, ease((t - 55) / 5))"
+      "expr": "t >= 54.2 && t < 75.8 ? 2.6 * (t < 71.5 ? 1 : lerp(1, 0.5, smoothstep(71.5, 72.5, t))) : 0"
     },
     {
       "target": "frame.flash",
       "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + clamp(1 - abs(t - 37.45) / 0.3, 0, 1) * 0.9"
+    },
+    {
+      "target": "pagoda.litMask",
+      "expr": "longing.litMask"
+    },
+    {
+      "target": "pagoda.burstMask",
+      "expr": "longing.burstMask"
+    },
+    {
+      "target": "pagoda.active",
+      "expr": "active.longing ? longing.next : -1"
+    },
+    {
+      "target": "pagoda.charge",
+      "expr": "longing.charge"
+    },
+    {
+      "target": "pagoda.flash",
+      "expr": "longing.flash"
+    },
+    {
+      "target": "pagoda.y",
+      "expr": "t < 55 ? -110 : lerp(-110, 0, ease((t - 55) / 4.5))"
+    },
+    {
+      "target": "pagoda.glow",
+      "expr": "t < 71.5 ? 1 : lerp(1, 0.55, smoothstep(71.5, 72.5, t))"
+    },
+    {
+      "target": "pagoda.visible",
+      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+    },
+    {
+      "target": "sea.veins",
+      "expr": "1 + 1.3 * smoothstep(79, 82.5, t) * (t < 93.6 ? 1 : 0)"
     }
   ],
   "rules": [
@@ -3165,7 +3274,7 @@
       }
     },
     {
-      "when": "outcome.longing == \"denied\"",
+      "when": "outcome.longing == \"burst\"",
       "unlock": "ashtray",
       "toast": {
         "es": "Secreto · Cenicero",
@@ -3333,7 +3442,7 @@
     },
     "visualizer": {
       "from": 18,
-      "to": 58
+      "to": 89
     },
     "hud": "trio",
     "choiceStyle": "chat",
@@ -3373,7 +3482,7 @@
       "icon": "ashtray"
     },
     {
-      "t": 74.5,
+      "t": 75.8,
       "title": {
         "es": "Huida",
         "en": "Escape"

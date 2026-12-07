@@ -76,52 +76,54 @@
     "shot": "provVertigo"
   },
   {
+    "t": 58,
+    "type": "shot",
+    "shot": "longWide"
+  },
+  {
+    "t": 59.5,
+    "type": "mechanic.start",
+    "id": "longing"
+  },
+  {
     "t": 61,
     "type": "shot",
-    "shot": "longing"
+    "shot": "longClimb"
   },
   {
-    "t": 62,
-    "type": "mechanic.start",
-    "id": "longing",
-    "note": "Anhelo: mantén los dos para alcanzarlo"
+    "t": 68,
+    "type": "shot",
+    "shot": "longClose"
   },
   {
-    "t": 70,
+    "t": 72,
+    "type": "shot",
+    "shot": "longTop"
+  },
+  {
+    "t": 75,
     "type": "mechanic.end",
     "id": "longing"
   },
   {
-    "t": 70,
+    "t": 75.8,
     "type": "shot",
-    "shot": "towerTop",
-    "note": "End of Longing: the tower at night"
+    "shot": "escHigh"
   },
   {
-    "t": 73,
-    "type": "shot",
-    "shot": "extremeLong",
-    "note": "1:13 Cut to scene 4. Extra long shot: the Martyr chased by the Executioner, seen from far away"
-  },
-  {
-    "t": 74.5,
+    "t": 76,
     "type": "mechanic.start",
-    "id": "escape",
-    "pattern": "alternate",
-    "note": "Control: alternate A / D fast to flee"
+    "id": "escape"
   },
   {
-    "t": 77,
+    "t": 78,
     "type": "shot",
-    "shot": "frontLong",
-    "blend": 1.6,
-    "note": "1:17 The camera pans to a long shot in front of the Martyr, who flees towards it"
+    "shot": "escChase"
   },
   {
     "t": 82,
     "type": "shot",
-    "shot": "pullout",
-    "note": "1:22 Zoom out: the camera rises above sea level; dawn starts if she is escaping"
+    "shot": "escLow"
   },
   {
     "t": 89,
