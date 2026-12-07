@@ -25,7 +25,7 @@ import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
-const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0 };
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0 };   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
 const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0 };
 
@@ -123,7 +123,7 @@ export async function createPlayer({ container = document.body, base = location.
   function onCue(c, { replay }) {
     switch (c.type) {
       case 'shot': {
-        const prev = live.shot ? poseFor(live.shot, c.t) : null;
+        ctx.dt = 0; const prev = live.shot ? poseFor(live.shot, c.t) : null;
         live.shot = { name: c.shot, t0: c.t, blend: c.blend || 0, prev, cue: c };
         break;
       }
@@ -198,7 +198,7 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   /* ---------- camera ---------- */
-  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), quat: (id) => kit.quat(id), prev: null };
+  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), quat: (id) => kit.quat(id), prev: null, mem: {}, dt: 0 };
   function poseFor(shot, t) {
     const def = doc.shots?.[shot.name]; if (!def) return shot.prev || null;
     ctx.prev = shot.prev;
@@ -208,8 +208,9 @@ export async function createPlayer({ container = document.body, base = location.
   }
   let camObj = null, keysObj = null;
   const look = new THREE.Vector3();
-  function applyCamera(t) {
+  function applyCamera(t, dt = 0) {
     if (!live.shot) return;
+    ctx.dt = dt;
     let p = poseFor(live.shot, t); if (!p) return;
     const cam = camObj?.value;
     if (cam && cam.override > 0) {
@@ -221,7 +222,7 @@ export async function createPlayer({ container = document.body, base = location.
     camera.position.set(p.pos[0] + Math.sin(t * 7.3) * j, p.pos[1] + Math.sin(t * 9.1 + 1) * j, p.pos[2]);
     if (p.up) camera.up.set(...p.up); else camera.up.set(0, 1, 0);
     look.set(...p.look); camera.lookAt(look);
-    if (p.roll) camera.rotateZ(p.roll);
+    if (p.roll || frame.roll) camera.rotateZ((p.roll || 0) + (frame.roll || 0));
     const fov = p.fov * (frame.zoom || 1), near = p.near ?? 0.1;
     if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
   }
@@ -369,7 +370,7 @@ export async function createPlayer({ container = document.body, base = location.
     }
     lastT = t;
     kit.update(running || STUDIO ? dt : 0, t);
-    applyCamera(t);
+    applyCamera(t, running || STUDIO ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);

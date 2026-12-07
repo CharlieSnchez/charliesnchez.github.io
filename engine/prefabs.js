@@ -598,6 +598,45 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     },
   },
 
+  streaks: {
+    label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
+    params: { target: P.entity(''), count: P.num(140, 1, 2000, 1), area: P.vec3([16, 7, 90]), length: P.num(4, 0.1, 50, 0.1), width: P.num(0.04, 0.005, 2, 0.005),
+      color: P.color('#bfefff'), clear: P.num(2.5, 0, 50, 0.1), seed: P.num(1, 0, 999, 1), blend: P.select('add', ['add', 'normal']) },   // blend: add = light (dark worlds) · normal = paint (bright worlds)
+    // In the target's frame (turns with it): area = width × height × depth (from behind it to ahead); clear = empty corridor (m) around it
+    // speed: m/s they rush back at (e.g. the car's speed) · glow: opacity (0 = off) · stretch: length multiplier
+    props: { speed: 20, glow: 1, stretch: 1 },
+    create({ scene, entities }, p) {
+      const n = p.count | 0, geo = new THREE.BoxGeometry(1, 1, 1);
+      const mat = new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0, blending: p.blend === 'normal' ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, fog: true });
+      const mesh = new THREE.InstancedMesh(geo, mat, n); mesh.frustumCulled = false; scene.add(mesh);
+      let r = (p.seed + 1) * 9301; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      const pts = Array.from({ length: n }, () => {
+        let x, y; do { x = (rnd() - 0.5) * p.area[0]; y = rnd() * p.area[1]; } while (Math.abs(x) < p.clear && y < p.clear * 0.8);
+        return { x, y, z: rnd() * p.area[2], k: 0.6 + rnd() * 0.8 };
+      });
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+      return {
+        object: mesh,
+        dispose() { geo.dispose(); mat.dispose(); },
+        update(props, dt) {
+          const tgt = p.target && entities.get(p.target)?.inst?.object;
+          const a = tgt ? tgt.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+          const d = new THREE.Vector3(0, 0, 1); if (tgt) { d.transformDirection(tgt.matrixWorld); d.y = 0; d.normalize(); }
+          const yaw = Math.atan2(d.x, d.z); q.setFromAxisAngle(up, yaw);
+          mat.opacity = Math.max(0, Math.min(1, props.glow)) * 0.55; mesh.visible = mesh.visible && props.glow > 0.01;
+          const behind = p.area[2] * 0.25, L = p.length * props.stretch;
+          pts.forEach((s, i) => {
+            s.z -= props.speed * s.k * dt; if (s.z < -behind) s.z += p.area[2];
+            pos.set(s.x, s.y, s.z).applyQuaternion(q).add(a);
+            sc.set(p.width, p.width, L * s.k);
+            m4.compose(pos, q, sc); mesh.setMatrixAt(i, m4);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+        },
+      };
+    },
+  },
+
   trail: {
     label: 'Trail (glowing ribbon behind a moving entity)', category: 'Effects',
     params: { target: P.entity(''), color: P.color('#ff4fd8'), colorB: P.color('#ffd23a'), width: P.num(0.25, 0.01, 10, 0.01), length: P.num(40, 2, 400, 1), offset: P.vec3([0, 0, 0]) },

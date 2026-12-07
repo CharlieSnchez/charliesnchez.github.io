@@ -48,15 +48,25 @@ export const SHOT_TYPES = {
     label: 'Chase (offset in the target’s own axes: turns with it — cars, runners)',
     // offset / lookOffset: x = to its left, y = up, z = ahead (negative z = behind it)
     // align: "yaw" turns with its heading only · "full" also tilts with it (its own "up": a car riding on a wall, on a head…)
+    // lag: seconds the camera takes to swing round when the target turns (racing-game feel: the car slides in the frame)
     fields: { target: F.entity(), part: PART, offset: F.vec3([0, 3, -7]), lookOffset: F.vec3([0, 1, 8]), fov: F.num(50, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
-      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), near: NEAR, ...ANIM },
+      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), near: NEAR, ...ANIM },
     resolve(s, k, ctx) {
       const base = ctx.anchor(s.target, s.part || 'root'), e = progress(s, k);
       if (!base) return null;
       let turn, up;
       const q = s.align === 'full' && ctx.quat?.(s.target);
       if (q) { turn = (v) => new THREE.Vector3(...v).applyQuaternion(q).toArray(); up = turn([0, 1, 0]); }
-      else { const yaw = ctx.yaw?.(s.target) || 0, c = Math.cos(yaw), sn = Math.sin(yaw); turn = (v) => [v[0] * c + v[2] * sn, v[1], -v[0] * sn + v[2] * c]; }
+      else {
+        let yaw = ctx.yaw?.(s.target) || 0;
+        if (s.lag > 0 && ctx.mem) {   // the camera's own heading eases towards the target's
+          const m = ctx.mem['chase:' + s.target] ||= { yaw };
+          const d = Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw));
+          m.yaw = ctx.dt > 0 && ctx.dt < 0.25 && Math.abs(d) < 1.5 ? m.yaw + d * Math.min(1, ctx.dt / s.lag) : yaw;
+          yaw = m.yaw;
+        }
+        const c = Math.cos(yaw), sn = Math.sin(yaw); turn = (v) => [v[0] * c + v[2] * sn, v[1], -v[0] * sn + v[2] * c];
+      }
       const o = turn(pick(s.offset, s.toOffset, e)), lo = turn(pick(s.lookOffset, s.toLookOffset, e));
       return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0, up, near: s.near };
     },

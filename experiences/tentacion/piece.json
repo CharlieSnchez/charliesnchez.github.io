@@ -1079,7 +1079,7 @@
           "position": [
             -6000,
             15,
-            100
+            171
           ],
           "sharpness": 0.3
         }
@@ -1100,7 +1100,7 @@
           "position": [
             -6000,
             8,
-            280
+            480
           ],
           "color": "#ff1420",
           "intensity": 5000,
@@ -1114,7 +1114,7 @@
           "position": [
             -6000,
             4,
-            90
+            154
           ],
           "color": "#6ff4ff",
           "intensity": 500,
@@ -1128,7 +1128,7 @@
           "position": [
             -6000,
             4,
-            160
+            274
           ],
           "color": "#6ff4ff",
           "intensity": 500,
@@ -1144,13 +1144,13 @@
             0.02,
             -90
           ],
-          "length": 320,
+          "length": 520,
           "width": 2.6,
           "amplitude": 4,
           "wavelength": 90,
           "color": "#f4fbff",
           "edgeColor": "#bfe9ff",
-          "segments": 420,
+          "segments": 900,
           "fog": true,
           "asphalt": "#0b0d0e",
           "dash": 0.75,
@@ -1258,16 +1258,16 @@
         "type": "scatter",
         "params": {
           "shape": "tv",
-          "count": 170,
+          "count": 260,
           "center": [
             -6000,
             3,
-            125
+            214
           ],
           "area": [
             46,
             7,
-            200
+            343
           ],
           "clear": 0,
           "lane": 9.5,
@@ -1304,9 +1304,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5993.571150438746,
+            -5989.897450576732,
             0,
-            55
+            94
           ],
           "facing": -130,
           "castShadow": false,
@@ -1334,9 +1334,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6012.939231012049,
+            -6005.535898384862,
             0,
-            70
+            120
           ],
           "facing": 130,
           "castShadow": false,
@@ -1364,9 +1364,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5987.535898384862,
+            -5991,
             0,
-            105
+            180
           ],
           "facing": -130,
           "castShadow": false,
@@ -1394,9 +1394,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6005.535898384862,
+            -6005.118817094896,
             0,
-            120
+            206
           ],
           "facing": 130,
           "castShadow": false,
@@ -1424,9 +1424,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5994.464101615138,
+            -5994.152043014426,
             0,
-            150
+            257
           ],
           "facing": -130,
           "castShadow": false,
@@ -1454,9 +1454,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6012.464101615138,
+            -6005.847956985574,
             0,
-            165
+            283
           ],
           "facing": 130,
           "castShadow": false,
@@ -1484,9 +1484,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5999.168353236729,
+            -5996.021912418527,
             0,
-            222
+            381
           ],
           "facing": 180,
           "castShadow": false,
@@ -1505,9 +1505,9 @@
           "from": "",
           "to": "pursExec",
           "offset": [
-            -5999.168353236729,
+            -5996.021912418527,
             3,
-            206
+            353
           ],
           "color": "#ff1a10",
           "intensity": 1400,
@@ -1536,9 +1536,9 @@
           ],
           "spread": 0.55,
           "position": [
-            -5999.168353236729,
+            -5996.021912418527,
             7,
-            219.5
+            376.3
           ],
           "unlit": true,
           "seed": 5
@@ -1977,9 +1977,9 @@
           "size": [
             62,
             0,
-            430
+            760
           ],
-          "segments": 220,
+          "segments": 390,
           "height": 20,
           "feature": 55,
           "roundness": 0.95,
@@ -2077,13 +2077,13 @@
             1.5,
             0
           ],
-          "length": 430,
+          "length": 760,
           "radius": 5,
           "amplitude": 4,
           "wavelength": 70,
           "color": "#9a9792",
           "colorB": "#4a4844",
-          "segments": 240,
+          "segments": 420,
           "headAt": "end"
         }
       },
@@ -2096,13 +2096,13 @@
             1.5,
             0
           ],
-          "length": 430,
+          "length": 760,
           "radius": 5,
           "amplitude": 4,
           "wavelength": 70,
           "color": "#9a9792",
           "colorB": "#4a4844",
-          "segments": 240,
+          "segments": 420,
           "headAt": "end"
         }
       },
@@ -2440,6 +2440,43 @@
           "ground": "",
           "attach": "fallMartyr",
           "attachPart": "head"
+        }
+      },
+      {
+        "id": "pursStreaks",
+        "type": "streaks",
+        "params": {
+          "target": "pursCar",
+          "count": 160,
+          "area": [
+            18,
+            8,
+            110
+          ],
+          "length": 4.5,
+          "width": 0.035,
+          "color": "#bff6ff",
+          "clear": 2.8,
+          "seed": 4
+        }
+      },
+      {
+        "id": "outStreaks",
+        "type": "streaks",
+        "params": {
+          "target": "outCar",
+          "count": 140,
+          "area": [
+            30,
+            10,
+            120
+          ],
+          "length": 5,
+          "width": 0.05,
+          "color": "#5f5c56",
+          "clear": 3,
+          "seed": 9,
+          "blend": "normal"
         }
       }
     ]
@@ -3150,64 +3187,66 @@
       "part": "root",
       "offset": [
         0,
-        5.2,
-        -13
+        2.4,
+        -7.5
       ],
       "lookOffset": [
         0,
-        0.5,
-        18
+        1,
+        14
       ],
-      "fov": 52,
+      "fov": 64,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "duration": 0,
-      "easing": "inOut"
+      "easing": "inOut",
+      "lag": 0.3
     },
     "pursLow": {
       "type": "chase",
       "target": "pursCar",
       "part": "root",
       "offset": [
-        1.2,
-        2.6,
-        -9.5
+        0.9,
+        1.4,
+        -6
       ],
       "lookOffset": [
         0,
-        1.6,
-        16
+        1.2,
+        14
       ],
-      "fov": 58,
+      "fov": 68,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "duration": 0,
-      "easing": "inOut"
+      "easing": "inOut",
+      "lag": 0.22
     },
     "pursEyes": {
       "type": "static",
       "pos": [
-        -5996.404823814803,
+        -5993.2583829966015,
         2.4,
-        196
+        336
       ],
       "look": [
-        -5999.168353236729,
+        -5996.021912418527,
         7.2,
-        222
+        380.57
       ],
       "fov": 34,
       "roll": 0,
       "toPos": [
-        -5996.118817094896,
+        -5992.972376276694,
         2.6,
-        199
+        341.14
       ],
       "toLook": null,
       "toFov": null,
@@ -3218,21 +3257,21 @@
     "pursFace": {
       "type": "static",
       "pos": [
-        -5997.968353236729,
+        -5994.821912418527,
         6.2,
-        211
+        361.71
       ],
       "look": [
-        -5999.168353236729,
+        -5996.021912418527,
         7.3,
-        222
+        380.57
       ],
       "fov": 32,
       "roll": 0,
       "toPos": [
-        -5998.568353236728,
+        -5995.4219124185265,
         6.6,
-        214.5
+        367.71
       ],
       "toLook": null,
       "toFov": null,
@@ -3490,22 +3529,23 @@
       "part": "root",
       "offset": [
         0,
-        9,
-        -24
+        3.4,
+        -10
       ],
       "lookOffset": [
         0,
-        -1,
-        30
+        1,
+        16
       ],
-      "fov": 48,
+      "fov": 62,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "duration": 0,
-      "easing": "inOut"
+      "easing": "inOut",
+      "lag": 0.32
     },
     "fallTop": {
       "type": "follow",
@@ -4065,30 +4105,31 @@
       "id": "pursuit",
       "label": "Persecución",
       "input": true,
-      "teach": "alternate",
+      "teach": "hold",
       "color": "#ff1030",
       "params": {
-        "speed": 14,
-        "kick": 0.3,
-        "decay": 1.2,
+        "speed": 24,
         "amp": 4,
         "wave": 90,
         "roadHalf": 1.1,
         "wall": 8.5,
-        "lead": 14,
+        "lead": 22,
         "zig": 5.5,
         "catchR": 1.6,
         "drain": 0.03,
         "hurt": 0.2,
-        "breakR": 45,
-        "Z1": 55,
-        "Z2": 70,
-        "Z3": 105,
-        "Z4": 120,
-        "Z5": 150,
-        "Z6": 165,
-        "maxYaw": 0.9,
-        "follow": 3
+        "breakR": 70,
+        "Z1": 94,
+        "Z2": 120,
+        "Z3": 180,
+        "Z4": 206,
+        "Z5": 257,
+        "Z6": 283,
+        "maxYaw": 0.5,
+        "follow": 5,
+        "steerIn": 6,
+        "steerOut": 5,
+        "accel": 1.6
       },
       "vars": {
         "x": 0,
@@ -4110,31 +4151,36 @@
         "b3": 0,
         "b4": 0,
         "b5": 0,
-        "b6": 0
+        "b6": 0,
+        "spd": 14,
+        "input": 0
       },
-      "onPress": [
-        {
-          "set": "steer",
-          "expr": "clamp(steer + (lane == 0 ? kick : -kick), -1, 1)"
-        }
-      ],
+      "onPress": [],
       "onRelease": [],
       "update": [
         {
+          "set": "input",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
           "set": "steer",
-          "expr": "steer * max(0, 1 - decay * dt)"
+          "expr": "steer + (input - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
         },
         {
           "set": "yaw",
           "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
         },
         {
+          "set": "spd",
+          "expr": "spd + ((t - hitT < 0.7 ? 0.55 : 1) * speed * (1 - 0.12 * abs(steer)) - spd) * min(1, accel * dt)"
+        },
+        {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * speed * dt, -wall, wall)"
+          "expr": "clamp(x + sin(yaw) * spd * dt, -wall, wall)"
         },
         {
           "set": "z",
-          "expr": "z + cos(yaw) * speed * dt"
+          "expr": "z + cos(yaw) * spd * dt"
         },
         {
           "set": "roadX",
@@ -4146,7 +4192,7 @@
         },
         {
           "set": "hz",
-          "expr": "z + lead * (0.55 + 0.45 * cos(since * 1.25))"
+          "expr": "z + lead * (0.53 + 0.47 * cos(since * 1.25))"
         },
         {
           "set": "hx",
@@ -4213,8 +4259,8 @@
       ],
       "default": "lost",
       "auto": {
-        "left": "hx - x > 0.6 && fract(since * 2.2) < 0.3",
-        "right": "hx - x < -0.6 && fract(since * 2.2) < 0.3"
+        "left": "hx - x > 0.5",
+        "right": "hx - x < -0.5"
       }
     },
     {
@@ -4472,14 +4518,12 @@
       "id": "limo",
       "label": "Limusina",
       "input": true,
-      "teach": "alternate",
+      "teach": "hold",
       "color": "#f2ece6",
       "params": {
-        "speed": 14,
-        "kick": 0.3,
-        "decay": 1.2,
-        "maxYaw": 0.6,
-        "follow": 3,
+        "speed": 24,
+        "maxYaw": 0.45,
+        "follow": 5,
         "drift": 0.55,
         "z0": 20,
         "sx": 27,
@@ -4489,7 +4533,10 @@
         "narrow": 8,
         "sr": 5.5,
         "hurt": 0.25,
-        "drain": 0.006
+        "drain": 0.006,
+        "steerIn": 6,
+        "steerOut": 5,
+        "accel": 1.6
       },
       "vars": {
         "x": 0,
@@ -4503,19 +4550,20 @@
         "hitT": -10,
         "sxNow": 27,
         "gapP": 27,
-        "gapN": 27
+        "gapN": 27,
+        "spd": 14,
+        "input": 0
       },
-      "onPress": [
-        {
-          "set": "steer",
-          "expr": "clamp(steer + (lane == 0 ? kick : -kick), -1, 1)"
-        }
-      ],
+      "onPress": [],
       "onRelease": [],
       "update": [
         {
+          "set": "input",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
           "set": "steer",
-          "expr": "steer * max(0, 1 - decay * dt)"
+          "expr": "steer + (input - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
         },
         {
           "set": "push",
@@ -4523,15 +4571,19 @@
         },
         {
           "set": "yaw",
-          "expr": "yaw + (clamp(steer * maxYaw + push * 0.5, -1, 1) - yaw) * min(1, follow * dt)"
+          "expr": "yaw + (clamp(steer * maxYaw + push * 0.35, -1, 1) - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "spd",
+          "expr": "spd + ((t - hitT < 0.6 ? 0.6 : 1) * speed * (1 - 0.1 * abs(steer)) - spd) * min(1, accel * dt)"
         },
         {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * speed * dt, -sxNow + 1, sxNow - 1)"
+          "expr": "clamp(x + sin(yaw) * spd * dt, -sxNow + 1, sxNow - 1)"
         },
         {
           "set": "z",
-          "expr": "z + cos(yaw) * speed * dt"
+          "expr": "z + cos(yaw) * spd * dt"
         },
         {
           "set": "sxNow",
@@ -4574,8 +4626,8 @@
       ],
       "default": "hit",
       "auto": {
-        "left": "gapP - gapN > 3 && fract(since * 2.2) < 0.3",
-        "right": "gapN - gapP > 3 && fract(since * 2.2) < 0.3"
+        "left": "gapP - gapN > 2",
+        "right": "gapN - gapP > 2"
       }
     }
   ],
@@ -5162,11 +5214,11 @@
     },
     {
       "target": "pursCar.heading",
-      "expr": "pursuit.yaw / (2 * PI())"
+      "expr": "(pursuit.yaw + pursuit.steer * 0.12) / (2 * PI())"
     },
     {
       "target": "pursCar.tilt",
-      "expr": "-pursuit.steer * 0.012"
+      "expr": "-pursuit.steer * 0.03"
     },
     {
       "target": "pursHeart.x",
@@ -5501,15 +5553,15 @@
     },
     {
       "target": "outCar.z",
-      "expr": "active.limo ? limo.z : (t < 151 ? (t - 151) * 14 : limo.z + (t - 179.8) * 14)"
+      "expr": "active.limo ? limo.z : (t < 151 ? (t - 151) * 24 : limo.z + (t - 179.8) * 24)"
     },
     {
       "target": "outCar.heading",
-      "expr": "limo.yaw / (2 * PI())"
+      "expr": "(limo.yaw + limo.steer * 0.1) / (2 * PI())"
     },
     {
       "target": "outCar.tilt",
-      "expr": "-limo.steer * 0.01 + (t - limo.hitT < 0.5 ? 0.03 * sin(t * 50) : 0)"
+      "expr": "-limo.steer * 0.025 + (t - limo.hitT < 0.5 ? 0.03 * sin(t * 50) : 0)"
     },
     {
       "target": "outCar.y",
@@ -5737,6 +5789,40 @@
     {
       "target": "fallCar.visible",
       "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "pursStreaks.visible",
+      "expr": "active.pursuit ? 1 : 0"
+    },
+    {
+      "target": "pursStreaks.speed",
+      "expr": "pursuit.spd * 1.6"
+    },
+    {
+      "target": "pursStreaks.glow",
+      "expr": "clamp((pursuit.spd - 10) / 14, 0, 1)"
+    },
+    {
+      "target": "frame.zoom",
+      "expr": "active.pursuit ? 1 + 0.16 * clamp((pursuit.spd - 14) / 10, 0, 1) : (active.limo ? 1 + 0.14 * clamp((limo.spd - 14) / 10, 0, 1) : 1)",
+      "smooth": 4
+    },
+    {
+      "target": "frame.roll",
+      "expr": "active.pursuit ? pursuit.steer * 0.07 : (active.limo ? limo.steer * 0.06 : 0)",
+      "smooth": 6
+    },
+    {
+      "target": "outStreaks.visible",
+      "expr": "active.limo ? 1 : 0"
+    },
+    {
+      "target": "outStreaks.speed",
+      "expr": "limo.spd * 1.6"
+    },
+    {
+      "target": "outStreaks.glow",
+      "expr": "clamp((limo.spd - 10) / 14, 0, 1)"
     }
   ],
   "rules": [
