@@ -4,14 +4,14 @@
 // precisely, independent of frame rate. Releases matter for holds, chords and "breathing" inputs.
 
 const DEFAULT_LANES = [
-  { keys: ['KeyF', 'KeyD', 'KeyA', 'ArrowLeft', 'KeyZ'], pads: [4, 14, 2, 6] },   // LB, d-left, X, LT
-  { keys: ['KeyJ', 'KeyK', 'KeyL', 'ArrowRight', 'KeyM'], pads: [5, 15, 1, 7] },  // RB, d-right, B, RT
+  { keys: ['KeyF', 'KeyD', 'KeyA', 'ArrowLeft', 'Numpad4', 'KeyZ'], pads: [4, 14, 2, 6] },   // LB, d-left, X, LT
+  { keys: ['KeyJ', 'KeyK', 'KeyL', 'ArrowRight', 'Numpad6', 'KeyM'], pads: [5, 15, 1, 7] },  // RB, d-right, B, RT
 ];
 
-/** Two-button scheme of the original Tentación ludoclip: A / D or the left / right half of the screen. */
+/** Two-button scheme of the original Tentación ludoclip: A / D, ← / → (also numpad 4 / 6), or the left / right half of the screen. */
 export const AD_LANES = [
-  { keys: ['KeyA', 'ArrowLeft', 'KeyF'], pads: [4, 14, 2, 6] },
-  { keys: ['KeyD', 'ArrowRight', 'KeyJ'], pads: [5, 15, 1, 7] },
+  { keys: ['KeyA', 'ArrowLeft', 'Numpad4', 'KeyF'], pads: [4, 14, 2, 6] },
+  { keys: ['KeyD', 'ArrowRight', 'Numpad6', 'KeyJ'], pads: [5, 15, 1, 7] },
 ];
 
 /**

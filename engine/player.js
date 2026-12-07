@@ -58,6 +58,14 @@ export async function createPlayer({ container = document.body, base = location.
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
   stage.append(renderer.domElement);
+  // Shot transitions (cue "transition": "dissolve" | "zoom", "fade": seconds): the last frame of the
+  // outgoing shot is kept on this canvas and melts into the new one (zoom: it also grows, as if the
+  // camera flew through it). Works between distant worlds, where a camera "blend" can't.
+  const veil = document.createElement('canvas');
+  veil.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:50% 50%';
+  stage.append(veil);
+  const veilG = veil.getContext('2d');
+  let veilCue = null;   // the transition cue the veil currently holds a frame for
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1500);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
@@ -115,7 +123,7 @@ export async function createPlayer({ container = document.body, base = location.
     switch (c.type) {
       case 'shot': {
         const prev = live.shot ? poseFor(live.shot, c.t) : null;
-        live.shot = { name: c.shot, t0: c.t, blend: c.blend || 0, prev };
+        live.shot = { name: c.shot, t0: c.t, blend: c.blend || 0, prev, cue: c };
         break;
       }
       case 'sheet.start': case 'mechanic.start': {
@@ -189,7 +197,7 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   /* ---------- camera ---------- */
-  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), prev: null };
+  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), quat: (id) => kit.quat(id), prev: null };
   function poseFor(shot, t) {
     const def = doc.shots?.[shot.name]; if (!def) return shot.prev || null;
     ctx.prev = shot.prev;
@@ -210,9 +218,29 @@ export async function createPlayer({ container = document.body, base = location.
     }
     const j = frame.shake || 0;
     camera.position.set(p.pos[0] + Math.sin(t * 7.3) * j, p.pos[1] + Math.sin(t * 9.1 + 1) * j, p.pos[2]);
-    look.set(...p.look); camera.lookAt(look); camera.rotation.z += p.roll || 0;
-    const fov = p.fov * (frame.zoom || 1);
-    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (p.up) camera.up.set(...p.up); else camera.up.set(0, 1, 0);
+    look.set(...p.look); camera.lookAt(look);
+    if (p.roll) camera.rotateZ(p.roll);
+    const fov = p.fov * (frame.zoom || 1), near = p.near ?? 0.1;
+    if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
+  }
+
+  const TRANSITIONS = { dissolve: 1, zoom: 1 };
+  function transition(t, dt) {
+    // Grab the outgoing frame while a transition cue is about to fire (right after rendering, the
+    // drawing buffer is still valid), then fade it over the new shot.
+    const playing = running || STUDIO;
+    const next = playing ? cues.cues.find((c) => c.type === 'shot' && TRANSITIONS[c.transition] && c.t > t && c.t <= t + Math.max(0.05, dt * 2.5)) : null;
+    if (next) {
+      const cv = renderer.domElement;
+      if (veil.width !== cv.width || veil.height !== cv.height) { veil.width = cv.width; veil.height = cv.height; }
+      veilG.drawImage(cv, 0, 0); veilCue = next; veil.style.opacity = '0'; return;
+    }
+    const sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
+    if (!playing || !c || c !== veilCue || t - sh.t0 >= fade) { if (veil.style.opacity !== '0') veil.style.opacity = '0'; return; }
+    const k = Math.max(0, Math.min(1, (t - sh.t0) / fade));
+    veil.style.opacity = String(1 - easeInOut(k));
+    veil.style.transform = c.transition === 'zoom' ? `scale(${1 + ((c.zoom ?? 3) - 1) * easeInOut(k)})` : '';
   }
 
   /* ---------- audio ---------- */
@@ -254,7 +282,9 @@ export async function createPlayer({ container = document.body, base = location.
 
   const input = bindLanes({
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
-    onPress: (lane, ts) => { if (!running || simPreset) return; ui.flash(lane); ui.hold(lane, true); sheets.press(lane, clock.input(ts)); },
+    onPress: (lane, ts) => {
+      if (!running && !STUDIO && !VIS && ui.startShown && ui.onPlay) { ui.onPlay(); return; }   // any game key starts from the title screen
+      if (!running || simPreset) return; ui.flash(lane); ui.hold(lane, true); sheets.press(lane, clock.input(ts)); },
     onRelease: (lane, ts) => { ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
     onOtherKey: (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !running && !STUDIO) { e.preventDefault(); start(); } },
   });
@@ -300,6 +330,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (!STUDIO) ui.progress(t, !running);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     renderer.render(scene, camera);
+    transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));
   }

@@ -230,14 +230,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color('') },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
     props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities }, p) {
       const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness }), scale: p.scale,
-        headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor });
+        headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor, bandLine: p.bandLine });
       scene.add(m.root);
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
@@ -277,6 +277,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug });
         },
+        /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
+        part(name = 'root') { return name === 'head' ? m.head : name === 'chest' ? m.neck : m.root; },
         anchor(part = 'root') {
           if (part === 'head') return m.head.getWorldPosition(new THREE.Vector3());
           if (part === 'chest') return m.neck.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.2, 0));
@@ -405,7 +407,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   vehicle: {
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
-      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.2, 20), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', 'terrain') },   // ground: a terrain it drives on (height + pitch)
+      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', 'terrain'),
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']) },   // ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
@@ -440,6 +443,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
           g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          const host = p.attach && entities.get(p.attach)?.inst?.part?.(p.attachPart);
+          if (host) {   // local to the body part, then into the world
+            g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(1);
+            g.updateMatrix(); host.updateWorldMatrix(true, false);
+            g.matrix.premultiply(host.matrixWorld); g.matrix.decompose(g.position, g.quaternion, g.scale); return;
+          }
           let pitch = 0; const ter = p.ground && entities.get(p.ground)?.inst;
           if (ter?.heightAt) {   // on the terrain: its height (+ y) and the slope ahead; off its edges it keeps y (falls)
             const a = props.heading * Math.PI * 2, fx = Math.sin(a) * 1.6, fz = Math.cos(a) * 1.6, x = g.position.x, z = g.position.z;
@@ -609,27 +618,48 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   road: {
     label: 'Road / ribbon (glowing strip along a gentle curve)', category: 'Architecture',
     params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
-      color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true) },
+      color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
+      asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01) },
     // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
+    // asphalt (empty = a glowing ribbon): a painted road of that colour with a centre line (color; dashed when dash > 0: dash / gap metres) and edge lines (edgeColor)
     // glow: brightness · reveal: 0..1 how much of it is drawn (from the start) · x/y/z offset
     props: { glow: 1, reveal: 1, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
-      const n = Math.max(2, p.segments | 0), pos = new Float32Array((n + 1) * 3 * 3), col = new Float32Array((n + 1) * 3 * 3), idx = [];
-      const cx = (z) => p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength), mid = new THREE.Color(p.color), edge = new THREE.Color(p.edgeColor);
-      for (let i = 0; i <= n; i++) {
-        const z = (i / n) * p.length, dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx), nz = -dx * nx, x = cx(z), hw = p.width / 2;
-        pos.set([x - nx * hw, 0, z - nz * hw, x, 0.002, z, x + nx * hw, 0, z + nz * hw], i * 9);
-        col.set([edge.r, edge.g, edge.b, mid.r, mid.g, mid.b, edge.r, edge.g, edge.b], i * 9);
-        if (i < n) { const a = i * 3, b = a + 3; idx.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); }
+      const n = Math.max(2, p.segments | 0), cx = (z) => p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength);
+      const frameAt = (z) => { const dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx); return { x: cx(z), nx, nz: -dx * nx }; };
+      const group = new THREE.Group(), base = v3(p.position); scene.add(group);
+      const parts = [];   // { mesh, zs: z of each quad's start (sorted), per: indices per quad }
+      // a strip from offset a to b (metres across the road), only where on(z) is true
+      const strip = (a, b, y, colA, colB, cMid, on = () => true, step = p.length / n) => {
+        const pos = [], col = [], idx = [], zs = []; let v = 0;
+        for (let z = 0; z < p.length - 1e-6; z += step) {
+          const z2 = Math.min(p.length, z + step); if (!on(z, z2)) continue;
+          const f0 = frameAt(z), f1 = frameAt(z2), m = (a + b) / 2;
+          for (const [f, zz] of [[f0, z], [f1, z2]]) for (const [o, c] of [[a, colA], [m, cMid], [b, colB]]) { pos.push(f.x + f.nx * o, y, zz + f.nz * o); col.push(c.r, c.g, c.b); }
+          idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4, v + 1, v + 4, v + 2, v + 2, v + 4, v + 5); v += 6; zs.push(z);
+        }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog, polygonOffset: true, polygonOffsetFactor: -parts.length, polygonOffsetUnits: -parts.length });
+        const mesh = new THREE.Mesh(geo, mat); group.add(mesh); parts.push({ mesh, mat, zs }); return mesh;
+      };
+      const mid = new THREE.Color(p.color), edge = new THREE.Color(p.edgeColor), hw = p.width / 2;
+      if (!p.asphalt) strip(-hw, hw, 0, edge, edge, mid);
+      else {
+        const as = new THREE.Color(p.asphalt), lw = p.lineWidth;
+        strip(-hw, hw, 0, as, as, as);
+        const period = p.dash + p.gap, dashed = p.dash > 0 && period > 0, fine = Math.min(p.length / n, dashed ? p.dash / 2 : 1e9);
+        strip(-lw / 2, lw / 2, 0.003, mid, mid, mid, dashed ? (z) => (z % period) < p.dash : undefined, fine);
+        for (const s of [-1, 1]) strip(s * (hw - lw * 1.4), s * (hw - lw * 0.7), 0.003, edge, edge, edge);
       }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
-      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog });
-      const mesh = new THREE.Mesh(geo, mat), base = v3(p.position); scene.add(mesh);
-      return { object: mesh, update(props) {
-        mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
-        mat.color.setScalar(Math.max(0, props.glow));
-        geo.setDrawRange(0, Math.round(clamp01(props.reveal) * n) * 12);
-      }, anchor: () => mesh.position.clone() };
+      return { object: group, update(props) {
+        group.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+        const g = Math.max(0, props.glow), upTo = clamp01(props.reveal) * p.length;
+        parts.forEach((q) => {
+          q.mat.color.setScalar(g);
+          let k = q.zs.length; if (upTo < p.length) { k = 0; while (k < q.zs.length && q.zs[k] < upTo) k++; }
+          q.mesh.geometry.setDrawRange(0, k * 12);
+        });
+      }, anchor: () => group.position.clone() };
     },
   },
 
@@ -923,6 +953,8 @@ export class SceneKit {
     }
   }
   anchor(id, part) { return this.entities.get(id)?.inst?.anchor?.(part) || null; }
+  /** Full world orientation of an entity (chase shots with align "full"). */
+  quat(id) { const o = this.entities.get(id)?.inst?.object; if (!o) return null; o.updateWorldMatrix(true, false); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(o.matrixWorld)); }
   /** Which way an entity faces (radians about y; 0 = +z) — chase shots turn with it. */
   yaw(id) {
     const o = this.entities.get(id)?.inst?.object; if (!o) return 0;

@@ -47,7 +47,10 @@
   {
     "t": 37.5,
     "type": "shot",
-    "shot": "provTilt"
+    "shot": "provTilt",
+    "transition": "zoom",
+    "fade": 0.5,
+    "zoom": 2.2
   },
   {
     "t": 38.6,
@@ -78,7 +81,9 @@
   {
     "t": 58,
     "type": "shot",
-    "shot": "longWide"
+    "shot": "longWide",
+    "transition": "dissolve",
+    "fade": 1.6
   },
   {
     "t": 59.5,
@@ -134,7 +139,9 @@
     "t": 89,
     "type": "shot",
     "shot": "fallA",
-    "note": "1:29 She sinks through the sea, blindfolded, papers around her"
+    "note": "1:29 She sinks through the sea, blindfolded, papers around her",
+    "transition": "dissolve",
+    "fade": 1.1
   },
   {
     "t": 92.3,
@@ -142,10 +149,19 @@
     "shot": "fallB"
   },
   {
+    "t": 93.2,
+    "type": "shot",
+    "shot": "fallDive",
+    "blend": 0.6,
+    "note": "Dive into her blindfold: it is a road, a toy car on it"
+  },
+  {
     "t": 94.6,
     "type": "shot",
     "shot": "pursIn",
-    "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart"
+    "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart",
+    "transition": "dissolve",
+    "fade": 0.6
   },
   {
     "t": 95,
@@ -174,7 +190,9 @@
     "t": 108.3,
     "type": "shot",
     "shot": "pursEyes",
-    "note": "End of the road: red eyes in the dark"
+    "note": "End of the road: red eyes in the dark",
+    "transition": "dissolve",
+    "fade": 0.7
   },
   {
     "t": 109.4,
@@ -197,7 +215,9 @@
     "t": 113.7,
     "type": "shot",
     "shot": "crtOut",
-    "note": "Out of the screen: the TV floats over the ocean"
+    "note": "Out of the screen: the TV floats over the ocean",
+    "transition": "dissolve",
+    "fade": 0.9
   },
   {
     "t": 115.6,
@@ -214,7 +234,10 @@
     "t": 120.5,
     "type": "shot",
     "shot": "riskTower",
-    "note": "Riesgo: red desert, the slab skyscraper"
+    "note": "Riesgo: red desert, the slab skyscraper",
+    "transition": "zoom",
+    "fade": 0.6,
+    "zoom": 2.6
   },
   {
     "t": 124.5,
@@ -285,7 +308,9 @@
     "t": 180.5,
     "type": "shot",
     "shot": "fallTop",
-    "note": "Falling to the beach"
+    "note": "Falling to the beach",
+    "transition": "dissolve",
+    "fade": 1.2
   },
   {
     "t": 184.3,

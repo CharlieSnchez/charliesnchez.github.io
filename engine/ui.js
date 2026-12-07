@@ -171,6 +171,9 @@ export class PieceUI {
     const icon = this.q('.bx-icon');
     icon.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.holdStart = performance.now(); });
     addEventListener('pointerup', () => { this.holdStart = null; });
+    // Keyboard: holding Esc does the same as holding the centre icon (back to the menu).
+    addEventListener('keydown', (e) => { if (e.code === 'Escape' && !e.repeat) this.holdStart = performance.now(); });
+    addEventListener('keyup', (e) => { if (e.code === 'Escape') this.holdStart = null; });
   }
 
   configure(ui = {}, { secretsHave = () => false } = {}) {
@@ -190,7 +193,7 @@ export class PieceUI {
     this.curIcon = null; this.setIcon(null);
     const ch = ui.choices || {};
     this.q('[data-c="0"]').textContent = tr(ch.left); this.q('[data-c="1"]').textContent = tr(ch.right);
-    this.q('.bx-icon').title = tr({ en: 'Hold 3 s to go back to the menu', es: 'Mantén 3 s para volver al menú' });
+    this.q('.bx-icon').title = tr({ en: 'Hold 3 s (or Esc) to go back to the menu', es: 'Mantén 3 s (o Esc) para volver al menú' });
     const s = ui.start || {}, scr = this.q('[data-s=start]');
     scr.classList.toggle('poster', s.layout === 'poster');
     if (s.layout === 'poster') {
@@ -239,6 +242,7 @@ export class PieceUI {
     this.q('.bx-icon').innerHTML = this.trio ? rings + inner : inner ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${inner}</svg>` : '';
   }
   showStart(on) { this.q('[data-s=start]').classList.toggle('bx-hidden', !on); }
+  get startShown() { const s = this.q('[data-s=start]'); return !s.classList.contains('bx-hidden') && !s.querySelector('.p-panel'); }
 
   showEnd(outcome, { onReplay, onReplayFrom }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };

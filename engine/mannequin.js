@@ -15,6 +15,19 @@ function limb(len, r, mat) {
   return { pivot, end };
 }
 
+/** Paint a blindfold as a tiny road: its colour as the asphalt, a dashed glowing centre line and edges. */
+function roadBand(mat, line) {
+  const W = 1024, H = 64, mk = (bg) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = line; g.globalAlpha = 0.55; g.fillRect(0, 5, W, 3); g.fillRect(0, H - 8, W, 3); g.globalAlpha = 1;
+    for (let x = 0; x < W; x += 32) g.fillRect(x, H / 2 - 2.5, 18, 5);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+  mat.map = mk('#' + mat.color.getHexString()); mat.color.set(0xffffff);
+  mat.emissiveMap = mk('#000000'); mat.emissive = new THREE.Color(0xffffff); mat.emissiveIntensity = 1.2; mat.side = THREE.DoubleSide;
+}
+
 export class Mannequin {
   /**
    * @param {object} o
@@ -22,8 +35,9 @@ export class Mannequin {
    * @param {number} [o.scale]
    * @param {'blindfold'|'mask'|null} [o.headwear]
    * @param {THREE.Material} [o.headwearMat]
+   * @param {string} [o.bandLine]  blindfold painted as a road: colour of its dashed centre line and edges
    */
-  constructor({ skin, scale = 1, headwear = null, headwearMat, eyeColor = 0xff2a2a }) {
+  constructor({ skin, scale = 1, headwear = null, headwearMat, eyeColor = 0xff2a2a, bandLine = '' }) {
     this.root = new THREE.Group();
     this.root.scale.setScalar(scale);
     const H = this.H = { hip: 0.95, torso: 0.52, upperArm: 0.3, foreArm: 0.28, thigh: 0.45, shin: 0.45 };
@@ -42,8 +56,10 @@ export class Mannequin {
     const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), skin); neckMesh.position.y = 0.03; this.neck.add(neckMesh);
 
     if (headwear === 'blindfold') {
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.045, 24, 1, true), headwearMat);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.045, 48, 1, true), headwearMat);
       band.position.y = 0.015; band.scale.set(1.04, 1, 1.14); this.head.add(band);
+      if (bandLine) roadBand(headwearMat, bandLine);
+      this.band = band;
     } else if (headwear === 'mask') {
       const mask = new THREE.Mesh(new THREE.SphereGeometry(0.113, 20, 16), headwearMat); this.head.add(mask);
       const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
