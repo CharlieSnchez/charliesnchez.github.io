@@ -870,6 +870,12 @@
 
     $('playBtn').disabled = false;
     $('playBtn').textContent = 'PLAY';
+    // ?autoplay (the site's theatre player): skip the title if the browser lets sound start without a tap here
+    if (params.has('autoplay')) {
+      const probe = new (window.AudioContext || window.webkitAudioContext)();
+      Promise.race([probe.resume().then(() => probe.state === 'running'), new Promise((r) => setTimeout(() => r(false), 500))])
+        .then((ok) => { probe.close?.(); if (ok && !running) startRun(); });
+    }
   </script>
   <noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center">This ludoclip needs JavaScript.</p></noscript>
 </body>

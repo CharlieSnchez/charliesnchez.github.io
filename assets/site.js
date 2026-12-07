@@ -108,3 +108,19 @@ export async function copy(text, okMsg = 'Copied') {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch (e) { prompt('Copy this:', text); }
 }
+
+// Keyboard always reaches the playing experience: if focus is on the host page (after clicking
+// Fullscreen, Share…), keys are handed to the iframe (same origin) and focus goes back to it.
+let keyFrame = null;
+export function keysTo(f) {
+  if (!keyFrame) ['keydown', 'keyup'].forEach((type) => addEventListener(type, (e) => {
+    const fr = keyFrame; if (!fr?.isConnected || document.activeElement === fr) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['Tab', 'Escape'].includes(e.code)) return;
+    let w; try { w = fr.contentWindow; w.document; } catch (err) { return; }   // cross-origin: can't forward
+    e.preventDefault();
+    w.dispatchEvent(new w.KeyboardEvent(type, { code: e.code, key: e.key, repeat: e.repeat, bubbles: true, cancelable: true }));
+    if (type === 'keydown') fr.focus();
+  }));
+  keyFrame = f;
+}

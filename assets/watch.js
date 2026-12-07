@@ -1,5 +1,5 @@
 // Experience page: player (hosted / protected / video / external), share, embed, fullscreen.
-import { esc, asset, ICONS, toast, copy, wireCardPreviews, inputLabel } from '/assets/site.js';
+import { esc, asset, ICONS, toast, copy, wireCardPreviews, inputLabel, keysTo } from '/assets/site.js';
 import * as vault from '/assets/vault.js';
 
 const x = JSON.parse(document.getElementById('exp').textContent);
@@ -39,27 +39,11 @@ function loadFrame(src) {
   mount(f);
   f.addEventListener('load', () => f.focus());
   liveSrc = src;
-  wireKeys(f);
+  keysTo(f);
   updateActions();
 }
 
-// Keyboard always reaches the experience: if focus is on this page (after clicking Fullscreen,
-// Share…), keys are handed to the iframe (same origin) and focus goes back to it.
-let keyFrame = null;
-function wireKeys(f) {
-  if (!keyFrame) ['keydown', 'keyup'].forEach((type) => addEventListener(type, (e) => {
-    const fr = keyFrame; if (!fr?.isConnected || document.activeElement === fr) return;
-    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (['Tab', 'Escape'].includes(e.code)) return;
-    let w; try { w = fr.contentWindow; w.document; } catch (err) { return; }   // cross-origin: can't forward
-    e.preventDefault();
-    w.dispatchEvent(new w.KeyboardEvent(type, { code: e.code, key: e.key, repeat: e.repeat, bubbles: true, cancelable: true }));
-    if (type === 'keydown') fr.focus();
-  }));
-  keyFrame = f;
-}
-
-const inputsHint =(x.input || []).map(inputLabel).join(' · ');
+const inputsHint = (x.input || []).map(inputLabel).join(' · ');
 
 /* ---------- Player per kind ---------- */
 function setupHosted() {

@@ -350,6 +350,9 @@ export async function createPlayer({ container = document.body, base = location.
   if (!STUDIO && !VIS) {
     const from = params.has('from') ? +params.get('from') : null;
     ui.ready(from != null ? `Play from ${from}` : tr({ en: 'Play', es: 'Jugar' }), () => start(from ?? FROM()));
+    // ?autoplay (the site's theatre player): skip the title if the browser lets sound start without a tap here
+    if (params.has('autoplay')) Promise.race([actx.resume().then(() => actx.state === 'running'), new Promise((r) => setTimeout(() => r(false), 500))])
+      .then((ok) => { if (ok && !running) start(from ?? FROM()); });
   } else ui.showStart(false);
 
   const player = {

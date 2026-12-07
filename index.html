@@ -130,6 +130,7 @@
 
   <script type="module">
     import { loadCatalog, esc, asset, pageUrl, cardHTML, wireCardPreviews, ringCursor, ICONS } from '/assets/site.js';
+    import { openTheatre, theatreSrc, theatreOpen } from '/assets/theatre.js';
 
     const SLIDE_MS = 7000;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +149,7 @@
       return `<article class="slide" style="--accent:${esc(x.accent)}" aria-roledescription="slide" aria-label="${i + 1} of ${hero.length}">
         ${bg}
         <div class="slide-text">
-          <a href="${pageUrl(x)}" data-cursor="Play">
+          <a href="${pageUrl(x)}" data-cursor="Play" data-play="${i}">
             ${x.slug === newest ? '<span class="slide-new">New</span>' : ''}
             <span class="slide-title">${esc(x.title)}</span>
             <span class="slide-label">${esc(x.type)}</span>
@@ -171,12 +172,12 @@
       const v = s.querySelector('video');
       if (v) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
       info.innerHTML = `<p>${esc(x.summary)}</p><div class="row">
-        <a class="btn primary" href="${pageUrl(x)}" data-cursor="Play">${ICONS.play} ${x.kind === 'hosted' ? 'Play' : x.kind === 'video' ? 'Watch' : 'Discover'}</a>
+        <a class="btn primary" href="${pageUrl(x)}" data-cursor="Play" data-play="${idx}">${ICONS.play} ${x.kind === 'hosted' ? 'Play' : x.kind === 'video' ? 'Watch' : 'Discover'}</a>
         ${x.protected ? `<span class="btn" aria-label="Password protected">${ICONS.lock} Private</span>` : ''}</div>`;
       started = performance.now();
     }
     function tick(now) {
-      if (slides.length > 1 && !document.hidden) {
+      if (slides.length > 1 && !document.hidden && !theatreOpen()) {
         const k = Math.min(1, (now - started) / SLIDE_MS);
         bar.style.transform = `scaleX(${k})`;
         if (k >= 1 && !reduce) show(idx + 1);
@@ -196,6 +197,15 @@
         slidesEl.addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); sx = null; });
       }
     }
+
+    // Play on the slider: the piece opens right here (theatre), no page change
+    document.getElementById('hero').addEventListener('click', (e) => {
+      const a = e.target.closest('[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      const x = hero[+a.dataset.play]; if (!x || !theatreSrc(x)) return;   // protected / external: normal page
+      e.preventDefault();
+      const v = slides[idx]?.querySelector('video'); v?.pause();
+      openTheatre(x, { from: slides[+a.dataset.play] || slidesEl, onClose: () => { started = performance.now(); slides[idx]?.querySelector('video')?.play().catch(() => {}); } });
+    });
 
     /* ---------- Archive with search + type filter ---------- */
     const grid = document.getElementById('grid'), q = document.getElementById('q'), chips = document.getElementById('chips');
