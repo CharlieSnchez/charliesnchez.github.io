@@ -4155,8 +4155,8 @@
         "cols": 7,
         "by0": 0.66,
         "bh": 0.05,
-        "limoAfter": 2,
-        "limoSpeed": 0.6
+        "limoSpeed": 0.24,
+        "limoIn": 1.2
       },
       "vars": {
         "bx": 0,
@@ -4177,12 +4177,17 @@
         "hitP": false,
         "miss": false,
         "missT": -10,
-        "hitT": -10
+        "hitT": -10,
+        "presses": 0
       },
       "onPress": [
         {
           "set": "pv",
           "expr": "clamp(pv + (lane == 0 ? -kick : kick), -2.2, 2.2)"
+        },
+        {
+          "set": "presses",
+          "expr": "presses + 1"
         }
       ],
       "onRelease": [],
@@ -4237,7 +4242,7 @@
         },
         {
           "set": "limoX",
-          "expr": "hits >= limoAfter ? max(-1 + 2 * pw + 0.02, limoX - limoSpeed * dt) : limoX"
+          "expr": "since < limoIn ? 1.2 : max(-1 + 2 * pw + 0.02, 1 - limoSpeed * (since - limoIn))"
         },
         {
           "set": "pv",
@@ -4290,12 +4295,16 @@
         {
           "set": "by",
           "expr": "miss ? 0.3 : by"
+        },
+        {
+          "set": "vy",
+          "expr": "vy < 0 && by < py + 0.03 && by > py - 0.05 && bx > limoX ? abs(vy) : vy"
         }
       ],
       "outcomes": [
         {
           "id": "untouched",
-          "when": "hits == 0"
+          "when": "presses == 0"
         },
         {
           "id": "free",
@@ -5196,7 +5205,7 @@
     },
     {
       "target": "ui.barArt",
-      "expr": "active.constriction && constriction.hits >= constriction.limoAfter ? 1 : 0",
+      "expr": "active.constriction && constriction.limoX < 1 ? 1 : 0",
       "smooth": 1.5
     },
     {
