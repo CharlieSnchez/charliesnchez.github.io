@@ -444,7 +444,8 @@
             0
           ],
           "scale": 1,
-          "trailLength": 60
+          "trailLength": 60,
+          "model": "assets/models/limo.glb"
         }
       },
       {
@@ -2425,7 +2426,8 @@
           "scale": 1,
           "trailLength": 0,
           "trailWidth": 0.09,
-          "ground": ""
+          "ground": "",
+          "model": "assets/models/limo.glb"
         }
       },
       {

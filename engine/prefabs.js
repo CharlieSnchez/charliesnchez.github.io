@@ -532,24 +532,36 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', 'terrain'),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']) },   // ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model('') },   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
-    create({ scene, entities }, p) {
+    create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
-      const L = p.kind === 'limo' ? 6.2 : 4.2, W = 1.9;
+      const L = p.kind === 'limo' ? 6.2 : 4.2; let W = 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.35, metalness: 0.2, emissive: p.windowColor, emissiveIntensity: 0.15 });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor });
       const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
-      box(W, 0.55, L, mBody, 0, 0.55, 0);                                   // chassis
-      box(W * 0.92, 0.5, L * 0.62, mBody, 0, 1.05, -L * 0.04);             // cabin
-      box(W * 0.94, 0.3, L * 0.6, mWin, 0, 1.05, -L * 0.04);               // window band
-      box(W * 0.8, 0.12, 0.05, mLamp, 0, 0.62, L / 2 + 0.01);              // headlights
-      box(W * 0.8, 0.12, 0.05, mWin, 0, 0.62, -L / 2 - 0.01);              // tail lights
-      const wheels = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14), mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
-      for (const sx of [-1, 1]) for (const sz of [-0.36, 0.36]) { const w = new THREE.Mesh(wheels, mTyre); w.rotation.z = Math.PI / 2; w.position.set(sx * W * 0.5, 0.36, sz * L); body.add(w); }
+      const mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+      const src = p.model && model?.(p.model)?.scene;
+      if (src) {   // the real car: each named part takes the vehicle's material for its role
+        const mTrim = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.3, metalness: 0.8 });
+        const MAT = { body: mBody, window: mWin, headlight: mLamp, taillight: mWin, tyre: mTyre, trim: mTrim };
+        const car = src.clone(true), bb = new THREE.Box3().setFromObject(car), k = L / Math.max(1e-6, bb.max.z - bb.min.z);
+        car.traverse((n) => { if (!n.isMesh) return; const r = Object.keys(MAT).find((key) => n.name.includes(key) || n.material?.name === key) || 'trim';
+          n.material = MAT[r]; n.castShadow = r !== 'window'; });
+        car.scale.setScalar(k); car.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+        W = (bb.max.x - bb.min.x) * k; body.add(car);
+      } else {
+        box(W, 0.55, L, mBody, 0, 0.55, 0);                                   // chassis
+        box(W * 0.92, 0.5, L * 0.62, mBody, 0, 1.05, -L * 0.04);             // cabin
+        box(W * 0.94, 0.3, L * 0.6, mWin, 0, 1.05, -L * 0.04);               // window band
+        box(W * 0.8, 0.12, 0.05, mLamp, 0, 0.62, L / 2 + 0.01);              // headlights
+        box(W * 0.8, 0.12, 0.05, mWin, 0, 0.62, -L / 2 - 0.01);              // tail lights
+        const wheels = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14);
+        for (const sx of [-1, 1]) for (const sz of [-0.36, 0.36]) { const w = new THREE.Mesh(wheels, mTyre); w.rotation.z = Math.PI / 2; w.position.set(sx * W * 0.5, 0.36, sz * L); body.add(w); }
+      }
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
