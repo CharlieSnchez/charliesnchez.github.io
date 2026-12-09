@@ -105,6 +105,7 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- UI ---------- */
   const ui = new PieceUI(document.body);
+  if (VIS) ui.root.classList.add('preview');   // previews show the piece, never its game interface
   ui.onExit = () => { running = false; paused = false; cd = null; song?.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true); };
   ui.onPause = () => pause();
   ui.onVolume = (v) => { if (song) song.volume = v; };

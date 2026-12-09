@@ -150,6 +150,8 @@ const CSS = `
 .poster .p-panel .grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 18px; color: rgba(242,236,230,.25); }
 .poster .p-panel .grid div { display: grid; justify-items: center; gap: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .poster .p-panel .grid div.got { color: var(--accent-hi); } .poster .p-panel svg { width: 44px; height: 44px; }
+/* preview (visualizer: Archive cards, home banner): only the picture, no game interface */
+.bx-ui.preview :is(.bx-hud, .bx-chapters, .bx-screen, .bx-count, .bx-pause, .bx-toast, .bx-bar, .bx-edge) { display: none !important; }
 `;
 
 export class PieceUI {
