@@ -1820,7 +1820,7 @@
           "start": 30,
           "leader": "",
           "position": [
-            -0.95,
+            -1.1,
             0,
             3000
           ],
@@ -1829,7 +1829,12 @@
           "roughness": 0.32,
           "metalness": 0.7,
           "shards": 60,
-          "model": "assets/models/executioner.glb"
+          "model": "assets/models/executioner.glb",
+          "clip": "assets/clips/kiss-executioner.glb"
+        },
+        "props": {
+          "clipSpeed": 0.6,
+          "clipOffset": -3.4
         }
       },
       {
@@ -1845,7 +1850,7 @@
           "start": 30,
           "leader": "",
           "position": [
-            0.95,
+            1.1,
             0,
             3000
           ],
@@ -1854,7 +1859,12 @@
           "roughness": 0.25,
           "metalness": 0.8,
           "shards": 60,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/kiss.glb"
+        },
+        "props": {
+          "clipSpeed": 0.6,
+          "clipOffset": -3.4
         }
       },
       {
@@ -2280,7 +2290,7 @@
           "start": 30,
           "leader": "",
           "position": [
-            15009.9,
+            15009.43,
             32,
             140
           ],
@@ -2289,7 +2299,12 @@
           "roughness": 0.3,
           "metalness": 0.5,
           "shards": 0,
-          "model": "assets/models/executioner.glb"
+          "model": "assets/models/executioner.glb",
+          "clip": "assets/clips/kiss-executioner.glb"
+        },
+        "props": {
+          "clipSpeed": 0.05,
+          "clipOffset": 117.2
         }
       },
       {
@@ -2305,7 +2320,7 @@
           "start": 30,
           "leader": "",
           "position": [
-            15014.1,
+            15014.57,
             32,
             140
           ],
@@ -2314,7 +2329,12 @@
           "roughness": 0.25,
           "metalness": 0.6,
           "shards": 0,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/kiss.glb"
+        },
+        "props": {
+          "clipSpeed": 0.05,
+          "clipOffset": 128.2
         }
       },
       {
@@ -5551,7 +5571,7 @@
     },
     {
       "target": "coupleB.scale",
-      "expr": "6"
+      "expr": "7"
     },
     {
       "target": "coupleB.hug",
@@ -5776,7 +5796,7 @@
     },
     {
       "target": "skyCoupleB.scale",
-      "expr": "14"
+      "expr": "16.3"
     },
     {
       "target": "skyCoupleB.hug",
