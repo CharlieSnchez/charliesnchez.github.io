@@ -2603,6 +2603,39 @@
           "flicker": 0.3,
           "blend": "add"
         }
+      },
+      {
+        "id": "stoneDate",
+        "type": "hologram",
+        "params": {
+          "image": "assets/ui/deathdate.webp",
+          "size": [
+            1.2,
+            0.22
+          ],
+          "position": [
+            0,
+            1.12,
+            3000.19
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3a0a0a",
+          "billboard": false,
+          "attach": "",
+          "part": "head",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scanlines": 0,
+          "flicker": 0,
+          "blend": "normal"
+        }
       }
     ]
   },
@@ -5007,7 +5040,7 @@
     },
     {
       "target": "stoneText.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 55.6 ? 1 : 0"
     },
     {
       "target": "sun.visible",
@@ -5951,7 +5984,7 @@
     },
     {
       "target": "stoneChat.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.5 && t < 55.6 ? 1 : 0"
     },
     {
       "target": "stoneChat.m0",
@@ -6000,6 +6033,18 @@
     {
       "target": "pursOni.glitch",
       "expr": "1 - smoothstep(108.5, 109.6, t)"
+    },
+    {
+      "target": "stoneDate.visible",
+      "expr": "t >= 55.7 && t < 75.8 ? 1 : 0"
+    },
+    {
+      "target": "stoneDate.glow",
+      "expr": "smoothstep(55.7, 57, t) * 1.2"
+    },
+    {
+      "target": "stoneDate.glitch",
+      "expr": "0"
     }
   ],
   "rules": [
