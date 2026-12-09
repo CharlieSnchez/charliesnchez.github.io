@@ -56,6 +56,14 @@ img, video { display: block; max-width: 100%; }
     display: flex; align-items: center; justify-content: center; font-family: var(--ui); font-size: 16px; text-transform: uppercase; color: #000; }
   .cursor.big { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: var(--fg); mix-blend-mode: difference; }
   .cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--fg); }
+  body.ring-cursor [data-cursor-drag], body.ring-cursor [data-cursor-drag] * { cursor: none !important; }
+  /* over something draggable: arrows either side; while dragging they open out */
+  .cursor::before, .cursor::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--fg); border-width: 0 0 1.5px 1.5px; opacity: 0; transition: opacity .2s, left .25s, right .25s; }
+  .cursor::before { left: -14px; transform: rotate(45deg); }
+  .cursor::after { right: -14px; transform: rotate(-135deg); }
+  .cursor.drag::before, .cursor.drag::after { opacity: 1; }
+  .cursor.drag.held::before { left: -22px; } .cursor.drag.held::after { right: -22px; }
+  .cursor.big::before, .cursor.big::after { border-color: var(--fg); }
 }
 @media not ((hover: hover) and (pointer: fine)) { .cursor, .cursor-dot { display: none; } }
 

@@ -90,11 +90,36 @@ export function ringCursor() {
   const dot = document.createElement('div'); dot.className = 'cursor-dot';
   document.body.append(ring, dot); document.body.classList.add('ring-cursor');
   let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
+  // held: the ring contracts while the button is down · over [data-cursor-drag] it shows ‹ › and,
+  // while dragging, stretches along the movement (squash & stretch from the ring's own lag)
+  let held = false, k = 1, sx = 1, sy = 1;
   addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; });
-  (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+  let x0 = 0, label = null;
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) { held = true; x0 = e.clientX; ring.classList.add('held'); } });
+  addEventListener('pointermove', () => {   // a real drag (not a click on "Play") drops the label: just the ring and its arrows
+    if (held && label === null && ring.classList.contains('drag') && Math.abs(x - x0) > 6) {
+      label = ring.textContent; ring.textContent = ''; ring.classList.remove('big');
+    }
+  });
+  const up = () => {
+    held = false; ring.classList.remove('held');
+    if (label !== null) { label = null; const t = document.elementFromPoint(x, y)?.closest('[data-cursor]'); ring.classList.toggle('big', !!t); ring.textContent = t ? t.dataset.cursor : ''; }
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
+  (function loop() {
+    rx += (x - rx) * .18; ry += (y - ry) * .18;
+    const drag = held && ring.classList.contains('drag');
+    k += ((held ? (drag ? 0.62 : 0.72) : 1) - k) * 0.25;
+    const lag = drag ? Math.min(0.6, Math.abs(x - rx) / 120) : 0;
+    sx += (1 + lag - sx) * 0.3; sy += (1 - lag * 0.45 - sy) * 0.3;
+    ring.style.transform = `translate(${rx}px,${ry}px) scale(${k * sx},${k * sy})`;
+    requestAnimationFrame(loop);
+  })();
   document.addEventListener('pointerover', (e) => {
+    if (held) return;   // keep the look you pressed with until release
     const t = e.target.closest('[data-cursor]');
     ring.classList.toggle('big', !!t); ring.textContent = t ? t.dataset.cursor : '';
+    ring.classList.toggle('drag', !!e.target.closest('[data-cursor-drag]'));
   });
 }
 
