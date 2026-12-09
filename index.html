@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="/assets/site.css" />
   <style>
     /* ---------- Hero slider (original main-page look) ---------- */
-    .hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #000; }
+    .hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #000; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     /* slides sit side by side and follow the finger / mouse; the picture lags 75% behind (parallax, like About) */
     .hero #slides { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
     .hero #slides.grabbing { cursor: grabbing; }
@@ -37,10 +37,11 @@
     .hero-info.out { opacity: 0; }
     @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1.0); } }
     .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,5,.85) 0%, rgba(5,5,5,0) 45%), linear-gradient(to bottom, rgba(5,5,5,.55), rgba(5,5,5,0) 25%); pointer-events: none; }
-    .slide-text { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 16px; pointer-events: none; }
+    /* like About: the whole text block blends (difference) with the picture under it */
+    .slide-text { position: absolute; inset: 0; z-index: 2; mix-blend-mode: difference; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 16px; pointer-events: none; }
     .slide-text a { pointer-events: auto; padding: 40px; }
-    .slide-title { display: block; font-family: var(--display); font-weight: 100; font-size: clamp(56px, 12vw, 150px); line-height: .8; color: var(--accent); mix-blend-mode: difference; }
-    .slide-label { display: block; font-family: var(--ui); font-weight: 900; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 30px); color: rgba(245,245,245,.75); margin-top: .1em; letter-spacing: .02em; }
+    .slide-title { display: block; font-family: var(--display); font-weight: 100; font-size: clamp(56px, 12vw, 150px); line-height: .8; color: var(--accent); }
+    .slide-label { display: block; font-family: var(--ui); font-weight: 900; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 30px); color: rgb(49,49,49); opacity: .9; margin-top: .1em; letter-spacing: .02em; }
     .slide-new { display: inline-block; margin-bottom: 12px; font-family: var(--ui); font-size: 18px; text-transform: uppercase; line-height: 1; padding: 6px 10px 3px; border: 1px solid var(--fg); border-radius: 999px; }
     .slide-title, .slide-label, .slide-new { opacity: 0; transform: translateY(18px); }
     .slide.active .slide-title, .slide.active .slide-label, .slide.active .slide-new { opacity: 1; transform: none; transition: opacity .8s .35s, transform .8s .35s cubic-bezier(.2,.8,.2,1); }
