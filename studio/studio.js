@@ -307,6 +307,13 @@ async function boot(slug) {
         const opts = [''].concat(doc.scene.entities.filter((e) => !schema.of || e.type === schema.of).map((e) => e.id));
         const s = h('select', {}, opts.map((o) => h('option', { value: o }, o || '—'))); s.value = v || ''; s.onchange = () => onChange(s.value); return s;
       }
+      case 'model': {   // .glb files in the piece's folder (drop them in assets/models/)
+        const s = h('select', {}, h('option', { value: '' }, '— none —'), v ? h('option', { value: v }, v) : null); s.value = v || '';
+        fetch(`/__dev/list?dir=experiences/${slug}`).then((r) => r.json()).then(({ files }) => {
+          for (const f of files.filter((x) => /\.(glb|gltf)$/i.test(x) && x !== v && !x.startsWith('_'))) s.append(h('option', { value: f }, f));
+        }).catch(() => {});
+        s.onchange = () => onChange(s.value); return s;
+      }
       case 'vec3': {
         const on = v != null; const arr = on ? [...v] : [0, 0, 0];
         const ins = arr.map((x, i) => { const n = h('input', { type: 'number', step: 0.1, value: on ? x : '' }); n.oninput = () => { arr[i] = +n.value; onChange([...arr]); }; return n; });
@@ -528,6 +535,8 @@ async function boot(slug) {
       row('Layout', input({ type: 'select', options: ['card', 'poster'] }, u.start.layout || 'card', (v) => { api.setUI('start.layout', v); render(); })),
       ...(u.start.layout === 'poster' ? ['title', 'brand', 'hint', 'credit'] : ['kicker', 'title', 'subtitle', 'hint', 'button']).map((k) => row(k, lt(u.start[k], (v) => api.setUI(`start.${k}`, v)))),
       ...(u.start.layout === 'poster' ? [row('Beast logo', input({ type: 'bool' }, u.start.beastMark !== false, (v) => api.setUI('start.beastMark', v)))] : []),
+      row('Title image', input({ type: 'text' }, u.start.titleImage || '', (v) => api.setUI('start.titleImage', v || undefined))),
+      ...(u.start.layout === 'poster' ? [row('Brand image', input({ type: 'text' }, u.start.brandImage || '', (v) => api.setUI('start.brandImage', v || undefined)))] : []),
       h('h3', {}, 'Look'),
       row('HUD', input({ type: 'select', options: ['classic', 'trio'] }, u.hud || 'classic', (v) => api.setUI('hud', v))),
       row('Choice style', input({ type: 'select', options: ['boxes', 'chat'] }, u.choiceStyle || 'boxes', (v) => api.setUI('choiceStyle', v))),
@@ -542,6 +551,8 @@ async function boot(slug) {
       row('Accent (bright)', input({ type: 'color' }, u.accentHi || '#ff3048', (v) => api.setUI('accentHi', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
       row('Vibrate on press', input({ type: 'bool' }, u.haptics !== false, (v) => api.setUI('haptics', v))),
+      h('h3', {}, 'Icon images (instead of the outline icons; paths relative to the piece)'),
+      ...Object.keys(ICON_LIBRARY).flatMap((k) => ['full', 'empty'].map((st) => row(`${k} · ${st}`, input({ type: 'text' }, (typeof u.icons?.[k] === 'string' ? u.icons[k] : u.icons?.[k]?.[st]) || '', (v) => { u.icons ||= {}; if (typeof u.icons[k] !== 'object' || !u.icons[k]) u.icons[k] = {}; api.setUI(`icons.${k}.${st}`, v || undefined); })))),
       h('h3', {}, 'Visualizer (plays itself)'),
       h('p', { class: 'hint' }, 'Open the player with ?visualizer (add &muted for silent previews, as in the Archive). It loops this range; the Autoplay formulas of each sheet play.'),
       row('Start at (s)', input({ type: 'number', step: 0.1 }, u.visualizer?.from ?? doc.song?.from ?? 0, (v) => api.setUI('visualizer.from', v))),

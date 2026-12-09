@@ -120,7 +120,8 @@
           "eyeColor": "#ff2a2a",
           "path": "path",
           "start": -22,
-          "leader": ""
+          "leader": "",
+          "model": "assets/models/martyr.glb"
         }
       },
       {
@@ -134,7 +135,8 @@
           "eyeColor": "#ff2a2a",
           "path": "path",
           "start": 30,
-          "leader": "martyr"
+          "leader": "martyr",
+          "model": "assets/models/executioner.glb"
         }
       },
       {
@@ -851,7 +853,8 @@
             0
           ],
           "facing": 0,
-          "castShadow": true
+          "castShadow": true,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "armL": -1,
@@ -1182,7 +1185,7 @@
         "id": "pursHeart",
         "type": "primitive",
         "params": {
-          "shape": "heart",
+          "shape": "model",
           "size": [
             1.1,
             1.1,
@@ -1203,7 +1206,8 @@
           "roughness": 0.3,
           "unlit": false,
           "shadows": false,
-          "attach": ""
+          "attach": "",
+          "model": "assets/models/heart.glb"
         },
         "props": {
           "z": 14,
@@ -1312,7 +1316,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1342,7 +1347,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1372,7 +1378,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1402,7 +1409,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1432,7 +1440,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1462,7 +1471,8 @@
           "castShadow": false,
           "roughness": 0.18,
           "metalness": 0.35,
-          "shards": 70
+          "shards": 70,
+          "model": "assets/models/martyr.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1492,7 +1502,8 @@
           "castShadow": false,
           "roughness": 0.55,
           "metalness": 0,
-          "shards": 0
+          "shards": 0,
+          "model": "assets/models/executioner.glb"
         },
         "props": {
           "scale": 4.2
@@ -1773,7 +1784,8 @@
           "castShadow": false,
           "roughness": 0.9,
           "metalness": 0,
-          "shards": 0
+          "shards": 0,
+          "model": "assets/models/executioner.glb"
         }
       },
       {
@@ -1797,7 +1809,8 @@
           "castShadow": true,
           "roughness": 0.32,
           "metalness": 0.7,
-          "shards": 60
+          "shards": 60,
+          "model": "assets/models/executioner.glb"
         }
       },
       {
@@ -1821,7 +1834,8 @@
           "castShadow": true,
           "roughness": 0.25,
           "metalness": 0.8,
-          "shards": 60
+          "shards": 60,
+          "model": "assets/models/martyr.glb"
         }
       },
       {
@@ -1850,7 +1864,7 @@
         "id": "riskHeart",
         "type": "primitive",
         "params": {
-          "shape": "heart",
+          "shape": "model",
           "size": [
             1.1,
             1.1,
@@ -1871,7 +1885,8 @@
           "roughness": 0.4,
           "unlit": false,
           "shadows": false,
-          "attach": ""
+          "attach": "",
+          "model": "assets/models/heart.glb"
         }
       },
       {
@@ -2207,7 +2222,8 @@
           "castShadow": true,
           "roughness": 0.6,
           "metalness": 0,
-          "shards": 0
+          "shards": 0,
+          "model": "assets/models/martyr.glb"
         }
       },
       {
@@ -2253,7 +2269,8 @@
           "castShadow": false,
           "roughness": 0.3,
           "metalness": 0.5,
-          "shards": 0
+          "shards": 0,
+          "model": "assets/models/executioner.glb"
         }
       },
       {
@@ -2277,7 +2294,8 @@
           "castShadow": false,
           "roughness": 0.25,
           "metalness": 0.6,
-          "shards": 0
+          "shards": 0,
+          "model": "assets/models/martyr.glb"
         }
       },
       {
@@ -5924,7 +5942,9 @@
       "credit": {
         "es": "Una experiencia gamificada de tres minutos dirigida por Charlie Sánchez, producida por Beast Arts.\nCanción original 'Tentación' de Agorazein, interpretada por C. Tangana, Sticky M.A. y Agorazein",
         "en": "A three-minute gamified experience directed by Charlie Sánchez, produced by Beast Arts.\nOriginal song 'Tentación' by Agorazein, performed by C. Tangana, Sticky M.A. & Agorazein"
-      }
+      },
+      "titleImage": "assets/ui/title.webp",
+      "brandImage": "assets/ui/logos.webp"
     },
     "phaseIcon": "diamond",
     "end": {
@@ -6029,6 +6049,56 @@
     "barArt": {
       "icon": "snake",
       "color": "#b0101c"
+    },
+    "icons": {
+      "wine": {
+        "full": "assets/ui/wine-full.webp",
+        "empty": "assets/ui/wine-empty.webp"
+      },
+      "shuriken": {
+        "full": "assets/ui/shuriken-full.webp",
+        "empty": "assets/ui/shuriken-empty.webp"
+      },
+      "ashtray": {
+        "full": "assets/ui/ashtray-full.webp",
+        "empty": "assets/ui/ashtray-empty.webp"
+      },
+      "mortar": {
+        "full": "assets/ui/mortar-full.webp",
+        "empty": "assets/ui/mortar-empty.webp"
+      },
+      "clock": {
+        "full": "assets/ui/clock-full.webp",
+        "empty": "assets/ui/clock-empty.webp"
+      },
+      "burger": {
+        "full": "assets/ui/burger-full.webp",
+        "empty": "assets/ui/burger-empty.webp"
+      },
+      "skull": {
+        "full": "assets/ui/skull-full.webp",
+        "empty": "assets/ui/skull-empty.webp"
+      },
+      "king": {
+        "full": "assets/ui/king-full.webp",
+        "empty": "assets/ui/king-empty.webp"
+      },
+      "eye": {
+        "full": "assets/ui/eye-full.webp",
+        "empty": "assets/ui/eye-empty.webp"
+      },
+      "sound": {
+        "full": "assets/ui/sound-full.webp",
+        "empty": "assets/ui/sound-empty.webp"
+      },
+      "heart": {
+        "full": "assets/ui/heart-full.webp",
+        "empty": "assets/ui/heart-empty.webp"
+      },
+      "figure": {
+        "full": "assets/ui/figure-full.webp",
+        "empty": "assets/ui/figure-empty.webp"
+      }
     }
   },
   "chapters": [

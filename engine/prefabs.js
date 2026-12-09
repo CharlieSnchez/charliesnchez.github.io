@@ -7,6 +7,8 @@
 
 import * as THREE from 'three';
 import { Mannequin } from './mannequin.js';
+import { ModelRig } from './rig.js';
+import { Assets } from './assets.js';
 
 const P = {
   num: (d, min, max, step = 0.01) => ({ type: 'number', default: d, min, max, step }),
@@ -15,6 +17,7 @@ const P = {
   bool: (d) => ({ type: 'bool', default: d }),
   select: (d, options) => ({ type: 'select', default: d, options }),
   entity: (d = '', of = null) => ({ type: 'entity', default: d, of }),
+  model: (d = '') => ({ type: 'model', default: d }),   // a .glb path relative to the piece (preloaded before the scene is built)
 };
 const lerp = (a, b, k) => a + (b - a) * k;
 const v3 = (a) => new THREE.Vector3(...(a || [0, 0, 0]));
@@ -84,6 +87,22 @@ function makeBurst(scene, { count = 60, color = '#ff40c0', colorB = null, size =
 }
 
 /** Heart outline (unit size, centred) for extrusion. */
+/** One geometry from every mesh of a model (world transforms baked), centred and fitted into a w×h×d box. */
+function modelGeometry(root, w, h, d) {
+  if (!root) return null;
+  root.updateMatrixWorld(true);
+  const parts = [];
+  root.traverse((n) => { if (n.isMesh && !n.isSkinnedMesh) { const g = n.geometry.clone().applyMatrix4(n.matrixWorld); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); parts.push(g.index ? g.toNonIndexed() : g); } });
+  if (!parts.length) return null;
+  let n = 0; for (const g of parts) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
+  for (const g of parts) { pos.set(g.attributes.position.array, o * 3); if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  if (!parts.every((g) => g.attributes.normal)) geo.computeVertexNormals();
+  geo.computeBoundingBox(); const b = geo.boundingBox, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  return geo.translate(-c.x, -c.y, -c.z).scale(w / Math.max(1e-6, s.x), h / Math.max(1e-6, s.y), d / Math.max(1e-6, s.z));
+}
+
 function heartShape() {
   const s = new THREE.Shape();
   s.moveTo(0, -0.5); s.bezierCurveTo(-0.15, -0.36, -0.5, -0.12, -0.5, 0.15); s.bezierCurveTo(-0.5, 0.42, -0.18, 0.55, 0, 0.3);
@@ -226,20 +245,24 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   character: {
-    label: 'Character (humanoid placeholder)', category: 'Characters',
+    label: 'Character (humanoid; optional rigged .glb model)', category: 'Characters',
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color('') },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model('') },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+    // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
     props: { speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
-    create({ scene, entities }, p) {
+    create({ scene, entities, model }, p) {
       const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness }), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor, bandLine: p.bandLine });
       scene.add(m.root);
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
+      let rig = null;
+      const g = p.model && model?.(p.model);
+      if (g) try { rig = new ModelRig(g.scene, m, { body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
       const inst = {
         object: m.root, dist: p.start, vel: 0,
@@ -276,6 +299,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug });
+          if (rig && m.root.visible) rig.apply();
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
         part(name = 'root') { return name === 'head' ? m.head : name === 'chest' ? m.neck : m.root; },
@@ -343,16 +367,18 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   primitive: {
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
-    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart']), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
+    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
       shadows: P.bool(true), attach: P.entity('') },
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
-    create({ scene, entities }, p) {
+    create({ scene, entities, model }, p) {
       const [w, h, d] = p.size;
       const geo = { box: () => new THREE.BoxGeometry(w, h, d), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
         cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h),
-        heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d) }[p.shape]();
+        heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d),
+        // model: the .glb's meshes merged into one shape, centred and fitted into size (painted with this entity's colours)
+        model: () => modelGeometry(p.model && model?.(p.model)?.scene, w, h, d) || new THREE.BoxGeometry(w, h, d) }[p.shape]();
       const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
         : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
@@ -934,7 +960,10 @@ export function defaultsOf(type) {
 
 /** The live scene built from piece.json → scene.entities. */
 export class SceneKit {
-  constructor(scene, renderer) { this.scene = scene; this.renderer = renderer; this.entities = new Map(); }
+  constructor(scene, renderer, assets = null) { this.scene = scene; this.renderer = renderer; this.assets = assets; this.entities = new Map(); }
+
+  /** Model files these definitions use that are not loaded yet. */
+  missingModels(list) { if (!this.assets) return []; return Assets.filesOf(list, PREFABS).filter((f) => !this.assets.has(f)); }
 
   build(list = []) {
     for (const e of this.entities.values()) this._dispose(e);
@@ -953,7 +982,10 @@ export class SceneKit {
     const rest = Object.fromEntries(Object.entries(e.def.props || {}).filter(([k]) => k === 'visible' || k in proto.props));
     e.defaults = { visible: 1, ...proto.props, ...rest };
     e.props = { ...e.defaults };
-    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer }, params);
+    const model = (f) => this.assets?.instance(f) || null;
+    // a model chosen in the Studio that is not loaded yet: build now without it, rebuild when it arrives
+    if (this.assets) for (const f of Assets.filesOf([{ type: e.type, params }], PREFABS)) if (!this.assets.has(f)) this.assets.load(f).then(() => { if (this.entities.get(e.id) === e) this.rebuild(e.def); });
+    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model }, params);
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;
   }
 

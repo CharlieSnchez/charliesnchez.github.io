@@ -9,6 +9,9 @@
 //   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
 //   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
+//   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
+//     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
+//     (paths relative to the piece, like the song)
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
 //   alternate · single · together · hold · holdTap · breathe
@@ -31,7 +34,9 @@ export const ICON_LIBRARY = {
   heart: '<path d="M22 36 C10 27 6 20 9 14 C12 8 19 9 22 15 C25 9 32 8 35 14 C38 20 34 27 22 36 Z"/>',
   snake: '<path d="M8 38 H27 C34 38 34 29 27 29 H16 C9 29 9 20 16 20 H26 C31 20 33 16 31 12 C29 8 23 8 22 12"/><path d="M33 13 L37 11 M33 13 L37 15" /><circle cx="29.5" cy="11.5" r="0.8"/>',
 };
-const icon44 = (name) => (ICON_LIBRARY[name] ? `<svg viewBox="0 0 44 44" aria-hidden="true" class="ic"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON_LIBRARY[name]}</g></svg>` : '');
+let IMG = {};   // ui.icons, resolved to URLs (set by configure)
+const iconImg = (name, state = 'full') => { const v = IMG[name]; return !v ? '' : typeof v === 'string' ? v : v[state] || v.full || v.empty || ''; };
+const icon44 = (name, state = 'full') => (iconImg(name, state) ? `<img class="ic img" src="${esc(iconImg(name, state))}" alt="" draggable="false">` : ICON_LIBRARY[name] ? `<svg viewBox="0 0 44 44" aria-hidden="true" class="ic"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON_LIBRARY[name]}</g></svg>` : '');
 const DIAMOND = '<svg viewBox="0 0 46 46" aria-hidden="true"><path class="dm" d="M23 5 L41 23 L23 41 L5 23 Z"/><path class="tk" d="M5 23 H31 M25 17 L31 23 L25 29"/></svg>';
 const SPEAKER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 17 H16 L25 9 V35 L16 27 H9 Z" fill="currentColor"/><path d="M30 16 C33 19 33 25 30 28 M33 12 C38 17 38 27 33 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const CUBE = '<svg viewBox="0 0 44 44" aria-hidden="true" class="cube"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 4 L38 13 V31 L22 40 L6 31 V13 Z M22 22 L6 13 M22 22 V40 M22 22 L33 16"/></g></svg>';
@@ -139,6 +144,12 @@ const CSS = `
 .poster .p-btn { width: clamp(28px, 4.4vw, 46px); height: clamp(28px, 4.4vw, 46px); padding: 0; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; display: grid; place-items: center; }
 .poster .p-btn svg { width: 82%; height: 82%; } .poster .p-btn:hover { color: var(--accent-hi); border-color: var(--accent-hi); }
 .poster .p-brand { display: flex; align-items: center; gap: .6em; font-family: system-ui, sans-serif; font-weight: 800; font-style: italic; font-size: clamp(14px, 2.2vw, 24px); letter-spacing: -.02em; color: var(--accent); }
+.bx-title-img { display: block; width: min(86vw, 1080px); max-height: 30vh; object-fit: contain; margin: 0 auto; }
+.poster .p-brand-img { height: clamp(20px, 3.4vw, 40px); width: auto; display: block; }
+img.ic.img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.poster .p-panel .grid img.ic { width: 52px; height: 52px; opacity: .4; } .poster .p-panel .grid div.got img.ic { opacity: 1; }
+.bx-secrets i.img { transform: none; border: 0; width: 34px; height: 34px; background: none; opacity: .4; } .bx-secrets i.img.got { opacity: 1; background: none; }
+.p-btn img.ic { width: 100%; height: 100%; }
 .poster .p-brand .x { font-weight: 300; font-style: normal; opacity: .45; } .poster .p-brand svg { width: 1.6em; height: 1.6em; }
 .poster .p-vol { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .poster .p-vol input { writing-mode: vertical-lr; direction: rtl; width: 16px; height: clamp(80px, 26vh, 200px); accent-color: var(--accent); background: transparent; cursor: pointer; }
@@ -186,8 +197,10 @@ export class PieceUI {
     this.q('.bx-pause').addEventListener('click', (e) => { e.stopPropagation(); this.onPause?.(); });
   }
 
-  configure(ui = {}, { secretsHave = () => false } = {}) {
+  configure(ui = {}, { secretsHave = () => false, url = (f) => f } = {}) {
     this.cfg = ui; this.secretsHave = secretsHave;
+    IMG = Object.fromEntries(Object.entries(ui.icons || {}).map(([k, v]) => [k, typeof v === 'string' ? url(v) : Object.fromEntries(Object.entries(v || {}).map(([s2, f]) => [s2, f ? url(f) : f]))]));
+    const imgUrl = (f) => (f ? url(f) : '');
     if (ui.accent) this.root.style.setProperty('--accent', ui.accent);
     if (ui.accentHi) this.root.style.setProperty('--accent-hi', ui.accentHi);
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
@@ -195,7 +208,8 @@ export class PieceUI {
     if (ui.fontsUrl && !document.querySelector(`link[data-bx-font="${ui.fontsUrl}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ui.fontsUrl; l.dataset.bxFont = ui.fontsUrl; document.head.append(l); }
     this.trio = ui.hud === 'trio';
     this.root.classList.toggle('bar-life', ui.barStyle === 'life');
-    const art = ui.barArt?.icon && ICON_LIBRARY[ui.barArt.icon]
+    const art = ui.barArt?.icon && iconImg(ui.barArt.icon, 'empty') ? `url("${iconImg(ui.barArt.icon, 'empty')}")`
+      : ui.barArt?.icon && ICON_LIBRARY[ui.barArt.icon]
       ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 60 60'><g fill='none' stroke='${ui.barArt.color || '#c0101c'}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'>${ICON_LIBRARY[ui.barArt.icon]}</g></svg>`)}")` : '';
     this.root.querySelectorAll('.bx-art').forEach((a) => { a.style.backgroundImage = art; });
     this.root.classList.toggle('hud-trio', this.trio); this.root.classList.toggle('choice-chat', ui.choiceStyle === 'chat');
@@ -209,12 +223,12 @@ export class PieceUI {
     scr.classList.toggle('poster', s.layout === 'poster');
     if (s.layout === 'poster') {
       scr.innerHTML = `<div class="p-top"><button class="p-btn" data-a="secrets" title="${esc(tr({ en: 'Collectibles', es: 'Coleccionables' }))}">${icon44('figure').replace('class="ic"', '')}</button>
-        <div class="p-brand">${s.brand ? `<span>${esc(tr(s.brand))}</span>` : ''}${s.brand && s.beastMark !== false ? '<span class="x">×</span>' : ''}${s.beastMark !== false ? CUBE : ''}</div>
-        <div class="p-vol"><button class="p-btn" data-a="mute" title="${esc(tr({ en: 'Volume', es: 'Volumen' }))}">${SPEAKER}</button><input type="range" min="0" max="1" step="0.01" data-a="vol" aria-label="volume"></div></div>
-        <div class="bx-title">${esc(tr(s.title) || 'Untitled')}</div>${s.hint ? `<p class="p-hint">${esc(tr(s.hint))}</p>` : ''}
+        <div class="p-brand">${s.brandImage ? `<img class="p-brand-img" src="${esc(imgUrl(s.brandImage))}" alt="${esc(tr(s.brand) || '')}">` : s.brand ? `<span>${esc(tr(s.brand))}</span>` : ''}${s.brandImage ? '' : `${s.brand && s.beastMark !== false ? '<span class="x">×</span>' : ''}${s.beastMark !== false ? CUBE : ''}`}</div>
+        <div class="p-vol"><button class="p-btn" data-a="mute" title="${esc(tr({ en: 'Volume', es: 'Volumen' }))}">${iconImg('sound') ? icon44('sound', this.volume > 0 ? 'full' : 'empty') : SPEAKER}</button><input type="range" min="0" max="1" step="0.01" data-a="vol" aria-label="volume"></div></div>
+        <div class="bx-title">${s.titleImage ? `<img class="bx-title-img" src="${esc(imgUrl(s.titleImage))}" alt="${esc(tr(s.title) || '')}">` : esc(tr(s.title) || 'Untitled')}</div>${s.hint ? `<p class="p-hint">${esc(tr(s.hint))}</p>` : ''}
         <p class="bx-small" data-a="note"></p>${s.credit ? `<div class="p-credit">${esc(tr(s.credit))}</div>` : ''}<button class="bx-hidden" data-a="play" disabled></button>`;
       const vol = scr.querySelector('[data-a=vol]'); vol.value = this.volume;
-      const setV = (v) => { this.volume = v; vol.value = v; try { localStorage.setItem('ba.volume', String(v)); } catch (e) { /* n/a */ } this.onVolume?.(v); };
+      const setV = (v) => { this.volume = v; vol.value = v; try { localStorage.setItem('ba.volume', String(v)); } catch (e) { /* n/a */ } this.onVolume?.(v); const im = scr.querySelector('[data-a=mute] img'); if (im) im.src = iconImg('sound', v > 0 ? 'full' : 'empty'); };
       vol.oninput = (e) => setV(+e.target.value);
       scr.querySelector('[data-a=mute]').onclick = (e) => { e.stopPropagation(); setV(this.volume > 0 ? 0 : 1); };
       scr.querySelector('[data-a=secrets]').onclick = (e) => { e.stopPropagation(); this.secretsPanel(); };
@@ -239,7 +253,7 @@ export class PieceUI {
     const scr = this.q('[data-s=start]'), list = this.cfg.secrets || [];
     const el = document.createElement('div'); el.className = 'p-panel';
     el.innerHTML = `<div class="bx-kicker">${esc(tr({ en: 'Secrets', es: 'Secretos' }))} · ${list.filter((x) => this.secretsHave(x.id)).length}/${list.length}</div>
-      <div class="grid">${list.map((x) => `<div class="${this.secretsHave(x.id) ? 'got' : ''}">${icon44(x.icon || 'heart')}<span>${esc(this.secretsHave(x.id) ? tr(x.name) : '?')}</span></div>`).join('')}</div>
+      <div class="grid">${list.map((x) => `<div class="${this.secretsHave(x.id) ? 'got' : ''}">${icon44(x.icon || 'heart', this.secretsHave(x.id) ? 'full' : 'empty')}<span>${esc(this.secretsHave(x.id) ? tr(x.name) : '?')}</span></div>`).join('')}</div>
       <button class="bx-btn ghost">${esc(tr({ en: 'Back', es: 'Volver' }))}</button>`;
     el.onclick = (e) => { e.stopPropagation(); el.remove(); };
     scr.append(el);
@@ -257,7 +271,7 @@ export class PieceUI {
 
   showEnd(outcome, { onReplay, onReplayFrom }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };
-    const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}" title="${esc(this.secretsHave(s.id) ? tr(s.name) : '?')}"></i>`).join('');
+    const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}${iconImg(s.icon) ? ' img' : ''}" title="${esc(this.secretsHave(s.id) ? tr(s.name) : '?')}">${iconImg(s.icon) ? icon44(s.icon, this.secretsHave(s.id) ? 'full' : 'empty') : ''}</i>`).join('');
     const el = this.q('[data-s=end]');
     el.innerHTML = `${e.kicker ? `<div class="bx-kicker">${esc(tr(e.kicker))}</div>` : ''}<div class="bx-outcome">${esc(tr(o.title))}</div>
       <p class="bx-hint">${esc(tr(o.text))}</p>${secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}

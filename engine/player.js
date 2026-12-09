@@ -16,7 +16,8 @@ import { CueTrack } from './cues.js';
 import { World } from './world.js';
 import { SongPlayer, loadSong } from './song.js';
 import { SheetRunner, Bindings, Rules, makeScope } from './sheets.js';
-import { SceneKit } from './prefabs.js';
+import { SceneKit, PREFABS } from './prefabs.js';
+import { Assets } from './assets.js';
 import { resolveShot, blendPose, easeInOut } from './shots.js';
 import { PieceUI, tr } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
@@ -73,7 +74,8 @@ export async function createPlayer({ container = document.body, base = location.
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1500);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
-  const kit = new SceneKit(scene, renderer);
+  const assets = new Assets(url);
+  const kit = new SceneKit(scene, renderer, assets);
   const perf = new PerfMeter(renderer, resolveBudget(doc.budget));
   if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
 
@@ -102,7 +104,7 @@ export async function createPlayer({ container = document.body, base = location.
   function applyAll() {
     kit.build(doc.scene?.entities || []);
     sheets.setDefs(doc.sheets || []); bindings.setDefs(doc.bindings || []); rules.setDefs(doc.rules || []);
-    ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id) });
+    ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
     renderer.toneMappingExposure = frame.exposure;
   }
 
@@ -391,6 +393,7 @@ export async function createPlayer({ container = document.body, base = location.
     }
   }
 
+  await assets.preload(Assets.filesOf(doc.scene?.entities, PREFABS));   // glTF models the scene uses, before it is built
   applyAll();
   resetSim(); cues.update(FROM());
   const hasSong = await prepareAudio();
@@ -446,7 +449,7 @@ export async function createPlayer({ container = document.body, base = location.
       else if (part === 'sheets') sheets.setDefs(doc.sheets || []);
       else if (part === 'bindings') bindings.setDefs(doc.bindings || []);
       else if (part === 'rules') rules.setDefs(doc.rules || []);
-      else if (part === 'ui') ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id) });
+      else if (part === 'ui') ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
       simulateTo(lastT);
     },
     setCues(list) { cues.setCues(list); simulateTo(lastT); },

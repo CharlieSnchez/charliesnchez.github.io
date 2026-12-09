@@ -1,0 +1,119 @@
+// Beast Runtime — Model rig: dresses a procedural Mannequin in a real skinned character (Mixamo skeleton)
+//
+// The Mannequin keeps computing every pose (run cycle by distance, arms, legs, hug, caught…), hidden; each frame
+// its joints' rotations are copied onto the model's bones as rotations *from rest*, measured in world space, so
+// any bone axes work. The model's T-pose arms are first swung down to match the mannequin's rest (arms hanging).
+// Bones are found by name suffix (mixamorig:Hips, mixamorigHips, Hips…).
+
+import * as THREE from 'three';
+
+const DOWN = new THREE.Vector3(0, -1, 0);
+// full side+part names never collide by suffix ("LeftArm" is not a suffix of "LeftForeArm", nor "LeftLeg" of "LeftUpLeg")
+const find = (root, suffix) => { let b = null; root.traverse((n) => { if (!b && n.isBone && n.name.replace(/[^A-Za-z0-9]/g, '').endsWith(suffix)) b = n; }); return b; };
+
+export class ModelRig {
+  /**
+   * @param {THREE.Object3D} model  a fresh copy of the glTF scene (rest pose)
+   * @param {import('./mannequin.js').Mannequin} m
+   * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean }} o
+   */
+  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true } = {}) {
+    this.m = m; this.model = model;
+    const B = (n) => find(model, n);
+    const hips = B('Hips');
+    if (!hips) throw new Error('no Hips bone');
+    // materials by mesh role ("body" / "headwear"), shadows
+    model.traverse((n) => {
+      if (!n.isMesh) return;
+      const role = `${n.name} ${[].concat(n.material).map((x) => x?.name).join(' ')}`.toLowerCase();
+      const hw = role.includes('headwear');
+      n.material = hw && headwear ? headwear : body || n.material;
+      if (hw && !showHeadwear) n.visible = false;
+      n.castShadow = castShadow; n.receiveShadow = false;
+    });
+    // one skeleton for the whole character (each skeleton costs a bone texture on the GPU)
+    const skinned = []; model.traverse((n) => { if (n.isSkinnedMesh) skinned.push(n); });
+    const main = skinned.reduce((a, b) => (b.skeleton.bones.length > (a?.skeleton.bones.length || 0) ? b : a), null);
+    for (const s of skinned) {
+      if (s === main || s.skeleton === main.skeleton) continue;
+      const idx = s.skeleton.bones.map((b) => main.skeleton.bones.indexOf(b));
+      if (idx.some((i) => i < 0)) continue;
+      // remap this mesh's joint indices and inverse binds onto the main skeleton
+      const inv = main.skeleton.boneInverses.map((m2) => m2.clone());
+      s.skeleton.bones.forEach((b, j) => { inv[idx[j]] = s.skeleton.boneInverses[j].clone(); });
+      if (inv.some((m2, i) => !m2.equals(main.skeleton.boneInverses[i]))) continue;   // different bind poses: keep its own
+      const si = s.geometry.attributes.skinIndex;   // geometry is shared by every copy of the model: remap it once
+      if (!s.geometry.userData.sharedSkeleton) {
+        for (let v = 0; v < si.count; v++) for (let c = 0; c < si.itemSize; c++) si.setComponent(v, c, idx[si.getComponent(v, c)]);
+        si.needsUpdate = true; s.geometry.userData.sharedSkeleton = true;
+      }
+      s.bind(main.skeleton, s.bindMatrix);
+    }
+    // fit: hips at the mannequin's hip height, standing on the ground
+    model.updateMatrixWorld(true);
+    const hp = hips.getWorldPosition(new THREE.Vector3());
+    const box = new THREE.Box3().setFromObject(model);
+    const k = m.H.hip / Math.max(0.01, hp.y - box.min.y);
+    model.scale.multiplyScalar(k); model.position.set(-hp.x * k, -box.min.y * k, -hp.z * k);
+    m.root.add(model);
+    // hide the mannequin's own meshes (its joints keep moving: shots and attachments use them)
+    m.root.traverse((n) => { if (n.isMesh && !this._inModel(n)) n.visible = false; });
+
+    // map: mannequin joint → bone, with the rest correction (T-pose arm → hanging)
+    const pairs = [
+      [m.hips, 'Hips'], [m.spine, 'Spine'], [m.neck, 'Neck'],
+      [m.L.shoulder, 'LeftArm', 'LeftForeArm'], [m.L.elbow, 'LeftForeArm', 'LeftHand'],
+      [m.R.shoulder, 'RightArm', 'RightForeArm'], [m.R.elbow, 'RightForeArm', 'RightHand'],
+      [m.L.thigh, 'LeftUpLeg', 'LeftLeg'], [m.L.knee, 'LeftLeg', 'LeftFoot'],
+      [m.R.thigh, 'RightUpLeg', 'RightLeg'], [m.R.knee, 'RightLeg', 'RightFoot'],
+    ];
+    // rest pose in the mannequin root's frame (root at identity while measuring)
+    const saved = { p: m.root.position.clone(), q: m.root.quaternion.clone(), s: m.root.scale.clone() };
+    m.root.position.set(0, 0, 0); m.root.quaternion.identity(); m.root.scale.setScalar(1); m.root.updateMatrixWorld(true);
+    this.map = new Map();
+    const chainFix = new Map();   // limb chains swing down together: the forearm takes its upper arm's correction
+    for (const [joint, name, child] of pairs) {
+      const bone = B(name); if (!bone) continue;
+      const q0 = bone.getWorldQuaternion(new THREE.Quaternion());
+      let fix = new THREE.Quaternion();
+      if (child) {
+        const c = B(child);
+        const upper = { LeftForeArm: 'LeftArm', RightForeArm: 'RightArm', LeftLeg: 'LeftUpLeg', RightLeg: 'RightUpLeg' }[name];
+        if (upper && chainFix.has(upper)) fix = chainFix.get(upper).clone();
+        else if (c) {
+          const dir = c.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize();
+          fix.setFromUnitVectors(dir, DOWN);
+        }
+        chainFix.set(name, fix);
+      }
+      this.map.set(bone, { joint, rest: fix.clone().multiply(q0) });   // world rest, as the mannequin's rest would hold it
+    }
+    m.root.position.copy(saved.p); m.root.quaternion.copy(saved.q); m.root.scale.copy(saved.s); m.root.updateMatrixWorld(true);
+    // bones in hierarchy order (parents first), so each one's parent is already posed
+    this.order = []; hips.traverse((n) => { if (n.isBone) this.order.push(n); });
+    this.hips = hips;
+    this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._pw = new THREE.Quaternion();
+    this._w = new Map(this.order.map((b) => [b, new THREE.Quaternion()]));   // each bone's world rotation this frame
+  }
+
+  _inModel(n) { for (let o = n; o; o = o.parent) if (o === this.model) return true; return false; }
+
+  /** Copy the mannequin's current pose onto the bones. */
+  apply() {
+    const W = this._w;
+    this.m.root.updateMatrixWorld(true);
+    const parentW = this.hips.parent.getWorldQuaternion(this._pw);
+    for (const bone of this.order) {
+      const pw = bone === this.hips ? parentW : W.get(bone.parent), w = W.get(bone);
+      const e = this.map.get(bone);
+      if (e) {
+        e.joint.getWorldQuaternion(w).multiply(e.rest);                          // joint's rotation from rest × the bone's rest
+        bone.quaternion.copy(pw).invert().multiply(w);
+      } else w.copy(pw).multiply(bone.quaternion);
+    }
+    // hips follow the mannequin's hips up and down (bounce, slump)
+    const hp = this.m.hips.getWorldPosition(this._p);
+    this.hips.parent.updateMatrixWorld(true);
+    this.hips.position.copy(this.hips.parent.worldToLocal(hp));
+  }
+}
