@@ -1,9 +1,11 @@
 // BEAST ARTS — shared helpers for the landing and the experience pages.
 
-export async function loadCatalog() {
+/** The catalog, newest first. Entries with "hidden": true stay off the site (their /x/ page still works by direct link). */
+export async function loadCatalog({ hidden = false } = {}) {
   const res = await fetch('/experiences/catalog.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`catalog.json: HTTP ${res.status}`);
   const data = await res.json();
+  if (!hidden) data.experiences = data.experiences.filter((x) => !x.hidden);
   data.experiences.sort((a, b) => b.date.localeCompare(a.date));
   return data;
 }

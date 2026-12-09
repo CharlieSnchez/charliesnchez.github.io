@@ -27,7 +27,7 @@
         { "label": "Make one for your brand", "url": "/about.html#contact" }
       ],
       "credits": "Direction & development: Beast Arts",
-      "featured": true
+      "hidden": true
     },
     {
       "slug": "spray",
@@ -62,7 +62,7 @@
       "duration": "3 min 25 s",
       "accent": "#990000",
       "aspect": "16/9",
-      "cover": { "image": "images/header-tentacion.jpg", "video": "videos/tentacion.mp4" },
+      "cover": { "image": "images/cover-tentacion.jpg", "video": "videos/tentacion.mp4" },
       "entry": "experiences/tentacion/index.html",
       "preview": "visualizer",
       "budget": { "tier": "mid", "maxMB": 8 },

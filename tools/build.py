@@ -143,7 +143,7 @@ def main():
         links = "".join(f'<a class="btn" href="{e(l["url"])}"{"" if l["url"].startswith("/") else ext}>{e(l["label"])}</a>'
                         for l in x.get("links", []))
         tags = "".join(f'<a href="/?q={e(t)}#archive">#{e(t)}</a>' for t in x.get("tags", []))
-        related = [r for r in exps if r["slug"] != x["slug"]][:6]
+        related = [r for r in exps if r["slug"] != x["slug"] and not r.get("hidden")][:6]
         page = tpl.substitute(
             title=e(x["title"]), type=e(x["type"]), summary=e(x["summary"]), url=e(url),
             image=e(site + share_path), imagePath=e(image_path), accent=e(x.get("accent", "#ff2a2a")),
@@ -156,7 +156,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(page, encoding="utf-8")
 
-    urls = [f"{site}/", f"{site}/about.html"] + [f'{site}/x/{x["slug"]}/' for x in exps if not x.get("protected")]
+    urls = [f"{site}/", f"{site}/about.html"] + [f'{site}/x/{x["slug"]}/' for x in exps if not x.get("protected") and not x.get("hidden")]
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{e(u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
