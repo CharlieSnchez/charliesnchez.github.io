@@ -117,3 +117,42 @@ export class ModelRig {
     this.hips.position.copy(this.hips.parent.worldToLocal(hp));
   }
 }
+
+/**
+ * Plays a skeletal animation clip (a .glb with one animation on the same Mixamo skeleton) on a ModelRig, on top of
+ * the procedural pose: mix 0 = the mannequin's pose, 1 = the clip. Time comes from the song, so seeking is exact.
+ * Hips root motion is rescaled to the model's size (clips exported from another rig still fit).
+ */
+export class ClipPlayer {
+  constructor(rig, gltf) {
+    const clip = gltf.animations?.[0]; if (!clip) throw new Error('no animation in the clip file');
+    this.rig = rig; this.duration = clip.duration || 1;
+    const bones = new Map(); rig.model.traverse((n) => { if (n.isBone) bones.set(n.name, n); });
+    const clipNodes = new Map(); gltf.scene.traverse((n) => clipNodes.set(n.name, n));
+    this.tracks = [];
+    for (const tr of clip.tracks) {
+      const dot = tr.name.lastIndexOf('.'), node = tr.name.slice(0, dot), prop = tr.name.slice(dot + 1);
+      const bone = bones.get(node); if (!bone) continue;
+      if (prop === 'quaternion') this.tracks.push({ bone, q: true, it: tr.createInterpolant() });
+      else if (prop === 'position' && bone === rig.hips) {
+        const rest = clipNodes.get(node)?.position.clone() || new THREE.Vector3(...tr.values.slice(0, 3));
+        this.tracks.push({ bone, q: false, it: tr.createInterpolant(), rest, k: rig.hips.position.length() / Math.max(1e-6, rest.length()) });
+      }
+    }
+    this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
+  }
+
+  /** Blend the clip at `time` (s, looped) over the current pose by `mix` (0..1). Call after rig.apply(). */
+  apply(time, mix = 1) {
+    if (mix <= 0) return;
+    const t = ((time % this.duration) + this.duration) % this.duration, k = Math.min(1, mix);
+    for (const tr of this.tracks) {
+      const v = tr.it.evaluate(t);
+      if (tr.q) tr.bone.quaternion.slerp(this._q.fromArray(v), k);
+      else {   // root motion, relative to the clip's rest, scaled to this model; added to where the mannequin put the hips
+        this._v.fromArray(v).sub(tr.rest).multiplyScalar(tr.k).add(tr.bone.position);
+        tr.bone.position.lerp(this._v, k);
+      }
+    }
+  }
+}
