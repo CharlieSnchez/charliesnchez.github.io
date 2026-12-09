@@ -201,6 +201,9 @@ la página la muestra al instante encima de la portada (son idénticas) y le dic
 la portada. En el Studio, *UI → Visualizer → Capture cover (first frame)* guarda ese fotograma (con viñeta y fundido,
 tal como se ve) en `experiences/<slug>/cover.jpg`; apunta `cover.image` del catálogo ahí. Vuelve a capturarla si
 cambias el inicio o la escena inicial. En modo preview no se ve ninguna interfaz del juego (ni el grano).
+Con vídeo (`cover.video`) es igual: `cover.image` debe ser su primer fotograma
+(`ffmpeg -i videos/x.mp4 -frames:v 1 -vf "scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc" -q:v 2 experiences/x/cover.jpg`:
+sin la matriz bt709 los colores no casan con los del navegador); al salir, el vídeo vuelve al inicio.
 
 ## Portar un prototipo fielmente (Tentación, parte 1)
 

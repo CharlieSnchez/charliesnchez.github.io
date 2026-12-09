@@ -86,7 +86,7 @@
       "duration": "Recording",
       "accent": "#0091aa",
       "aspect": "16/9",
-      "cover": { "image": "images/header-a-medias-verdades.jpg", "video": "videos/a-medias-verdades.mp4" },
+      "cover": { "image": "experiences/a-medias-verdades/cover.jpg", "video": "videos/a-medias-verdades.mp4" },
       "youtube": "dmd_tRh1L_o",
       "links": [
         { "label": "Watch on YouTube", "url": "https://www.youtube.com/watch?v=dmd_tRh1L_o" }
