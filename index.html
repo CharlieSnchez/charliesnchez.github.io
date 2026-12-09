@@ -26,8 +26,13 @@
     .slide .par { position: absolute; inset: 0; will-change: transform; }
     .slide .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; transform: scale(1.08); -webkit-user-drag: none; pointer-events: none; }
     .slide.active .bg { animation: kenburns 9s ease-out forwards; }
-    .slide iframe.bg { opacity: 0; transition: opacity .8s ease; background: transparent; }
-    .slide iframe.bg.on { opacity: 1; }
+    /* live slide (engine piece): a 16:9 box covering the hero holds the poster and, over it, the piece held on that
+       same frame; it appears at once (no jump) and starts playing. No Ken Burns here: poster and piece must match. */
+    .slide .par:has(.live) { container-type: size; }
+    .slide .live { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); pointer-events: none; }
+    .slide .live > img, .slide .live > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; -webkit-user-drag: none; }
+    .slide .live > iframe { opacity: 0; transition: opacity .45s; background: transparent; }
+    .slide .live > iframe.on { opacity: 1; transition: none; }
     .hero-info { transition: opacity .35s; }
     .hero-info.out { opacity: 0; }
     @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1.0); } }
@@ -137,7 +142,7 @@
   </footer>
 
   <script type="module">
-    import { loadCatalog, esc, asset, pageUrl, cardHTML, wireCardPreviews, ringCursor, ICONS } from '/assets/site.js';
+    import { loadCatalog, esc, asset, pageUrl, cardHTML, wireCardPreviews, ringCursor, ICONS, visualizerSrc, livePreview } from '/assets/site.js';
     import { openTheatre, theatreSrc, theatreOpen } from '/assets/theatre.js';
 
     const SLIDE_MS = 7000;
@@ -150,11 +155,12 @@
     const hero = featured.length ? featured : experiences.slice(0, 4);
     const newest = experiences[0]?.slug;
     const slidesEl = document.getElementById('slides');
-    // the same live preview as the Archive card: an engine piece plays itself (visualizer) over its poster
-    const visSrc = (x) => (x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry
-      ? `${asset(x.entry.replace(/index\.html$/, ''))}?visualizer&muted` : null);
+    // the same live preview as the Archive card: an engine piece plays itself (visualizer), starting from its poster frame
+    const visSrc = (x) => (x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry ? visualizerSrc(x) : null);
     slidesEl.innerHTML = hero.map((x, i) => {
-      const bg = x.cover?.video && !visSrc(x)
+      const bg = visSrc(x)
+        ? `<div class="live"><img src="${esc(asset(x.cover?.image))}" alt="" draggable="false" ${i ? 'loading="lazy"' : ''} /></div>`
+        : x.cover?.video
         ? `<video class="bg" muted loop playsinline preload="${i === 0 ? 'auto' : 'none'}" poster="${esc(asset(x.cover.image))}" data-src="${esc(asset(x.cover.video))}"></video>`
         : `<img class="bg" src="${esc(asset(x.cover?.image))}" alt="" draggable="false" ${i ? 'loading="lazy"' : ''} />`;
       return `<article class="slide" style="--accent:${esc(x.accent)}" aria-roledescription="slide" aria-label="${i + 1} of ${hero.length}">
@@ -189,16 +195,12 @@
         s.firstElementChild.style.transform = `translate3d(${-d * PARALLAX * 100}%,0,0)`;
       });
     }
-    let vis = null;   // the one live visualizer frame (WebGL: never more than one at a time)
+    let vis = null;   // the one live visualizer (WebGL: never more than one at a time)
     function liveBg(on) {
-      if (vis && (!on || vis.slide !== idx)) { const f = vis.f; vis = null; f.classList.remove('on'); setTimeout(() => f.remove(), 800); }
+      if (vis && (!on || vis.slide !== idx)) { vis.live.stop(); vis = null; }
       if (!on || vis) return;
       const src = visSrc(hero[idx]); if (!src) return;
-      const f = document.createElement('iframe');
-      f.className = 'bg'; f.src = src; f.tabIndex = -1; f.title = ''; f.setAttribute('aria-hidden', 'true');
-      f.onload = () => setTimeout(() => f.classList.add('on'), 900);
-      slides[idx].firstElementChild.append(f);
-      vis = { f, slide: idx };
+      vis = { live: livePreview(slides[idx].querySelector('.live'), src), slide: idx };
     }
     function go(to, dur = SPEED) {   // glide the strip to slide `to` (any integer; layout wraps it)
       anim = { from: pos, to, t0: performance.now(), dur: reduce ? 0 : dur * Math.min(1, Math.abs(to - pos) + 0.25) };

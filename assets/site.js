@@ -39,7 +39,7 @@ export function cardHTML(x) {
   const img = x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="" loading="lazy" onerror="this.remove()">` : '';
   // Live preview: an engine piece in visualizer mode (plays itself, muted) instead of a video.
   const vis = x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry
-    ? ` data-vis="${esc(asset(x.entry.replace(/index\.html$/, '')))}?visualizer&muted"` : '';
+    ? ` data-vis="${esc(visualizerSrc(x))}"` : '';
   const vid = !vis && x.cover?.video ? `<video muted loop playsinline preload="none" data-src="${esc(asset(x.cover.video))}"></video>` : '';
   return `<a class="card" href="${pageUrl(x)}" style="--accent:${esc(x.accent || '#ff2a2a')}" data-cursor="Play">
     <div class="thumb"${vis}>
@@ -56,22 +56,45 @@ export function cardHTML(x) {
   </a>`;
 }
 
-// Hover-to-preview for card videos (desktop only; loads lazily).
+/** Silent self-playing preview of an engine piece, held on its first frame until shown (see livePreview). */
+export const visualizerSrc = (x) => `${asset(x.entry.replace(/index\.html$/, ''))}?visualizer&muted&hold`;
+
+/**
+ * Seamless live preview: the poster (the piece's cover = its visualizer's first frame) turns into the
+ * running piece without a jump. The iframe loads hidden, holds that first frame, says "ready"; only then
+ * is it shown (instantly: it looks exactly like the poster) and told to "play". stop() fades back to the poster.
+ * @param {Element} host  where the iframe goes (over the poster)
+ * @param {string} src    visualizerSrc(x)
+ * @param {{ onShow?: () => void }} [o]
+ */
+export function livePreview(host, src, { onShow } = {}) {
+  const f = document.createElement('iframe');
+  f.className = 'vis'; f.src = src; f.tabIndex = -1; f.title = ''; f.setAttribute('aria-hidden', 'true');
+  const onMsg = (e) => {
+    if (e.source !== f.contentWindow || e.data?.bx !== 'preview' || e.data.ev !== 'ready') return;
+    removeEventListener('message', onMsg);
+    f.classList.add('on'); onShow?.();
+    requestAnimationFrame(() => requestAnimationFrame(() => f.contentWindow?.postMessage({ bx: 'preview', cmd: 'play' }, '*')));   // after it is on screen
+  };
+  addEventListener('message', onMsg);
+  host.append(f);
+  return {
+    el: f,
+    stop() { removeEventListener('message', onMsg); f.classList.remove('on'); setTimeout(() => f.remove(), 450); },
+  };
+}
+
+// Hover-to-preview for cards (desktop only; loads lazily): engine pieces play live from their poster frame; videos from the start.
 export function wireCardPreviews(root = document) {
   if (!matchMedia('(hover: hover)').matches) return;
   root.querySelectorAll('.card').forEach((card) => {
     const thumb = card.querySelector('.thumb[data-vis]');
     if (thumb) {   // one live WebGL preview at a time, created on hover and destroyed on leave
-      let timer = 0, frame = null;
+      let timer = 0, live = null;
       card.addEventListener('mouseenter', () => {
-        timer = setTimeout(() => {
-          frame = document.createElement('iframe');
-          frame.className = 'vis'; frame.src = thumb.dataset.vis; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
-          frame.onload = () => setTimeout(() => card.classList.add('playing'), 900);
-          thumb.append(frame);
-        }, 250);
+        timer = setTimeout(() => { live = livePreview(thumb, thumb.dataset.vis, { onShow: () => card.classList.add('playing') }); }, 150);
       });
-      card.addEventListener('mouseleave', () => { clearTimeout(timer); card.classList.remove('playing'); const f = frame; frame = null; if (f) setTimeout(() => f.remove(), 400); });
+      card.addEventListener('mouseleave', () => { clearTimeout(timer); card.classList.remove('playing'); live?.stop(); live = null; });
       return;
     }
     const v = card.querySelector('video[data-src]');
@@ -80,7 +103,7 @@ export function wireCardPreviews(root = document) {
       if (!v.src) v.src = v.dataset.src;
       v.play().then(() => card.classList.add('playing')).catch(() => {});
     });
-    card.addEventListener('mouseleave', () => { v.pause(); card.classList.remove('playing'); });
+    card.addEventListener('mouseleave', () => { v.pause(); card.classList.remove('playing'); setTimeout(() => { if (!card.matches(':hover')) v.currentTime = 0; }, 400); });
   });
 }
 

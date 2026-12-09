@@ -151,7 +151,7 @@ const CSS = `
 .poster .p-panel .grid div { display: grid; justify-items: center; gap: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .poster .p-panel .grid div.got { color: var(--accent-hi); } .poster .p-panel svg { width: 44px; height: 44px; }
 /* preview (visualizer: Archive cards, home banner): only the picture, no game interface */
-.bx-ui.preview :is(.bx-hud, .bx-chapters, .bx-screen, .bx-count, .bx-pause, .bx-toast, .bx-bar, .bx-edge) { display: none !important; }
+.bx-ui.preview :is(.bx-grain, .bx-hud, .bx-chapters, .bx-screen, .bx-count, .bx-pause, .bx-toast, .bx-bar, .bx-edge) { display: none !important; }
 `;
 
 export class PieceUI {

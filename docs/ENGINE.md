@@ -195,6 +195,13 @@ silencio y sin clic. El tramo se elige en *UI → Visualizer* (empieza en / bucl
 En el Archive, las fichas con `"preview": "visualizer"` en `catalog.json` muestran la pieza en vivo al pasar el
 ratón (una sola a la vez; se destruye al salir). En móvil, sin hover, se ve la portada.
 
+**Previews sin corte.** La portada es el primer fotograma del visualizer, y la preview arranca desde él: con
+`&hold` la pieza se queda quieta en ese fotograma y avisa a la página (`postMessage {bx:'preview', ev:'ready'}`);
+la página la muestra al instante encima de la portada (son idénticas) y le dice `play`. Al salir, funde de vuelta a
+la portada. En el Studio, *UI → Visualizer → Capture cover (first frame)* guarda ese fotograma (con viñeta y fundido,
+tal como se ve) en `experiences/<slug>/cover.jpg`; apunta `cover.image` del catálogo ahí. Vuelve a capturarla si
+cambias el inicio o la escena inicial. En modo preview no se ve ninguna interfaz del juego (ni el grano).
+
 ## Portar un prototipo fielmente (Tentación, parte 1)
 
 Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herramientas.

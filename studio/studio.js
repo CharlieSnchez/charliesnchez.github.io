@@ -49,6 +49,27 @@ async function picker() {
   document.body.append(h('div', { id: 'picker' }, box));
 }
 
+/** Render the visualizer's first frame (as the site previews show it) and save it as experiences/<slug>/cover.jpg. */
+async function captureCover(slug, btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Capturing…';
+  const f = h('iframe', { src: `/experiences/${slug}/?visualizer&muted&hold`, style: 'position:fixed;left:0;top:0;width:1600px;height:900px;border:0;opacity:0;pointer-events:none;z-index:-1' });
+  document.body.append(f);
+  try {
+    const url = await new Promise((ok, fail) => {
+      const t = setTimeout(() => fail(new Error('the visualizer did not answer')), 30000);
+      addEventListener('message', function on(e) {
+        if (e.source !== f.contentWindow || e.data?.bx !== 'preview') return;
+        if (e.data.ev === 'ready') f.contentWindow.postMessage({ bx: 'preview', cmd: 'poster' }, '*');
+        if (e.data.ev === 'poster') { clearTimeout(t); removeEventListener('message', on); ok(e.data.url); }
+      });
+    });
+    const r = await fetch(`/__dev/write?path=experiences/${slug}/cover.jpg`, { method: 'PUT', body: await (await fetch(url)).blob() });
+    if (!r.ok) throw new Error('could not write cover.jpg');
+    btn.textContent = 'Saved cover.jpg ✓';
+  } catch (err) { alert('Capture cover: ' + err.message); btn.textContent = label; }
+  finally { f.remove(); btn.disabled = false; setTimeout(() => { btn.textContent = label; }, 2500); }
+}
+
 async function createPiece() {
   const s = $('newSlug').value.trim(), title = $('newTitle').value.trim() || s;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) return alert('Slug: lowercase letters, numbers and dashes.');
@@ -525,7 +546,9 @@ async function boot(slug) {
       h('p', { class: 'hint' }, 'Open the player with ?visualizer (add &muted for silent previews, as in the Archive). It loops this range; the Autoplay formulas of each sheet play.'),
       row('Start at (s)', input({ type: 'number', step: 0.1 }, u.visualizer?.from ?? doc.song?.from ?? 0, (v) => api.setUI('visualizer.from', v))),
       row('Loop at (s, empty = end)', input({ type: 'number', step: 0.1 }, u.visualizer?.to ?? '', (v) => api.setUI('visualizer.to', v === '' || v == null || Number.isNaN(v) ? null : v))),
-      row('', h('a', { href: `/experiences/${slug}/?visualizer`, target: '_blank' }, h('button', {}, 'Open visualizer ↗'))),
+      row('', h('a', { href: `/experiences/${slug}/?visualizer`, target: '_blank' }, h('button', {}, 'Open visualizer ↗')),
+        h('button', { title: 'Saves the visualizer’s first frame as cover.jpg: the Archive / home poster, which then turns into the live preview without a jump. Save the piece first.', onclick: (e) => captureCover(slug, e.currentTarget) }, 'Capture cover (first frame)')),
+      h('p', { class: 'hint' }, 'Previews start from the cover: capture it again after changing the start time or the opening scene. In catalog.json, point the piece’s cover.image to experiences/' + slug + '/cover.jpg.'),
       h('h3', {}, 'Chapters (timeline)', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addChapter(Math.round(player.t * 10) / 10, 'New part'); render(); } }, '+ At playhead')),
       h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there. The icon is shown by the trio HUD during that part.'),
       h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},

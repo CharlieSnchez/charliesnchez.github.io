@@ -41,6 +41,9 @@ export async function createPlayer({ container = document.body, base = location.
   // ?visualizer&muted = silent (Archive previews); otherwise a click turns the sound on.
   const VIS = !STUDIO && (mode === 'visualizer' || params.has('visualizer'));
   const MUTED = params.has('muted');
+  // ?visualizer&hold (site previews): show the first frame, say so to the parent page, and only start moving when it
+  // answers "play" — the poster (that same frame) turns into the live piece without a jump
+  const HOLD = VIS && params.has('hold');
   const url = (f) => new URL(f, base).href;
 
   const doc = givenDoc || await fetchJSON(url('piece.json'), null);
@@ -259,9 +262,10 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- run control ---------- */
   let free = null;   // visualizer without sound: a wall-clock instead of the audio clock
+  let holding = HOLD, shownFrames = 0, posterAsk = null;   // preview hold (see HOLD)
   async function start(from = FROM()) {
     if (VIS && (MUTED || actx.state !== 'running')) {
-      song.stop(); simulateTo(from); free = { t0: from, p0: performance.now() };
+      song.stop(); simulateTo(from); free = { t0: from, p0: performance.now() }; shownFrames = 0;
       running = true; lastT = from; ui.showStart(false); ui.hideEnd(); return;
     }
     free = null;
@@ -364,14 +368,15 @@ export async function createPlayer({ container = document.body, base = location.
     } else if (cd) countdownStep(now);
     else if (running) {
       // never backwards: during the song's short lead-in the clock reads a bit before where play resumes
-      t = Math.max(lastT, Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now))));
+      t = holding ? lastT : Math.max(lastT, Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now))));
       for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
       director?.seek(t);
       if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
     }
     lastT = t;
-    kit.update(running || STUDIO ? dt : 0, t);
-    applyCamera(t, running || STUDIO ? dt : 0);
+    const moving = (running && !holding) || STUDIO;   // a held preview stays on its first frame
+    kit.update(moving ? dt : 0, t);
+    applyCamera(t, moving ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
@@ -380,6 +385,10 @@ export async function createPlayer({ container = document.body, base = location.
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));
+    if (HOLD && running) {
+      if (posterAsk) { posterAsk.source.postMessage({ bx: 'preview', ev: 'poster', url: posterURL() }, '*'); posterAsk = null; }
+      if (holding && ++shownFrames === 3) parent.postMessage({ bx: 'preview', ev: 'ready', t: lastT }, '*');
+    }
   }
 
   applyAll();
@@ -402,6 +411,26 @@ export async function createPlayer({ container = document.body, base = location.
       .then((ok) => { if (ok && !running) start(from ?? FROM()); });
   } else ui.showStart(false);
 
+  /** The frame on screen as an image, with the page's vignette and fade on top (= what a preview shows). */
+  function posterURL(type = 'image/jpeg', q = 0.86) {
+    const src = renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+    const vg = ui.root.querySelector('.bx-vignette');
+    if (getComputedStyle(vg).display !== 'none') {   // CSS: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%)
+      g.save(); g.translate(c.width / 2, c.height / 2); g.scale((c.width / 2) * Math.SQRT2, (c.height / 2) * Math.SQRT2);
+      const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0.55, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.65)');
+      g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore();
+    }
+    const fo = +getComputedStyle(ui.root.querySelector('.bx-fade')).opacity || 0;
+    if (fo > 0) { g.fillStyle = `rgba(0,0,0,${fo})`; g.fillRect(0, 0, c.width, c.height); }
+    return c.toDataURL(type, q);
+  }
+  if (HOLD) addEventListener('message', (e) => {
+    const m = e.data; if (!m || m.bx !== 'preview') return;
+    if (m.cmd === 'play' && holding) { holding = false; if (free) free.p0 = performance.now(); }
+    if (m.cmd === 'poster') posterAsk = { source: e.source };
+  });
+
   const player = {
     doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, camera, renderer, audio,
     /** Replace the song analysis (Studio: Analyze / edit BPM). */
@@ -422,6 +451,7 @@ export async function createPlayer({ container = document.body, base = location.
     },
     setCues(list) { cues.setCues(list); simulateTo(lastT); },
     onFrame(f) { listeners.add(f); return () => listeners.delete(f); },
+    poster: posterURL,
     url,
   };
   if (DEBUG || STUDIO) window.__player = player;
