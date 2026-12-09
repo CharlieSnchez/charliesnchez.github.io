@@ -17,7 +17,9 @@ const P = {
   bool: (d) => ({ type: 'bool', default: d }),
   select: (d, options) => ({ type: 'select', default: d, options }),
   entity: (d = '', of = null) => ({ type: 'entity', default: d, of }),
-  model: (d = '') => ({ type: 'model', default: d }),   // a .glb path relative to the piece (preloaded before the scene is built)
+  model: (d = '') => ({ type: 'model', default: d }),
+  image: (d = '') => ({ type: 'image', default: d }),   // a picture (.png/.webp/.jpg) relative to the piece
+  text: (d = '') => ({ type: 'text', default: d }),   // a .glb path relative to the piece (preloaded before the scene is built)
 };
 const lerp = (a, b, k) => a + (b - a) * k;
 const v3 = (a) => new THREE.Vector3(...(a || [0, 0, 0]));
@@ -426,6 +428,98 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           mesh.setMatrixAt(i, m4); mesh.setColorAt(i, cl.col.clone().multiplyScalar(Math.max(0, props.glow)));
         });
         mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      } };
+    },
+  },
+
+  chat: {
+    label: 'Chat screen (message pictures stack up)', category: 'Props',
+    // image0…image7: message pictures (bubbles) · align: one letter per message, L / R / C (e.g. "LRLLLLLL")
+    // width: bubble width as a share of the screen · size: screen width × height (m) · newest at the bottom; older ones scroll off the top
+    params: { position: P.vec3([0, 1, 0]), rotation: P.vec3([0, 0, 0]), size: P.vec3([0.9, 1.3, 0]), width: P.num(0.86, 0.1, 1), gap: P.num(0.03, 0, 0.5),
+      align: P.text('LLLLLLLL'), image0: P.image(''), image1: P.image(''), image2: P.image(''), image3: P.image(''), image4: P.image(''), image5: P.image(''), image6: P.image(''), image7: P.image('') },
+    // m0…m7: message i is on the screen while > 0 (bind them: "t > 43", "outcome.provocation == \"wave\"") · glow: brightness · x/y/z offset
+    props: { m0: 0, m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0, glow: 1, x: 0, y: 0, z: 0 },
+    create({ scene, renderer, texture }, p) {
+      const g = new THREE.Group(); scene.add(g);
+      const base = v3(p.position); g.rotation.set(...v3(p.rotation).multiplyScalar(Math.PI / 180).toArray());
+      const [W, H] = p.size, bw = W * p.width;
+      if (renderer) renderer.localClippingEnabled = true;
+      const clip = [new THREE.Plane(), new THREE.Plane()];   // the screen's top and bottom edges (world space, set every frame)
+      const slots = [];
+      for (let i = 0; i < 8; i++) {
+        const file = p['image' + i]; if (!file) { slots.push(null); continue; }
+        const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, clippingPlanes: clip, side: THREE.DoubleSide, color: 0xffffff });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); mesh.visible = false; mesh.renderOrder = 2; g.add(mesh);
+        const sl = { mesh, mat, aspect: 0.38, pop: 0, side: (p.align || '')[i]?.toUpperCase() || 'L' };
+        mat.map = texture?.(file, (tx) => { sl.aspect = tx.image.height / tx.image.width; }) || null;
+        slots.push(sl);
+      }
+      let order = [];
+      const n = new THREE.Vector3(), q = new THREE.Quaternion(), wp = new THREE.Vector3();
+      return { object: g, reset() { order = []; slots.forEach((sl) => { if (sl) { sl.pop = 0; sl.mesh.visible = false; } }); },
+        update(props, dt) {
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          slots.forEach((sl, i) => { if (!sl) return; const on = props['m' + i] > 0; if (on && !order.includes(i)) order.push(i); if (!on) { order = order.filter((k) => k !== i); sl.pop = 0; sl.mesh.visible = false; } });
+          // stack from the top; when it overflows, the whole column slides up (newest stays in view)
+          let total = 0; for (const i of order) total += bw * slots[i].aspect + p.gap;
+          let y = H / 2 - p.gap + Math.max(0, total + p.gap - H);
+          const bright = Math.max(0, props.glow);
+          for (const i of order) {
+            const sl = slots[i], h = bw * sl.aspect;
+            sl.pop = Math.min(1, sl.pop + (dt > 0 && dt < 0.5 ? dt * 7 : 1));
+            const k = sl.pop < 1 ? 1 + 0.12 * Math.sin(sl.pop * Math.PI) - 0.25 * (1 - sl.pop) : 1;   // a little pop as it lands
+            const x = sl.side === 'R' ? (W - bw) / 2 : sl.side === 'C' ? 0 : -(W - bw) / 2;
+            sl.mesh.position.set(x, y - h / 2, 0.002 * (1 + i)); sl.mesh.scale.set(bw * k, h * k, 1); sl.mesh.visible = true;
+            sl.mat.color.setScalar(bright); sl.mat.opacity = Math.min(1, sl.pop * 2);
+            y -= h + p.gap;
+          }
+          // clip to the screen
+          g.updateMatrixWorld(true); g.getWorldQuaternion(q);
+          n.set(0, -1, 0).applyQuaternion(q); clip[0].setFromNormalAndCoplanarPoint(n, wp.set(0, H / 2, 0).applyMatrix4(g.matrixWorld));
+          n.set(0, 1, 0).applyQuaternion(q); clip[1].setFromNormalAndCoplanarPoint(n, wp.set(0, -H / 2, 0).applyMatrix4(g.matrixWorld));
+        } };
+    },
+  },
+
+  hologram: {
+    label: 'Hologram (glowing picture: scanlines, flicker, glitch)', category: 'Effects',
+    // image: a picture with transparency (its shape glows in "color") · billboard: always faces the camera
+    // attach + part: rides on an entity (a character's head…) with offset (m, world axes)
+    params: { image: P.image(''), size: P.vec3([1, 1, 0]), position: P.vec3([0, 1, 0]), rotation: P.vec3([0, 0, 0]), color: P.color('#ff2a2a'), billboard: P.bool(true),
+      attach: P.entity(''), part: P.select('head', ['root', 'chest', 'head']), offset: P.vec3([0, 0, 0]), scanlines: P.num(0.4, 0, 1), flicker: P.num(0.25, 0, 1), blend: P.select('add', ['add', 'normal']) },
+    // glow: brightness · glitch 0..1: horizontal tearing (animate it on entrances) · scale · x/y/z offset
+    props: { glow: 1, glitch: 0, scale: 1, x: 0, y: 0, z: 0 },
+    create({ scene, entities, texture }, p) {
+      const [w, h] = p.size;
+      const u = { map: { value: texture?.(p.image) || null }, color: { value: new THREE.Color(p.color) }, glow: { value: 1 }, time: { value: 0 }, scan: { value: p.scanlines }, flick: { value: p.flicker }, glitch: { value: 0 } };
+      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: p.blend === 'normal' ? THREE.NormalBlending : THREE.AdditiveBlending,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `uniform sampler2D map; uniform vec3 color; uniform float glow, time, scan, flick, glitch; varying vec2 vUv;
+          float h1(float x){ return fract(sin(x * 91.17) * 43758.5453); }
+          void main(){
+            vec2 uv = vUv; float row = floor(uv.y * 28.0);
+            uv.x += glitch * (h1(row + floor(time * 18.0)) - 0.5) * 0.25 * step(0.55, h1(row * 3.1 + floor(time * 9.0)));
+            vec4 t = texture2D(map, uv);
+            float a = t.a * max(max(t.r, t.g), t.b);
+            float lines = 1.0 - scan * (0.5 + 0.5 * sin(uv.y * 260.0 - time * 9.0));
+            float band = 1.0 + 0.6 * smoothstep(0.03, 0.0, abs(fract(uv.y - time * 0.35) - 0.5));
+            float fl = 1.0 - flick * step(0.82, h1(floor(time * 22.0))) * 0.7;
+            vec3 c = color * glow * lines * band * fl;
+            gl_FragColor = vec4(c * a, a * clamp(glow, 0.0, 1.0));
+          }` });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); mesh.renderOrder = 3; scene.add(mesh);
+      const base = v3(p.position), off = v3(p.offset), rot = new THREE.Euler(...v3(p.rotation).multiplyScalar(Math.PI / 180).toArray());
+      if (p.billboard) mesh.onBeforeRender = (r, s, cam) => { mesh.quaternion.copy(cam.quaternion); mesh.updateMatrixWorld(); };
+      const place = (props) => {
+        const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.(p.part) : null;
+        if (a) mesh.position.copy(a).add(off); else mesh.position.copy(base);
+        mesh.position.x += props.x; mesh.position.y += props.y; mesh.position.z += props.z;
+        if (!p.billboard) mesh.rotation.copy(rot);
+        mesh.scale.setScalar(Math.max(0.0001, props.scale));
+      };
+      return { object: mesh, step: (props) => place(props), anchor: () => mesh.position.clone(), update(props, dt, t) {
+        place(props); u.glow.value = Math.max(0, props.glow); u.glitch.value = props.glitch; u.time.value = t || 0;
       } };
     },
   },
@@ -985,7 +1079,8 @@ export class SceneKit {
     const model = (f) => this.assets?.instance(f) || null;
     // a model chosen in the Studio that is not loaded yet: build now without it, rebuild when it arrives
     if (this.assets) for (const f of Assets.filesOf([{ type: e.type, params }], PREFABS)) if (!this.assets.has(f)) this.assets.load(f).then(() => { if (this.entities.get(e.id) === e) this.rebuild(e.def); });
-    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model }, params);
+    const texture = (f, onLoad) => this.assets?.texture(f, onLoad) || null;
+    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model, texture }, params);
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;
   }
 

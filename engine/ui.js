@@ -5,7 +5,7 @@
 //   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t } }
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
 //   ui.hud "classic" (side chevrons) | "trio" (top-centre ◇ icon ◇; the icon is the current chapter's "icon")
-//   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓)
+//   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓) · ui.choices { left, right, leftImage, rightImage } (pictures instead of text)
 //   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
 //   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
@@ -135,6 +135,10 @@ const CSS = `
 .choice-chat .bx-choices div[data-c="0"]::before, .choice-chat .bx-choices div[data-c="1"]::before { content: ""; position: absolute; bottom: 8px; border: 7px solid transparent; }
 .choice-chat .bx-choices div[data-c="0"]::before { right: -12px; border-left-color: rgba(150,232,196,.86); }
 .choice-chat .bx-choices div[data-c="1"]::before { left: -12px; border-right-color: rgba(150,232,196,.86); }
+.bx-choices div.img { background: none !important; border: 0; padding: 0; min-width: 0; width: clamp(130px, 24vw, 340px); max-width: 40vw; }
+.bx-choices div.img::before, .bx-choices div.img::after { display: none; }
+.bx-choices div.img img { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+.bx-choices div.img.sel { filter: brightness(1.12); }
 .choice-chat .bx-choices div.sel { background: rgba(190,255,222,.98); color: #10352b; transform: scale(1.12); }
 /* poster start screen */
 .bx-screen.poster { background: transparent; padding: 0; gap: 0; }
@@ -216,7 +220,11 @@ export class PieceUI {
     this.q('.bx-side.l').innerHTML = this.q('.bx-side.r').innerHTML = this.trio ? DIAMOND : CHEVRON;
     this.curIcon = null; this.setIcon(null);
     const ch = ui.choices || {};
-    this.q('[data-c="0"]').textContent = tr(ch.left); this.q('[data-c="1"]').textContent = tr(ch.right);
+    for (const [i, side] of [[0, 'left'], [1, 'right']]) {   // a picture (ch.leftImage / rightImage) replaces the text bubble
+      const el = this.q(`[data-c="${i}"]`), img = ch[side + 'Image'];
+      el.classList.toggle('img', !!img);
+      if (img) el.innerHTML = `<img src="${esc(imgUrl(img))}" alt="${esc(tr(ch[side]) || '')}" draggable="false">`; else el.textContent = tr(ch[side]);
+    }
     this.q('.bx-icon').title = tr({ en: 'Hold 3 s to go back to the menu', es: 'Mantén 3 s para volver al menú' });
     this.q('.bx-pause').title = tr({ en: 'Pause (Esc)', es: 'Pausa (Esc)' });
     const s = ui.start || {}, scr = this.q('[data-s=start]');

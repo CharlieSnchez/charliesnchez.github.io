@@ -5,6 +5,8 @@
 // they call ctx.model(file) and get their own copy (skinned meshes keep their own skeleton).
 // The loaders are fetched only when a piece actually uses a model.
 
+import * as THREE from 'three';
+
 const ADDONS = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/';
 let libs = null;
 const lib = () => (libs ||= Promise.all([import(ADDONS + 'loaders/GLTFLoader.js'), import(ADDONS + 'utils/SkeletonUtils.js')])
@@ -36,6 +38,21 @@ export class Assets {
     this.pending.set(file, p); return p;
   }
   preload(files) { return Promise.all(files.map((f) => this.load(f))); }
+
+  /** A picture as a texture (shared, loads in the background; onLoad gets it once its size is known). */
+  texture(file, onLoad) {
+    if (!file) return null;
+    this.textures ||= new Map();
+    let e = this.textures.get(file);
+    if (!e) {
+      e = { tex: null, ready: false, waiting: [] };
+      e.tex = new THREE.TextureLoader().load(this.url(file), () => { e.ready = true; e.waiting.splice(0).forEach((f) => f(e.tex)); }, undefined, () => console.warn(`Picture "${file}" could not be loaded`));
+      e.tex.colorSpace = THREE.SRGBColorSpace; e.tex.anisotropy = 4;
+      this.textures.set(file, e);
+    }
+    if (onLoad) { if (e.ready) onLoad(e.tex); else e.waiting.push(onLoad); }
+    return e.tex;
+  }
 
   /** A fresh copy of a loaded model's scene (null if not loaded / failed). */
   instance(file) {

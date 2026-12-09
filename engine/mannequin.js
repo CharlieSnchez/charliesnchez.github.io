@@ -65,7 +65,7 @@ export class Mannequin {
       const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
       for (const x of [-0.035, 0.035]) {
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), eyeMat);
-        eye.position.set(x, 0.02, 0.105); this.head.add(eye);
+        eye.position.set(x, 0.02, 0.105); eye.userData.keep = true; this.head.add(eye);   // keep: still shown over a rigged model
       }
     }
 

@@ -307,10 +307,12 @@ async function boot(slug) {
         const opts = [''].concat(doc.scene.entities.filter((e) => !schema.of || e.type === schema.of).map((e) => e.id));
         const s = h('select', {}, opts.map((o) => h('option', { value: o }, o || '—'))); s.value = v || ''; s.onchange = () => onChange(s.value); return s;
       }
+      case 'image':
       case 'model': {   // .glb files in the piece's folder (drop them in assets/models/)
         const s = h('select', {}, h('option', { value: '' }, '— none —'), v ? h('option', { value: v }, v) : null); s.value = v || '';
         fetch(`/__dev/list?dir=experiences/${slug}`).then((r) => r.json()).then(({ files }) => {
-          for (const f of files.filter((x) => /\.(glb|gltf)$/i.test(x) && x !== v && !x.startsWith('_'))) s.append(h('option', { value: f }, f));
+          const re = schema.type === 'image' ? /\.(png|webp|jpe?g)$/i : /\.(glb|gltf)$/i;
+          for (const f of files.filter((x) => re.test(x) && x !== v && !x.startsWith('_'))) s.append(h('option', { value: f }, f));
         }).catch(() => {});
         s.onchange = () => onChange(s.value); return s;
       }
@@ -570,6 +572,8 @@ async function boot(slug) {
       h('h3', {}, 'Message choice (ui.choice)'),
       row('Left message', lt(u.choices?.left, (v) => api.setUI('choices.left', v))),
       row('Right message', lt(u.choices?.right, (v) => api.setUI('choices.right', v))),
+      row('Left message picture', input({ type: 'image' }, u.choices?.leftImage || '', (v) => api.setUI('choices.leftImage', v || undefined))),
+      row('Right message picture', input({ type: 'image' }, u.choices?.rightImage || '', (v) => api.setUI('choices.rightImage', v || undefined))),
       row('Ends on title screen', input({ type: 'bool' }, !!u.end.returnToMenu, (v) => { api.setUI('end.returnToMenu', v); render(); })),
       h('h3', {}, 'End card'),
       row('Kicker', lt(u.end.kicker, (v) => api.setUI('end.kicker', v))),

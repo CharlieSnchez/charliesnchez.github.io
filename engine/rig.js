@@ -56,8 +56,8 @@ export class ModelRig {
     const k = m.H.hip / Math.max(0.01, hp.y - box.min.y);
     model.scale.multiplyScalar(k); model.position.set(-hp.x * k, -box.min.y * k, -hp.z * k);
     m.root.add(model);
-    // hide the mannequin's own meshes (its joints keep moving: shots and attachments use them)
-    m.root.traverse((n) => { if (n.isMesh && !this._inModel(n)) n.visible = false; });
+    // hide the mannequin's own meshes (its joints keep moving: shots and attachments use them) — except glowing eyes
+    m.root.traverse((n) => { if (n.isMesh && !n.userData.keep && !this._inModel(n)) n.visible = false; });
 
     // map: mannequin joint → bone, with the rest correction (T-pose arm → hanging)
     const pairs = [

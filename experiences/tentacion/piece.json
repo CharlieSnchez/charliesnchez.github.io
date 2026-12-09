@@ -2496,6 +2496,72 @@
           "seed": 9,
           "blend": "normal"
         }
+      },
+      {
+        "id": "stoneChat",
+        "type": "chat",
+        "params": {
+          "position": [
+            0,
+            1.12,
+            3000.18
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.84,
+            1.22,
+            0
+          ],
+          "width": 0.84,
+          "gap": 0.03,
+          "align": "LRRLLLLL",
+          "image0": "assets/chat/enemy-hello.webp",
+          "image1": "assets/chat/hello.webp",
+          "image2": "assets/chat/midfingers.webp",
+          "image3": "assets/chat/enemy-laugh.webp",
+          "image4": "assets/chat/enemy-devil.webp",
+          "image5": "assets/chat/enemy-shushing.webp",
+          "image6": "assets/chat/enemy-madness.webp",
+          "image7": "assets/chat/enemy-crying.webp"
+        }
+      },
+      {
+        "id": "pursOni",
+        "type": "hologram",
+        "params": {
+          "image": "assets/ui/oni.webp",
+          "size": [
+            2.5,
+            2.5,
+            0
+          ],
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ff3a22",
+          "billboard": true,
+          "attach": "pursExec",
+          "part": "head",
+          "offset": [
+            0,
+            0.1,
+            -1.1
+          ],
+          "scanlines": 0.45,
+          "flicker": 0.3,
+          "blend": "add"
+        }
       }
     ]
   },
@@ -3276,8 +3342,8 @@
       "type": "static",
       "pos": [
         -5994.821912418527,
-        6.2,
-        361.71
+        6.7,
+        366.5
       ],
       "look": [
         -5996.021912418527,
@@ -3288,8 +3354,8 @@
       "roll": 0,
       "toPos": [
         -5995.4219124185265,
-        6.6,
-        367.71
+        7,
+        371.5
       ],
       "toLook": null,
       "toFov": null,
@@ -5156,7 +5222,7 @@
     },
     {
       "target": "pursExecRed.intensity",
-      "expr": "smoothstep(109.1, 109.6, t) * 600"
+      "expr": "smoothstep(109.1, 109.6, t) * 160"
     },
     {
       "target": "pursShards.time",
@@ -5841,6 +5907,58 @@
     {
       "target": "outStreaks.glow",
       "expr": "clamp((limo.spd - 10) / 14, 0, 1)"
+    },
+    {
+      "target": "stoneChat.visible",
+      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m0",
+      "expr": "t >= 43.6 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m1",
+      "expr": "(active.provocation && provocation.choice == 0) || outcome.provocation == \"wave\" ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m2",
+      "expr": "(active.provocation && provocation.choice == 1) || outcome.provocation == \"finger\" ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m3",
+      "expr": "outcome.provocation == \"wave\" && t >= 49.2 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m4",
+      "expr": "outcome.provocation == \"finger\" && t >= 49.2 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m5",
+      "expr": "outcome.provocation == \"silent\" && t >= 49.2 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m6",
+      "expr": "t >= 50.8 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.m7",
+      "expr": "t >= 52.4 ? 1 : 0"
+    },
+    {
+      "target": "stoneChat.glow",
+      "expr": "1 - smoothstep(54.1, 54.5, t) * 0.85"
+    },
+    {
+      "target": "pursOni.visible",
+      "expr": "t >= 108.3 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "pursOni.glow",
+      "expr": "smoothstep(108.3, 109.2, t) * 3.2 * (0.9 + 0.1 * sin(t * 9))"
+    },
+    {
+      "target": "pursOni.glitch",
+      "expr": "1 - smoothstep(108.5, 109.6, t)"
     }
   ],
   "rules": [
@@ -6035,7 +6153,9 @@
     ],
     "choices": {
       "left": "👋👋",
-      "right": "🖕🖕"
+      "right": "🖕🖕",
+      "leftImage": "assets/chat/hello.webp",
+      "rightImage": "assets/chat/midfingers.webp"
     },
     "visualizer": {
       "from": 18,
