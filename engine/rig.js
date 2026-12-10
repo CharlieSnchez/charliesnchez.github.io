@@ -154,14 +154,21 @@ export class ClipPlayer {
     this.rig = rig; this.duration = clip.duration || 1;
     const bones = new Map(); rig.model.traverse((n) => { if (n.isBone) bones.set(n.name, n); });
     const clipNodes = new Map(); gltf.scene.traverse((n) => clipNodes.set(n.name, n));
+    // retarget: both skeletons are read in their rest pose (relative to their own scene root). With R = rest rotation
+    // in that space and P its parent's, the clip's local q becomes  (Pt⁻¹·Pc) · q · (Rc⁻¹·Rt)  on this model — the same
+    // world-space motion from rest, whatever each rig's rest orientation (Mixamo rigs exported from different files).
+    const restW = (n, root) => { const q = new THREE.Quaternion(); for (let o = n; o && o !== root; o = o.parent) q.premultiply(o.quaternion); return q; };
+    const parentW = (n, root) => (n.parent && n.parent !== root ? restW(n.parent, root) : new THREE.Quaternion());
     this.tracks = [];
     for (const tr of clip.tracks) {
       const dot = tr.name.lastIndexOf('.'), node = tr.name.slice(0, dot), prop = tr.name.slice(dot + 1);
-      const bone = bones.get(node); if (!bone) continue;
-      if (prop === 'quaternion') this.tracks.push({ bone, q: true, it: tr.createInterpolant() });
+      const bone = bones.get(node), cn = clipNodes.get(node); if (!bone) continue;
+      const pre = cn ? parentW(bone, rig.model).invert().multiply(parentW(cn, gltf.scene)) : new THREE.Quaternion();
+      const post = cn ? restW(cn, gltf.scene).invert().multiply(restW(bone, rig.model)) : new THREE.Quaternion();
+      if (prop === 'quaternion') this.tracks.push({ bone, q: true, it: tr.createInterpolant(), pre, post });
       else if (prop === 'position' && bone === rig.hips) {
-        const rest = clipNodes.get(node)?.position.clone() || new THREE.Vector3(...tr.values.slice(0, 3));
-        this.tracks.push({ bone, q: false, it: tr.createInterpolant(), rest, k: rig.hips.position.length() / Math.max(1e-6, rest.length()) });
+        const rest = cn?.position.clone() || new THREE.Vector3(...tr.values.slice(0, 3));
+        this.tracks.push({ bone, q: false, it: tr.createInterpolant(), rest, pre, k: rig.hips.position.length() / Math.max(1e-6, rest.length()) });
       }
     }
     this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
@@ -173,9 +180,9 @@ export class ClipPlayer {
     const t = ((time % this.duration) + this.duration) % this.duration, k = Math.min(1, mix);
     for (const tr of this.tracks) {
       const v = tr.it.evaluate(t);
-      if (tr.q) tr.bone.quaternion.slerp(this._q.fromArray(v), k);
+      if (tr.q) tr.bone.quaternion.slerp(this._q.fromArray(v).premultiply(tr.pre).multiply(tr.post), k);
       else {   // root motion, relative to the clip's rest, scaled to this model; added to where the mannequin put the hips
-        this._v.fromArray(v).sub(tr.rest).multiplyScalar(tr.k).add(tr.bone.position);
+        this._v.fromArray(v).sub(tr.rest).applyQuaternion(tr.pre).multiplyScalar(tr.k).add(tr.bone.position);
         tr.bone.position.lerp(this._v, k);
       }
     }
