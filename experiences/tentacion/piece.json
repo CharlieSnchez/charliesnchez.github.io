@@ -1348,7 +1348,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose2.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1379,7 +1380,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose-male2.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1410,7 +1412,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose6.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1441,7 +1444,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose0.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1472,7 +1476,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose3.glb"
         },
         "props": {
           "scale": 3.4,
@@ -1503,7 +1508,8 @@
           "roughness": 0.18,
           "metalness": 0.35,
           "shards": 70,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/pose1.glb"
         },
         "props": {
           "scale": 3.4,
