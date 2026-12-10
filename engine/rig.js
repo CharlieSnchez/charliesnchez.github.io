@@ -23,10 +23,11 @@ export class ModelRig {
     const hips = B('Hips');
     if (!hips) throw new Error('no Hips bone');
     // materials by mesh role ("body" / "headwear"), shadows
+    let hasHeadwear = false;
     model.traverse((n) => {
       if (!n.isMesh) return;
       const role = `${n.name} ${[].concat(n.material).map((x) => x?.name).join(' ')}`.toLowerCase();
-      const hw = role.includes('headwear');
+      const hw = role.includes('headwear'); hasHeadwear ||= hw;
       n.material = hw && headwear ? headwear : body || n.material;
       if (hw && !showHeadwear) n.visible = false;
       n.castShadow = castShadow; n.receiveShadow = false;
@@ -58,6 +59,30 @@ export class ModelRig {
     m.root.add(model);
     // hide the mannequin's own meshes (its joints keep moving: shots and attachments use them) — except glowing eyes
     m.root.traverse((n) => { if (n.isMesh && !n.userData.keep && !this._inModel(n)) n.visible = false; });
+    // a model without its own headwear wears the mannequin's (blindfold / mask, road paint included), moved onto its
+    // Head bone and fitted to the skull: the box of the vertices the Head bone drives (in its frame) stands in for the
+    // mannequin's head sphere. this.head is then the head part things attach to (a toy car on the blindfold…).
+    this.head = null;
+    const hb = B('Head');
+    if (!hasHeadwear && m.headwear && hb) {
+      m.root.updateMatrixWorld(true);
+      const box = new THREE.Box3(), v = new THREE.Vector3();
+      for (const s of skinned) {
+        const bi = s.skeleton.bones.indexOf(hb); if (bi < 0) continue;
+        const toHead = s.bindMatrix.clone().premultiply(s.skeleton.boneInverses[bi]);   // bind space → Head bone space
+        const si = s.geometry.attributes.skinIndex, sw = s.geometry.attributes.skinWeight, pos = s.geometry.attributes.position;
+        for (let i = 0; i < si.count; i++) {
+          let w = 0; for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === bi) w += sw.getComponent(i, c);
+          if (w < 0.5) continue;
+          box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(toHead));
+        }
+      }
+      if (!box.isEmpty()) {
+        const anchor = new THREE.Group(), half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5); hb.add(anchor);
+        box.getCenter(anchor.position); anchor.scale.copy(half).divideScalar(0.11 / 1.06);   // 0.11: the mannequin head sphere's radius (+6 % so it sits on the skull)
+        anchor.add(m.headwear); m.headwear.position.set(0, 0, 0); m.headwear.traverse((n) => { n.visible = true; }); this.head = anchor;
+      }
+    }
 
     // map: mannequin joint → bone, with the rest correction (T-pose arm → hanging)
     const pairs = [

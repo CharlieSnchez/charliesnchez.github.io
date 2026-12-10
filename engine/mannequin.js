@@ -59,9 +59,9 @@ export class Mannequin {
       const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.045, 48, 1, true), headwearMat);
       band.position.y = 0.015; band.scale.set(1.04, 1, 1.14); this.head.add(band);
       if (bandLine) roadBand(headwearMat, bandLine);
-      this.band = band;
+      this.band = band; this.headwear = band;
     } else if (headwear === 'mask') {
-      const mask = new THREE.Mesh(new THREE.SphereGeometry(0.113, 20, 16), headwearMat); this.head.add(mask);
+      const mask = new THREE.Mesh(new THREE.SphereGeometry(0.113, 20, 16), headwearMat); this.head.add(mask); this.headwear = mask;
       const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
       for (const x of [-0.035, 0.035]) {
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), eyeMat);

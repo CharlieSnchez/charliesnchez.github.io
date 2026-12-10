@@ -308,9 +308,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
-        part(name = 'root') { return name === 'head' ? m.head : name === 'chest' ? m.neck : m.root; },
+        part(name = 'root') { return name === 'head' ? rig?.head || m.head : name === 'chest' ? m.neck : m.root; },
         anchor(part = 'root') {
-          if (part === 'head') return m.head.getWorldPosition(new THREE.Vector3());
+          if (part === 'head') return (rig?.head || m.head).getWorldPosition(new THREE.Vector3());
           if (part === 'chest') return m.neck.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.2, 0));
           return m.root.position.clone();
         },

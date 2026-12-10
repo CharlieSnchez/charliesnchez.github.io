@@ -1015,7 +1015,8 @@
           "roughness": 0.78,
           "metalness": 0,
           "shards": 0,
-          "bandLine": "#dffbff"
+          "bandLine": "#dffbff",
+          "model": "assets/models/beta.glb"
         },
         "props": {
           "armL": 1,
