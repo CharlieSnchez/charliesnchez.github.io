@@ -251,9 +251,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model('') },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
-    // clip: an animation (.glb, same skeleton) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset (s): its time is (t - clipOffset) × clipSpeed
+    // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
+    //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
+    //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
     props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
@@ -268,18 +270,18 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       if (g) try { rig = new ModelRig(g.scene, m, { body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
-      if (cg) try { clip = new ClipPlayer(rig, cg); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }
+      if (cg) try { clip = new ClipPlayer(rig, cg, { inPlace: p.clipRoot === 'inPlace' }); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }
       const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
       const inst = {
-        object: m.root, dist: p.start, vel: 0,
+        object: m.root, dist: p.start, vel: 0, travel: 0,
         dispose() { if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
-        reset() { inst.dist = p.start; inst.vel = 0; },
+        reset() { inst.dist = p.start; inst.vel = 0; inst.travel = 0; },
         step(props, dt) {                        // simulation (also during fast-forward)
           const before = inst.dist;
           const lead = p.leader && entities.get(p.leader)?.inst;
           if (lead) inst.dist = lead.dist + props.offset; else inst.dist += props.speed * dt;
           inst.vel = dt > 0 ? (inst.dist - before) / dt : inst.vel;
-          m.stride(Math.abs(inst.dist - before), p.scale * 1.6);
+          m.stride(Math.abs(inst.dist - before), p.scale * 1.6); inst.travel += Math.abs(inst.dist - before);
           inst.place(props);
         },
         place(props) {                           // position on the path (needed by shots during simulation too)
@@ -305,7 +307,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug });
-          if (rig && m.root.visible) { rig.apply(); clip?.apply(((t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
+          if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
         part(name = 'root') { return name === 'head' ? rig?.head || m.head : name === 'chest' ? m.neck : m.root; },

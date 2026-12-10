@@ -121,7 +121,13 @@
           "path": "path",
           "start": -22,
           "leader": "",
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/fast-run.glb",
+          "clipClock": "distance",
+          "clipRoot": "inPlace"
+        },
+        "props": {
+          "clipSpeed": 0.187
         }
       },
       {
@@ -136,7 +142,13 @@
           "path": "path",
           "start": 30,
           "leader": "martyr",
-          "model": "assets/models/executioner.glb"
+          "model": "assets/models/executioner.glb",
+          "clip": "assets/clips/drunk-run.glb",
+          "clipClock": "distance",
+          "clipRoot": "inPlace"
+        },
+        "props": {
+          "clipSpeed": 0.3
         }
       },
       {
@@ -868,12 +880,16 @@
           ],
           "facing": 0,
           "castShadow": true,
-          "model": "assets/models/martyr.glb"
+          "model": "assets/models/martyr.glb",
+          "clip": "assets/clips/texting-walk.glb",
+          "clipClock": "distance",
+          "clipRoot": "inPlace"
         },
         "props": {
           "armL": -1,
           "armR": -1,
-          "bend": 0.15
+          "bend": 0.15,
+          "clipSpeed": 1.22
         }
       },
       {
@@ -6049,6 +6065,14 @@
     {
       "target": "beachMartyr.clipMix",
       "expr": "smoothstep(195.1, 195.9, t) * (1 - smoothstep(201.6, 202.6, t))"
+    },
+    {
+      "target": "martyr.clipMix",
+      "expr": "active.escape && escape.caught == true ? 0 : 1"
+    },
+    {
+      "target": "executioner.clipMix",
+      "expr": "active.escape ? 1 - clamp(1 - escape.gap / 3, 0, 1) * (escape.caught == true ? 1 : 0.8) : 1"
     }
   ],
   "rules": [

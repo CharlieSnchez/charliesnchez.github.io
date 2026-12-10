@@ -149,7 +149,7 @@ export class ModelRig {
  * Hips root motion is rescaled to the model's size (clips exported from another rig still fit).
  */
 export class ClipPlayer {
-  constructor(rig, gltf) {
+  constructor(rig, gltf, { inPlace = false } = {}) {
     const clip = gltf.animations?.[0]; if (!clip) throw new Error('no animation in the clip file');
     this.rig = rig; this.duration = clip.duration || 1;
     const bones = new Map(); rig.model.traverse((n) => { if (n.isBone) bones.set(n.name, n); });
@@ -171,6 +171,8 @@ export class ClipPlayer {
         this.tracks.push({ bone, q: false, it: tr.createInterpolant(), rest, pre, k: rig.hips.position.length() / Math.max(1e-6, rest.length()) });
       }
     }
+    // in place: keep only the hips' travel along the model's up axis (expressed in the hips' parent frame)
+    this.up = inPlace ? new THREE.Vector3(0, 1, 0).applyQuaternion(parentW(rig.hips, rig.model).invert()) : null;
     this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
   }
 
@@ -182,7 +184,9 @@ export class ClipPlayer {
       const v = tr.it.evaluate(t);
       if (tr.q) tr.bone.quaternion.slerp(this._q.fromArray(v).premultiply(tr.pre).multiply(tr.post), k);
       else {   // root motion, relative to the clip's rest, scaled to this model; added to where the mannequin put the hips
-        this._v.fromArray(v).sub(tr.rest).applyQuaternion(tr.pre).multiplyScalar(tr.k).add(tr.bone.position);
+        this._v.fromArray(v).sub(tr.rest).applyQuaternion(tr.pre).multiplyScalar(tr.k);
+        if (this.up) this._v.projectOnVector(this.up);
+        this._v.add(tr.bone.position);
         tr.bone.position.lerp(this._v, k);
       }
     }
