@@ -603,9 +603,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           g.updateMatrixWorld(true);
           trails.forEach((t, j) => {
             tmp.set((j ? 1 : -1) * W * 0.35, 0.62, -L / 2).applyMatrix4(body.matrixWorld);
-            const last = t.pts[0], d2 = last ? last.distanceToSquared(tmp) : 1;
-            if (d2 > 400) t.pts.length = 0;                           // teleport (seek) → restart the trail
-            if (!t.pts.length || d2 > 0.04) { t.pts.unshift(tmp.clone()); if (t.pts.length > N) t.pts.pop(); }
+            const sc = Math.max(p.scale, 0.01);   // spacing and teleport distance follow the size (a toy car leaves a fine trail)
+            if (t.pts.length && t.pts[0].distanceToSquared(tmp) > 400 * sc * sc) t.pts.length = 0;   // teleport (seek) → restart the trail
+            if (!t.pts.length) t.pts.push(tmp.clone(), tmp.clone());
+            if (t.pts[1].distanceToSquared(tmp) > 0.04 * sc * sc) { t.pts.unshift(tmp.clone()); if (t.pts.length > N) t.pts.pop(); }
+            else t.pts[0].copy(tmp);                                  // the newest point always sits on the car
             const n = t.pts.length, op = Math.max(0, Math.min(1, props.trail));
             for (let i = 0; i < N; i++) {
               const a = t.pts[Math.min(i, n - 1)], b = t.pts[Math.min(i + 1, n - 1)];
