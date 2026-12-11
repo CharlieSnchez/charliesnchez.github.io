@@ -112,6 +112,24 @@ function heartShape() {
   return s;
 }
 
+
+/** Skin: a standard material plus an optional rim light (silhouette edge) and a cheap "scatter" (warm light wrapping
+ *  past the terminator, as light through skin). Both are a few shader lines: no extra pass, no extra light. */
+function skinMaterial(p) {
+  const mat = new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness });
+  if (!p.rimColor && !(p.scatter > 0)) return mat;
+  const rim = new THREE.Color(p.rimColor || '#000000'), sc = new THREE.Color(p.skin).lerp(new THREE.Color('#ff3018'), 0.55);
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.rimC = { value: rim.multiplyScalar(p.rimColor ? p.rimStrength : 0) }; sh.uniforms.scC = { value: sc.multiplyScalar(p.scatter || 0) };
+    sh.fragmentShader = 'uniform vec3 rimC, scC;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { float nv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        float edge = pow(1.0 - nv, 3.0);
+        reflectedLight.directDiffuse += (rimC * edge + scC * (0.35 + 0.65 * edge) * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * 2.0) * diffuseColor.rgb; }`);
+  };
+  mat.customProgramCacheKey = () => 'skin-fx';
+  return mat;
+}
+
 export const PREFABS = {
   sky: {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
@@ -192,6 +210,85 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     },
   },
 
+  look: {
+    label: 'Look (bloom · grade)', category: 'Environment',
+    // Post-processing for a place. Like fog, several can exist (one per place): the visible one is the scene's look.
+    // bloomThreshold: how bright a pixel on screen must be to glow (0..1; 0.8 ≈ near white) · bloomRadius: how wide the glow spreads
+    // shadows / highlights: colour the dark / bright parts (white = neutral)
+    params: { bloomStrength: P.num(0.6, 0, 3), bloomThreshold: P.num(0.8, 0, 1), bloomRadius: P.num(0.8, 0, 1.5),
+      saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff') },
+    props: { bloom: 1, aberration: 0 },   // bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit
+    create({ scene }, p) {
+      const look = { p, props: null };
+      return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };
+    },
+  },
+
+  lightShaft: {
+    label: 'Light shaft (fake volumetric beam)', category: 'Lights',
+    // A soft additive cone: a beam of light through haze, without any volumetric rendering (one draw, no lighting).
+    // position: where the beam starts (the lamp / the sun gap) · direction: where it points · length, radius (at the far end)
+    params: { position: P.vec3([0, 10, 0]), direction: P.vec3([0, -1, 0]), length: P.num(12, 0.5, 400, 0.5), radius: P.num(3, 0.05, 100, 0.05), startRadius: P.num(0.2, 0, 20, 0.05),
+      color: P.color('#fff2dc'), intensity: P.num(0.35, 0, 4), dust: P.num(0.4, 0, 1) },   // dust: drifting streaks inside the beam
+    props: { glow: 1 },
+    create({ scene }, p) {
+      const geo = new THREE.CylinderGeometry(p.startRadius, p.radius, p.length, 32, 1, true); geo.translate(0, -p.length / 2, 0);
+      const u = { col: { value: new THREE.Color(p.color) }, k: { value: p.intensity }, dust: { value: p.dust }, time: { value: 0 } };
+      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vN, vV; varying vec2 vUv; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `uniform vec3 col; uniform float k, dust, time; varying vec3 vN, vV; varying vec2 vUv;
+          void main() {
+            float facing = abs(dot(normalize(vN), normalize(vV)));
+            float core = pow(facing, 2.0);                       // brighter through the middle of the beam, soft at its edges
+            float along = vUv.y * vUv.y;                         // fades out towards the far end (uv.y = 1 at the start)
+            float streak = 1.0 - dust + dust * (0.6 + 0.4 * sin(vUv.x * 60.0 + time * 0.7) * sin(vUv.x * 23.0 - time * 0.4 + vUv.y * 6.0));
+            gl_FragColor = vec4(col * k * core * along * streak, 1.0);
+          }` });
+      const mesh = new THREE.Mesh(geo, mat); mesh.position.copy(v3(p.position)); mesh.renderOrder = 3; mesh.frustumCulled = false;
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v3(p.direction).normalize());
+      scene.add(mesh);
+      return { object: mesh, update(props, dt, t) { u.time.value = t || 0; u.k.value = p.intensity * props.glow; } };
+    },
+  },
+
+  motes: {
+    label: 'Motes (dust · ash · sparks in the air)', category: 'Effects',
+    // Hundreds of tiny glowing specks floating in a box, animated on the GPU (one draw call, no per-frame CPU work).
+    // rise: m/s upwards (sparks / ash ≈ 0.3–1, dust ≈ 0.02, bubbles 1–2) · drift: sideways sway (m) · twinkle: flicker 0..1
+    params: { center: P.vec3([0, 2, 0]), area: P.vec3([20, 4, 20]), count: P.num(300, 1, 4000, 1), size: P.num(0.05, 0.005, 1, 0.005),
+      color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), seed: P.num(1, 1, 999, 1) },
+    props: { glow: 1 },
+    create({ scene, renderer }, p) {
+      const n = p.count | 0, pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
+      let s = p.seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+      for (let i = 0; i < n; i++) { pos.set([(r() - 0.5) * p.area[0], r() * p.area[1], (r() - 0.5) * p.area[2]], i * 3); rnd.set([r(), r(), r(), r()], i * 4); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('rnd', new THREE.BufferAttribute(rnd, 4));
+      const c2 = new THREE.Color(p.colorB || p.color);
+      const u = { time: { value: 0 }, glow: { value: 1 }, size: { value: p.size }, h: { value: Math.max(0.01, p.area[1]) }, rise: { value: p.rise }, drift: { value: p.drift }, tw: { value: p.twinkle },
+        cA: { value: new THREE.Color(p.color) }, cB: { value: c2 }, px: { value: renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5 } };
+      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `attribute vec4 rnd; uniform float time, size, h, rise, drift, px; varying float vA; varying vec3 vC; uniform vec3 cA, cB; uniform float tw;
+          void main() {
+            vec3 q = position; float ph = rnd.x * 6.2831;
+            q.y = mod(q.y + time * rise * (0.6 + 0.8 * rnd.y), h);
+            q.x += sin(time * (0.3 + rnd.z * 0.5) + ph) * drift; q.z += cos(time * (0.25 + rnd.w * 0.5) + ph * 1.3) * drift;
+            float edge = smoothstep(0.0, 0.15, q.y / h) * smoothstep(1.0, 0.75, q.y / h);   // fade in and out at the box's floor / ceiling
+            vA = edge * (1.0 - tw + tw * (0.5 + 0.5 * sin(time * (2.0 + rnd.w * 5.0) + ph)));
+            vC = mix(cA, cB, rnd.z);
+            vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
+            gl_PointSize = clamp(size * (0.6 + 0.8 * rnd.y) * px * projectionMatrix[1][1] / -mv.z, 1.0, 48.0);
+          }`,
+        fragmentShader: `uniform float glow; varying float vA; varying vec3 vC;
+          void main() { vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vC * glow * a * a * vA, 1.0); }` });
+      const pts = new THREE.Points(geo, mat); pts.position.copy(v3(p.center)).add(new THREE.Vector3(0, -p.area[1] / 2, 0)); pts.frustumCulled = false; pts.renderOrder = 4;
+      scene.add(pts);
+      return { object: pts, update(props, dt, t) {
+        if (!pts.visible) return;
+        u.time.value = t || 0; u.glow.value = props.glow; u.px.value = renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5;
+      } };
+    },
+  },
+
   steppedTower: {
     label: 'Stepped tower (brutalist)', category: 'Architecture',
     params: { position: P.vec3([0, -4, -120]), levels: P.num(16, 1, 60, 1), baseWidth: P.num(34, 2, 200, 0.5), shrink: P.num(1.7, 0, 10, 0.1),
@@ -251,7 +348,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
@@ -262,7 +359,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities, model }, p) {
-      const m = new Mannequin({ skin: new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness }), scale: p.scale,
+      const m = new Mannequin({ skin: skinMaterial(p), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor, bandLine: p.bandLine });
       scene.add(m.root);
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });

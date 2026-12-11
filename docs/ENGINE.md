@@ -293,3 +293,25 @@ Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herr
 - **`frame.roll`** (binding, como `frame.zoom`): inclina el horizonte; p. ej. `active.pursuit ? pursuit.steer*0.07 : 0`. Con `frame.zoom` ligado a la velocidad da el empujón de FOV al acelerar.
 - **Prefab `streaks`**: estelas de velocidad alrededor de un objetivo (`target`, `count`, `area`, `length`, `color`, `blend` add/normal — normal y gris para mundos blancos). Props ligables: `speed` (≈ spd·1.6), `glow` (0..1), `stretch`, `visible`.
 - En Tentación ambas conducciones (Persecución y Outro) usan esto, con pistas estiradas ×24/14 para la nueva velocidad.
+
+### Acabado visual (look, haces de luz, motas, piel)
+
+Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
+
+- **Look** (`look`, Entorno): posproceso de un lugar. Como la niebla, puede haber uno por lugar y manda el visible (en Tentación, cada `xxxLook` es visible cuando lo es la niebla de su escena).
+  - Bloom: `bloomStrength`, `bloomThreshold` (0..1 sobre lo que se ve en pantalla; 0,8 ≈ casi blanco) y `bloomRadius`.
+  - Gradación: `saturation`, `contrast`, `shadows` / `highlights` (tiñen sombras y luces; blanco = neutro).
+  - Props para bindings: `bloom` (multiplicador) y `aberration` (franjas de color en los bordes, 0..1, p. ej. en un golpe).
+- **Cómo se dibuja** (`engine/post.js`): la escena va a un destino de 8 bits con MSAA que recibe exactamente lo que recibiría la pantalla (mismo tonemapping, mismo color, los shaders propios intactos). Sin look visible se copia tal cual al lienzo: el mismo coste que el MSAA del lienzo, que deja de necesitarlo. Con look, un único pase a pantalla completa añade bloom (cadena a ¼ de resolución) y gradación.
+  - Coste medido en una Iris Xe a 2000×1125: +1,5–1,7 ms por fotograma en escenas con look.
+  - Descartado por coste: un destino en coma flotante con MSAA (+7 ms) y un pase final sobre un lienzo con MSAA (+4 ms).
+  - Con el presupuesto `low` se omite el bloom. `?nofx` dibuja sin posproceso, para comparar.
+- **Haz de luz** (`lightShaft`, Luces): cono aditivo y suave, sin render volumétrico (un único draw). `position` (origen), `direction`, `length`, `radius` / `startRadius`, `color`, `intensity` y `dust` (vetas que se mueven dentro del haz). Prop `glow`.
+- **Motas** (`motes`, Efectos): polvo, ceniza, chispas o burbujas que flotan en una caja (`center`, `area`), animadas en la GPU: un único draw y nada por fotograma en la CPU. `rise` (m/s hacia arriba; negativo = cae), `drift` (vaivén lateral), `twinkle`, `color` / `colorB`. Prop `glow`.
+- **Piel** (personaje): `rimColor` + `rimStrength` (luz en el contorno de la silueta) y `scatter` (luz cálida que traspasa la piel donde la luz se aleja). Son unas líneas de shader, sin pases ni luces extra.
+- En Tentación:
+  - un look por escena;
+  - un haz turquesa y espuma flotando sobre la calzada de la Huida;
+  - chispas que suben de las brasas y ceniza que cae en la playa;
+  - burbujas en la caída;
+  - contorno en la mártir y en las parejas, y algo de `scatter` en la mártir de Provocación, de la caída y de la playa.

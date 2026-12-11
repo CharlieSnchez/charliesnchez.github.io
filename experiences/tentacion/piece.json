@@ -131,7 +131,9 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/fast-run.glb",
           "clipClock": "distance",
-          "clipRoot": "inPlace"
+          "clipRoot": "inPlace",
+          "rimColor": "#5fe0e0",
+          "rimStrength": 0.8
         },
         "props": {
           "clipSpeed": 0.187
@@ -891,7 +893,10 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/texting-walk.glb",
           "clipClock": "distance",
-          "clipRoot": "inPlace"
+          "clipRoot": "inPlace",
+          "rimColor": "#ffffff",
+          "rimStrength": 0.3,
+          "scatter": 0.3
         },
         "props": {
           "armL": -1,
@@ -1035,7 +1040,10 @@
           "shards": 0,
           "bandLine": "#dffbff",
           "model": "assets/models/martyr.glb",
-          "modelHeadwear": "procedural"
+          "modelHeadwear": "procedural",
+          "rimColor": "#9fe8ff",
+          "rimStrength": 0.8,
+          "scatter": 0.2
         },
         "props": {
           "armL": 1,
@@ -1857,7 +1865,9 @@
           "metalness": 0.7,
           "shards": 60,
           "model": "assets/models/executioner.glb",
-          "clip": "assets/clips/kiss-executioner.glb"
+          "clip": "assets/clips/kiss-executioner.glb",
+          "rimColor": "#9ab8ff",
+          "rimStrength": 0.6
         },
         "props": {
           "clipSpeed": 0.6,
@@ -1887,7 +1897,9 @@
           "metalness": 0.8,
           "shards": 60,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/kiss.glb"
+          "clip": "assets/clips/kiss.glb",
+          "rimColor": "#9ab8ff",
+          "rimStrength": 0.6
         },
         "props": {
           "clipSpeed": 0.6,
@@ -2282,7 +2294,10 @@
           "metalness": 0,
           "shards": 0,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/bellydance.glb"
+          "clip": "assets/clips/bellydance.glb",
+          "rimColor": "#ffffff",
+          "rimStrength": 0.5,
+          "scatter": 0.35
         },
         "props": {
           "clipOffset": 195.4,
@@ -2334,7 +2349,9 @@
           "metalness": 0.5,
           "shards": 0,
           "model": "assets/models/executioner.glb",
-          "clip": "assets/clips/kiss-executioner.glb"
+          "clip": "assets/clips/kiss-executioner.glb",
+          "rimColor": "#ffffff",
+          "rimStrength": 0.8
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2364,7 +2381,9 @@
           "metalness": 0.6,
           "shards": 0,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/kiss.glb"
+          "clip": "assets/clips/kiss.glb",
+          "rimColor": "#ffffff",
+          "rimStrength": 0.8
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2688,6 +2707,280 @@
             0
           ],
           "sharpness": 0.5
+        }
+      },
+      {
+        "id": "introLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.8,
+          "bloomThreshold": 0.7,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1.08,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "elusLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.35,
+          "bloomThreshold": 0.95,
+          "bloomRadius": 0.9,
+          "saturation": 1,
+          "contrast": 1.06,
+          "shadows": "#e6eeff",
+          "highlights": "#fff2ea"
+        }
+      },
+      {
+        "id": "provLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.3,
+          "bloomThreshold": 0.95,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "redLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.8,
+          "bloomThreshold": 0.7,
+          "bloomRadius": 0.8,
+          "saturation": 1.1,
+          "contrast": 1.1,
+          "shadows": "#ffe4e4",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "escLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.9,
+          "bloomThreshold": 0.72,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1.05,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "fallLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.75,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1,
+          "shadows": "#dcf4ff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "pursLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.8,
+          "bloomThreshold": 0.7,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1.05,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "crtLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.5,
+          "bloomThreshold": 0.9,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1.05,
+          "shadows": "#ffffff",
+          "highlights": "#fff4e2"
+        }
+      },
+      {
+        "id": "riskLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.6,
+          "bloomThreshold": 0.9,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "blueLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.72,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "outLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.75,
+          "bloomRadius": 0.8,
+          "saturation": 1,
+          "contrast": 1.05,
+          "shadows": "#ffffff",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "beachLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.5,
+          "bloomThreshold": 0.95,
+          "bloomRadius": 0.8,
+          "saturation": 0.92,
+          "contrast": 1.06,
+          "shadows": "#e8ecf2",
+          "highlights": "#ffffff"
+        }
+      },
+      {
+        "id": "escShaft",
+        "type": "lightShaft",
+        "params": {
+          "position": [
+            1.5,
+            18,
+            -48
+          ],
+          "direction": [
+            -0.05,
+            -1,
+            0
+          ],
+          "length": 19,
+          "radius": 4,
+          "startRadius": 0.6,
+          "color": "#bff6f6",
+          "intensity": 0.5,
+          "dust": 0.5
+        }
+      },
+      {
+        "id": "escSpray",
+        "type": "motes",
+        "params": {
+          "center": [
+            0,
+            2.5,
+            -40
+          ],
+          "area": [
+            40,
+            6,
+            120
+          ],
+          "count": 500,
+          "size": 0.16,
+          "color": "#7fe8e8",
+          "colorB": "#d8ffff",
+          "rise": 0.08,
+          "drift": 0.6,
+          "twinkle": 0.5,
+          "seed": 1
+        }
+      },
+      {
+        "id": "beachSparks",
+        "type": "motes",
+        "params": {
+          "center": [
+            14993,
+            1.6,
+            33
+          ],
+          "area": [
+            12,
+            3.2,
+            10
+          ],
+          "count": 220,
+          "size": 0.1,
+          "color": "#ff7a20",
+          "colorB": "#ffd070",
+          "rise": 0.6,
+          "drift": 0.3,
+          "twinkle": 0.7,
+          "seed": 1
+        }
+      },
+      {
+        "id": "beachAsh",
+        "type": "motes",
+        "params": {
+          "center": [
+            15000,
+            4,
+            40
+          ],
+          "area": [
+            50,
+            8,
+            50
+          ],
+          "count": 300,
+          "size": 0.08,
+          "color": "#e8e8e8",
+          "colorB": "",
+          "rise": -0.15,
+          "drift": 0.5,
+          "twinkle": 0.2,
+          "seed": 7
+        }
+      },
+      {
+        "id": "fallBubbles",
+        "type": "motes",
+        "params": {
+          "center": [
+            6000,
+            3,
+            0
+          ],
+          "area": [
+            16,
+            12,
+            16
+          ],
+          "count": 260,
+          "size": 0.1,
+          "color": "#bff4ff",
+          "colorB": "",
+          "rise": 1.2,
+          "drift": 0.15,
+          "twinkle": 0.3,
+          "seed": 3
         }
       }
     ]
@@ -6122,6 +6415,74 @@
     {
       "target": "redFog.dawn",
       "expr": "redSky.dawn"
+    },
+    {
+      "target": "introLook.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "elusLook.visible",
+      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+    },
+    {
+      "target": "provLook.visible",
+      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+    },
+    {
+      "target": "redLook.visible",
+      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+    },
+    {
+      "target": "escLook.visible",
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+    },
+    {
+      "target": "fallLook.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "pursLook.visible",
+      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+    },
+    {
+      "target": "crtLook.visible",
+      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+    },
+    {
+      "target": "riskLook.visible",
+      "expr": "riskSky.visible"
+    },
+    {
+      "target": "blueLook.visible",
+      "expr": "blueSky.visible"
+    },
+    {
+      "target": "outLook.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachLook.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "escShaft.visible",
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+    },
+    {
+      "target": "escSpray.visible",
+      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+    },
+    {
+      "target": "beachSparks.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "beachAsh.visible",
+      "expr": "t >= 180.5 ? 1 : 0"
+    },
+    {
+      "target": "fallBubbles.visible",
+      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
     }
   ],
   "rules": [

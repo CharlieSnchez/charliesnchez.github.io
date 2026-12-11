@@ -22,6 +22,7 @@ import { resolveShot, blendPose, easeInOut } from './shots.js';
 import { PieceUI, tr } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
+import { PostFX } from './post.js';
 import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
@@ -57,7 +58,9 @@ export async function createPlayer({ container = document.body, base = location.
   const stage = document.createElement('div');
   stage.style.cssText = 'position:fixed;inset:0;touch-action:none';
   container.append(stage);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // the scene is antialiased in post.js's own MSAA target; the canvas only receives the finished frame (?nofx: drawn straight, as before)
+  const NOFX = params.has('nofx');
+  const renderer = new THREE.WebGLRenderer({ antialias: NOFX, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
@@ -77,6 +80,8 @@ export async function createPlayer({ container = document.body, base = location.
   const assets = new Assets(url);
   const kit = new SceneKit(scene, renderer, assets);
   const perf = new PerfMeter(renderer, resolveBudget(doc.budget));
+  // ?nofx: draw without the scene's look (to compare / measure)
+  const post = NOFX ? null : new PostFX(renderer, { bloom: resolveBudget(doc.budget).tier !== 'low' });
   if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
 
   /* ---------- logic ---------- */
@@ -377,13 +382,14 @@ export async function createPlayer({ container = document.body, base = location.
     }
     lastT = t;
     const moving = (running && !holding) || STUDIO;   // a held preview stays on its first frame
+    scene.userData.look = null;   // the visible look entity claims it in kit.update
     kit.update(moving ? dt : 0, t);
     applyCamera(t, moving ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
-    renderer.render(scene, camera);
+    if (post) post.render(scene, camera, scene.userData.look); else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));
@@ -435,7 +441,7 @@ export async function createPlayer({ container = document.body, base = location.
   });
 
   const player = {
-    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, camera, renderer, audio,
+    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, camera, renderer, post, audio,
     /** Replace the song analysis (Studio: Analyze / edit BPM). */
     setAnalysis(data) { audio.set(data); simulateTo(lastT); },
     get director() { return director; }, directorReady,
