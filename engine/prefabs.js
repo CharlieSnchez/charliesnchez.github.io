@@ -1023,14 +1023,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (let i = 0; i < 6; i++) box(W * 0.5, H * 0.02, 0.01, mDark, 0, H * (0.25 - i * 0.08), -D * 0.85 - 0.005);   // vents on the back
       box(W * 0.9, H * 0.06, D * 0.9, mDark, 0, -H * 0.53, 0);                        // base
       const sw = W * 0.7, sh = sw * 0.75, sx = -W * 0.1;                               // screen (4:3) on the left, controls on the right
-      box(sw * 1.08, sh * 1.1, 0.04, mDark, sx, 0, D / 2 + 0.005, 0.015);             // bezel
+      const bezelT = 0.04, glassZ = D / 2 + 0.005 + bezelT / 2 + 0.006;                // the picture sits just in front of the bezel
+      box(sw * 1.08, sh * 1.1, bezelT, mDark, sx, 0, D / 2 + 0.005, 0.015);           // bezel
       box(W * 0.18, H * 0.34, 0.02, mDark, W * 0.38, H * 0.18, D / 2 + 0.005);         // control panel
       box(W * 0.18, H * 0.3, 0.02, mDark, W * 0.38, -H * 0.22, D / 2 + 0.005);         // speaker grille
       for (const ky of [0.26, 0.1]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.03, W * 0.03, 0.03, 16), mCase); k.rotation.x = Math.PI / 2; k.position.set(W * 0.38, H * ky, D / 2 + 0.03); body.add(k); }
       const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const cx = cv.getContext('2d');
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
       const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-      screen.position.set(sx, 0, D / 2 + 0.02); body.add(screen);
+      screen.position.set(sx, 0, glassZ); body.add(screen);
       const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180);
       const cA = [new THREE.Color(p.bg), new THREE.Color(p.fg)], cB = [new THREE.Color(p.bgB), new THREE.Color(p.fgB)], tmp = new THREE.Color();
       const css = (a, b, k, m = 1) => '#' + tmp.copy(a).lerp(b, k).multiplyScalar(m).getHexString();
