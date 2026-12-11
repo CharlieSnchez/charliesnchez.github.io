@@ -15,21 +15,21 @@ export class ModelRig {
   /**
    * @param {THREE.Object3D} model  a fresh copy of the glTF scene (rest pose)
    * @param {import('./mannequin.js').Mannequin} m
-   * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean }} o
+   * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean, ownHeadwear?: boolean }} o   ownHeadwear false: hide the model's headwear and wear the mannequin's (road paint)
    */
-  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true } = {}) {
+  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true } = {}) {
     this.m = m; this.model = model;
     const B = (n) => find(model, n);
     const hips = B('Hips');
     if (!hips) throw new Error('no Hips bone');
     // materials by mesh role ("body" / "headwear"), shadows
-    let hasHeadwear = false;
+    let hasHeadwear = false; const hwMeshes = new Set();
     model.traverse((n) => {
       if (!n.isMesh) return;
       const role = `${n.name} ${[].concat(n.material).map((x) => x?.name).join(' ')}`.toLowerCase();
-      const hw = role.includes('headwear'); hasHeadwear ||= hw;
+      const hw = role.includes('headwear'); if (hw) hwMeshes.add(n); hasHeadwear ||= hw && ownHeadwear;
       n.material = hw && headwear ? headwear : body || n.material;
-      if (hw && !showHeadwear) n.visible = false;
+      if (hw && (!showHeadwear || !ownHeadwear)) n.visible = false;
       n.castShadow = castShadow; n.receiveShadow = false;
     });
     // one skeleton for the whole character (each skeleton costs a bone texture on the GPU)
@@ -68,6 +68,7 @@ export class ModelRig {
       m.root.updateMatrixWorld(true);
       const box = new THREE.Box3(), v = new THREE.Vector3();
       for (const s of skinned) {
+        if (hwMeshes.has(s)) continue;   // the skull, not a hat
         const bi = s.skeleton.bones.indexOf(hb); if (bi < 0) continue;
         const toHead = s.bindMatrix.clone().premultiply(s.skeleton.boneInverses[bi]);   // bind space → Head bone space
         const si = s.geometry.attributes.skinIndex, sw = s.geometry.attributes.skinWeight, pos = s.geometry.attributes.position;

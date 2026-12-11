@@ -116,19 +116,19 @@ export const PREFABS = {
   sky: {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
     params: { nightTop: P.color('#010305'), nightHorizon: P.color('#05101a'), dawnTop: P.color('#1a1229'), dawnHorizon: P.color('#d95c38'),
-      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5) },
+      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
     props: { dawn: 0 },
     create({ scene }, p) {
       const u = { dawn: { value: 0 }, sunDir: { value: v3(p.sunDirection).normalize() }, nT: { value: new THREE.Color(p.nightTop) }, nH: { value: new THREE.Color(p.nightHorizon) },
-        dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) } };
+        dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) }, sunK: { value: 900 / Math.max(0.01, p.sunSize * p.sunSize) }, halo: { value: p.sunHalo } };
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
         side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
         vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; varying vec3 vDir;
+        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; uniform float sunK, halo; varying vec3 vDir;
           void main(){ float h = clamp(vDir.y, 0.0, 1.0);
             vec3 c = mix(mix(nH, dH, dawn), mix(nT, dT, dawn), pow(h, 0.45));
             float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
-            c += sun * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.5) * dawn;
+            c += sun * (pow(s, sunK) * 6.0 + pow(s, 24.0) * 0.5 * halo) * dawn;
             gl_FragColor = vec4(c, 1.0); }`,
       }));
       mesh.frustumCulled = false;
@@ -251,10 +251,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']) },   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
+    // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
     props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
@@ -267,7 +268,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       let rig = null;
       const g = p.model && model?.(p.model);
-      if (g) try { rig = new ModelRig(g.scene, m, { body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
+      if (g) try { rig = new ModelRig(g.scene, m, { body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
       if (cg) try { clip = new ClipPlayer(rig, cg, { inPlace: p.clipRoot === 'inPlace' }); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }

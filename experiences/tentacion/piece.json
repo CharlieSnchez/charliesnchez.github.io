@@ -1026,7 +1026,8 @@
           "metalness": 0,
           "shards": 0,
           "bandLine": "#dffbff",
-          "model": "assets/models/beta.glb"
+          "model": "assets/models/martyr.glb",
+          "modelHeadwear": "procedural"
         },
         "props": {
           "armL": 1,
@@ -2226,7 +2227,9 @@
             0.03,
             1
           ],
-          "sunRise": 0.04
+          "sunRise": 0.04,
+          "sunSize": 0.5,
+          "sunHalo": 0.2
         }
       },
       {
