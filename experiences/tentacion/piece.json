@@ -2865,8 +2865,8 @@
       "type": "static",
       "pos": [
         -2999.6,
-        1.5,
-        6.4
+        1.45,
+        4.8
       ],
       "look": [
         -3000.1,
@@ -2877,12 +2877,12 @@
       "roll": 0,
       "toPos": [
         -2999.7,
-        1.6,
-        8.4
+        1.5,
+        6
       ],
       "toLook": [
         -3000,
-        1.25,
+        1.2,
         -1.4
       ],
       "toFov": null,
@@ -2894,20 +2894,20 @@
       "type": "static",
       "pos": [
         -2999.7,
-        1.6,
-        8.8
+        1.5,
+        6.2
       ],
       "look": [
         -3000,
-        1.9,
-        -2
+        1.5,
+        -1.6
       ],
-      "fov": 46,
+      "fov": 48,
       "roll": 0,
       "toPos": [
         -2999.7,
-        1.55,
-        8.3
+        1.5,
+        5.8
       ],
       "toLook": null,
       "toFov": null,
@@ -3387,15 +3387,15 @@
       "part": "root",
       "offset": [
         0,
-        2.4,
-        -7.5
+        9,
+        -12
       ],
       "lookOffset": [
         0,
-        1,
+        0,
         14
       ],
-      "fov": 64,
+      "fov": 56,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -3410,16 +3410,16 @@
       "target": "pursCar",
       "part": "root",
       "offset": [
-        0.9,
-        1.4,
-        -6
+        0.6,
+        7,
+        -11
       ],
       "lookOffset": [
         0,
-        1.2,
+        0,
         14
       ],
-      "fov": 68,
+      "fov": 58,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -3729,15 +3729,15 @@
       "part": "root",
       "offset": [
         0,
-        3.4,
-        -10
+        4.5,
+        -20
       ],
       "lookOffset": [
         0,
-        1,
-        16
+        1.5,
+        22
       ],
-      "fov": 62,
+      "fov": 54,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -3907,20 +3907,20 @@
       "type": "static",
       "pos": [
         15000,
-        1.6,
-        9.5
+        0.9,
+        16.4
       ],
       "look": [
-        15001.5,
-        3,
+        15000.3,
+        1.7,
         40
       ],
-      "fov": 46,
+      "fov": 58,
       "roll": 0,
       "toPos": [
         15000,
-        1.7,
-        10.5
+        0.95,
+        16.9
       ],
       "toLook": null,
       "toFov": null,
