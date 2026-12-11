@@ -654,13 +654,30 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         car.scale.setScalar(k); car.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
         W = (bb.max.x - bb.min.x) * k; body.add(car);
       } else {
-        box(W, 0.55, L, mBody, 0, 0.55, 0);                                   // chassis
-        box(W * 0.92, 0.5, L * 0.62, mBody, 0, 1.05, -L * 0.04);             // cabin
-        box(W * 0.94, 0.3, L * 0.6, mWin, 0, 1.05, -L * 0.04);               // window band
-        box(W * 0.8, 0.12, 0.05, mLamp, 0, 0.62, L / 2 + 0.01);              // headlights
-        box(W * 0.8, 0.12, 0.05, mWin, 0, 0.62, -L / 2 - 0.01);              // tail lights
-        const wheels = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14);
-        for (const sx of [-1, 1]) for (const sz of [-0.36, 0.36]) { const w = new THREE.Mesh(wheels, mTyre); w.rotation.z = Math.PI / 2; w.position.set(sx * W * 0.5, 0.36, sz * L); body.add(w); }
+        // sculpted body: side profiles (length × height) extruded across the width, rounded by a bevel
+        const ext = (pts, depth, m, bevel = 0.08) => {
+          const sh = new THREE.Shape(); pts.forEach(([z, y], i) => (i ? sh.lineTo(-z, y) : sh.moveTo(-z, y)));
+          const geo = new THREE.ExtrudeGeometry(sh, { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 4 });
+          geo.translate(0, 0, -(depth - bevel * 2) / 2); geo.rotateY(Math.PI / 2); geo.computeVertexNormals();
+          const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true; mesh.receiveShadow = true; body.add(mesh); return mesh;
+        };
+        const h = L / 2, limo = p.kind === 'limo', R = 0.36, wz = h - (limo ? 0.95 : 0.85);
+        const front = limo ? 0.26 : 0.2, rear = limo ? -0.34 : -0.22;   // where the greenhouse starts / ends (fraction of the length)
+        ext([[-h, 0.3], [-h, 0.82], [-h + 0.35, 0.95], [L * rear - 0.25, 0.98], [L * front + 0.3, 0.98], [h - 0.25, 0.86], [h, 0.7], [h, 0.3],
+          [wz + R + 0.12, 0.3], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.12, 0.3], [-wz + R + 0.12, 0.3], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.12, 0.3]], W, mBody, 0.1);
+        ext([[L * rear - 0.2, 0.96], [L * rear + 0.18, 1.4], [L * front - 0.12, 1.4], [L * front + 0.3, 0.96]], W * 0.86, mWin, 0.04);   // the glass
+        ext([[L * rear + 0.14, 1.38], [L * rear + 0.22, 1.47], [L * front - 0.16, 1.47], [L * front - 0.08, 1.38]], W * 0.88, mBody, 0.05);   // the roof
+        for (const zp of (limo ? [L * rear + 0.32, -0.6, 0.6, L * front - 0.2] : [L * rear + 0.3, (L * rear + L * front) / 2, L * front - 0.2]))   // pillars
+          box(W * 0.88, 0.42, 0.1, mBody, 0, 1.18, zp);
+        box(W * 0.7, 0.1, 0.06, mLamp, 0, 0.74, h + 0.02).castShadow = false;            // headlights
+        box(W * 0.82, 0.1, 0.06, mWin, 0, 0.8, -h - 0.02).castShadow = false;            // tail lights
+        const mRim = new THREE.MeshStandardMaterial({ color: 0x9a9a9e, roughness: 0.25, metalness: 0.9 });
+        const tyre = new THREE.TorusGeometry(R - 0.1, 0.11, 8, 20).rotateY(Math.PI / 2), rim = new THREE.CylinderGeometry(R - 0.12, R - 0.12, 0.2, 16).rotateZ(Math.PI / 2);
+        for (const sx of [-1, 1]) for (const sz of [-wz, wz]) {
+          const w = new THREE.Mesh(tyre, mTyre); w.position.set(sx * W * 0.44, R, sz); w.castShadow = true; body.add(w);
+          const r = new THREE.Mesh(rim, mRim); r.position.copy(w.position); body.add(r);
+        }
+        for (const sx of [-1, 1]) box(0.12, 0.08, 0.16, mBody, sx * (W / 2 + 0.04), 1.02, L * front + 0.1);   // mirrors
       }
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);

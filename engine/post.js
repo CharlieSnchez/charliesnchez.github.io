@@ -44,19 +44,47 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
         + texture2D(tSrc, vUv + vec2(texel.x, -texel.y)).rgb + texture2D(tSrc, vUv - vec2(texel.x, -texel.y)).rgb) * 2.0;
     gl_FragColor = vec4(texture2D(tFine, vUv).rgb + s / 12.0 * radius, 1.0);
   }`;
-// the frame as it was on screen + bloom (screen blend: glows never clip to flat white) + grade, all in display values
-const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom; uniform float bloom, aberration, saturation, contrast, useBloom;
+// the frame as it was on screen + shot transition + bloom (screen blend: glows never clip to flat white) + grade,
+// all in display values. Transitions mix the outgoing shot's last frame (tPrev) with the new one:
+//   1 dissolve · 2 zoom (the old frame grows, as if flown through) · 3 luma (the new shot appears brightest-first)
+//   4 whip (whip pan: both frames slide along trDir under a motion smear) · 5 burn (noise dissolve with a glowing edge)
+const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform float bloom, aberration, saturation, contrast, useBloom;
+  uniform float trType, trK, trZoom; uniform vec2 trDir; uniform vec3 trEdge;
   uniform vec3 shadows, highlights; varying vec2 vUv;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+  vec3 smear(sampler2D t, vec2 uv, vec2 d) { vec3 s = vec3(0.0); for (int i = 0; i < 8; i++) s += texture2D(t, clamp(uv + d * (float(i) / 7.0 - 0.5), 0.0, 1.0)).rgb; return s / 8.0; }
   void main() {
     vec3 c = texture2D(tScene, vUv).rgb;
     if (aberration > 0.0) { vec2 d = (vUv - 0.5) * aberration * 0.012; c.r = texture2D(tScene, vUv - d).r; c.b = texture2D(tScene, vUv + d).b; }
     if (useBloom > 0.5) c = 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, vUv).rgb * bloom, 1.0));
-    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    if (trType > 0.5) {
+      float k = trK;
+      if (trType < 1.5) c = mix(texture2D(tPrev, vUv).rgb, c, k);
+      else if (trType < 2.5) c = mix(texture2D(tPrev, 0.5 + (vUv - 0.5) / (1.0 + (trZoom - 1.0) * k)).rgb, c, k);
+      else if (trType < 3.5) { float th = 1.0 - k * 1.35; c = mix(texture2D(tPrev, vUv).rgb, c, smoothstep(th, th + 0.18, lum(c))); }
+      else if (trType < 4.5) {
+        float blur = sin(k * 3.14159) * 0.22;   // the smear peaks mid-whip
+        vec3 a = smear(tPrev, vUv - trDir * k * 0.6, trDir * blur), b = smear(tScene, vUv + trDir * (1.0 - k) * 0.6, trDir * blur);
+        c = mix(a, b, smoothstep(0.35, 0.65, k));
+      } else {
+        float n = noise(vUv * vec2(7.0, 4.5)) * 0.7 + noise(vUv * vec2(23.0, 15.0)) * 0.3, th = k * 1.25 - 0.12;
+        float m = smoothstep(th - 0.02, th + 0.02, n);   // 1 = still the old frame
+        float edge = 1.0 - smoothstep(0.0, 0.07, abs(n - th));
+        c = mix(c, texture2D(tPrev, vUv).rgb, m) + trEdge * edge * (1.0 - k * 0.5) * 1.6;
+      }
+    }
+    float l = lum(c);
     c = mix(vec3(l), c, saturation);
     c = (c - 0.5) * contrast + 0.5;
     c *= mix(shadows, highlights, smoothstep(0.0, 1.0, l));
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
+
+export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5 };
+const WHIP_DIRS = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
 
 export class PostFX {
   constructor(renderer, { bloom = true } = {}) {
@@ -73,21 +101,34 @@ export class PostFX {
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 },
+      tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
     };
     this.mComp = mat(COMPOSITE, this.u);
-    this.size = new THREE.Vector2(); this.target = null; this.mips = []; this.ups = [];
+    this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = [];
+    this.trans = null;   // { type, k (0..1), zoom, dir, edge }: the shot transition in progress (player sets it each frame)
+    this.neutral = { p: { bloomStrength: 0, bloomThreshold: 1, bloomRadius: 0, saturation: 1, contrast: 1, shadows: '#ffffff', highlights: '#ffffff' }, props: {} };
   }
 
   _ensure(w, h) {
     if (this.target && this.target.width === w && this.target.height === h) return;
-    [this.target, ...this.mips, ...this.ups].forEach((m) => m?.dispose());
+    [this.target, this.prev, ...this.mips, ...this.ups].forEach((m) => m?.dispose());
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.target = new THREE.WebGLRenderTarget(w, h, { samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.target.isXRRenderTarget = true; this.target.texture.colorSpace = THREE.SRGBColorSpace; this.target.texture.internalFormat = 'RGBA8';
+    this.prev = new THREE.WebGLRenderTarget(w, h, o); this.prev.texture.internalFormat = 'RGBA8'; this.r.initRenderTarget(this.prev);   // the outgoing shot's last frame
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
     this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));   // up chain: ups[i] = mips[i] + blur(ups[i+1])
+  }
+
+  /** Keep the frame just drawn as the outgoing shot of a transition (call right after render()). */
+  grab() {
+    if (!this.target) return; const gl = this.gl, r = this.r, w = this.target.width, h = this.target.height;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, r.properties.get(this.prev).__webglFramebuffer);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    r.resetState();
   }
 
   _pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam); }
@@ -106,13 +147,14 @@ export class PostFX {
     const r = this.r, gl = this.gl; r.info.reset();
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
-    if (!look || PostFX.idle(look.p, look.props)) {   // as drawn: copy it to the canvas
+    const tr = this.trans && this.trans.k < 1 ? this.trans : null;
+    if (!tr && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       r.resetState(); r.setRenderTarget(null); return;
     }
-    const { p, props } = look;
+    const { p, props } = look || this.neutral;
 
     const strength = p.bloomStrength * (props.bloom ?? 1);
     const doBloom = this.allowBloom && strength > 0.001;
@@ -135,6 +177,11 @@ export class PostFX {
     const u = this.u;
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
+    u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
+    if (tr) {
+      u.tPrev.value = this.prev.texture; u.trK.value = tr.k; u.trZoom.value = tr.zoom ?? 3;
+      const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB();
+    }
     u.saturation.value = p.saturation; u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();

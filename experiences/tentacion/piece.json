@@ -215,9 +215,9 @@
         "params": {
           "shape": "box",
           "size": [
-            60,
+            400,
             0.1,
-            60
+            400
           ],
           "position": [
             -3000,
@@ -2196,14 +2196,14 @@
           "position": [
             15000,
             -0.25,
-            -80
+            0
           ],
           "size": [
-            320,
+            420,
             0,
-            220
+            420
           ],
-          "segments": 200,
+          "segments": 240,
           "height": 0.5,
           "feature": 50,
           "roundness": 0.9,
@@ -5217,7 +5217,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp(1 - abs(t - 88.95) / 0.35, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp((t - 202) / 2.5, 0, 1))"
     },
     {
       "target": "ui.intensity",

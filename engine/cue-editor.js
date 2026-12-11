@@ -5,7 +5,7 @@
 //        EVENTS     every other cue as a marker
 // Drag any cue to retime it (snaps to 0.1 s; hold Shift for free), click to inspect/edit its JSON,
 // "+ Cue" adds one at the playhead, Delete removes the selection, Save writes cues.json.
-// Shot blocks are marked ◐ dissolve, ⤢ zoom-through, ↝ camera blend (cue fields transition/fade/zoom, blend).
+// Shot blocks are marked ◐ dissolve, ⤢ zoom-through, ☀ luma, ⇶ whip, ✸ burn, ↝ camera blend (cue fields transition/fade/zoom/dir/edge, blend).
 // Wheel scrubs, Ctrl/⌘ + wheel zooms. Every edit calls onChange(cues) so the experience can
 // rebuild its state deterministically.
 
@@ -162,7 +162,7 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
       const x1 = xOf(c.t), x2 = xOf(shots[i + 1]?.t ?? to), y = RULER + 3;
       g.fillStyle = c === sel ? 'rgba(255,90,90,.55)' : i % 2 ? 'rgba(120,160,200,.28)' : 'rgba(120,160,200,.18)';
       g.fillRect(x1, y, Math.max(2, x2 - x1 - 1), rh - 6);
-      g.fillStyle = '#ddd'; g.save(); g.beginPath(); g.rect(x1, y, Math.max(0, x2 - x1 - 4), rh - 6); g.clip(); g.fillText((c.transition ? (c.transition === 'zoom' ? '⤢ ' : '◐ ') : c.blend ? '↝ ' : '') + (c.shot || '?'), x1 + 4, y + (rh - 6) / 2); g.restore();
+      g.fillStyle = '#ddd'; g.save(); g.beginPath(); g.rect(x1, y, Math.max(0, x2 - x1 - 4), rh - 6); g.clip(); g.fillText((c.transition ? ({ zoom: '⤢ ', luma: '☀ ', whip: '⇶ ', burn: '✸ ' }[c.transition] || '◐ ') : c.blend ? '↝ ' : '') + (c.shot || '?'), x1 + 4, y + (rh - 6) / 2); g.restore();
     });
     list.filter(isStart).forEach((s) => {
       const e = list.find((c) => isEnd(c) && c.id === s.id && c.t >= s.t);

@@ -255,7 +255,7 @@ Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herr
 - Ojo al probar desde la consola sin reproducir: un plano con `blend` se calcula con el tiempo de reproducción, no con el simulado; pon `live.shot.blend = 0` para la captura.
 
 ### Transiciones, cámara y teclado
-- **Transiciones de plano** (cue `shot`): `"transition": "dissolve"` funde el último fotograma del plano anterior sobre el nuevo; `"zoom"` además lo agranda (la cámara lo atraviesa). `"fade"` = segundos (0.8 por defecto), `"zoom"` = cuánto crece (3). Sirven entre mundos lejanos, donde `blend` (que mueve la cámara) no. En el editor de cues: ◐ fundido, ⤢ zoom, ↝ blend.
+- **Transiciones de plano** (cue `shot`): `"transition": "dissolve"` funde el último fotograma del plano anterior sobre el nuevo; `"zoom"` además lo agranda (la cámara lo atraviesa). Con posproceso hay además `"luma"` (el plano nuevo aparece empezando por sus zonas más luminosas), `"whip"` (barrido con desenfoque de movimiento; `"dir"`: left / right / up / down) y `"burn"` (el plano anterior se quema con ruido y un borde incandescente de color `"edge"`). Todas se mezclan en la GPU, en el mismo pase final del look; sin `look` ese pase solo se ejecuta durante la transición. Con `?nofx`, las nuevas se reducen a fundido. `"fade"` = segundos (0.8 por defecto), `"zoom"` = cuánto crece (3). Sirven entre mundos lejanos, donde `blend` (que mueve la cámara) no. En el editor de cues: ◐ fundido, ⤢ zoom, ↝ blend.
 - **Plano `chase` con `align: "full"`**: la cámara se inclina con el objetivo (su propio "arriba"): para seguir un coche que va por una pared o por una cabeza. `near` (también en `follow`) baja el plano de recorte para primerísimos planos de cosas diminutas.
 - **Vehículo montado en un personaje** (`attach` + `attachPart`): posición/x/y/z/heading/tilt pasan a ser locales a esa parte del cuerpo. Para rodear la venda: `x = 0.1135·sin(a)`, `z = 0.1245·cos(a)`, `heading = a/2π + 0.25`, `tilt = 0.25`.
 - **Venda pintada como carretera** (personaje `bandLine` = color de la línea) y **carretera de asfalto** (`road.asphalt`, `dash`, `gap`, `lineWidth`): la misma pintura a dos escalas. En Tentación, la Persecución arranca con una zambullida (`fallDive`) hasta el cochecito sobre la venda, con el mismo encuadre relativo que `pursIn` (offsets × 0.0173, la razón venda/carretera), y un fundido convierte la venda en la carretera. Durante la zambullida la cámara mira hacia arriba: un segundo mar (`fallSurface`, a 7 m sobre ella; el mar se ve también por debajo) hace de superficie turquesa, y el cochecito deja una estela fina (`trailLength` 220, `trailWidth` 0.3) que se queda atrás mientras ella se hunde. Las estelas de los vehículos escalan con `scale` (separación entre puntos y salto de teletransporte) y su extremo siempre está pegado al coche.
@@ -315,3 +315,15 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
   - chispas que suben de las brasas y ceniza que cae en la playa;
   - burbujas en la caída;
   - contorno en la mártir y en las parejas, y algo de `scatter` en la mártir de Provocación, de la caída y de la playa.
+
+### Transiciones, escenario y coche (sin fundidos evidentes)
+
+- En Tentación, los cambios de escena ya no usan fundidos a negro ni encadenados planos:
+  - luz hacia la torre roja (58 s) y hacia la Huida (75,8 s);
+  - barrido hacia abajo al caer (89 s) y hacia la izquierda al entrar en la persecución (94,6 s);
+  - luz en los ojos (108,3 s);
+  - barrido hacia arriba hacia la CRT (112,5 s);
+  - quema ámbar al salir de la CRT (113,7 s) y quema de brasas hacia la playa (180,5 s).
+- Se quitó el fundido a negro de 88,95 s.
+- Bordes del mapa: el suelo de la intro mide 400×400 y la arena de la playa cubre de z −210 a 210, hasta debajo del mar.
+- **Vehículo procedural** (sin `model`): carrocería esculpida (perfiles laterales extruidos con bisel y pasos de rueda), habitáculo de cristal, techo, pilares, retrovisores y ruedas con neumático y llanta metálica.

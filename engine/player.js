@@ -22,7 +22,7 @@ import { resolveShot, blendPose, easeInOut } from './shots.js';
 import { PieceUI, tr } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
-import { PostFX } from './post.js';
+import { PostFX, TRANSITION_TYPES } from './post.js';
 import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
@@ -65,7 +65,7 @@ export async function createPlayer({ container = document.body, base = location.
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
   stage.append(renderer.domElement);
-  // Shot transitions (cue "transition": "dissolve" | "zoom", "fade": seconds): the last frame of the
+  // Shot transitions (cue "transition": "dissolve" | "zoom" | "luma" | "whip" | "burn", "fade": seconds): the last frame of the
   // outgoing shot is kept on this canvas and melts into the new one (zoom: it also grows, as if the
   // camera flew through it). Works between distant worlds, where a camera "blend" can't.
   const veil = document.createElement('canvas');
@@ -238,17 +238,28 @@ export async function createPlayer({ container = document.body, base = location.
     if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
   }
 
-  const TRANSITIONS = { dissolve: 1, zoom: 1 };
+  // with post-processing every type runs on the GPU (post.js); without it (?nofx) dissolve / zoom use the veil and the rest dissolve
+  const TRANSITIONS = TRANSITION_TYPES;
+  /** Before rendering: the transition in progress for this frame (post.js mixes it in). */
+  function transitionState(t) {
+    if (!post) return;
+    const playing = running || STUDIO, sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
+    post.trans = playing && c && c === veilCue && t - sh.t0 < fade
+      ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge } : null;
+  }
   function transition(t, dt) {
     // Grab the outgoing frame while a transition cue is about to fire (right after rendering, the
-    // drawing buffer is still valid), then fade it over the new shot.
+    // drawing buffer is still valid), then mix it into the new shot.
     const playing = running || STUDIO;
     const next = playing ? cues.cues.find((c) => c.type === 'shot' && TRANSITIONS[c.transition] && c.t > t && c.t <= t + Math.max(0.05, dt * 2.5)) : null;
     if (next) {
+      veilCue = next;
+      if (post) { post.grab(); return; }
       const cv = renderer.domElement;
       if (veil.width !== cv.width || veil.height !== cv.height) { veil.width = cv.width; veil.height = cv.height; }
-      veilG.drawImage(cv, 0, 0); veilCue = next; veil.style.opacity = '0'; return;
+      veilG.drawImage(cv, 0, 0); veil.style.opacity = '0'; return;
     }
+    if (post) return;
     const sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
     if (!playing || !c || c !== veilCue || t - sh.t0 >= fade) { if (veil.style.opacity !== '0') veil.style.opacity = '0'; return; }
     const k = Math.max(0, Math.min(1, (t - sh.t0) / fade));
@@ -389,6 +400,7 @@ export async function createPlayer({ container = document.body, base = location.
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
+    transitionState(t);
     if (post) post.render(scene, camera, scene.userData.look); else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);

@@ -82,8 +82,8 @@
     "t": 58,
     "type": "shot",
     "shot": "longWide",
-    "transition": "dissolve",
-    "fade": 1.6
+    "transition": "luma",
+    "fade": 1.4
   },
   {
     "t": 59.5,
@@ -113,7 +113,9 @@
   {
     "t": 75.8,
     "type": "shot",
-    "shot": "escHigh"
+    "shot": "escHigh",
+    "transition": "luma",
+    "fade": 0.9
   },
   {
     "t": 76,
@@ -140,8 +142,9 @@
     "type": "shot",
     "shot": "fallA",
     "note": "1:29 She sinks through the sea, blindfolded, papers around her",
-    "transition": "dissolve",
-    "fade": 1.1
+    "transition": "whip",
+    "fade": 0.7,
+    "dir": "down"
   },
   {
     "t": 92.3,
@@ -160,8 +163,9 @@
     "type": "shot",
     "shot": "pursIn",
     "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart",
-    "transition": "dissolve",
-    "fade": 0.6
+    "transition": "whip",
+    "fade": 0.5,
+    "dir": "left"
   },
   {
     "t": 95,
@@ -191,8 +195,8 @@
     "type": "shot",
     "shot": "pursEyes",
     "note": "End of the road: red eyes in the dark",
-    "transition": "dissolve",
-    "fade": 0.7
+    "transition": "luma",
+    "fade": 0.8
   },
   {
     "t": 109.4,
@@ -204,7 +208,10 @@
     "t": 112.5,
     "type": "shot",
     "shot": "crtIn",
-    "note": "Constricción: arkanoid inside an old TV"
+    "note": "Constricción: arkanoid inside an old TV",
+    "transition": "whip",
+    "dir": "up",
+    "fade": 0.5
   },
   {
     "t": 112.6,
@@ -216,8 +223,9 @@
     "type": "shot",
     "shot": "crtOut",
     "note": "Out of the screen: the TV floats over the ocean",
-    "transition": "dissolve",
-    "fade": 0.9
+    "transition": "burn",
+    "fade": 1,
+    "edge": "#ffb444"
   },
   {
     "t": 115.6,
@@ -309,8 +317,9 @@
     "type": "shot",
     "shot": "fallTop",
     "note": "Falling to the beach",
-    "transition": "dissolve",
-    "fade": 1.2
+    "transition": "burn",
+    "fade": 1.4,
+    "edge": "#ff6a10"
   },
   {
     "t": 184.3,
