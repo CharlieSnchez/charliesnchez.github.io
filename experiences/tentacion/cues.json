@@ -147,25 +147,19 @@
     "dir": "down"
   },
   {
-    "t": 92.3,
-    "type": "shot",
-    "shot": "fallB"
-  },
-  {
     "t": 93.2,
     "type": "shot",
     "shot": "fallDive",
-    "blend": 0.6,
-    "note": "Dive into her blindfold: it is a road, a toy car on it"
+    "blend": 1,
+    "note": "Plano secuencia: la cámara llega a su banda; el coche aparece y entra en ella"
   },
   {
     "t": 94.6,
     "type": "shot",
     "shot": "pursIn",
     "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart",
-    "transition": "whip",
-    "fade": 0.5,
-    "dir": "left"
+    "transition": "dissolve",
+    "fade": 0.6
   },
   {
     "t": 95,

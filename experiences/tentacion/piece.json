@@ -1045,7 +1045,8 @@
           "modelHeadwear": "procedural",
           "rimColor": "#9fe8ff",
           "rimStrength": 1.3,
-          "scatter": 0.2
+          "scatter": 0.2,
+          "clip": "assets/clips/pose3.glb"
         },
         "props": {
           "armL": 1,
@@ -3539,20 +3540,20 @@
       "part": "root",
       "offset": [
         0,
-        9,
-        -11
+        8,
+        12
       ],
       "lookOffset": [
         0,
-        0,
-        6
+        0.6,
+        -3
       ],
       "fov": 40,
       "roll": 0,
       "toOffset": [
         0,
-        6,
-        -10
+        5,
+        9
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -3565,14 +3566,14 @@
       "target": "martyr",
       "part": "root",
       "offset": [
-        0.3,
-        6,
-        -17
+        -0.4,
+        4.2,
+        9
       ],
       "lookOffset": [
         0,
-        0,
-        6
+        1,
+        -4
       ],
       "fov": 50,
       "roll": 0.02,
@@ -3589,20 +3590,20 @@
       "part": "root",
       "offset": [
         0,
-        9,
-        -19
+        7,
+        14
       ],
       "lookOffset": [
         0,
-        0,
-        6
+        0.6,
+        -4
       ],
       "fov": 52,
       "roll": 0,
       "toOffset": [
         0,
-        8,
-        -16
+        5.5,
+        11
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -3627,15 +3628,19 @@
       "fov": 44,
       "roll": 0.4,
       "toOffset": [
-        0.5,
-        1.4,
-        0.2
+        0.06,
+        0.32,
+        0.34
       ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": 1.9,
-      "duration": 3.3,
-      "easing": "linear"
+      "toLookOffset": [
+        0,
+        0.04,
+        0.02
+      ],
+      "toFov": 38,
+      "toRoll": 1.2,
+      "duration": 4.2,
+      "easing": "inOut"
     },
     "fallB": {
       "type": "follow",
@@ -4261,7 +4266,7 @@
       "align": "full",
       "near": 0.004,
       "duration": 1.4,
-      "easing": "in"
+      "easing": "inOut"
     }
   },
   "sheets": [
@@ -5564,7 +5569,7 @@
     },
     {
       "target": "fallMartyr.lift",
-      "expr": "-(t - 89) * 0.35"
+      "expr": "-(clamp(t, 89, 93.2) - 89) * 0.35"
     },
     {
       "target": "fallPapers.y",
@@ -6278,23 +6283,23 @@
     },
     {
       "target": "fallCar.x",
-      "expr": "0.1135 * sin(0.55 * (t - 89) + 0.6)"
+      "expr": "0.1135 * sin((0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)))"
     },
     {
       "target": "fallCar.z",
-      "expr": "0.1245 * cos(0.55 * (t - 89) + 0.6)"
+      "expr": "0.1245 * cos((0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)))"
     },
     {
       "target": "fallCar.heading",
-      "expr": "(0.55 * (t - 89) + 0.6) / (2 * PI()) + 0.25"
+      "expr": "(0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)) / (2 * PI()) - 0.25"
     },
     {
       "target": "fallCar.tilt",
-      "expr": "0.25"
+      "expr": "-0.25"
     },
     {
       "target": "fallCar.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 92.4 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "pursStreaks.visible",
@@ -6485,6 +6490,14 @@
     {
       "target": "fallBubbles.visible",
       "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+    },
+    {
+      "target": "fallMartyr.turn",
+      "expr": "smoothstep(89.4, 91.4, t)"
+    },
+    {
+      "target": "fallMartyr.clipMix",
+      "expr": "smoothstep(90.4, 91.8, t)"
     }
   ],
   "rules": [
