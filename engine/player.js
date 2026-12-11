@@ -372,6 +372,7 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- loop ---------- */
   let last = performance.now(), lastT = FROM();
+  let primed = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
   const listeners = new Set();
   function frameLoop(now) {
     requestAnimationFrame(frameLoop);
@@ -391,6 +392,7 @@ export async function createPlayer({ container = document.body, base = location.
       director?.seek(t);
       if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
     }
+    if (!primed) { primed = true; if (!running && !cd) simulateTo(t); }
     lastT = t;
     const moving = (running && !holding) || STUDIO;   // a held preview stays on its first frame
     scene.userData.look = null;   // the visible look entity claims it in kit.update

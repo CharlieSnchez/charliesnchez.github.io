@@ -116,14 +116,14 @@ function heartShape() {
 /** Skin: a standard material plus an optional rim light (silhouette edge) and a cheap "scatter" (warm light wrapping
  *  past the terminator, as light through skin). Both are a few shader lines: no extra pass, no extra light. */
 /** A box with rounded edges (r = corner radius, m), centred like BoxGeometry. */
-function roundedBox(w, h, d, r) {
+function roundedBox(w, h, d, r, seg = 3) {   // seg: bevel steps (1 = a cheap chamfer, for things instanced by the hundred)
   r = Math.max(0.0005, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
   const ir = r * 0.5;   // corner radius of the outline; the bevel rounds the rest
   const ox = w / 2 - r, oy = h / 2 - r;   // outline half sizes before the bevel grows it by r
   const s2 = new THREE.Shape(); const cx = ox - ir, cy = oy - ir;
   s2.moveTo(-cx, -oy); s2.lineTo(cx, -oy); s2.absarc(cx, -cy, ir, -Math.PI / 2, 0, false); s2.lineTo(ox, cy); s2.absarc(cx, cy, ir, 0, Math.PI / 2, false);
   s2.lineTo(-cx, oy); s2.absarc(-cx, cy, ir, Math.PI / 2, Math.PI, false); s2.lineTo(-ox, -cy); s2.absarc(-cx, -cy, ir, Math.PI, Math.PI * 1.5, false);
-  const g = new THREE.ExtrudeGeometry(s2, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 3, curveSegments: 4 });
+  const g = new THREE.ExtrudeGeometry(s2, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: seg, curveSegments: seg > 1 ? 4 : 1 });
   g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
 }
 
@@ -782,7 +782,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
         rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
-        tv: [[roundedBox(1, 0.78, 0.8, 0.07), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
+        tv: [[roundedBox(1, 0.78, 0.8, 0.07, 1), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
         paper: [[new THREE.PlaneGeometry(1, 1), 0.5]] }[p.shape];
       const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide });
       const screenMat = new THREE.MeshBasicMaterial({ color: p.screenColor }), screenC = new THREE.Color(p.screenColor), hasScreen = parts.some((q) => q[2] === 'screen');
