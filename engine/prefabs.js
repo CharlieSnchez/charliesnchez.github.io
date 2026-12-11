@@ -1028,13 +1028,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const center = (k, ph) => { const z = k * p.length; return new THREE.Vector3(p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength + ph), 0, z); };
       const thick = (k) => p.radius * Math.min(1, (p.headAt === 'end' ? k : 1 - k) * 8 + 0.15) ;
       let last = null;
+      const rx = new Float32Array(n + 1), rr = new Float32Array(n + 1), cosA = Float32Array.from(ang, Math.cos), sinA = Float32Array.from(ang, Math.sin);
       return { object: g, update(props) {
         g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); eyeMat.color.setRGB(Math.max(0, props.glow), 0.16 * props.glow, 0.16 * props.glow);
-        if (last === props.slither) return; last = props.slither;
+        if (!g.visible || last === props.slither) return; last = props.slither;   // hidden: no reshaping (it costs ~1 ms a frame)
         const ph = props.slither * Math.PI * 2;
+        for (let j = 0; j <= n; j++) { const k = j / n; rx[j] = p.amplitude * Math.sin((2 * Math.PI * k * p.length) / p.wavelength + ph); rr[j] = thick(k); }   // once per ring
         for (let i = 0; i < cnt; i++) {
-          const k = ring[i] / n, cpt = center(k, ph), r = thick(k);
-          P0.setXYZ(i, cpt.x + Math.cos(ang[i]) * r, r * 0.8 + Math.sin(ang[i]) * r * 0.8, cpt.z);
+          const j = ring[i], r = rr[j];
+          P0.setXYZ(i, rx[j] + cosA[i] * r, r * 0.8 + sinA[i] * r * 0.8, (j / n) * p.length);
         }
         P0.needsUpdate = true; geo.computeVertexNormals();
         const hk = p.headAt === 'end' ? 1 : 0, hp = center(hk, ph), hp2 = center(hk + (hk ? -0.01 : 0.01), ph);
