@@ -4795,11 +4795,10 @@
       "id": "constriction",
       "label": "Constricción",
       "input": true,
-      "teach": "alternate",
+      "teach": "hold",
       "color": "#ff7a2a",
       "params": {
-        "kick": 1.4,
-        "friction": 3.5,
+        "friction": 9,
         "pw": 0.17,
         "py": 0.1,
         "rows": 3,
@@ -4807,7 +4806,9 @@
         "by0": 0.66,
         "bh": 0.05,
         "limoSpeed": 0.24,
-        "limoIn": 1.2
+        "limoIn": 1.2,
+        "speed": 1.7,
+        "accel": 12
       },
       "vars": {
         "bx": 0,
@@ -4832,10 +4833,6 @@
         "presses": 0
       },
       "onPress": [
-        {
-          "set": "pv",
-          "expr": "clamp(pv + (lane == 0 ? -kick : kick), -2.2, 2.2)"
-        },
         {
           "set": "presses",
           "expr": "presses + 1"
@@ -4897,7 +4894,7 @@
         },
         {
           "set": "pv",
-          "expr": "pv * max(0, 1 - friction * dt)"
+          "expr": "pv + ((held(1) ? speed : 0) - (held(0) ? speed : 0) - pv) * min(1, (held(0) || held(1) ? accel : friction) * dt)"
         },
         {
           "set": "paddle",
@@ -4964,8 +4961,8 @@
       ],
       "default": "trapped",
       "auto": {
-        "left": "bx < paddle - 0.06 && fract(since * 7) < 0.4",
-        "right": "bx > paddle + 0.06 && fract(since * 7) < 0.4"
+        "left": "bx < paddle - 0.05",
+        "right": "bx > paddle + 0.05"
       }
     },
     {
