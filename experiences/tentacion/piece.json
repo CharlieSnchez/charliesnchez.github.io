@@ -24,7 +24,10 @@
     "entities": [
       {
         "id": "sky",
-        "type": "sky"
+        "type": "sky",
+        "params": {
+          "nightHorizon": "#1f4a50"
+        }
       },
       {
         "id": "sea",
@@ -36,7 +39,11 @@
       },
       {
         "id": "fog",
-        "type": "fog"
+        "type": "fog",
+        "params": {
+          "nightColor": "#24555b",
+          "nightDensity": 0.014
+        }
       },
       {
         "id": "ambient",
@@ -451,7 +458,8 @@
           ],
           "scale": 1,
           "trailLength": 60,
-          "model": "assets/models/limo.glb"
+          "model": "assets/models/limo.glb",
+          "bodyGlow": "#fff4ea"
         }
       },
       {
@@ -5932,11 +5940,11 @@
     },
     {
       "target": "beachMartyr.z",
-      "expr": "t < 191.3 ? 3.6 : (t < 193.6 ? 3.6 - (t - 191.3) * 1.55 : 0)"
+      "expr": "t < 192.5 ? 3.6 : (t < 194.8 ? 3.6 - (t - 192.5) * 1.55 : 0)"
     },
     {
       "target": "beachMartyr.speed",
-      "expr": "t >= 191.3 && t < 193.6 ? 1.55 : 0"
+      "expr": "t >= 192.5 && t < 194.8 ? 1.55 : 0"
     },
     {
       "target": "beachMartyr.armL",
