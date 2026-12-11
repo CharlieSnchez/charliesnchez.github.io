@@ -115,6 +115,23 @@ function heartShape() {
 
 /** Skin: a standard material plus an optional rim light (silhouette edge) and a cheap "scatter" (warm light wrapping
  *  past the terminator, as light through skin). Both are a few shader lines: no extra pass, no extra light. */
+/** Scatter shapes. A headstone: an arched slab with bevelled edges (1 wide, 1.3 tall, 1 deep, base at y 0.12). */
+function tombGeometry() {
+  const sh = new THREE.Shape(); sh.moveTo(-0.45, 0.12); sh.lineTo(0.45, 0.12); sh.lineTo(0.45, 0.85); sh.absarc(0, 0.85, 0.45, 0, Math.PI, false); sh.lineTo(-0.45, 0.12);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.84, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.08, bevelSegments: 1, curveSegments: 8 });
+  g.translate(0, 0, -0.42); g.computeVertexNormals(); return g;
+}
+/** A weathered rock / dune: a sphere pushed in and out by layered waves, flattened where it meets the ground. */
+function rockGeometry(seed = 1) {
+  const g = new THREE.SphereGeometry(0.5, 28, 18), pos = g.attributes.position, v = new THREE.Vector3(), o = seed * 1.7;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i); const n = v.clone().normalize();
+    const d = 0.16 * Math.sin(n.x * 3.1 + o) * Math.cos(n.z * 2.7 - o) + 0.08 * Math.sin(n.y * 6.3 + n.x * 4.1 + o * 2) + 0.04 * Math.sin(n.z * 11 + n.y * 9 - o);
+    v.multiplyScalar(1 + d); if (v.y < 0) v.y *= 0.35; pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+
 function skinMaterial(p) {
   const mat = new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness });
   if (!p.rimColor && !(p.scatter > 0)) return mat;
@@ -751,8 +768,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     props: { fill: 1, glow: 0, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const [sw, sh, sd] = p.size;
-      const parts = { tombstone: [[new THREE.BoxGeometry(1, 0.8, 1), 0.4], [new THREE.CylinderGeometry(0.5, 0.5, 1, 18, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), 0.8]],
-        rock: [[new THREE.IcosahedronGeometry(0.5, 0), 0.25]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
+      const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
+        rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
         tv: [[new THREE.BoxGeometry(1, 0.78, 0.8), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
         paper: [[new THREE.PlaneGeometry(1, 1), 0.5]] }[p.shape];
       const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide });

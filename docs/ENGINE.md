@@ -327,3 +327,8 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - Se quitó el fundido a negro de 88,95 s.
 - Bordes del mapa: el suelo de la intro mide 400×400 y la arena de la playa cubre de z −210 a 210, hasta debajo del mar.
 - **Vehículo procedural** (sin `model`): carrocería esculpida (perfiles laterales extruidos con bisel y pasos de rueda), habitáculo de cristal, techo, pilares, retrovisores y ruedas con neumático y llanta metálica.
+- **Scatter, more detailed shapes**:
+  - `tombstone` is now an arched headstone with bevelled edges on a base;
+  - `rock` is a sphere worn by layered waves and flattened against the ground, so it serves as a rock and, scaled up, as a soft dune.
+  - It is still one instanced draw per part, so the cost is unchanged.
+  - The beach sand drops to 150 segments so the beach stays within the triangle budget.
