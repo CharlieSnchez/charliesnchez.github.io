@@ -3675,22 +3675,30 @@
       "part": "root",
       "offset": [
         0,
+        2.2,
+        -5
+      ],
+      "lookOffset": [
+        0,
+        0.3,
+        8
+      ],
+      "fov": 62,
+      "roll": 0.35,
+      "toOffset": [
+        0,
         4.6,
         -11
       ],
-      "lookOffset": [
+      "toLookOffset": [
         0,
         0.4,
         16
       ],
-      "fov": 62,
-      "roll": 0.95,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
+      "toFov": 62,
       "toRoll": 0,
-      "duration": 1.5,
-      "easing": "out"
+      "duration": 1.6,
+      "easing": "inOut"
     },
     "pursChase": {
       "type": "chase",
@@ -4245,24 +4253,28 @@
       "part": "root",
       "offset": [
         0,
-        0.35,
-        -0.75
+        0.06,
+        -0.12
       ],
       "lookOffset": [
         0,
-        0.00692,
-        0.2768
+        0.0052,
+        0.139
       ],
-      "fov": 46,
+      "fov": 50,
       "roll": 0.25,
       "toOffset": [
         0,
-        0.07958,
-        -0.1903
+        0.0382,
+        -0.0869
       ],
-      "toLookOffset": null,
+      "toLookOffset": [
+        0,
+        0.0052,
+        0.139
+      ],
       "toFov": 62,
-      "toRoll": 0.95,
+      "toRoll": 0.35,
       "align": "full",
       "near": 0.004,
       "duration": 1.4,
@@ -6283,15 +6295,15 @@
     },
     {
       "target": "fallCar.x",
-      "expr": "0.1135 * sin((0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)))"
+      "expr": "0.1135 * sin((0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
     },
     {
       "target": "fallCar.z",
-      "expr": "0.1245 * cos((0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)))"
+      "expr": "0.1245 * cos((0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
     },
     {
       "target": "fallCar.heading",
-      "expr": "(0.6 - 0.55 * (t - 89) - 2.6 * smoothstep(93.2, 94.6, t)) / (2 * PI()) - 0.25"
+      "expr": "(0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)) / (2 * PI()) - 0.25"
     },
     {
       "target": "fallCar.tilt",

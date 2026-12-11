@@ -338,3 +338,19 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
   - the `tv` scatter shape has softened edges.
 - **Cue panel**: when a `shot` is selected, the bar shows controls for its transition: type, seconds, whip direction and burn edge colour. No JSON editing needed.
 - **Performance check** (Iris Xe, 1920×1080, effects on): 12–15 ms per frame across every scene; at most 160k triangles (the beach).
+
+### Sequence shots between worlds (fall → Pursuit)
+- **Live transitions**: a shot cue with a transition can set `"live": true` (the **live** box in the cue panel). During the transition the outgoing shot keeps moving instead of freezing on its last frame. Each frame the engine:
+  1. draws the outgoing shot first, in the world it showed (the entities visible when the cue fired, plus that world's fog);
+  2. then draws the new shot.
+
+  This lets two distant worlds cross-dissolve while both keep moving.
+- **Matched framing**: to make a cut between worlds read as a single shot, end the outgoing chase at the same relative pose as the incoming one (offset and look scaled by the ratio of the two targets' scales, with the same fov and roll), then let the incoming shot pull out (`offset` → `toOffset`). Tentación does this:
+  - the toy car on the band is scaled 0.0139 and the Pursuit car 0.8, so the ratio is 0.0174;
+  - both cars land on the same screen point at the same relative distance;
+  - the band's lines dissolve into the road's lines.
+- **Motion through the cut**: the incoming mechanic starts on the cut (Pursuit now starts at 94.6, not 95). The toy car accelerates into the cut instead of easing out, so it reaches roughly the Pursuit car's starting speed.
+- **Shader warm-up**: on load the player jumps to every shot cue, sets that moment's visibility, and compiles what is visible there for that moment's lights. It also uploads every texture.
+  - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.
+  - Cost in Tentación: about 110 programs, 0.5–0.8 s, behind the title screen.
+  - `?debug` logs `[warmUp]`.

@@ -131,6 +131,12 @@ export class PostFX {
     r.resetState();
   }
 
+  /** Draw the outgoing shot straight into the transition's old frame (a "live" transition keeps it moving). */
+  renderPrev(scene, camera) {
+    const r = this.r; r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
+    r.setRenderTarget(this.target); r.render(scene, camera); this.grab();
+  }
+
   _pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam); }
 
   /** True when a look changes nothing (then the frame is left as drawn). */

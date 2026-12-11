@@ -121,13 +121,14 @@ export async function createPlayer({ container = document.body, base = location.
   ui.onVolume = (v) => { if (song) song.volume = v; };
 
   /* ---------- simulation ---------- */
+  let outgoing = null;   // the shot a live transition is leaving (see onCue)
   let simulating = false, running = false, simPreset = VIS ? 'auto' : (params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null));
   const bot = { next: 0, lane: 0, held: [false, false] };
 
   function resetSim() {
     world.reset(); sheets.reset(); bindings.reset(); rules.reset(); kit.resetState();
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
-    live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; bot.next = 0; bot.lane = 0; bot.held = [false, false];
+    live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; outgoing = null; bot.next = 0; bot.lane = 0; bot.held = [false, false];
     cues.i = 0;
   }
 
@@ -135,6 +136,11 @@ export async function createPlayer({ container = document.body, base = location.
     switch (c.type) {
       case 'shot': {
         ctx.dt = 0; const prev = live.shot ? poseFor(live.shot, c.t) : null;
+        // a "live" transition keeps drawing the outgoing shot, in the world it showed (what was visible, its fog and look)
+        outgoing = c.live && TRANSITIONS[c.transition] && live.shot && !simulating ? {
+          shot: live.shot, cue: c, fog: scene.fog, look: scene.userData.look,
+          vis: new Map([...kit.entities.values()].filter((e) => e.inst?.object).map((e) => [e.inst.object, e.inst.object.visible])),
+        } : null;
         live.shot = { name: c.shot, t0: c.t, blend: c.blend || 0, prev, cue: c };
         break;
       }
@@ -236,6 +242,22 @@ export async function createPlayer({ container = document.body, base = location.
     if (p.roll || frame.roll) camera.rotateZ((p.roll || 0) + (frame.roll || 0));
     const fov = p.fov * (frame.zoom || 1), near = p.near ?? 0.1;
     if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
+  }
+
+  /** The outgoing shot of a live transition, drawn this frame into the transition's old image. */
+  function renderOutgoing(t) {
+    const o = outgoing, p = poseFor(o.shot, t); if (!p) return;
+    const pos = camera.position.clone(), q = camera.quaternion.clone(), up = camera.up.clone(), fov = camera.fov, near = camera.near;
+    const now = [], fog = scene.fog, lk = scene.userData.look;
+    for (const [obj, v] of o.vis) { now.push([obj, obj.visible]); obj.visible = v; }
+    scene.fog = o.fog; scene.userData.look = o.look;
+    camera.position.set(...p.pos); camera.up.set(...(p.up || [0, 1, 0])); look.set(...p.look); camera.lookAt(look);
+    if (p.roll) camera.rotateZ(p.roll);
+    camera.fov = p.fov; camera.near = p.near ?? 0.1; camera.updateProjectionMatrix();
+    post.renderPrev(scene, camera);
+    for (const [obj, v] of now) obj.visible = v;
+    scene.fog = fog; scene.userData.look = lk;
+    camera.position.copy(pos); camera.quaternion.copy(q); camera.up.copy(up); camera.fov = fov; camera.near = near; camera.updateProjectionMatrix();
   }
 
   // with post-processing every type runs on the GPU (post.js); without it (?nofx) dissolve / zoom use the veil and the rest dissolve
@@ -403,6 +425,8 @@ export async function createPlayer({ container = document.body, base = location.
     if (!STUDIO) ui.progress(t, !running && !cd);
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     transitionState(t);
+    if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
+    if (outgoing && post) renderOutgoing(t);
     if (post) post.render(scene, camera, scene.userData.look); else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);
@@ -418,7 +442,40 @@ export async function createPlayer({ container = document.body, base = location.
   resetSim(); cues.update(FROM());
   const hasSong = await prepareAudio();
   ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
+  warmUp();
   requestAnimationFrame(frameLoop);
+
+  /**
+   * Compile every scene's shaders while loading. three.js builds a material's program for the
+   * lights that are visible, so each world (its own lights) would otherwise compile on the frame
+   * it first appears — a visible hitch right on the cut. Jump to each shot cue (bindings only,
+   * no full simulation: what matters is which entities and lights are visible there), compile,
+   * upload the textures, then rewind.
+   */
+  function warmUp() {
+    const times = [...new Set(cues.cues.filter((c) => c.type === 'shot' && c.t >= FROM() && c.t <= TO()).map((c) => c.t + 0.05))].sort((a, b) => a - b);
+    if (!times.length) return;
+    const t0 = performance.now(), before = renderer.info.programs?.length ?? 0, textures = new Set();
+    simulating = true; resetSim();
+    for (const t of times) {
+      step(t, 0); kit.update(0, t); applyCamera(t, 0);
+      // only what is on screen at this cut: compile() would otherwise build every material for these lights
+      const off = [];
+      scene.traverse((c) => {
+        if (!c.material) return;
+        for (let a = c; a; a = a.parent) if (!a.visible) { off.push([c, c.material]); c.material = null; return; }
+      });
+      try { renderer.compile(scene, camera); } catch (e) { /* a material that can't compile here compiles on first draw */ }
+      for (const [c, m] of off) c.material = m;
+    }
+    scene.traverse((o) => [].concat(o.material || []).forEach((m) => {
+      for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture) textures.add(v);
+      for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.isRenderTargetTexture) textures.add(u.value);
+    }));
+    textures.forEach((tx) => { try { renderer.initTexture(tx); } catch (e) { /* not ready yet */ } });
+    simulating = false; resetSim(); cues.update(FROM());
+    if (DEBUG) console.info(`[warmUp] ${times.length} cuts, ${(renderer.info.programs?.length ?? 0) - before} programs, ${textures.size} textures, ${Math.round(performance.now() - t0)} ms`);
+  }
   if (VIS) {
     ui.showStart(false); start(VIS_FROM());
     if (!MUTED) stage.addEventListener('pointerdown', async () => {   // click = sound on, same moment
