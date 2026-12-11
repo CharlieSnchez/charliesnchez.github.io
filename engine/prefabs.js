@@ -115,6 +115,18 @@ function heartShape() {
 
 /** Skin: a standard material plus an optional rim light (silhouette edge) and a cheap "scatter" (warm light wrapping
  *  past the terminator, as light through skin). Both are a few shader lines: no extra pass, no extra light. */
+/** A box with rounded edges (r = corner radius, m), centred like BoxGeometry. */
+function roundedBox(w, h, d, r) {
+  r = Math.max(0.0005, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+  const ir = r * 0.5;   // corner radius of the outline; the bevel rounds the rest
+  const ox = w / 2 - r, oy = h / 2 - r;   // outline half sizes before the bevel grows it by r
+  const s2 = new THREE.Shape(); const cx = ox - ir, cy = oy - ir;
+  s2.moveTo(-cx, -oy); s2.lineTo(cx, -oy); s2.absarc(cx, -cy, ir, -Math.PI / 2, 0, false); s2.lineTo(ox, cy); s2.absarc(cx, cy, ir, 0, Math.PI / 2, false);
+  s2.lineTo(-cx, oy); s2.absarc(-cx, cy, ir, Math.PI / 2, Math.PI, false); s2.lineTo(-ox, -cy); s2.absarc(-cx, -cy, ir, Math.PI, Math.PI * 1.5, false);
+  const g = new THREE.ExtrudeGeometry(s2, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 3, curveSegments: 4 });
+  g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
+}
+
 /** Scatter shapes. A headstone: an arched slab with bevelled edges (1 wide, 1.3 tall, 1 deep, base at y 0.12). */
 function tombGeometry() {
   const sh = new THREE.Shape(); sh.moveTo(-0.45, 0.12); sh.lineTo(0.45, 0.12); sh.lineTo(0.45, 0.85); sh.absarc(0, 0.85, 0.45, 0, Math.PI, false); sh.lineTo(-0.45, 0.12);
@@ -492,12 +504,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
     params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity('') },
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01) },   // bevel: rounds a box's edges (m)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities, model }, p) {
       const [w, h, d] = p.size;
-      const geo = { box: () => new THREE.BoxGeometry(w, h, d), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
+      const geo = { box: () => (p.bevel > 0 ? roundedBox(w, h, d, p.bevel) : new THREE.BoxGeometry(w, h, d)), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
         cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h),
         heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d),
         // model: the .glb's meshes merged into one shape, centred and fitted into size (painted with this entity's colours)
@@ -770,7 +782,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
         rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
-        tv: [[new THREE.BoxGeometry(1, 0.78, 0.8), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
+        tv: [[roundedBox(1, 0.78, 0.8, 0.07), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
         paper: [[new THREE.PlaneGeometry(1, 1), 0.5]] }[p.shape];
       const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide });
       const screenMat = new THREE.MeshBasicMaterial({ color: p.screenColor }), screenC = new THREE.Color(p.screenColor), hasScreen = parts.some((q) => q[2] === 'screen');
@@ -1001,12 +1013,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     create({ scene }, p) {
       const W = p.size, H = W * 0.78, D = W * 0.72, g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const mCase = new THREE.MeshStandardMaterial({ color: p.caseColor, roughness: 0.55, metalness: 0.1 }), mDark = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
-      const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; body.add(b); return b; };
-      box(W, H, D, mCase, 0, 0, 0);                                                   // cabinet
-      box(W * 0.7, H * 0.7, D * 0.5, mCase, 0, 0, -D * 0.6);                          // tube housing
+      const box = (w, h, d, m, x, y, z, r = 0) => { const b = new THREE.Mesh(r ? roundedBox(w, h, d, r) : new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; body.add(b); return b; };
+      box(W, H, D, mCase, 0, 0, 0, W * 0.07);                                         // cabinet (rounded)
+      box(W * 0.7, H * 0.7, D * 0.5, mCase, 0, 0, -D * 0.6, W * 0.1);                 // tube housing
+      for (let i = 0; i < 6; i++) box(W * 0.5, H * 0.02, 0.01, mDark, 0, H * (0.25 - i * 0.08), -D * 0.85 - 0.005);   // vents on the back
       box(W * 0.9, H * 0.06, D * 0.9, mDark, 0, -H * 0.53, 0);                        // base
       const sw = W * 0.7, sh = sw * 0.75, sx = -W * 0.1;                               // screen (4:3) on the left, controls on the right
-      box(sw * 1.06, sh * 1.08, 0.02, mDark, sx, 0, D / 2 + 0.005);                    // bezel
+      box(sw * 1.08, sh * 1.1, 0.04, mDark, sx, 0, D / 2 + 0.005, 0.015);             // bezel
       box(W * 0.18, H * 0.34, 0.02, mDark, W * 0.38, H * 0.18, D / 2 + 0.005);         // control panel
       box(W * 0.18, H * 0.3, 0.02, mDark, W * 0.38, -H * 0.22, D / 2 + 0.005);         // speaker grille
       for (const ky of [0.26, 0.1]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.03, W * 0.03, 0.03, 16), mCase); k.rotation.x = Math.PI / 2; k.position.set(W * 0.38, H * ky, D / 2 + 0.03); body.add(k); }

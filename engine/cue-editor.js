@@ -56,6 +56,10 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
       <select data-a="type"><option value="shot">shot</option><option value="mechanic.start">mechanic.start</option>
         <option value="mechanic.end">mechanic.end</option><option value="custom">custom event</option><option value="end">end</option></select>
       <button data-a="add">+ Cue at playhead</button><button data-a="del">Delete</button><button data-a="undo">Undo</button>
+      <span data-a="tr" style="display:none">· transition <select data-a="trType"><option value="">cut</option><option>dissolve</option><option>zoom</option><option>luma</option><option>whip</option><option>burn</option></select>
+        <input data-a="trFade" type="number" min="0.1" max="5" step="0.1" style="width:4em" title="seconds">
+        <select data-a="trDir" title="whip direction"><option>left</option><option>right</option><option>up</option><option>down</option></select>
+        <input data-a="trEdge" type="color" title="burn edge colour"></span>
       <span class="info" data-a="info"></span>
       <span class="hint">drag to retime (Shift = no snap) · click to edit · wheel scrub · ctrl+wheel zoom</span>
       <button data-a="save" class="primary">Save cues</button><button data-a="collapse">▾</button></div>
@@ -73,7 +77,24 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
 
   const changed = () => { list.sort((a, b) => a.t - b.t); dirty = true; $('save').classList.add('dirty'); onChange(list.map((c) => ({ ...c }))); };
   const snapshot = () => { history.push(list.map((c) => ({ ...c }))); if (history.length > 100) history.shift(); };
-  const select = (c) => { sel = c; ta.value = c ? JSON.stringify(c, null, 2) : ''; ta.classList.remove('err'); };
+  // shot cues: their transition is edited with the controls in the bar (or as JSON below)
+  const syncTr = () => {
+    const shot = sel?.type === 'shot'; $('tr').style.display = shot ? '' : 'none'; if (!shot) return;
+    const ty = sel.transition || ''; $('trType').value = ty; $('trFade').value = sel.fade ?? 0.8; $('trFade').disabled = !ty;
+    $('trDir').value = sel.dir || 'left'; $('trDir').style.display = ty === 'whip' ? '' : 'none';
+    $('trEdge').value = sel.edge || '#ff7a20'; $('trEdge').style.display = ty === 'burn' ? '' : 'none';
+  };
+  const select = (c) => { sel = c; ta.value = c ? JSON.stringify(c, null, 2) : ''; ta.classList.remove('err'); syncTr(); };
+  const setTr = (patch) => {
+    if (sel?.type !== 'shot') return; snapshot();
+    for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete sel[k]; else sel[k] = v; }
+    if (!sel.transition) ['fade', 'dir', 'edge'].forEach((k) => delete sel[k]);
+    select(sel); changed();
+  };
+  $('trType').onchange = (e) => setTr({ transition: e.target.value, ...(e.target.value === 'whip' && !sel.dir ? { dir: 'left' } : {}), ...(e.target.value === 'burn' && !sel.edge ? { edge: '#ff7a20' } : {}) });
+  $('trFade').onchange = (e) => setTr({ fade: Math.max(0.1, +e.target.value || 0.8) });
+  $('trDir').onchange = (e) => setTr({ dir: e.target.value });
+  $('trEdge').onchange = (e) => setTr({ edge: e.target.value });
 
   function hit(x, y) {
     const row = Math.floor((y - RULER) / rowH());

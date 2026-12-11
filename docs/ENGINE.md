@@ -332,3 +332,9 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
   - `rock` is a sphere worn by layered waves and flattened against the ground, so it serves as a rock and, scaled up, as a soft dune.
   - It is still one instanced draw per part, so the cost is unchanged.
   - The beach sand drops to 150 segments so the beach stays within the triangle budget.
+- **Rounded edges**:
+  - `primitive` (box) has a `bevel` param (m) that rounds the edges (the Provocation headstone uses it);
+  - the CRT has a rounded cabinet and bezel, plus vents on the back;
+  - the `tv` scatter shape has softened edges.
+- **Cue panel**: when a `shot` is selected, the bar shows controls for its transition: type, seconds, whip direction and burn edge colour. No JSON editing needed.
+- **Performance check** (Iris Xe, 1920×1080, effects on): 12–15 ms per frame across every scene; at most 160k triangles (the beach).
