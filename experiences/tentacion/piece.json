@@ -133,7 +133,7 @@
           "clipClock": "distance",
           "clipRoot": "inPlace",
           "rimColor": "#5fe0e0",
-          "rimStrength": 0.8
+          "rimStrength": 1.4
         },
         "props": {
           "clipSpeed": 0.187
@@ -1042,7 +1042,7 @@
           "model": "assets/models/martyr.glb",
           "modelHeadwear": "procedural",
           "rimColor": "#9fe8ff",
-          "rimStrength": 0.8,
+          "rimStrength": 1.3,
           "scatter": 0.2
         },
         "props": {
@@ -1867,7 +1867,7 @@
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
           "rimColor": "#9ab8ff",
-          "rimStrength": 0.6
+          "rimStrength": 1.1
         },
         "props": {
           "clipSpeed": 0.6,
@@ -1899,7 +1899,7 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
           "rimColor": "#9ab8ff",
-          "rimStrength": 0.6
+          "rimStrength": 1.1
         },
         "props": {
           "clipSpeed": 0.6,
@@ -2296,8 +2296,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/bellydance.glb",
           "rimColor": "#ffffff",
-          "rimStrength": 0.5,
-          "scatter": 0.35
+          "rimStrength": 0.9,
+          "scatter": 0.5
         },
         "props": {
           "clipOffset": 195.4,
@@ -2351,7 +2351,7 @@
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
           "rimColor": "#ffffff",
-          "rimStrength": 0.8
+          "rimStrength": 1.3
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2383,7 +2383,7 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
           "rimColor": "#ffffff",
-          "rimStrength": 0.8
+          "rimStrength": 1.3
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2713,9 +2713,9 @@
         "id": "introLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.8,
-          "bloomThreshold": 0.7,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1.4,
+          "bloomThreshold": 0.6,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1.08,
           "shadows": "#ffffff",
@@ -2726,11 +2726,11 @@
         "id": "elusLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.35,
-          "bloomThreshold": 0.95,
-          "bloomRadius": 0.9,
-          "saturation": 1,
-          "contrast": 1.06,
+          "bloomStrength": 0.8,
+          "bloomThreshold": 0.85,
+          "bloomRadius": 1,
+          "saturation": 1.1,
+          "contrast": 1.08,
           "shadows": "#e6eeff",
           "highlights": "#fff2ea"
         }
@@ -2739,9 +2739,9 @@
         "id": "provLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.3,
-          "bloomThreshold": 0.95,
-          "bloomRadius": 0.8,
+          "bloomStrength": 0.6,
+          "bloomThreshold": 0.9,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1,
           "shadows": "#ffffff",
@@ -2752,11 +2752,11 @@
         "id": "redLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.8,
-          "bloomThreshold": 0.7,
-          "bloomRadius": 0.8,
-          "saturation": 1.1,
-          "contrast": 1.1,
+          "bloomStrength": 1.4,
+          "bloomThreshold": 0.6,
+          "bloomRadius": 1,
+          "saturation": 1.15,
+          "contrast": 1.12,
           "shadows": "#ffe4e4",
           "highlights": "#ffffff"
         }
@@ -2765,11 +2765,11 @@
         "id": "escLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.9,
-          "bloomThreshold": 0.72,
-          "bloomRadius": 0.8,
-          "saturation": 1,
-          "contrast": 1.05,
+          "bloomStrength": 1.5,
+          "bloomThreshold": 0.6,
+          "bloomRadius": 1,
+          "saturation": 1.12,
+          "contrast": 1.08,
           "shadows": "#ffffff",
           "highlights": "#ffffff"
         }
@@ -2778,9 +2778,9 @@
         "id": "fallLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.7,
-          "bloomThreshold": 0.75,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1.2,
+          "bloomThreshold": 0.65,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1,
           "shadows": "#dcf4ff",
@@ -2791,11 +2791,11 @@
         "id": "pursLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.8,
-          "bloomThreshold": 0.7,
-          "bloomRadius": 0.8,
-          "saturation": 1,
-          "contrast": 1.05,
+          "bloomStrength": 1.6,
+          "bloomThreshold": 0.55,
+          "bloomRadius": 1,
+          "saturation": 1.15,
+          "contrast": 1.08,
           "shadows": "#ffffff",
           "highlights": "#ffffff"
         }
@@ -2804,11 +2804,11 @@
         "id": "crtLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.5,
-          "bloomThreshold": 0.9,
-          "bloomRadius": 0.8,
-          "saturation": 1,
-          "contrast": 1.05,
+          "bloomStrength": 0.9,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 1,
+          "saturation": 1.1,
+          "contrast": 1.08,
           "shadows": "#ffffff",
           "highlights": "#fff4e2"
         }
@@ -2817,9 +2817,9 @@
         "id": "riskLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.6,
-          "bloomThreshold": 0.9,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1,
           "shadows": "#ffffff",
@@ -2830,9 +2830,9 @@
         "id": "blueLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.7,
-          "bloomThreshold": 0.72,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1.2,
+          "bloomThreshold": 0.6,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1,
           "shadows": "#ffffff",
@@ -2843,9 +2843,9 @@
         "id": "outLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.7,
-          "bloomThreshold": 0.75,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1.2,
+          "bloomThreshold": 0.62,
+          "bloomRadius": 1,
           "saturation": 1,
           "contrast": 1.05,
           "shadows": "#ffffff",
@@ -2856,11 +2856,11 @@
         "id": "beachLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.5,
-          "bloomThreshold": 0.95,
-          "bloomRadius": 0.8,
+          "bloomStrength": 1,
+          "bloomThreshold": 0.85,
+          "bloomRadius": 1,
           "saturation": 0.92,
-          "contrast": 1.06,
+          "contrast": 1.1,
           "shadows": "#e8ecf2",
           "highlights": "#ffffff"
         }
@@ -2883,7 +2883,7 @@
           "radius": 4,
           "startRadius": 0.6,
           "color": "#bff6f6",
-          "intensity": 0.5,
+          "intensity": 0.9,
           "dust": 0.5
         }
       },
@@ -2901,8 +2901,8 @@
             6,
             120
           ],
-          "count": 500,
-          "size": 0.16,
+          "count": 700,
+          "size": 0.22,
           "color": "#7fe8e8",
           "colorB": "#d8ffff",
           "rise": 0.08,
@@ -2925,8 +2925,8 @@
             3.2,
             10
           ],
-          "count": 220,
-          "size": 0.1,
+          "count": 320,
+          "size": 0.16,
           "color": "#ff7a20",
           "colorB": "#ffd070",
           "rise": 0.6,
@@ -2949,8 +2949,8 @@
             8,
             50
           ],
-          "count": 300,
-          "size": 0.08,
+          "count": 450,
+          "size": 0.11,
           "color": "#e8e8e8",
           "colorB": "",
           "rise": -0.15,
@@ -2973,8 +2973,8 @@
             12,
             16
           ],
-          "count": 260,
-          "size": 0.1,
+          "count": 400,
+          "size": 0.14,
           "color": "#bff4ff",
           "colorB": "",
           "rise": 1.2,
