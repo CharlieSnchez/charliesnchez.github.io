@@ -267,7 +267,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (!post) return;
     const playing = running || STUDIO, sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
     post.trans = playing && c && c === veilCue && t - sh.t0 < fade
-      ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge } : null;
+      ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge, amount: c.amount } : null;
   }
   function transition(t, dt) {
     // Grab the outgoing frame while a transition cue is about to fire (right after rendering, the

@@ -1209,7 +1209,9 @@
           "asphalt": "#0b0d0e",
           "dash": 0.75,
           "gap": 0.55,
-          "lineWidth": 0.2
+          "lineWidth": 0.2,
+          "calmFrom": 120,
+          "calmLength": 60
         }
       },
       {
@@ -2540,12 +2542,12 @@
           "kind": "car",
           "color": "#2b3236",
           "windowColor": "#9ff3ff",
-          "trailColor": "#8fe6ff",
+          "trailColor": "#ffffff",
           "lightColor": "#7ff0ff",
           "lightIntensity": 0,
           "position": [
             0,
-            0.015,
+            -0.003,
             0
           ],
           "scale": 0.0139,
@@ -3675,30 +3677,31 @@
       "part": "root",
       "offset": [
         0,
-        2.2,
-        -5
+        1.5,
+        3
       ],
       "lookOffset": [
         0,
-        0.3,
-        8
+        0,
+        4.4
       ],
       "fov": 62,
-      "roll": 0.35,
+      "roll": 0,
       "toOffset": [
         0,
-        4.6,
-        -11
+        9,
+        -12
       ],
       "toLookOffset": [
         0,
-        0.4,
-        16
+        0,
+        14
       ],
-      "toFov": 62,
+      "toFov": 56,
       "toRoll": 0,
-      "duration": 1.6,
-      "easing": "inOut"
+      "duration": 1.8,
+      "easing": "inOut",
+      "hold": 1
     },
     "pursChase": {
       "type": "chase",
@@ -4253,28 +4256,28 @@
       "part": "root",
       "offset": [
         0,
-        0.06,
-        -0.12
+        0.1042,
+        -0.139
       ],
       "lookOffset": [
         0,
-        0.0052,
-        0.139
+        0,
+        0.0347
       ],
       "fov": 50,
-      "roll": 0.25,
+      "roll": 0.2,
       "toOffset": [
         0,
-        0.0382,
-        -0.0869
+        0.0231,
+        0.0461
       ],
       "toLookOffset": [
         0,
-        0.0052,
-        0.139
+        -0.0138,
+        0.06
       ],
       "toFov": 62,
-      "toRoll": 0.35,
+      "toRoll": 0,
       "align": "full",
       "near": 0.004,
       "duration": 1.4,
@@ -4652,7 +4655,9 @@
         "follow": 5,
         "steerIn": 6,
         "steerOut": 5,
-        "accel": 1.6
+        "accel": 1.6,
+        "calm0": 30,
+        "calm1": 90
       },
       "vars": {
         "x": 0,
@@ -4707,7 +4712,7 @@
         },
         {
           "set": "roadX",
-          "expr": "amp * sin(2 * PI() * z / wave)"
+          "expr": "amp * smoothstep(calm0, calm1, z) * sin(2 * PI() * z / wave)"
         },
         {
           "set": "onRoad",
@@ -4719,7 +4724,7 @@
         },
         {
           "set": "hx",
-          "expr": "clamp(amp * sin(2 * PI() * hz / wave) + zig * sin(since * 0.625) + sin(since * 3.1), -8, 8)"
+          "expr": "clamp(amp * smoothstep(calm0, calm1, hz) * sin(2 * PI() * hz / wave) + zig * sin(since * 0.625) + sin(since * 3.1), -8, 8)"
         },
         {
           "set": "hit",

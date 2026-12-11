@@ -942,13 +942,17 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Road / ribbon (glowing strip along a gentle curve)', category: 'Architecture',
     params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
       color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
-      asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01) },
+      asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01),
+      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1) },
     // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
+    // calmFrom / calmLength: straight until z = calmFrom, then the curve grows to full amplitude over calmLength metres
+    // (x = amplitude · smoothstep(calmFrom, calmFrom + calmLength, z) · sin(…); calmLength 0 = curved all along)
     // asphalt (empty = a glowing ribbon): a painted road of that colour with a centre line (color; dashed when dash > 0: dash / gap metres) and edge lines (edgeColor)
     // glow: brightness · reveal: 0..1 how much of it is drawn (from the start) · x/y/z offset
     props: { glow: 1, reveal: 1, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
-      const n = Math.max(2, p.segments | 0), cx = (z) => p.amplitude * Math.sin((2 * Math.PI * z) / p.wavelength);
+      const n = Math.max(2, p.segments | 0), calm = (z) => { if (!(p.calmLength > 0)) return 1; const u = Math.min(1, Math.max(0, (z - p.calmFrom) / p.calmLength)); return u * u * (3 - 2 * u); },
+        cx = (z) => p.amplitude * calm(z) * Math.sin((2 * Math.PI * z) / p.wavelength);
       const frameAt = (z) => { const dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx); return { x: cx(z), nx, nz: -dx * nx }; };
       const group = new THREE.Group(), base = v3(p.position); scene.add(group);
       const parts = [];   // { mesh, zs: z of each quad's start (sorted), per: indices per quad }

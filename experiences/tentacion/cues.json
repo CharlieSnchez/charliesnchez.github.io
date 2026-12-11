@@ -158,9 +158,10 @@
     "type": "shot",
     "shot": "pursIn",
     "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart",
-    "transition": "dissolve",
-    "fade": 0.9,
-    "live": true
+    "transition": "warp",
+    "fade": 1.1,
+    "live": true,
+    "amount": 1
   },
   {
     "t": 94.6,
@@ -168,10 +169,11 @@
     "id": "pursuit"
   },
   {
-    "t": 96.2,
+    "t": 97.4,
     "type": "shot",
     "shot": "pursChase",
-    "blend": 0.8
+    "blend": 0.4,
+    "note": "Vista de conducción"
   },
   {
     "t": 101.5,

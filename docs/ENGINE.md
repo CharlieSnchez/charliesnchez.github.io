@@ -345,10 +345,16 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
   2. then draws the new shot.
 
   This lets two distant worlds cross-dissolve while both keep moving.
-- **Matched framing**: to make a cut between worlds read as a single shot, end the outgoing chase at the same relative pose as the incoming one (offset and look scaled by the ratio of the two targets' scales, with the same fov and roll), then let the incoming shot pull out (`offset` → `toOffset`). Tentación does this:
-  - the toy car on the band is scaled 0.0139 and the Pursuit car 0.8, so the ratio is 0.0174;
-  - both cars land on the same screen point at the same relative distance;
-  - the band's lines dissolve into the road's lines.
+- **Warp transition** (`"transition": "warp"`, `"amount"`: how far shapes bend, default 1): both frames flow through one smooth displacement field, strongest halfway through. The new shot then takes over in soft patches. Shapes bend into each other instead of crossfading. It works best with `live` and with two frames that share a layout.
+- **Shot `hold`**: the seconds a shot waits before its `to…` animation starts. A chase can hold a framing (during a transition, for example) and then move, always relative to its moving target. A camera `blend` cannot do this, because it starts from a pose frozen in the world.
+- **Road `calmFrom` / `calmLength`**: the road runs straight until `calmFrom`, then its curve grows to full amplitude over `calmLength` metres. Mirror this in the sheet with `amp * smoothstep(calm0, calm1, z) * sin(...)`.
+- **Tentación fall → Pursuit**:
+  1. The toy car starts small on the band.
+  2. `fallDive` flies the camera down past the car until the band fills the screen. Its final pose is scaled from Pursuit's opening pose by the car scale ratio (0.0174) × the band/road width ratio (0.885).
+  3. A live `warp` of 1.1 s bends the band into the road. The band is painted as the road at the same scale, with the same dashes and edges.
+  4. `pursIn` holds the same top-down view over the road for 1 s, then rises over 1.8 s to the driving view. The car enters the frame from below.
+  - The toy car is centred on the band: position y −0.003, because the band is refitted to the model's skull.
+  - Pursuit's road is straight for its first 30 m, so the top-down view sees road and not ground.
 - **Motion through the cut**: the incoming mechanic starts on the cut (Pursuit now starts at 94.6, not 95). The toy car accelerates into the cut instead of easing out, so it reaches roughly the Pursuit car's starting speed.
 - **Shader warm-up**: on load the player jumps to every shot cue, sets that moment's visibility, and compiles what is visible there for that moment's lights. It also uploads every texture.
   - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.

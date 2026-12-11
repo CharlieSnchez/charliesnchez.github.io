@@ -3,7 +3,7 @@
 // piece.json → "shots": { "pullout": { "type": "follow", "target": "martyr", "offset": [1.2,2.1,11], … } }
 // Cues select shots ({ "type": "shot", "shot": "pullout", "blend": 1.6 }). Every shot type is a
 // parametrised camera move; a designer picks a type and tunes numbers, with live preview.
-// Optional animation: "to…" values reached after "duration" seconds with "easing".
+// Optional animation: "to…" values reached after "duration" seconds with "easing", starting "hold" seconds into the shot.
 
 import * as THREE from 'three';
 
@@ -13,7 +13,7 @@ const F = {
   entity: (d = '') => ({ type: 'entity', default: d }),
   select: (d, options) => ({ type: 'select', default: d, options }),
 };
-const ANIM = { duration: F.num(0, 0, 60), easing: F.select('inOut', ['linear', 'in', 'out', 'inOut']) };
+const ANIM = { duration: F.num(0, 0, 60), easing: F.select('inOut', ['linear', 'in', 'out', 'inOut']), hold: F.num(0, 0, 60) };
 const PART = F.select('root', ['root', 'chest', 'head']);
 const NEAR = F.num(0.1, 0.001, 10, 0.001);   // near clipping plane: lower it for tiny close-ups (toy car on a head)
 
@@ -23,7 +23,7 @@ const EASE = {
 };
 const mix = (a, b, k) => a + (b - a) * k;
 const mixV = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-const progress = (s, k) => (s.duration > 0 ? EASE[s.easing || 'inOut'](Math.min(1, Math.max(0, k / s.duration))) : 0);
+const progress = (s, k) => (s.duration > 0 ? EASE[s.easing || 'inOut'](Math.min(1, Math.max(0, (k - (s.hold || 0)) / s.duration))) : 0);
 const pick = (a, b, e) => (b ? mixV(a, b, e) : a);
 
 export const SHOT_TYPES = {

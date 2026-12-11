@@ -48,6 +48,7 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
 // all in display values. Transitions mix the outgoing shot's last frame (tPrev) with the new one:
 //   1 dissolve · 2 zoom (the old frame grows, as if flown through) · 3 luma (the new shot appears brightest-first)
 //   4 whip (whip pan: both frames slide along trDir under a motion smear) · 5 burn (noise dissolve with a glowing edge)
+//   6 warp (both frames bend through a flow field and the new one takes over in soft patches; trZoom = amount)
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom; uniform vec2 trDir; uniform vec3 trEdge;
   uniform vec3 shadows, highlights; varying vec2 vUv;
@@ -69,6 +70,20 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform fl
         float blur = sin(k * 3.14159) * 0.22;   // the smear peaks mid-whip
         vec3 a = smear(tPrev, vUv - trDir * k * 0.6, trDir * blur), b = smear(tScene, vUv + trDir * (1.0 - k) * 0.6, trDir * blur);
         c = mix(a, b, smoothstep(0.35, 0.65, k));
+      } else if (trType > 5.5) {
+        // warp: both frames flow through one smooth displacement field (strongest mid-way) and the new one
+        // takes over in soft patches, so shapes bend into each other instead of crossfading
+        float a = sin(k * 3.14159) * trZoom;
+        vec2 q = vUv * vec2(2.6, 1.9);
+        vec2 w = vec2(noise(q + vec2(k * 1.3, 0.0)), noise(q + vec2(5.2, -k * 1.1))) - 0.5;
+        w += (vec2(noise(q * 2.9 + 9.1), noise(q * 2.9 + 3.7)) - 0.5) * 0.45;
+        vec2 d = w * 0.11 * a;
+        vec3 o = texture2D(tPrev, clamp(vUv + d * (0.5 + k), 0.0, 1.0)).rgb;
+        vec2 un = clamp(vUv - d * (1.5 - k), 0.0, 1.0);
+        vec3 nw = texture2D(tScene, un).rgb;
+        if (useBloom > 0.5) nw = 1.0 - (1.0 - nw) * (1.0 - min(texture2D(tBloom, un).rgb * bloom, 1.0));
+        float m = clamp(k * 1.7 - 0.35 + (noise(vUv * vec2(4.0, 3.0) + 2.0) - 0.5) * 0.8, 0.0, 1.0);
+        c = mix(o, nw, smoothstep(0.0, 1.0, m));
       } else {
         float n = noise(vUv * vec2(7.0, 4.5)) * 0.7 + noise(vUv * vec2(23.0, 15.0)) * 0.3, th = k * 1.25 - 0.12;
         float m = smoothstep(th - 0.02, th + 0.02, n);   // 1 = still the old frame
@@ -83,7 +98,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform fl
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
-export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5 };
+export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5, warp: 6 };
 const WHIP_DIRS = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
 
 export class PostFX {
@@ -185,7 +200,7 @@ export class PostFX {
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
     if (tr) {
-      u.tPrev.value = this.prev.texture; u.trK.value = tr.k; u.trZoom.value = tr.zoom ?? 3;
+      u.tPrev.value = this.prev.texture; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);
       const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB();
     }
     u.saturation.value = p.saturation; u.contrast.value = p.contrast;
