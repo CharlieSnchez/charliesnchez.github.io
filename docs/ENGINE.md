@@ -345,6 +345,15 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Look `grain`** (0..1, film grain, lighter on bright pixels) and **`vignette`** (0..1, darker corners).
 - All of this is off with `?nofx` and costs nothing while its values are 0.
 
+### Formulas reading other entities
+A formula can read another entity's prop (`redSky.dawn`). Props go back to their resting values every frame and bindings run in list order, so a prop bound further down the list used to read as its resting value (0). Now such a read returns last frame's value. Tentación's Longing ambient light (`redAmbient.intensity` reading `redSky.dawn`) had stayed at 0.05 because of this: the pagoda was a black silhouette.
+
+### Tentación look pass
+- Every world's look has film grain, vignette and (in moving worlds) camera motion blur. The close-up and subject shots have a soft depth of field (aperture 0.25–0.45).
+- Longing: red ambient up to 1.1 and a red uplight (`longUplight`) for the low-angle shot under the pagoda.
+- Outro: the body landscape was washed out to white. Darker skin tones, thinner fog, weaker ambient and bloom: the dunes now have shape.
+- Atmosphere: red dust in Risk (`riskDust`), warm dust in Provocation (`provDust`), motes under the Intro spotlight (`introDust`).
+
 ### Sequence shots between worlds (Escape → Pursuit)
 - **Live transitions**: a shot cue with a transition can set `"live": true` (the **live** box in the cue panel). During the transition the outgoing shot keeps moving instead of freezing on its last frame. Each frame the engine:
   1. draws the outgoing shot first, in the world it showed (the entities visible when the cue fired, plus that world's fog);

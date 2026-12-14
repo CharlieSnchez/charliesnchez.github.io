@@ -1286,7 +1286,7 @@ export class SceneKit {
     const dot = target.indexOf('.'); if (dot < 0) return false;
     const e = this.entities.get(target.slice(0, dot)), k = target.slice(dot + 1);
     if (!e || !(k in e.props) || value === undefined || value === null) return false;   // e.g. a sheet var read before the sheet started
-    e.props[k] = value; return true;
+    e.props[k] = value; (e.fresh ||= new Set()).add(k); return true;
   }
   get(target) { const dot = target.indexOf('.'); const e = this.entities.get(target.slice(0, dot)); return e?.props[target.slice(dot + 1)]; }
 

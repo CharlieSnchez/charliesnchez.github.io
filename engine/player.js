@@ -100,7 +100,8 @@ export async function createPlayer({ container = document.body, base = location.
     const e = kit.entities.get(name.slice(0, dot)), k = name.slice(dot + 1);
     if (!e) return undefined;
     if (k === 'distance') return e.inst?.dist; if (k === 'velocity') return e.inst?.vel;
-    return e.props[k];
+    // a prop bound further down the list has not been set yet this frame: read last frame's value, not the resting one
+    return e.fresh?.has(k) || !e.last || !(k in e.last) ? e.props[k] : e.last[k];
   };
   sheets = new SheetRunner({ world, scope, fns: audioFns });
   const bindings = new Bindings(), rules = new Rules();
@@ -194,7 +195,7 @@ export async function createPlayer({ container = document.body, base = location.
     sheets.update(t, dt);
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
     Object.assign(uiProps, UI_DEFAULTS);
-    for (const e of kit.entities.values()) e.props = { ...e.defaults };
+    for (const e of kit.entities.values()) { e.last = e.props; e.props = { ...e.defaults }; e.fresh?.clear(); }   // last: what a formula reads of a prop not bound yet this frame
     bindings.evaluate(env, dt, setTarget);
     // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
     // that lands after a condition became true still fires it when play resumes. The Studio

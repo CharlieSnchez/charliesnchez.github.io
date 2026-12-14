@@ -2074,8 +2074,8 @@
           "height": 20,
           "feature": 55,
           "roundness": 0.95,
-          "color": "#efeeeb",
-          "colorB": "#8f8c86",
+          "color": "#d6d2cb",
+          "colorB": "#6e6a64",
           "roughness": 0.95,
           "seed": 5
         }
@@ -2101,10 +2101,10 @@
         "id": "outFog",
         "type": "fog",
         "params": {
-          "nightColor": "#ecebe9",
-          "dawnColor": "#ecebe9",
-          "nightDensity": 0.011,
-          "dawnDensity": 0.011
+          "nightColor": "#dcdad6",
+          "dawnColor": "#dcdad6",
+          "nightDensity": 0.0075,
+          "dawnDensity": 0.0075
         }
       },
       {
@@ -2113,7 +2113,7 @@
         "params": {
           "sky": "#ffffff",
           "ground": "#8a8884",
-          "intensity": 1
+          "intensity": 0.5
         }
       },
       {
@@ -2148,12 +2148,12 @@
           "dawnIntensity": 2.4,
           "nightOffset": [
             35,
-            18,
+            12,
             20
           ],
           "dawnOffset": [
             35,
-            18,
+            12,
             20
           ],
           "shadows": true
@@ -2727,7 +2727,9 @@
           "saturation": 1,
           "contrast": 1.08,
           "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.2,
+          "vignette": 0.45
         }
       },
       {
@@ -2740,7 +2742,10 @@
           "saturation": 1.1,
           "contrast": 1.08,
           "shadows": "#e6eeff",
-          "highlights": "#fff2ea"
+          "highlights": "#fff2ea",
+          "grain": 0.2,
+          "vignette": 0.4,
+          "motionBlur": 0.7
         }
       },
       {
@@ -2751,9 +2756,11 @@
           "bloomThreshold": 0.9,
           "bloomRadius": 1,
           "saturation": 1,
-          "contrast": 1,
-          "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "contrast": 1.08,
+          "shadows": "#e4eeee",
+          "highlights": "#fff3e2",
+          "grain": 0.18,
+          "vignette": 0.35
         }
       },
       {
@@ -2764,9 +2771,11 @@
           "bloomThreshold": 0.6,
           "bloomRadius": 1,
           "saturation": 1.15,
-          "contrast": 1.12,
+          "contrast": 1.18,
           "shadows": "#ffe4e4",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.22,
+          "vignette": 0.45
         }
       },
       {
@@ -2779,7 +2788,10 @@
           "saturation": 1.12,
           "contrast": 1.08,
           "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.22,
+          "vignette": 0.4,
+          "motionBlur": 0.8
         }
       },
       {
@@ -2807,7 +2819,7 @@
           "shadows": "#ffffff",
           "highlights": "#ffffff",
           "motionBlur": 1,
-          "grain": 0.35,
+          "grain": 0.25,
           "vignette": 0.45
         }
       },
@@ -2821,7 +2833,9 @@
           "saturation": 1.1,
           "contrast": 1.08,
           "shadows": "#ffffff",
-          "highlights": "#fff4e2"
+          "highlights": "#fff4e2",
+          "grain": 0.3,
+          "vignette": 0.45
         }
       },
       {
@@ -2832,9 +2846,12 @@
           "bloomThreshold": 0.8,
           "bloomRadius": 1,
           "saturation": 1,
-          "contrast": 1,
+          "contrast": 1.12,
           "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.25,
+          "vignette": 0.45,
+          "motionBlur": 0.6
         }
       },
       {
@@ -2847,20 +2864,26 @@
           "saturation": 1,
           "contrast": 1,
           "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.2,
+          "vignette": 0.4,
+          "motionBlur": 0.6
         }
       },
       {
         "id": "outLook",
         "type": "look",
         "params": {
-          "bloomStrength": 1.2,
-          "bloomThreshold": 0.62,
+          "bloomStrength": 0.55,
+          "bloomThreshold": 0.88,
           "bloomRadius": 1,
           "saturation": 1,
-          "contrast": 1.05,
-          "shadows": "#ffffff",
-          "highlights": "#ffffff"
+          "contrast": 1.18,
+          "shadows": "#e9ecf2",
+          "highlights": "#ffffff",
+          "grain": 0.25,
+          "vignette": 0.38,
+          "motionBlur": 0.8
         }
       },
       {
@@ -2873,7 +2896,9 @@
           "saturation": 0.92,
           "contrast": 1.1,
           "shadows": "#e8ecf2",
-          "highlights": "#ffffff"
+          "highlights": "#ffffff",
+          "grain": 0.3,
+          "vignette": 0.45
         }
       },
       {
@@ -2991,6 +3016,92 @@
           "rise": 1.2,
           "drift": 0.15,
           "twinkle": 0.3,
+          "seed": 3
+        }
+      },
+      {
+        "id": "longUplight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            1,
+            9,
+            2937
+          ],
+          "color": "#ff5a2a",
+          "intensity": 1400,
+          "distance": 45
+        }
+      },
+      {
+        "id": "riskDust",
+        "type": "motes",
+        "params": {
+          "center": [
+            0,
+            5,
+            3000
+          ],
+          "area": [
+            90,
+            14,
+            90
+          ],
+          "count": 700,
+          "size": 0.2,
+          "color": "#ff6a48",
+          "colorB": "#ffd2a8",
+          "rise": 0.25,
+          "drift": 0.9,
+          "twinkle": 0.4,
+          "seed": 21
+        }
+      },
+      {
+        "id": "provDust",
+        "type": "motes",
+        "params": {
+          "center": [
+            0,
+            2,
+            2990
+          ],
+          "area": [
+            40,
+            6,
+            40
+          ],
+          "count": 320,
+          "size": 0.08,
+          "color": "#fff2dc",
+          "colorB": "",
+          "rise": 0.04,
+          "drift": 0.35,
+          "twinkle": 0.3,
+          "seed": 7
+        }
+      },
+      {
+        "id": "introDust",
+        "type": "motes",
+        "params": {
+          "center": [
+            -3000,
+            3,
+            0
+          ],
+          "area": [
+            14,
+            6,
+            10
+          ],
+          "count": 260,
+          "size": 0.06,
+          "color": "#ffece4",
+          "colorB": "",
+          "rise": 0.05,
+          "drift": 0.2,
+          "twinkle": 0.5,
           "seed": 3
         }
       }
@@ -3203,7 +3314,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 9.6,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.3
     },
     "introC": {
       "type": "static",
@@ -3378,7 +3490,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 4.2,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.35
     },
     "provStone": {
       "type": "static",
@@ -3403,7 +3516,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 12,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.4
     },
     "provVertigo": {
       "type": "static",
@@ -3515,7 +3629,8 @@
       "toFov": null,
       "toRoll": -0.3,
       "duration": 4,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.25
     },
     "longTop": {
       "type": "static",
@@ -3805,7 +3920,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 3.2,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.35
     },
     "crtIn": {
       "type": "follow",
@@ -3886,7 +4002,8 @@
       "toFov": null,
       "toRoll": 0.17,
       "duration": 5,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.45
     },
     "riskTower": {
       "type": "static",
@@ -3967,7 +4084,8 @@
       "toFov": 50,
       "toRoll": null,
       "duration": 1,
-      "easing": "out"
+      "easing": "out",
+      "aperture": 0.3
     },
     "riskOrbit": {
       "type": "orbit",
@@ -4152,7 +4270,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 2,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.35
     },
     "seaLimo": {
       "type": "static",
@@ -4204,7 +4323,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 2,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.4
     },
     "graveyard": {
       "type": "static",
@@ -4254,7 +4374,8 @@
       "toFov": null,
       "toRoll": null,
       "duration": 9,
-      "easing": "linear"
+      "easing": "linear",
+      "aperture": 0.3
     },
     "fallDive": {
       "type": "chase",
@@ -5309,7 +5430,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t < 18 ? 0.04 : (t < 37.5 ? 0.2 : (t < 61 ? lerp(0.3, 1.25, provSky.dawn) : lerp(0.9, 1.4, sky.dawn)))"
+      "expr": "t < 18 ? 0.04 : (t < 37.5 ? 0.2 : (t < 61 ? lerp(0.3, 1.25, (1 - smoothstep(45.5, 53, t))) : lerp(0.9, 1.4, sky.dawn)))"
     },
     {
       "target": "towerLight.intensity",
@@ -5644,7 +5765,7 @@
     },
     {
       "target": "redAmbient.intensity",
-      "expr": "t >= 54.2 && t < 75.8 ? lerp(0.05, 2.6, redSky.dawn) * (t < 71.5 ? 1 : lerp(1, 0.5, smoothstep(71.5, 72.5, t))) : 0"
+      "expr": "t >= 54.2 && t < 75.8 ? lerp(0.05, 1.1, smoothstep(56, 57.6, t)) * (t < 71.5 ? 1 : lerp(1, 0.75, smoothstep(71.5, 72.5, t))) : 0"
     },
     {
       "target": "frame.flash",
@@ -6540,7 +6661,7 @@
     },
     {
       "target": "redFog.dawn",
-      "expr": "redSky.dawn"
+      "expr": "smoothstep(56, 57.6, t)"
     },
     {
       "target": "introLook.visible",
@@ -6645,6 +6766,26 @@
     {
       "target": "pursHeartTrail.opacity",
       "expr": "t < 97.4 ? smoothstep(96.2, 97.4, t) : 1"
+    },
+    {
+      "target": "longUplight.visible",
+      "expr": "t >= 72 && t < 75.8 ? 1 : 0"
+    },
+    {
+      "target": "longUplight.intensity",
+      "expr": "150 * smoothstep(72, 73, t) * (0.85 + 0.15 * kick(4))"
+    },
+    {
+      "target": "riskDust.visible",
+      "expr": "riskSky.visible"
+    },
+    {
+      "target": "provDust.visible",
+      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+    },
+    {
+      "target": "introDust.visible",
+      "expr": "t >= 0 && t < 18 ? 1 : 0"
     }
   ],
   "rules": [
