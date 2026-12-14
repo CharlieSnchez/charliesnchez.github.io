@@ -1,0 +1,320 @@
+// Beast Runtime — "street" prefab: a Japanese back street generated from a seed.
+// Low buildings with shopfronts, vertical signs, balconies and AC units, utility poles with sagging wires,
+// stairs where the ground climbs steeply, and obstacles on the road that a logic sheet can hit.
+//
+// Everything follows the same centre line as the road prefab:  x = amplitude · calm(z) · sin(2π · z / wavelength)
+// and the height profile (param "profile", "z:y" pairs, linear in between). Obstacle i sits at
+//   z = obstacleStart + i · obstacleGap,   x = centre(z) + side(i) · obstacleOffset,
+//   side(i) = fract(sin((i + 1) · 12.9898) · 43758.5453) < 0.5 ? -1 : 1
+// so a sheet can use the same formulas to know where the street and the obstacles are.
+
+import * as THREE from 'three';
+
+const rng = (seed) => { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+export const obstacleSide = (i) => { const s = Math.sin((i + 1) * 12.9898) * 43758.5453; return s - Math.floor(s) < 0.5 ? -1 : 1; };
+
+/** Triangles with colour + uv, built face by face (one draw per material). */
+function builder() {
+  const pos = [], col = [], uv = [], A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();
+  const api = {
+    quad(a, b, c, d, color, t = [0, 0, 1, 1]) {   // a b c d counter-clockwise seen from outside · t = [u0, v0, u1, v1, rotated]
+      const U = t[4] ? [[t[0], t[1]], [t[0], t[3]], [t[2], t[3]], [t[2], t[1]]] : [[t[0], t[1]], [t[2], t[1]], [t[2], t[3]], [t[0], t[3]]];
+      for (const k of [0, 1, 2, 0, 2, 3]) { const v = [a, b, c, d][k]; pos.push(v.x, v.y, v.z); col.push(color.r, color.g, color.b); uv.push(U[k][0], U[k][1]); }
+    },
+    /** A box w × h × d in a local frame m (origin at the bottom centre; +z = the front). uvs(face, w, h, d) → [u0, v0, u1, v1, rot]. */
+    box(m, w, h, d, color, uvs = () => [0, 0, 1, 1]) {
+      const x = w / 2, z = d / 2, P = (px, py, pz) => new THREE.Vector3(px, py, pz).applyMatrix4(m);
+      const F = {
+        front: [P(-x, 0, z), P(x, 0, z), P(x, h, z), P(-x, h, z)], back: [P(x, 0, -z), P(-x, 0, -z), P(-x, h, -z), P(x, h, -z)],
+        right: [P(x, 0, z), P(x, 0, -z), P(x, h, -z), P(x, h, z)], left: [P(-x, 0, -z), P(-x, 0, z), P(-x, h, z), P(-x, h, -z)],
+        top: [P(-x, h, z), P(x, h, z), P(x, h, -z), P(-x, h, -z)],
+      };
+      for (const [k, q] of Object.entries(F)) { const t = uvs(k, w, h, d); if (t) api.quad(...q, color, t); }
+    },
+    /** A beam of square section s between two points. */
+    beam(p0, p1, s, color, t) {
+      const dir = new THREE.Vector3().subVectors(p1, p0), len = dir.length(); if (len < 1e-4) return;
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      api.box(new THREE.Matrix4().compose(p0, q, new THREE.Vector3(1, 1, 1)), s, len, s, color, t ? () => t : undefined);
+    },
+    geometry() {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals(); return g;
+    },
+    get empty() { return pos.length === 0; },
+  };
+  void A; void B; void C; void D;
+  return api;
+}
+
+/* ---------- painted textures (canvas, generated once per seed) ---------- */
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+/** Upper floors: 4 bays × 4 storeys. Returns [albedo, emissive]. The top-left 16 px stay plain wall (solid faces use them). */
+function facadeTextures(seed, litShare) {
+  const r = rng(seed + 11), S = 512, [c, g] = canvas(S, S), [e, ge] = canvas(S, S);
+  g.fillStyle = '#e6e2da'; g.fillRect(0, 0, S, S); ge.fillStyle = '#000'; ge.fillRect(0, 0, S, S);
+  const bw = S / 4, bh = S / 4;
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+    const x0 = col * bw, y0 = row * bh;
+    g.fillStyle = 'rgba(0,0,0,0.07)'; g.fillRect(x0, y0 + bh - 10, bw, 10);            // floor band
+    g.fillStyle = 'rgba(0,0,0,0.04)'; g.fillRect(x0, y0, 3, bh);
+    const kind = r(), ww = bw * (0.55 + r() * 0.25), wh = bh * (kind < 0.2 ? 0.38 : 0.5), wx = x0 + (bw - ww) / 2, wy = y0 + bh * 0.2;
+    if (row === 0 && col === 0) continue;   // plain corner for solid faces
+    g.fillStyle = '#9a9690'; g.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);                 // frame
+    const lit = r() < litShare, curtain = r() < 0.4;
+    const grd = g.createLinearGradient(wx, wy, wx + ww, wy + wh); grd.addColorStop(0, lit ? '#f7d7a0' : '#3b4a57'); grd.addColorStop(1, lit ? '#b98450' : '#1a2229');
+    g.fillStyle = grd; g.fillRect(wx, wy, ww, wh);
+    if (curtain) { g.fillStyle = lit ? 'rgba(255,240,215,0.75)' : 'rgba(210,205,190,0.8)'; g.fillRect(wx, wy, ww * (0.3 + r() * 0.4), wh); }
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx + ww * 0.35, wy); g.lineTo(wx + ww * 0.5, wy); g.lineTo(wx + ww * 0.15, wy + wh); g.fill();   // sky glint
+    g.fillStyle = '#7f7b75'; g.fillRect(wx + ww / 2 - 2, wy, 4, wh);                       // mullion
+    g.fillStyle = '#b8b3aa'; g.fillRect(wx - 8, wy + wh + 4, ww + 16, 6);                  // sill
+    if (lit) { ge.fillStyle = curtain ? '#ffe7c4' : '#ffc98a'; ge.fillRect(wx, wy, ww, wh); }
+    if (r() < 0.25) { g.fillStyle = '#d8d6d0'; g.fillRect(wx + ww * 0.1, wy + wh + 14, bw * 0.32, bh * 0.16); g.fillStyle = '#8c8a86'; g.fillRect(wx + ww * 0.12, wy + wh + 18, bw * 0.12, bh * 0.1); }   // AC unit
+  }
+  g.fillStyle = '#e6e2da'; g.fillRect(0, 0, 16, 16);
+  return [tex(c), tex(e)];
+}
+
+/** Ground floors: 4 bays × 1 storey (3.4 m). Shutters, lit shop windows, glass doors, garages. */
+function shopTextures(seed, litShare) {
+  const r = rng(seed + 23), W = 512, H = 128, [c, g] = canvas(W, H), [e, ge] = canvas(W, H);
+  g.fillStyle = '#cfc9bf'; g.fillRect(0, 0, W, H); ge.fillStyle = '#000'; ge.fillRect(0, 0, W, H);
+  const bw = W / 4;
+  for (let i = 0; i < 4; i++) {
+    const x0 = i * bw + 4, w = bw - 8, top = 22, k = r();
+    g.fillStyle = '#5e5a55'; g.fillRect(x0 - 3, top - 3, w + 6, H - top + 3);
+    if (k < 0.35) {   // corrugated shutter
+      for (let y = top; y < H; y += 4) { g.fillStyle = y % 8 ? '#a9a8a4' : '#8f8e8a'; g.fillRect(x0, y, w, 4); }
+      if (r() < 0.5) { g.fillStyle = 'rgba(30,30,30,0.5)'; g.font = 'bold 14px sans-serif'; g.fillRect(x0 + w * 0.2, top + 30, w * 0.6, 3); }
+    } else if (k < 0.8) {   // lit shop window with shelves
+      const lit = r() < litShare + 0.3;
+      g.fillStyle = lit ? '#f4d9a6' : '#4b5560'; g.fillRect(x0, top, w, H - top);
+      for (let s = 0; s < 4; s++) { g.fillStyle = `hsl(${(r() * 360) | 0},55%,${lit ? 55 : 30}%)`; for (let q = 0; q < 7; q++) g.fillRect(x0 + 4 + q * (w - 8) / 7, top + 10 + s * 22, (w - 8) / 7 - 3, 12); }
+      g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(x0 + w * 0.6, top, w * 0.12, H - top);
+      if (lit) { ge.fillStyle = '#ffd59a'; ge.fillRect(x0, top, w, H - top); }
+    } else {   // dark garage / doorway
+      g.fillStyle = '#26282b'; g.fillRect(x0, top, w, H - top); g.fillStyle = '#3c3f43'; g.fillRect(x0 + w * 0.35, top + 8, w * 0.3, H - top - 8);
+    }
+  }
+  return [tex(c), tex(e)];
+}
+
+/** Signs: left half = light glyphs on a mid panel, right half = dark glyphs on white. Top 8 px = pure white (solid lit faces). */
+function signTexture(seed) {
+  const r = rng(seed + 37), W = 256, H = 512, [c, g] = canvas(W, H);
+  for (const half of [0, 1]) {
+    const x0 = half * 128; g.fillStyle = half ? '#ffffff' : '#7a7a7a'; g.fillRect(x0, 0, 128, H);
+    g.strokeStyle = half ? '#444' : '#fff'; g.lineWidth = 5; g.strokeRect(x0 + 6, 14, 116, H - 22);
+    const fg = half ? '#262626' : '#ffffff';
+    for (let k = 0; k < 5; k++) {   // abstract glyphs: a few strokes in a cell (not real writing)
+      const cx = x0 + 20, cy = 28 + k * 94, cw = 88, ch = 80; g.fillStyle = fg;
+      const n = 3 + ((r() * 4) | 0);
+      for (let s = 0; s < n; s++) {
+        if (r() < 0.5) g.fillRect(cx + r() * cw * 0.3, cy + r() * ch, cw * (0.4 + r() * 0.6), 9);
+        else g.fillRect(cx + r() * cw, cy + r() * ch * 0.3, 9, ch * (0.4 + r() * 0.6));
+      }
+    }
+  }
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 8);
+  const t = tex(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+
+export function streetPrefab(P) {
+  return {
+    label: 'Street (Japanese back street: buildings, shops, signs, poles, stairs, obstacles)', category: 'Architecture',
+    params: {
+      position: P.vec3([0, 0, 0]), length: P.num(400, 20, 3000, 1), width: P.num(6, 2, 30, 0.1), sidewalk: P.num(1.2, 0, 6, 0.05),
+      amplitude: P.num(0, 0, 200, 0.1), wavelength: P.num(120, 1, 2000, 1), calmFrom: P.num(0, 0, 3000, 1), calmLength: P.num(0, 0, 3000, 1),
+      profile: P.text(''), stairSlope: P.num(0.22, 0.02, 2, 0.01),
+      floors: P.vec3([1, 4, 0]), depth: P.num(10, 3, 40, 0.5), alleys: P.num(0.18, 0, 1, 0.01),
+      asphalt: P.color('#55575b'), line: P.color('#e9e4d6'), pavement: P.color('#a39d93'),
+      wallA: P.color('#e2d8c8'), wallB: P.color('#9c9892'), wallC: P.color('#c08a6a'),
+      signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'),
+      windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
+      poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
+      obstacles: P.num(0, 0, 60, 1), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05),
+      seed: P.num(1, 0, 999, 1),
+    },
+    // profile: ground height as "z:y" pairs ("0:0, 120:0, 150:8"); steeper than stairSlope (rise per metre) it is drawn as stairs with handrails
+    // floors x/y: fewest / most storeys above the shop (y = 0 → the ground floor only) · depth: building depth · alleys: share of gaps between buildings
+    // signs: share of buildings with a vertical sign (and shop signboards) · signColors: comma-separated · poles: distance between utility poles (0 = none)
+    // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
+    // glow: windows, shops and signs brightness · x/y/z offset
+    props: { glow: 1, knocked: 0, x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const L = p.length, hw = p.width / 2, sw = p.sidewalk, base = new THREE.Vector3(...p.position);
+      const calm = (z) => { if (!(p.calmLength > 0)) return 1; const u = Math.min(1, Math.max(0, (z - p.calmFrom) / p.calmLength)); return u * u * (3 - 2 * u); };
+      const cx = (z) => p.amplitude * calm(z) * Math.sin((2 * Math.PI * z) / p.wavelength);
+      const pts = String(p.profile || '').split(/[,;\s]+/).map((s) => s.split(':').map(Number)).filter((q) => q.length === 2 && q.every(Number.isFinite)).sort((a, b) => a[0] - b[0]);
+      const hy = (z) => { if (!pts.length) return 0; if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) { const [z0, y0] = pts[i - 1], [z1, y1] = pts[i]; return y0 + (y1 - y0) * (z - z0) / Math.max(1e-6, z1 - z0); } return pts[pts.length - 1][1]; };
+      const frame = (z) => { const dx = (cx(z + 0.05) - cx(z - 0.05)) / 0.1, k = 1 / Math.hypot(1, dx); return { x: cx(z), nx: k, nz: -dx * k, yaw: Math.atan2(dx, 1) }; };
+      const at = (z, o, dy = 0) => { const f = frame(z); return new THREE.Vector3(f.x + f.nx * o, hy(z) + dy, z + f.nz * o); };
+      const r = rng(p.seed + 1);
+      const group = new THREE.Group(); scene.add(group);
+      const col = (hex) => new THREE.Color(hex);
+      const cAsph = col(p.asphalt), cLine = col(p.line), cPave = col(p.pavement), cCurb = cPave.clone().multiplyScalar(0.8);
+
+      /* ground: rows along z (stairs = treads + risers), bands across */
+      const rows = [];
+      const stairSegs = [];
+      { let z = 0; const knots = [0, ...pts.map((q) => q[0]).filter((v) => v > 0 && v < L), L];
+        for (let i = 0; i < knots.length - 1; i++) {
+          const z0 = knots[i], z1 = knots[i + 1], y0 = hy(z0), y1 = hy(z1), steep = Math.abs(y1 - y0) / Math.max(1e-6, z1 - z0) > p.stairSlope;
+          if (steep) {
+            stairSegs.push([z0, z1]);
+            const n = Math.max(1, Math.round(Math.abs(y1 - y0) / 0.18)), dz = (z1 - z0) / n, dyS = (y1 - y0) / n;
+            for (let k = 0; k < n; k++) { const za = z0 + k * dz, ya = y0 + k * dyS, yb = ya + dyS;
+              if (dyS > 0) { rows.push({ z: za, y: ya, s: 1 }, { z: za, y: yb, s: 1 }); } else rows.push({ z: za, y: ya, s: 1 }, { z: za + dz, y: ya, s: 1 }, { z: za + dz, y: yb, s: 1 }); }
+            if (dyS > 0) rows.push({ z: z1, y: y1, s: 1 });
+          } else for (z = z0; z < z1 - 1e-6; z += Math.min(2, z1 - z)) rows.push({ z, y: hy(z), s: 0 });
+        }
+        rows.push({ z: L, y: hy(L), s: 0 }); }
+      const ground = builder();
+      const bands = [[-hw - sw, -hw, 0.15, cPave], [-hw, -hw + 0.14, 0, cLine], [-hw + 0.14, hw - 0.14, 0, cAsph], [hw - 0.14, hw, 0, cLine], [hw, hw + sw, 0.15, cPave]];
+      const rowPt = (rw, o) => { const f = frame(rw.z); return new THREE.Vector3(f.x + f.nx * o, rw.y, rw.z + f.nz * o); };
+      for (let i = 0; i < rows.length - 1; i++) {
+        const a = rows[i], b = rows[i + 1]; if (Math.abs(a.z - b.z) < 1e-6 && Math.abs(a.y - b.y) < 1e-6) continue;
+        const stair = a.s && b.s;
+        const bs = stair ? [[-hw - sw, hw + sw, 0, Math.abs(a.z - b.z) < 1e-6 ? cCurb : cPave]] : bands;
+        for (const [o0, o1, dy, c] of bs) {
+          const A = rowPt(a, o0), B = rowPt(a, o1), C = rowPt(b, o1), D = rowPt(b, o0); [A, B, C, D].forEach((v) => { v.y += dy; });
+          ground.quad(D, C, B, A, c);   // facing up (z grows away from the viewer)
+        }
+        if (!stair) for (const s of [-1, 1]) {   // curbs
+          const A = rowPt(a, s * hw), B = rowPt(b, s * hw), A2 = A.clone(), B2 = B.clone(); A2.y += 0.15; B2.y += 0.15;
+          if (s < 0) ground.quad(B, A, A2, B2, cCurb); else ground.quad(A, B, B2, A2, cCurb);
+        }
+      }
+      const groundMesh = new THREE.Mesh(ground.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }));
+      groundMesh.receiveShadow = true; group.add(groundMesh);
+
+      /* buildings */
+      const [fA, fE] = facadeTextures(p.seed, p.litWindows), [sA, sE] = shopTextures(p.seed, p.litWindows), signT = signTexture(p.seed);
+      const upper = builder(), shops = builder(), signs = builder();
+      const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
+      const walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
+      const [fMin, fMax] = [Math.max(0, p.floors[0] | 0), Math.max(0, p.floors[1] | 0)];
+      const BAY = 2.4, STORY = 3, SHOP = 3.4;
+      const frameAtZ = (z, o, y) => { const f = frame(z); return new THREE.Matrix4().compose(new THREE.Vector3(f.x + f.nx * o, y, z + f.nz * o), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.yaw, 0)), new THREE.Vector3(1, 1, 1)); };
+      for (const side of [-1, 1]) {
+        let z = -6 - r() * 4;
+        while (z < L + 6) {
+          if (r() < p.alleys) { z += 1.2 + r() * 2; continue; }
+          const w = 4 + r() * 5.5, zc = z + w / 2, floors = fMin + Math.floor(r() * (fMax - fMin + 1)), d = p.depth * (0.8 + r() * 0.4);
+          const yc = hy(zc), ylo = Math.min(hy(z), hy(z + w), yc) - 1.5;
+          const wall = walls[(r() * walls.length) | 0].clone().lerp(walls[(r() * walls.length) | 0], r() * 0.6).multiplyScalar(0.85 + r() * 0.2);
+          const set = hw + sw + r() * 0.35, f = frame(zc);
+          // local frame: origin on the façade line at ground, +z towards the street, x along the street
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(f.x + f.nx * side * set, 0, zc + f.nz * side * set), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.yaw + (side < 0 ? Math.PI / 2 : -Math.PI / 2), 0)), new THREE.Vector3(1, 1, 1));
+          const local = (x, y, zz) => m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, zz));
+          const uo = Math.floor(r() * 4) / 4, vo = Math.floor(r() * 4) / 4;
+          // shop floor (extends below the ground on slopes)
+          const shopH = yc + SHOP - ylo, uShop = Math.floor(r() * 4) / 4;
+          shops.box(local(0, ylo, -d / 2), w, shopH, d, wall, (k, bw, bh) => (k === 'front' || k === 'back') ? [uShop, 1 - shopH / SHOP, uShop + bw / (4 * BAY), 1] : null);
+          upper.box(local(0, ylo, -d / 2), w - 0.02, shopH - 0.02, d - 0.02, wall, (k) => (k === 'front' || k === 'back') ? null : SOLID);
+          const fh = floors * STORY;
+          if (floors > 0) {
+            const inset = r() < 0.3 ? -0.35 : 0;
+            upper.box(local(0, yc + SHOP, -d / 2 + inset / 2), w, fh, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uo, vo, uo + (k === 'front' || k === 'back' ? bw : bd) / (4 * BAY), vo + bh / (4 * STORY)]);
+            for (let fl = 0; fl < floors; fl++) {
+              const y = yc + SHOP + fl * STORY;
+              if (r() < 0.22) {   // balcony: slab + railing
+                const bw2 = w * (0.4 + r() * 0.5), bx = (r() - 0.5) * (w - bw2);
+                upper.box(local(bx, y, 0.45), bw2, 0.12, 0.9, wall.clone().multiplyScalar(0.9), () => SOLID);
+                upper.box(local(bx, y + 0.12, 0.88), bw2, 0.95, 0.05, col('#c9c6c0'), () => SOLID);
+              }
+              if (r() < 0.3) upper.box(local((r() - 0.5) * (w - 1), y + 0.4, 0.2), 0.8, 0.6, 0.35, col('#d9d7d2'), () => SOLID);   // AC unit
+            }
+          }
+          const top = yc + SHOP + fh;
+          upper.box(local(0, top, -d / 2), w + 0.1, 0.35, d + 0.1, wall.clone().multiplyScalar(0.8), () => SOLID);   // parapet / eave
+          if (r() < 0.35) upper.box(local((r() - 0.5) * w * 0.5, top + 0.35, -d * (0.3 + r() * 0.4)), 1.2 + r(), 1 + r() * 1.2, 1.2 + r(), col('#b9b6b0'), () => SOLID);   // rooftop tank
+          // awning over the shop
+          if (r() < 0.45) {
+            const ac = signCols[(r() * signCols.length) | 0].clone().lerp(col('#ffffff'), 0.35), aw = w * (0.6 + r() * 0.35);
+            const pm = local((r() - 0.5) * (w - aw), yc + SHOP - 0.55, 0.55); pm.multiply(new THREE.Matrix4().makeRotationX(0.35));
+            upper.box(pm, aw, 0.06, 1.2, ac, () => SOLID);
+          }
+          // signs: a vertical sign sticking out (seen along the street) + a signboard over the shop
+          if (r() < p.signs) {
+            const sc = signCols[(r() * signCols.length) | 0], u0 = r() < 0.5 ? 0 : 0.5, sh = 1.8 + r() * 2.2, sy = yc + SHOP + 0.3 + r() * Math.max(0, fh - sh - 0.5);
+            const sx = (r() < 0.5 ? -1 : 1) * (w / 2 - 0.4);
+            signs.box(local(sx, Math.min(sy, Math.max(yc + SHOP, top - sh)), 0.55), 0.16, sh, 0.8, sc, (k) => (k === 'left' || k === 'right') ? [u0 + 0.03, 0.02, u0 + 0.47, 0.97] : SIGN_SOLID);
+          }
+          if (r() < p.signs + 0.2) {
+            const sc = signCols[(r() * signCols.length) | 0], u0 = r() < 0.5 ? 0 : 0.5;
+            signs.box(local(0, yc + SHOP - 0.05, 0.06), w * (0.55 + r() * 0.35), 0.6, 0.12, sc, (k) => k === 'front' ? [u0 + 0.03, 0.02, u0 + 0.47, 0.97, true] : SIGN_SOLID);
+          }
+          if (r() < 0.12) signs.box(local((r() - 0.5) * (w - 1.2), yc, 0.45), 1, 1.8, 0.75, col(r() < 0.5 ? '#e8f4ff' : '#ff5a4a'), (k) => SIGN_SOLID);   // vending machine
+          z += w + (r() < 0.5 ? 0 : 0.3 + r() * 0.8);
+        }
+      }
+      // stairs: handrails and posts
+      for (const [z0, z1] of stairSegs) for (const o of [-hw + 0.25, 0, hw - 0.25]) {
+        if (o === 0 && p.width < 5) continue;
+        upper.beam(at(z0, o, 0.95), at(z1, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
+        for (let z = z0; z <= z1 + 1e-6; z += Math.max(1.5, (z1 - z0) / Math.ceil((z1 - z0) / 2.5))) upper.beam(at(z, o, 0), at(z, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
+      }
+      // utility poles and wires
+      const wirePts = [];
+      if (p.poles > 0) {
+        let prev = null;
+        for (let z = 4 + r() * 4; z < L; z += p.poles * (0.85 + r() * 0.3)) {
+          const o = (hw + 0.35), b0 = at(z, o, 0.15), b1 = at(z, o, 9.2);
+          upper.beam(b0, b1, 0.3, col('#b4b0a8'), SOLID);
+          const f = frame(z), across = new THREE.Vector3(f.nx, 0, f.nz);
+          upper.beam(b1.clone().addScaledVector(across, -1.1).setY(b1.y - 0.4), b1.clone().addScaledVector(across, 0.6).setY(b1.y - 0.4), 0.12, col('#8a8680'), SOLID);
+          if (r() < 0.4) upper.box(new THREE.Matrix4().makeTranslation(b1.x - across.x * 0.3, b1.y - 2.2, b1.z - across.z * 0.3), 0.5, 0.8, 0.5, col('#9a978f'), () => SOLID);   // transformer
+          const tops = [-1, -0.4, 0.3].map((k) => b1.clone().addScaledVector(across, k).setY(b1.y - 0.45));
+          if (prev) tops.forEach((q, i) => wirePts.push([prev[i], q]));
+          if (r() < 0.45) wirePts.push([tops[0], at(z + (r() - 0.5) * 6, -(hw + sw + 0.3), hy(z) + 6 + r() * 2).setY(hy(z) + 6 + r() * 2)]);   // across the street
+          prev = tops;
+        }
+      }
+      const wv = [];
+      for (const [a, b] of wirePts) { const n = 10, sag = 0.02 * a.distanceTo(b) + 0.15; let q0 = a;
+        for (let i = 1; i <= n; i++) { const t = i / n, q = a.clone().lerp(b, t); q.y -= sag * 4 * t * (1 - t); wv.push(q0.x, q0.y, q0.z, q.x, q.y, q.z); q0 = q; } }
+      const wireGeo = new THREE.BufferGeometry(); wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wv, 3));
+      const wires = new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: p.wires })); group.add(wires);
+
+      const glowC = new THREE.Color(p.windowGlow);
+      const mUpper = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: 0.6, vertexColors: true, roughness: 0.85 });
+      const mShop = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: glowC, emissiveIntensity: 0.8, vertexColors: true, roughness: 0.8 });
+      const mSign = new THREE.MeshBasicMaterial({ map: signT, vertexColors: true });
+      const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).map(([b, m]) => { const me = new THREE.Mesh(b.geometry(), m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
+      void meshes; void frameAtZ;
+
+      /* obstacles (instanced, so each can disappear when knocked) */
+      const N = Math.max(0, p.obstacles | 0), KINDS = [[0.95, 0.85, 0.95, '#b07a45'], [0.75, 1.1, 0.75, '#2f6fb8'], [1.8, 0.95, 0.35, '#f2ece0'], [0.6, 0.75, 0.6, '#ff6a1a']];
+      let obst = null, lastMask = -1;
+      if (N) {
+        obst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), N);
+        obst.castShadow = true; obst.receiveShadow = true; group.add(obst);
+        obst.userData.mats = Array.from({ length: N }, (_, i) => {
+          const z = p.obstacleStart + i * p.obstacleGap, k = KINDS[Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4], q = at(z, obstacleSide(i) * p.obstacleOffset, 0);
+          obst.setColorAt(i, col(k[3]));
+          return new THREE.Matrix4().compose(q, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (Math.sin(i * 3.7) * 0.25), 0)), new THREE.Vector3(k[0], k[1], k[2]));
+        });
+      }
+      const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+      const inst = {
+        object: group,
+        update(props) {
+          group.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
+          const g = Math.max(0, props.glow); mUpper.emissiveIntensity = 0.6 * g; mShop.emissiveIntensity = 0.8 * g; mSign.color.setScalar(g);
+          if (obst) { const mask = Math.max(0, Math.floor(props.knocked || 0)); if (mask !== lastMask) { lastMask = mask;
+            obst.userData.mats.forEach((mm, i) => obst.setMatrixAt(i, Math.floor(mask / 2 ** i) % 2 ? zero : mm)); obst.instanceMatrix.needsUpdate = true; if (obst.instanceColor) obst.instanceColor.needsUpdate = true; } }
+        },
+        /** Ground height (world y) at world x/z, or NaN beyond the ends. */
+        heightAt(x, z) { const lz = z - group.position.z; if (lz < 0 || lz > L) return NaN; return group.position.y + hy(lz); },
+        anchor: () => group.position.clone(),
+        dispose() { [fA, fE, sA, sE, signT].forEach((t) => t.dispose()); },
+      };
+      inst.step = inst.update;
+      return inst;
+    },
+  };
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "t": 58,
+    "type": "shot",
+    "shot": "tyre"
+  },
+  {
+    "t": 60.06,
+    "type": "shot",
+    "shot": "wideIn"
+  },
+  {
+    "t": 62.34,
+    "type": "shot",
+    "shot": "drive",
+    "blend": 0.4
+  },
+  {
+    "t": 62.34,
+    "type": "mechanic.start",
+    "id": "drive"
+  },
+  {
+    "t": 69.77,
+    "type": "shot",
+    "shot": "stairsUp"
+  },
+  {
+    "t": 71.48,
+    "type": "shot",
+    "shot": "drive"
+  },
+  {
+    "t": 72.48,
+    "type": "shot",
+    "shot": "stairsDown"
+  },
+  {
+    "t": 74.06,
+    "type": "shot",
+    "shot": "drive"
+  },
+  {
+    "t": 80.36,
+    "type": "shot",
+    "shot": "shopTrack",
+    "transition": "whip",
+    "fade": 0.35,
+    "dir": "left"
+  },
+  {
+    "t": 82.05,
+    "type": "shot",
+    "shot": "drive",
+    "transition": "whip",
+    "fade": 0.35,
+    "dir": "right"
+  },
+  {
+    "t": 84.27,
+    "type": "mechanic.end",
+    "id": "drive"
+  },
+  {
+    "t": 84.27,
+    "type": "shot",
+    "shot": "skyUp"
+  },
+  {
+    "t": 85.9,
+    "type": "end"
+  }
+]

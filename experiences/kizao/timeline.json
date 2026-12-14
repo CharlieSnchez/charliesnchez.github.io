@@ -1,0 +1,38 @@
+{
+  "sheetsById": {
+    "Main": {
+      "staticOverrides": {
+        "byObject": {}
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 87,
+        "type": "PositionalSequence",
+        "tracksByObject": {}
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": [
+    "lWogpmHy59aXRhxI",
+    "skqmhCNlvZO3pBL5",
+    "PPUv28e3J4XTHQ9H",
+    "fToBzgIGaGcRgLfU",
+    "dOAsgtUac7MXhrgr",
+    "njgNc5dHbQnePlTs",
+    "vT2Z-nXYXrVGjwj1",
+    "VVCncVlAswtJVsuz",
+    "4ZjWhMB4Fp0vO_3F",
+    "ZHTnPIZFm0c4gRlx",
+    "1c4f6nfjjQTBPHPf",
+    "Zt18V9SjjYx0KIOB",
+    "_xlZXF96d936PUZM",
+    "DyPWLIh6WVibC47u",
+    "N0J1zSNgg8eUgXvF",
+    "5SbMAMjtBNTIIc3O",
+    "ENDEGBFnTu7gj_JN",
+    "3kUx-fLJr82ygAPk",
+    "W507vFfw5szJo2vU",
+    "qx0tfNnKXgXebQ7D"
+  ]
+}

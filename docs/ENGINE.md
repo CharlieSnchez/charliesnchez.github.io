@@ -394,3 +394,45 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.
   - Cost in Tentación: about 110 programs, 0.5–0.8 s, behind the title screen.
   - `?debug` logs `[warmUp]`.
+
+## KIZAO (MILLENNIUM PARADE) — street chase test
+
+First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).
+The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in the folder locally. Rights are needed before it is published.
+
+**New in the engine**
+- **`street` prefab** (`engine/street.js`): a Japanese back street generated from a `seed`. It has:
+  - low buildings, with `floors` (fewest / most storeys) and `depth`; `alleys` sets how often there is a gap between them;
+  - shopfronts with shutters, lit shops and vending machines;
+  - balconies, AC units and awnings;
+  - vertical signs and signboards (`signs`, `signColors`) with abstract glyphs (not real writing);
+  - utility poles with sagging wires (`poles` = spacing);
+  - stairs with handrails wherever the height `profile` (`"z:y, z:y"`) is steeper than `stairSlope`.
+  - It follows the same centre line as `road` (`amplitude`, `wavelength`, `calmFrom/Length`), measured from its own `position`.
+  - Its **obstacles** (crates, bins, barriers, cones) sit at `z = obstacleStart + i·obstacleGap` and `x = centre(z) + side(i)·obstacleOffset`, with `side(i) = fract(sin((i+1)·12.9898)·43758.5453) < 0.5 ? -1 : 1`. A sheet uses the same formulas to detect hits. The prop `knocked` is a bit mask: bit i set means obstacle i is gone. `glow` controls how bright windows, shops and signs are.
+- **`vehicle.kind: sedan`**: an 80s three-box saloon (4.7 m) with chrome bumpers, quad headlights and red tail lights. Its glass takes `windowColor`, so dark glass works.
+- **`vehicle.ground`** also accepts a `street`. The car follows its height and pitches on the stairs.
+- An entity parameter's `of` can be a list of types.
+
+**How the slice is built (Studio only)**
+- **Scene**:
+  - a sunny afternoon: sky at `dawn` 1 with blue top and cream horizon, a high warm `moonLight` with shadows, and a strong hemisphere light;
+  - `street` 660 m long at z −100, with stairs up and down (`0:0, 265:0, 290:7, 312:7, 336:0`) and 16 obstacles every 25.1 m (two beats at the car's speed, 105.3 BPM);
+  - a white `sedan` (`car`) and a glowing glass sedan (`alien`) chasing it;
+  - `burst` for crashes, `streaks` for speed lines;
+  - a `look` with grain 0.28, vignette 0.4 and motion blur 0.8.
+- **Sheet `drive`**:
+  - The same hold-to-steer driving as Tentación (`steer`, `yaw`, `spd`), kept between the walls of the street.
+  - It computes the nearest obstacle (`i`, `oz`, `ox`) with the street's formulas, and on a hit sets its bit in `knocked`.
+  - A hit slows the car and lets the glass car close the `gap`; with no hits the gap recovers.
+  - `bump` shakes the car on the stairs.
+  - `auto` steers to the side opposite the next obstacle (0 hits in `?sim=auto`).
+  - Endings: `clean` (no hits), `scraped`, `caught`.
+- **Cues** (on the beat):
+  - 58 tyre-level shot as the car rushes past;
+  - 60.06 a chase shot that swings from the front to behind;
+  - 62.34 driving starts;
+  - 69.77 low shot as the car climbs the stairs;
+  - 72.48 the car flies down the stairs towards the camera;
+  - 80.36 side tracking shot along the shops, with whip pans in and out;
+  - 84.27 the camera tilts up to the sky and the exposure burns to white (the "Dream Detected" part comes next).

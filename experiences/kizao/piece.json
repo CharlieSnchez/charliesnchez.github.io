@@ -1,0 +1,775 @@
+{
+  "version": 1,
+  "slug": "kizao",
+  "title": "KIZAO",
+  "song": {
+    "file": "song.mp3",
+    "from": 58,
+    "to": 86,
+    "credit": "KIZAO — MILLENNIUM PARADE feat. Rauw Alejandro, Tainy"
+  },
+  "input": {
+    "scheme": "AD"
+  },
+  "budget": {
+    "tier": "mid"
+  },
+  "camera": {
+    "anchor": ""
+  },
+  "frame": {
+    "exposure": 1.05
+  },
+  "scene": {
+    "entities": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "dawnTop": "#4f86d6",
+          "dawnHorizon": "#e9ddc8",
+          "sunColor": "#fff0d2",
+          "sunDirection": [
+            -0.5,
+            0.35,
+            0.8
+          ],
+          "sunRise": 0,
+          "sunSize": 2.2,
+          "sunHalo": 1.6
+        },
+        "props": {
+          "dawn": 1
+        }
+      },
+      {
+        "id": "fog",
+        "type": "fog",
+        "params": {
+          "dawnColor": "#dccab2",
+          "dawnDensity": 0.0065
+        },
+        "props": {
+          "dawn": 1
+        }
+      },
+      {
+        "id": "ambient",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#c4d6ee",
+          "ground": "#a8896a",
+          "intensity": 2
+        }
+      },
+      {
+        "id": "street",
+        "type": "street",
+        "params": {
+          "position": [
+            0,
+            0,
+            -100
+          ],
+          "length": 660,
+          "width": 6,
+          "sidewalk": 1.1,
+          "amplitude": 2.5,
+          "wavelength": 140,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "0:0, 265:0, 290:7, 312:7, 336:0",
+          "stairSlope": 0.22,
+          "floors": [
+            1,
+            4,
+            0
+          ],
+          "depth": 10,
+          "alleys": 0.18,
+          "asphalt": "#6a6c70",
+          "line": "#e9e4d6",
+          "pavement": "#a39d93",
+          "wallA": "#e2d8c8",
+          "wallB": "#9c9892",
+          "wallC": "#c08a6a",
+          "signs": 0.55,
+          "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
+          "windowGlow": "#ffe2bc",
+          "litWindows": 0.12,
+          "poles": 16,
+          "wires": "#1d1f22",
+          "obstacles": 16,
+          "obstacleStart": 149.5,
+          "obstacleGap": 25.1,
+          "obstacleOffset": 0.9,
+          "seed": 7
+        },
+        "props": {
+          "glow": 0.45
+        }
+      },
+      {
+        "id": "car",
+        "type": "vehicle",
+        "params": {
+          "kind": "sedan",
+          "color": "#f1eee8",
+          "windowColor": "#22303a",
+          "trailColor": "#4f9dff",
+          "lightColor": "#ffe0b0",
+          "lightIntensity": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "trailLength": 2,
+          "trailWidth": 0.09,
+          "ground": "street",
+          "attach": "",
+          "attachPart": "head",
+          "model": "",
+          "bodyGlow": ""
+        },
+        "props": {
+          "trail": 0
+        }
+      },
+      {
+        "id": "alien",
+        "type": "vehicle",
+        "params": {
+          "kind": "sedan",
+          "color": "#c9e4ee",
+          "windowColor": "#8ff6ff",
+          "trailColor": "#7fefff",
+          "lightColor": "#7fefff",
+          "lightIntensity": 30,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "trailLength": 40,
+          "trailWidth": 0.06,
+          "ground": "street",
+          "attach": "",
+          "attachPart": "head",
+          "model": "",
+          "bodyGlow": "#6fe6ff"
+        },
+        "props": {
+          "trail": 0.5
+        }
+      },
+      {
+        "id": "sun",
+        "type": "moonLight",
+        "params": {
+          "target": "car",
+          "nightColor": "#9cc3d6",
+          "dawnColor": "#ffe3bc",
+          "nightIntensity": 1.6,
+          "dawnIntensity": 3.6,
+          "nightOffset": [
+            18,
+            26,
+            14
+          ],
+          "dawnOffset": [
+            -12,
+            30,
+            18
+          ],
+          "shadows": true
+        },
+        "props": {
+          "dawn": 1
+        }
+      },
+      {
+        "id": "look",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.35,
+          "bloomThreshold": 0.86,
+          "bloomRadius": 0.7,
+          "saturation": 1.05,
+          "contrast": 1.08,
+          "shadows": "#dde7f4",
+          "highlights": "#fff0dc",
+          "grain": 0.28,
+          "vignette": 0.4,
+          "motionBlur": 0.8
+        }
+      },
+      {
+        "id": "crash",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 40,
+          "color": "#c79a62",
+          "colorB": "#f2ece0",
+          "size": 0.35,
+          "speed": 7,
+          "life": 1.2,
+          "gravity": -12,
+          "direction": [
+            0,
+            0.6,
+            1
+          ],
+          "spread": 0.8,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "unlit": false,
+          "seed": 1
+        }
+      },
+      {
+        "id": "speed",
+        "type": "streaks",
+        "params": {
+          "target": "car",
+          "count": 140,
+          "area": [
+            16,
+            7,
+            90
+          ],
+          "length": 4,
+          "width": 0.04,
+          "color": "#fff4e2",
+          "clear": 2.5,
+          "seed": 1,
+          "blend": "add"
+        }
+      }
+    ]
+  },
+  "shots": {
+    "tyre": {
+      "type": "static",
+      "pos": [
+        2.3,
+        0.35,
+        -58
+      ],
+      "look": [
+        0.3,
+        0.5,
+        -80
+      ],
+      "fov": 38,
+      "roll": 0,
+      "toPos": null,
+      "toLook": [
+        0,
+        0.6,
+        -50
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "wideIn": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        2.6,
+        1.4,
+        6.5
+      ],
+      "lookOffset": [
+        0,
+        0.9,
+        0
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        0,
+        2.4,
+        -6.5
+      ],
+      "toLookOffset": [
+        0,
+        1,
+        6
+      ],
+      "toFov": 60,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 2.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "drive": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        2.4,
+        -6.5
+      ],
+      "lookOffset": [
+        0,
+        1,
+        6
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.25,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "stairsUp": {
+      "type": "static",
+      "pos": [
+        -4,
+        0.6,
+        158
+      ],
+      "look": [
+        1,
+        6,
+        192
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toPos": null,
+      "toLook": [
+        1,
+        8,
+        205
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "stairsDown": {
+      "type": "static",
+      "pos": [
+        -1.4,
+        0.7,
+        247
+      ],
+      "look": [
+        0.5,
+        5.5,
+        214
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": null,
+      "toLook": [
+        0.6,
+        1.2,
+        236
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "shopTrack": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        3,
+        1.3,
+        0.5
+      ],
+      "lookOffset": [
+        0,
+        1,
+        1.5
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toOffset": [
+        3.2,
+        1.6,
+        -2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 1.7,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "skyUp": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        2.4,
+        -6.5
+      ],
+      "lookOffset": [
+        0,
+        1,
+        6
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": [
+        0,
+        3.2,
+        -4
+      ],
+      "toLookOffset": [
+        0,
+        40,
+        40
+      ],
+      "toFov": 70,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 1.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    }
+  },
+  "sheets": [
+    {
+      "id": "drive",
+      "label": "Calles",
+      "input": true,
+      "teach": "hold",
+      "color": "#ffcf3a",
+      "params": {
+        "speed": 22,
+        "amp": 2.5,
+        "wave": 140,
+        "shift": 100,
+        "wall": 2.05,
+        "maxYaw": 0.45,
+        "follow": 6,
+        "steerIn": 6,
+        "steerOut": 5,
+        "accel": 1.6,
+        "S0": 49.5,
+        "G": 25.1,
+        "N": 16,
+        "off": 0.9,
+        "hitZ": 1.9,
+        "hitX": 1.4,
+        "stairA": 165,
+        "stairB": 190,
+        "stairC": 212,
+        "stairD": 236
+      },
+      "vars": {
+        "x": 0,
+        "z": 0,
+        "yaw": 0,
+        "steer": 0,
+        "spd": 22,
+        "input": 0,
+        "roadX": 0,
+        "i": 0,
+        "oz": 0,
+        "side": 1,
+        "ox": 0,
+        "hit": false,
+        "knocked": 0,
+        "hits": 0,
+        "hitT": -10,
+        "hx": 0,
+        "hz": 0,
+        "gap": 16,
+        "ni": 0,
+        "tx": 0,
+        "bump": 0
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "input",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
+          "set": "steer",
+          "expr": "steer + (input - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
+        },
+        {
+          "set": "yaw",
+          "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "spd",
+          "expr": "spd + ((t - hitT < 0.6 ? 0.6 : 1) * speed * (1 - 0.1 * abs(steer)) - spd) * min(1, accel * dt)"
+        },
+        {
+          "set": "z",
+          "expr": "z + cos(yaw) * spd * dt"
+        },
+        {
+          "set": "roadX",
+          "expr": "amp * sin(2 * PI() * (z + shift) / wave)"
+        },
+        {
+          "set": "x",
+          "expr": "clamp(x + sin(yaw) * spd * dt, roadX - wall, roadX + wall)"
+        },
+        {
+          "set": "i",
+          "expr": "clamp(round((z - S0) / G), 0, N - 1)"
+        },
+        {
+          "set": "oz",
+          "expr": "S0 + i * G"
+        },
+        {
+          "set": "side",
+          "expr": "fract(sin((i + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1"
+        },
+        {
+          "set": "ox",
+          "expr": "amp * sin(2 * PI() * (oz + shift) / wave) + side * off"
+        },
+        {
+          "set": "hit",
+          "expr": "!bit(knocked, i) && abs(z - oz) < hitZ && abs(x - ox) < hitX"
+        },
+        {
+          "set": "knocked",
+          "expr": "hit ? setbit(knocked, i, 1) : knocked"
+        },
+        {
+          "set": "hits",
+          "expr": "hit ? hits + 1 : hits"
+        },
+        {
+          "set": "hx",
+          "expr": "hit ? ox : hx"
+        },
+        {
+          "set": "hz",
+          "expr": "hit ? oz : hz"
+        },
+        {
+          "set": "hitT",
+          "expr": "hit ? t : hitT"
+        },
+        {
+          "set": "gap",
+          "expr": "clamp(gap + (hit ? -6 : 0.6 * dt), 3, 24)"
+        },
+        {
+          "set": "ni",
+          "expr": "clamp(ceil((z - S0 - hitZ) / G), 0, N - 1)"
+        },
+        {
+          "set": "tx",
+          "expr": "amp * sin(2 * PI() * (S0 + ni * G + shift) / wave) - (fract(sin((ni + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * 1.8"
+        },
+        {
+          "set": "bump",
+          "expr": "(z > stairA && z < stairB) || (z > stairC && z < stairD) ? 0.06 * abs(sin(t * 36)) : 0"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "clean",
+          "when": "hits == 0"
+        },
+        {
+          "id": "scraped",
+          "when": "gap > 6"
+        }
+      ],
+      "default": "caught",
+      "auto": {
+        "left": "tx - x > 0.25",
+        "right": "tx - x < -0.25"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "target": "car.z",
+      "expr": "active.drive ? drive.z : (t < 62.34 ? 22 * (t - 62.34) : car.z)"
+    },
+    {
+      "target": "car.x",
+      "expr": "active.drive ? drive.x : car.x"
+    },
+    {
+      "target": "car.heading",
+      "expr": "active.drive ? drive.yaw / (2 * PI()) : 0"
+    },
+    {
+      "target": "car.y",
+      "expr": "active.drive ? drive.bump : 0"
+    },
+    {
+      "target": "car.tilt",
+      "expr": "active.drive ? -drive.steer * 0.012 : 0"
+    },
+    {
+      "target": "alien.z",
+      "expr": "car.z - (active.drive ? drive.gap : 16)"
+    },
+    {
+      "target": "alien.x",
+      "expr": "2.5 * sin(2 * PI() * (alien.z + 100) / 140)"
+    },
+    {
+      "target": "alien.visible",
+      "expr": "t > 69.5 ? 1 : 0"
+    },
+    {
+      "target": "street.knocked",
+      "expr": "active.drive ? drive.knocked : 0"
+    },
+    {
+      "target": "crash.time",
+      "expr": "active.drive ? t - drive.hitT : 0"
+    },
+    {
+      "target": "crash.x",
+      "expr": "drive.hx"
+    },
+    {
+      "target": "crash.z",
+      "expr": "drive.hz"
+    },
+    {
+      "target": "crash.y",
+      "expr": "0.3"
+    },
+    {
+      "target": "speed.speed",
+      "expr": "35"
+    },
+    {
+      "target": "speed.glow",
+      "expr": "active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.06) ? 0.25 : 0"
+    },
+    {
+      "target": "frame.roll",
+      "expr": "active.drive ? drive.steer * 0.05 : 0"
+    },
+    {
+      "target": "look.aberration",
+      "expr": "active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0"
+    },
+    {
+      "target": "frame.exposure",
+      "expr": "t > 84.6 ? 1.05 + 5 * smoothstep(84.6, 85.9, t) : 1.05"
+    }
+  ],
+  "rules": [],
+  "simulate": [
+    {
+      "id": "none",
+      "label": "no toca nada",
+      "pattern": "none",
+      "rate": 0
+    }
+  ],
+  "ui": {
+    "start": {
+      "kicker": "MILLENNIUM PARADE · Rauw Alejandro · Tainy",
+      "title": "KIZAO",
+      "subtitle": {
+        "es": "Persecución por calles — prueba jugable",
+        "en": "Street chase — playable test"
+      },
+      "hint": {
+        "es": "Mantén A / D (o toca cada lado) para girar",
+        "en": "Hold A / D (or each side) to steer"
+      }
+    },
+    "phaseIcon": "diamond",
+    "end": {
+      "kicker": "KIZAO",
+      "sheet": "drive",
+      "outcomes": {
+        "clean": {
+          "title": {
+            "es": "Limpio",
+            "en": "Clean"
+          },
+          "text": {
+            "es": "Ni un rasguño. Siguen detrás.",
+            "en": "Not a scratch. They are still behind."
+          }
+        },
+        "scraped": {
+          "title": {
+            "es": "Con arañazos",
+            "en": "Scraped"
+          },
+          "text": {
+            "es": "Has escapado, por poco.",
+            "en": "You got away, barely."
+          }
+        },
+        "caught": {
+          "title": {
+            "es": "Alcanzado",
+            "en": "Caught"
+          },
+          "text": {
+            "es": "El coche de cristal te tiene.",
+            "en": "The glass car has you."
+          }
+        }
+      },
+      "replay": {
+        "es": "Otra vez",
+        "en": "Again"
+      }
+    },
+    "secrets": []
+  }
+}

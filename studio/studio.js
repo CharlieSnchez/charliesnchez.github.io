@@ -304,7 +304,7 @@ async function boot(slug) {
       case 'bool': { const c = h('input', { type: 'checkbox' }); c.checked = !!v; c.onchange = () => onChange(c.checked); return c; }
       case 'select': { const s = h('select', {}, schema.options.map((o) => h('option', { value: o }, o))); s.value = v; s.onchange = () => onChange(s.value); return s; }
       case 'entity': {
-        const opts = [''].concat(doc.scene.entities.filter((e) => !schema.of || e.type === schema.of).map((e) => e.id));
+        const opts = [''].concat(doc.scene.entities.filter((e) => !schema.of || [].concat(schema.of).includes(e.type)).map((e) => e.id));
         const s = h('select', {}, opts.map((o) => h('option', { value: o }, o || '—'))); s.value = v || ''; s.onchange = () => onChange(s.value); return s;
       }
       case 'image':
