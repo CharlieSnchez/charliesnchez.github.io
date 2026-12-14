@@ -147,8 +147,11 @@ export class Mannequin {
    * @param {number} [p.caught] 0..1 slumped / restrained
    * @param {number} [p.reach]  0..1 arms reaching forward (chaser grabbing)
    * @param {number} [p.time]   for idle breathing
+   * Action poses (0..1 unless noted): punchL / punchR (that arm thrown straight forward, the chest turning into it) ·
+   * crouch (knees bent, hips low: landing, grinding, ready) · spread (arms wide to the sides: balancing, falling) ·
+   * pitch (-1..1: the whole body tips forward / back round the hips, 1 = flat, a dive) · flip (turns of a forward somersault round the hips)
    */
-  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0, hug = 0 }) {
+  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0, hug = 0, punchL = 0, punchR = 0, crouch = 0, spread = 0, pitch = 0, flip = 0 }) {
     const φ = this.phase, k = run;
     const sL = Math.sin(φ), sR = Math.sin(φ + Math.PI);
     const breath = Math.sin(time * 2.2) * 0.02 * (1 - k);
@@ -169,7 +172,14 @@ export class Mannequin {
       side.thigh.rotation.x += -leg * 0.9; side.knee.rotation.x += Math.max(0, leg) * 0.5;
       // hug: arms forward and round someone in front
       if (hug) { side.shoulder.rotation.x -= hug * 1.25; side.shoulder.rotation.z += (side === this.L ? -1 : 1) * hug * 0.35; side.elbow.rotation.x -= hug * 1.1; }
+      const sg = side === this.L ? 1 : -1, pu = side === this.L ? punchL : punchR;
+      if (spread) { side.shoulder.rotation.z += sg * spread * 1.35; side.elbow.rotation.x *= 1 - spread * 0.85; }
+      if (pu) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - pu) - pu * 1.55; side.shoulder.rotation.z *= 1 - pu; side.elbow.rotation.x *= 1 - pu; }
+      if (crouch) { side.thigh.rotation.x -= crouch * 1.15; side.knee.rotation.x += crouch * 2.0; }
     }
-    this.spine.rotation.x += bend * 0.6;
+    this.hips.position.y -= crouch * 0.36;
+    this.spine.rotation.x += bend * 0.6 + crouch * 0.35;
+    this.spine.rotation.y = (punchL - punchR) * 0.4;
+    this.hips.rotation.x = pitch * Math.PI / 2 + flip * Math.PI * 2;
   }
 }

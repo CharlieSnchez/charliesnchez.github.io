@@ -1799,6 +1799,246 @@
           "upright": true,
           "seed": 2
         }
+      },
+      {
+        "id": "hero",
+        "type": "character",
+        "params": {
+          "skin": "#efe9df",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "facing": 0,
+          "castShadow": true,
+          "roughness": 0.6,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "",
+          "clip": "",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "modelHeadwear": "model",
+          "rimColor": "#ffd9a0",
+          "rimStrength": 0.8,
+          "scatter": 0
+        }
+      },
+      {
+        "id": "girl",
+        "type": "character",
+        "params": {
+          "skin": "#26262e",
+          "scale": 0.9,
+          "headwear": "mask",
+          "headwearColor": "#e3b23c",
+          "eyeColor": "#1a1a1a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "facing": 0,
+          "castShadow": true,
+          "roughness": 0.7,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "",
+          "clip": "",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "modelHeadwear": "model",
+          "rimColor": "#ffe0a0",
+          "rimStrength": 0.7,
+          "scatter": 0
+        }
+      },
+      {
+        "id": "thug",
+        "type": "character",
+        "params": {
+          "skin": "#dfe9f2",
+          "scale": 1.15,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "facing": 180,
+          "castShadow": true,
+          "roughness": 0.12,
+          "metalness": 1,
+          "shards": 0,
+          "bandLine": "",
+          "model": "",
+          "clip": "",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "modelHeadwear": "model",
+          "rimColor": "#7fefff",
+          "rimStrength": 1.2,
+          "scatter": 0
+        }
+      },
+      {
+        "id": "rail",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.12,
+            0.1,
+            520
+          ],
+          "position": [
+            3004.6,
+            1,
+            1700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c9ccd1",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.3,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "railLow",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.06,
+            0.5,
+            520
+          ],
+          "position": [
+            3004.6,
+            0.62,
+            1700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8e939a",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.5,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "grindSparks",
+        "type": "motes",
+        "params": {
+          "center": [
+            3000,
+            1,
+            0
+          ],
+          "area": [
+            0.5,
+            0.5,
+            2.2
+          ],
+          "count": 160,
+          "size": 0.07,
+          "color": "#ffd27a",
+          "colorB": "#ff6a1a",
+          "rise": 1.6,
+          "drift": 0.5,
+          "twinkle": 0.9,
+          "seed": 21
+        }
+      },
+      {
+        "id": "coupeBoom",
+        "type": "burst",
+        "params": {
+          "shape": "shard",
+          "count": 240,
+          "color": "#ffd27a",
+          "colorB": "#ff3a0a",
+          "size": 0.6,
+          "speed": 16,
+          "life": 1.6,
+          "gravity": -5,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "unlit": true,
+          "seed": 23
+        }
+      },
+      {
+        "id": "girlMark",
+        "type": "marker",
+        "params": {
+          "shape": "crosshair",
+          "color": "#ff2a3a",
+          "size": 1.6,
+          "thickness": 0.07,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "roofMark",
+        "type": "marker",
+        "params": {
+          "shape": "diamond",
+          "color": "#ff2a3a",
+          "size": 1.4,
+          "thickness": 0.07,
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
       }
     ]
   },
@@ -3027,6 +3267,225 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "exitCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        3.6,
+        1.1,
+        2.2
+      ],
+      "lookOffset": [
+        0.5,
+        1.2,
+        -0.4
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        4.2,
+        1.8,
+        0.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 1.18,
+      "easing": "out",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "grindCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        7.2,
+        0.6,
+        5.5
+      ],
+      "lookOffset": [
+        4.4,
+        1.3,
+        0.5
+      ],
+      "fov": 46,
+      "roll": -0.12,
+      "toOffset": [
+        7,
+        1,
+        1.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 2.3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "jumpCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        3,
+        5,
+        -4.5
+      ],
+      "lookOffset": [
+        3.2,
+        1.2,
+        2.5
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "fightCam": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        3,
+        2.1,
+        1
+      ],
+      "lookOffset": [
+        0,
+        2,
+        -0.3
+      ],
+      "fov": 46,
+      "roll": 0.08,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "fightRev": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        -0.6,
+        2.4,
+        -4.2
+      ],
+      "lookOffset": [
+        0,
+        2.1,
+        0.6
+      ],
+      "fov": 50,
+      "roll": -0.06,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "diveCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        5,
+        6.5,
+        -3
+      ],
+      "lookOffset": [
+        2,
+        3,
+        4
+      ],
+      "fov": 62,
+      "roll": 0,
+      "toOffset": [
+        2.5,
+        3.4,
+        -6
+      ],
+      "toLookOffset": [
+        0,
+        1.8,
+        2
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "landCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        2,
+        3.6,
+        -7.5
+      ],
+      "lookOffset": [
+        0,
+        2.2,
+        3
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.08,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -3916,11 +4375,11 @@
         },
         {
           "set": "charge",
-          "expr": "t >= A2 && !released ? (both ? min(1, charge + dt / 2.5) : max(0, charge - dt / 1.5)) : (released ? max(0, charge - dt) : charge)"
+          "expr": "t >= A2 && !released ? (t > 191.77 ? min(1, charge + dt * 1.6) : 0) : (released ? max(0, charge - dt) : charge)"
         },
         {
           "set": "rel",
-          "expr": "t >= A2 && !released && prevBoth && !both && charge > 0.3"
+          "expr": "t >= drop && !released"
         },
         {
           "set": "relT",
@@ -3928,7 +4387,7 @@
         },
         {
           "set": "chargeAt",
-          "expr": "rel ? charge : chargeAt"
+          "expr": "rel ? 0.4 + onfoot.score / 12 : chargeAt"
         },
         {
           "set": "released",
@@ -3936,7 +4395,7 @@
         },
         {
           "set": "perfect",
-          "expr": "released && abs(relT - drop) < win && chargeAt > 0.8"
+          "expr": "released && onfoot.score >= 6"
         },
         {
           "set": "prevBoth",
@@ -3944,7 +4403,7 @@
         },
         {
           "set": "lift",
-          "expr": "air ? lift : (perfect ? 11 : (released ? 6 : 2))"
+          "expr": "air ? lift : (perfect ? 11 : (released && onfoot.score >= 3 ? 6 : (released ? 4 : 2)))"
         },
         {
           "set": "tAir",
@@ -3975,8 +4434,8 @@
       ],
       "default": "wreck",
       "auto": {
-        "left": "(t >= A1 && t < A2) ? fract(t * 4) < 0.5 : (t >= drop - 2.8 && t < drop)",
-        "right": "(t >= A1 && t < A2) ? fract(t * 4) >= 0.5 : (t >= drop - 2.8 && t < drop)"
+        "left": "t >= A1 && t < A2 && fract(t * 4) < 0.5",
+        "right": "t >= A1 && t < A2 && fract(t * 4) >= 0.5"
       }
     },
     {
@@ -4151,6 +4610,189 @@
         "left": "atx - x > 0.3",
         "right": "atx - x < -0.3"
       }
+    },
+    {
+      "id": "onfoot",
+      "label": "A pie",
+      "input": true,
+      "teach": "",
+      "color": "#ffb020",
+      "params": {
+        "E0": 181.15,
+        "G0": 182.33,
+        "J": 185.22,
+        "F0": 185.77,
+        "S1": 186.34,
+        "S2": 187.49,
+        "S3": 188.54,
+        "B": 189.09,
+        "C": 190.69,
+        "L": 191.77,
+        "win": 0.22,
+        "RX": 4.6,
+        "spd": 24
+      },
+      "vars": {
+        "cx": "climax.x",
+        "cz": "climax.z",
+        "ax": "climax.ax",
+        "az": "climax.az",
+        "ph": 0,
+        "bal": 0,
+        "falls": 0,
+        "fallT": -10,
+        "jt": -1,
+        "kj": 0,
+        "jumpOK": false,
+        "ok": 0,
+        "done": 0,
+        "nOk": 0,
+        "punchT": -10,
+        "hurtT": -10,
+        "hx": "climax.x + 0.9",
+        "hy": 0.6,
+        "hz": "climax.z",
+        "gx": 0,
+        "gy": 1,
+        "gz": 0,
+        "caught": false,
+        "cdone": false,
+        "landed": false,
+        "ldone": false,
+        "score": 0,
+        "steer": 0
+      },
+      "onPress": [
+        {
+          "set": "jt",
+          "expr": "jt < 0 && t > J - 0.3 && t < J + 0.45 ? t : jt"
+        },
+        {
+          "set": "ok",
+          "expr": "setbit(setbit(setbit(ok, 0, bit(ok, 0) || (!bit(done, 0) && abs(t - S1) < win && lane == 1)), 1, bit(ok, 1) || (!bit(done, 1) && abs(t - S2) < win && lane == 0)), 2, bit(ok, 2) || (!bit(done, 2) && abs(t - S3) < win && lane == 1))"
+        },
+        {
+          "set": "done",
+          "expr": "setbit(setbit(setbit(done, 0, bit(done, 0) || abs(t - S1) < win), 1, bit(done, 1) || abs(t - S2) < win), 2, bit(done, 2) || abs(t - S3) < win)"
+        },
+        {
+          "set": "punchT",
+          "expr": "bits(ok) > nOk ? t : punchT"
+        },
+        {
+          "set": "nOk",
+          "expr": "bits(ok)"
+        }
+      ],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "cx",
+          "expr": "climax.x"
+        },
+        {
+          "set": "cz",
+          "expr": "climax.z"
+        },
+        {
+          "set": "jt",
+          "expr": "jt < 0 && t >= J + 0.45 ? t : jt"
+        },
+        {
+          "set": "jumpOK",
+          "expr": "jt > 0 && abs(jt - J) <= win * 1.6"
+        },
+        {
+          "set": "kj",
+          "expr": "jt > 0 ? clamp((t - jt) / 0.55, 0, 1) : 0"
+        },
+        {
+          "set": "ph",
+          "expr": "t < G0 ? 0 : (t < G0 + 0.45 ? 1 : (jt < 0 || t < jt ? 2 : (kj < 1 ? 3 : (t < B ? 4 : (t < C ? 5 : (t < L ? 6 : 7))))))"
+        },
+        {
+          "set": "bal",
+          "expr": "ph == 2 && t < J - 0.35 ? clamp(bal + (1.1 * sin(t * 1.7) + 0.8 * sin(t * 2.9 + 1.3) + 0.9 * bal + 2.6 * ((held(1) ? 1 : 0) - (held(0) ? 1 : 0))) * dt, -1.2, 1.2) : 0"
+        },
+        {
+          "set": "falls",
+          "expr": "ph == 2 && abs(bal) > 1 ? falls + 1 : falls"
+        },
+        {
+          "set": "fallT",
+          "expr": "ph == 2 && abs(bal) > 1 ? t : fallT"
+        },
+        {
+          "set": "bal",
+          "expr": "abs(bal) > 1 ? 0 : bal"
+        },
+        {
+          "set": "hurtT",
+          "expr": "(t > S1 + win && t < S1 + win + 0.05 && !bit(ok, 0)) || (t > S2 + win && t < S2 + win + 0.05 && !bit(ok, 1)) || (t > S3 + win && t < S3 + win + 0.05 && !bit(ok, 2)) ? t : hurtT"
+        },
+        {
+          "set": "ax",
+          "expr": "t >= B ? ax + (cx + 5.4 - ax) * min(1, 2 * dt) : ax + (cx + 2.4 - ax) * min(1, 1.5 * dt)"
+        },
+        {
+          "set": "az",
+          "expr": "t >= B ? az + spd * max(0, 1 - (t - B) / 1.2) * dt : az + (spd + clamp((cz + 1.6 - az) * 1.5, -15, 45)) * dt"
+        },
+        {
+          "set": "steer",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
+          "set": "hx",
+          "expr": "ph == 0 ? cx + 0.9 - 0.6 * smoothstep(E0, G0, t) : (ph == 1 ? cx + 0.3 + (RX - 0.3) * (t - G0) / 0.45 : (ph == 2 ? cx + RX + bal * 0.12 : (ph == 3 ? cx + RX + (ax - cx - RX) * kj : (ph == 4 ? ax : (ph < 7 ? hx + steer * 3.6 * dt : hx + (cx - hx) * min(1, 6 * dt))))))"
+        },
+        {
+          "set": "hy",
+          "expr": "ph == 0 ? 0.6 + 0.85 * smoothstep(E0, E0 + 0.7, t) : (ph == 1 ? 1.45 - 0.37 * (t - G0) / 0.45 + 0.9 * sin(PI() * (t - G0) / 0.45) : (ph == 2 ? 1.08 - (t - fallT < 0.6 ? 0.5 * sin(PI() * (t - fallT) / 0.6) : 0) : (ph == 3 ? 1.08 + 0.22 * kj + (jumpOK ? 1.8 : 0.9) * sin(PI() * kj) : (ph == 4 ? 1.3 : (ph == 5 ? 1.3 + 9 * (t - B) - 4.5 * (t - B) * (t - B) : (ph == 6 ? 4.18 + (1.45 - 4.18) * ((t - C) / (L - C)) * ((t - C) / (L - C)) : climax.y + 1.45))))))"
+        },
+        {
+          "set": "hz",
+          "expr": "ph == 0 ? cz - 0.3 : (ph == 1 ? cz - 0.3 + 1.1 * (t - G0) / 0.45 : (ph == 2 ? cz + 0.8 : (ph == 3 ? cz + 0.8 + (az - 0.8 - cz - 0.8) * kj : (ph == 4 ? az - 0.8 : (ph == 5 ? cz + 0.8 + 2.2 * smoothstep(B, C, t) : (ph == 6 ? cz + 3 - 3.2 * smoothstep(C, L, t) : cz - 0.2))))))"
+        },
+        {
+          "set": "caught",
+          "expr": "!cdone && t >= C ? abs(hx - gx) < 0.8 : caught"
+        },
+        {
+          "set": "cdone",
+          "expr": "cdone || t >= C"
+        },
+        {
+          "set": "gx",
+          "expr": "t < B ? ax : (t < C ? cx + 2.2 + 1.7 * sin((t - B) * 2.3) : (caught ? hx + 0.3 : gx + (cx - 0.2 - gx) * min(1, 4 * dt)))"
+        },
+        {
+          "set": "gy",
+          "expr": "t < B ? 1 : (t < C ? 1 + 9.4 * (t - B) - 4.5 * (t - B) * (t - B) : (caught ? hy - 0.1 : max(climax.y + 1.25, gy - 7 * dt)))"
+        },
+        {
+          "set": "gz",
+          "expr": "t < B ? az : (t < C ? cz + 1.2 + 2.6 * smoothstep(B, C, t) : (caught ? hz + 0.25 : cz - 1.5))"
+        },
+        {
+          "set": "landed",
+          "expr": "!ldone && t >= L ? abs(hx - cx) < 0.9 : landed"
+        },
+        {
+          "set": "ldone",
+          "expr": "ldone || t >= L"
+        },
+        {
+          "set": "score",
+          "expr": "(falls == 0 ? 1 : 0) + (jumpOK ? 1 : 0) + bits(ok) + (caught ? 1 : 0) + (landed ? 1 : 0)"
+        }
+      ],
+      "outcomes": [],
+      "default": "",
+      "auto": {
+        "left": "(ph == 2 && t < J - 0.35 && bal > 0.12) || (abs(t - J) < 0.06) || (abs(t - S2) < 0.06) || ((ph == 5 && gx > hx + 0.15) || (ph == 6 && cx > hx + 0.15))",
+        "right": "(ph == 2 && t < J - 0.35 && bal < -0.12) || (abs(t - S1) < 0.06) || (abs(t - S3) < 0.06) || ((ph == 5 && gx < hx - 0.15) || (ph == 6 && cx < hx - 0.15))"
+      }
     }
   ],
   "bindings": [
@@ -4176,11 +4818,11 @@
     },
     {
       "target": "alien.z",
-      "expr": "active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))))))"
+      "expr": "active.onfoot ? onfoot.az : (active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10)))))))"
     },
     {
       "target": "alien.x",
-      "expr": "active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0)))))"
+      "expr": "active.onfoot ? 3000 + onfoot.ax : (active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0))))))"
     },
     {
       "target": "alien.visible",
@@ -4228,7 +4870,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 && t < 194.06 ? smoothstep(193.4, 194.06, t) : (t >= 194.06 && t < 195 ? 1 - smoothstep(194.06, 195, t) : 0)))))))))"
+      "expr": "active.onfoot && t < 191.8 ? (t > 189.09 && t < 189.5 ? 0.85 * (1 - (t - 189.09) / 0.41) : 0) : (t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 && t < 194.06 ? smoothstep(193.4, 194.06, t) : (t >= 194.06 && t < 195 ? 1 - smoothstep(194.06, 195, t) : 0))))))))))"
     },
     {
       "target": "avenue.knocked",
@@ -4456,11 +5098,11 @@
     },
     {
       "target": "alien.heading",
-      "expr": "active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0)))"
+      "expr": "active.onfoot ? (t > 189.09 ? min(1.3, (t - 189.09) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))"
     },
     {
       "target": "frame.shake",
-      "expr": "active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)))"
+      "expr": "active.onfoot && t < 191.8 ? (t > 189.09 && t < 189.8 ? 0.8 * (1 - (t - 189.09) / 0.71) : 0) + (t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT < 0.2 ? 0.3 : 0) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0))))"
     },
     {
       "target": "sparks.time",
@@ -4680,7 +5322,7 @@
     },
     {
       "target": "alien.tilt",
-      "expr": "active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0)"
+      "expr": "active.onfoot ? (t > 189.09 ? min(0.25, (t - 189.09) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))"
     },
     {
       "target": "alienFire.visible",
@@ -4688,7 +5330,7 @@
     },
     {
       "target": "alienFire.scale",
-      "expr": "smoothstep(160.38, 161, t)"
+      "expr": "smoothstep(160.38, 161, t) * (active.onfoot && t < 189.09 ? 0.3 : 1)"
     },
     {
       "target": "alienFire.glow",
@@ -4728,7 +5370,7 @@
     },
     {
       "target": "nitro.visible",
-      "expr": "active.climax && t >= 181.15 ? 1 : 0"
+      "expr": "active.onfoot ? (t >= 191.77 ? 1 : 0) : (active.climax && t >= 181.15 ? 1 : 0)"
     },
     {
       "target": "nitro.scale",
@@ -4845,6 +5487,242 @@
     {
       "target": "frame.coilLen",
       "expr": "150"
+    },
+    {
+      "target": "hero.visible",
+      "expr": "t >= 181.15 && t < 203.4 ? 1 : 0"
+    },
+    {
+      "target": "hero.x",
+      "expr": "onfoot.hx"
+    },
+    {
+      "target": "hero.z",
+      "expr": "onfoot.hz"
+    },
+    {
+      "target": "hero.lift",
+      "expr": "onfoot.hy"
+    },
+    {
+      "target": "hero.run",
+      "expr": "0"
+    },
+    {
+      "target": "hero.turn",
+      "expr": "onfoot.ph == 2 ? 0.5 : (onfoot.ph == 3 ? 0.5 * (1 - onfoot.kj) : 0)"
+    },
+    {
+      "target": "hero.crouch",
+      "expr": "onfoot.ph == 0 ? 0.7 : (onfoot.ph == 1 ? 0.3 : (onfoot.ph == 2 ? 0.45 : (onfoot.ph == 4 ? 0.25 : (onfoot.ph == 6 ? 0.2 + 0.6 * smoothstep(191.52, 191.77, t) : (onfoot.ph == 7 ? 0.55 : 0)))))"
+    },
+    {
+      "target": "hero.spread",
+      "expr": "onfoot.ph == 2 ? 0.85 : (onfoot.ph == 3 ? 0.6 : (onfoot.ph == 5 ? 0.9 * (1 - smoothstep(190.39, 190.69, t)) : 0))"
+    },
+    {
+      "target": "hero.lean",
+      "expr": "onfoot.ph == 2 ? onfoot.bal * 0.55 : 0"
+    },
+    {
+      "target": "hero.flip",
+      "expr": "onfoot.ph == 3 && onfoot.jumpOK ? onfoot.kj : 0"
+    },
+    {
+      "target": "hero.pitch",
+      "expr": "onfoot.ph == 5 ? 0.85 * (1 - smoothstep(190.34, 190.69, t)) : 0"
+    },
+    {
+      "target": "hero.punchR",
+      "expr": "onfoot.ph == 4 && t - onfoot.punchT < 0.3 && onfoot.nOk % 2 == 1 ? 1 - (t - onfoot.punchT) / 0.3 : 0"
+    },
+    {
+      "target": "hero.punchL",
+      "expr": "onfoot.ph == 4 && t - onfoot.punchT < 0.3 && onfoot.nOk % 2 == 0 ? 1 - (t - onfoot.punchT) / 0.3 : 0"
+    },
+    {
+      "target": "hero.armL",
+      "expr": "onfoot.ph == 0 ? 1 - smoothstep(181.15, 182, t) : (onfoot.ph == 5 ? 0.9 * smoothstep(190.2, 190.69, t) : 0)"
+    },
+    {
+      "target": "hero.armR",
+      "expr": "onfoot.ph == 5 ? 0.9 * smoothstep(190.2, 190.69, t) : 0"
+    },
+    {
+      "target": "hero.hug",
+      "expr": "onfoot.ph >= 6 && onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "hero.bend",
+      "expr": "t - onfoot.hurtT < 0.4 ? 0.8 * (1 - (t - onfoot.hurtT) / 0.4) : 0"
+    },
+    {
+      "target": "girl.visible",
+      "expr": "t >= 189.09 && t < 203.4 ? 1 : 0"
+    },
+    {
+      "target": "girl.x",
+      "expr": "onfoot.gx"
+    },
+    {
+      "target": "girl.z",
+      "expr": "onfoot.gz"
+    },
+    {
+      "target": "girl.lift",
+      "expr": "onfoot.gy"
+    },
+    {
+      "target": "girl.run",
+      "expr": "0"
+    },
+    {
+      "target": "girl.spread",
+      "expr": "t < 190.69 ? 0.8 : 0"
+    },
+    {
+      "target": "girl.flip",
+      "expr": "t < 190.69 ? (t - 189.09) * 0.55 : 0"
+    },
+    {
+      "target": "girl.hug",
+      "expr": "t >= 190.69 && onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "girl.crouch",
+      "expr": "t >= 190.69 && !onfoot.caught ? 0.7 : 0"
+    },
+    {
+      "target": "girl.turn",
+      "expr": "t >= 190.69 && onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "thug.visible",
+      "expr": "t >= 184.4 && t < 190 ? 1 : 0"
+    },
+    {
+      "target": "thug.x",
+      "expr": "onfoot.ax"
+    },
+    {
+      "target": "thug.z",
+      "expr": "onfoot.az + 0.4"
+    },
+    {
+      "target": "thug.run",
+      "expr": "0"
+    },
+    {
+      "target": "thug.lift",
+      "expr": "t < 189.09 ? 0.4 - 1.6 * (1 - smoothstep(184.4, 185.4, t)) : 0.4 + 6 * (t - 189.09) - 9 * (t - 189.09) * (t - 189.09)"
+    },
+    {
+      "target": "thug.punchL",
+      "expr": "max(0, 1 - abs(t - 186.34) / 0.22) + max(0, 1 - abs(t - 188.54) / 0.22)"
+    },
+    {
+      "target": "thug.punchR",
+      "expr": "max(0, 1 - abs(t - 187.49) / 0.22)"
+    },
+    {
+      "target": "thug.bend",
+      "expr": "t - onfoot.punchT < 0.35 ? -0.7 * (1 - (t - onfoot.punchT) / 0.35) : 0"
+    },
+    {
+      "target": "thug.flip",
+      "expr": "t > 189.09 ? -(t - 189.09) * 1.2 : 0"
+    },
+    {
+      "target": "thug.lean",
+      "expr": "0.15 * sin(t * 9)"
+    },
+    {
+      "target": "grindSparks.visible",
+      "expr": "active.onfoot && onfoot.ph == 2 && t - onfoot.fallT > 0.6 ? 1 : 0"
+    },
+    {
+      "target": "grindSparks.x",
+      "expr": "onfoot.hx"
+    },
+    {
+      "target": "grindSparks.y",
+      "expr": "onfoot.hy - 1.1"
+    },
+    {
+      "target": "grindSparks.z",
+      "expr": "onfoot.hz - 0.6"
+    },
+    {
+      "target": "coupeBoom.time",
+      "expr": "t - 189.09"
+    },
+    {
+      "target": "coupeBoom.x",
+      "expr": "3000 + onfoot.ax"
+    },
+    {
+      "target": "coupeBoom.y",
+      "expr": "1"
+    },
+    {
+      "target": "coupeBoom.z",
+      "expr": "onfoot.az"
+    },
+    {
+      "target": "girlMark.visible",
+      "expr": "active.onfoot && onfoot.ph == 5 ? 1 : 0"
+    },
+    {
+      "target": "girlMark.x",
+      "expr": "3000 + onfoot.gx"
+    },
+    {
+      "target": "girlMark.y",
+      "expr": "onfoot.gy + 0.6"
+    },
+    {
+      "target": "girlMark.z",
+      "expr": "onfoot.gz"
+    },
+    {
+      "target": "girlMark.rotY",
+      "expr": "0.5"
+    },
+    {
+      "target": "roofMark.visible",
+      "expr": "active.onfoot && onfoot.ph == 6 ? 1 : 0"
+    },
+    {
+      "target": "roofMark.x",
+      "expr": "car.x"
+    },
+    {
+      "target": "roofMark.y",
+      "expr": "1.6"
+    },
+    {
+      "target": "roofMark.z",
+      "expr": "car.z"
+    },
+    {
+      "target": "roofMark.tilt",
+      "expr": "0.25"
+    },
+    {
+      "target": "ui.balance",
+      "expr": "active.onfoot && onfoot.ph == 2 && t < 184.87 ? onfoot.bal : -9"
+    },
+    {
+      "target": "ui.prompt",
+      "expr": "active.onfoot ? (t > 184.62 && t < 185.52 && onfoot.jt < 0 ? 2 : (t > 185.77 && t < 186.56 ? 1 : (t > 186.92 && t < 187.71 ? 0 : (t > 187.97 && t < 188.76 ? 1 : -1)))) : -1"
+    },
+    {
+      "target": "ui.promptK",
+      "expr": "t < 185.6 ? clamp((t - 184.62) / 0.6, 0, 1) : (t < 186.6 ? clamp((t - 185.77) / 0.57, 0, 1) : (t < 187.75 ? clamp((t - 186.92) / 0.57, 0, 1) : clamp((t - 187.97) / 0.57, 0, 1)))"
+    },
+    {
+      "target": "thug.scale",
+      "expr": "1.15"
     }
   ],
   "rules": [
@@ -4912,13 +5790,6 @@
       }
     },
     {
-      "when": "t > 181.3 && t < 183.3",
-      "toast": {
-        "es": "Mantén los dos para cargar. Suelta en el golpe final",
-        "en": "Hold both to charge. Release on the final hit"
-      }
-    },
-    {
       "when": "t > 2.6 && t < 4.6",
       "toast": {
         "es": "Mantén A / D para girar",
@@ -4958,6 +5829,48 @@
       "toast": {
         "es": "¡Cromo! Apártate cuando se te eche encima",
         "en": "Chrome! Get out of the way when it swings at you"
+      }
+    },
+    {
+      "when": "t > 181.3 && t < 183.30",
+      "toast": {
+        "es": "¡Sal del coche!",
+        "en": "Get out of the car!"
+      }
+    },
+    {
+      "when": "t > 182.5 && t < 184.50",
+      "toast": {
+        "es": "¡Equilibrio! Mantén la aguja en el centro con A / D",
+        "en": "Balance! Keep the needle centred with A / D"
+      }
+    },
+    {
+      "when": "t > 184.62 && t < 186.62",
+      "toast": {
+        "es": "¡Salta! Pulsa cuando el anillo se cierre",
+        "en": "Jump! Press as the ring closes"
+      }
+    },
+    {
+      "when": "t > 185.8 && t < 187.80",
+      "toast": {
+        "es": "Bloquea: pulsa el lado del golpe",
+        "en": "Block: press the side the blow comes from"
+      }
+    },
+    {
+      "when": "t > 189.15 && t < 191.15",
+      "toast": {
+        "es": "¡Atrápala! Ve hacia la mira",
+        "en": "Catch her! Steer to the crosshair"
+      }
+    },
+    {
+      "when": "t > 190.75 && t < 192.75",
+      "toast": {
+        "es": "¡Aterriza sobre tu coche!",
+        "en": "Land on your car!"
       }
     }
   ],

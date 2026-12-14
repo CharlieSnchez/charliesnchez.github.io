@@ -493,7 +493,7 @@ async function boot(slug) {
   function renderBindings(b) {
     b.append(h('h3', {}, 'Bindings'), h('p', { class: 'hint' }, 'target ← formula, every frame. Targets: entity props (sky.dawn, martyr.speed…), frame.aspect / fade / exposure / shake, world.*. Smooth = follow speed (1/s).'));
     const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake', 'frame.zoom', 'frame.flash', 'frame.roll', 'frame.fisheye', 'frame.warp', 'frame.bend', 'frame.twist', 'frame.coil', 'frame.coilUp', 'frame.coilLen', 'frame.bendStart',
-      'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption', 'ui.card']);
+      'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption', 'ui.card', 'ui.prompt', 'ui.promptK', 'ui.balance']);
     if (!$('tgtList')) document.body.append(h('datalist', { id: 'tgtList' }));
     $('tgtList').innerHTML = ''; targets.forEach((t) => $('tgtList').append(h('option', { value: t })));
     doc.bindings.forEach((bd, i) => {

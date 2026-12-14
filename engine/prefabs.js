@@ -404,7 +404,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0 },
+    // punchL/punchR: that arm thrown forward · crouch: knees bent, hips low · spread: arms wide · pitch: tips forward round the hips (1 = flat, a dive) · flip: turns of a forward somersault
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
     // bandUnroll: the road-painted blindfold comes off the head and straightens into a road (0 = round the head, 1 = straight),
@@ -464,7 +465,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             shards.update(m.root.position.clone().add(new THREE.Vector3(0, 1.1 * sc, 0)), props.shatter, 1, props.visible > 0.5, sc);
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
-          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug });
+          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug,
+            punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip });
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */

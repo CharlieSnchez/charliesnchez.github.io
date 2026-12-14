@@ -605,3 +605,22 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - The landing in the streets (1:50–2:00, as in the video's 1:53) curls into roads that climb and spiral into the sky, and the top-down shot gets a fisheye.
   - The barrel flight twists the horizon, the duel's road snakes, and under the title the city falls away like a small planet.
   - Both looks get halation, gate weave and the film gate.
+
+### Third-person action (KIZAO polish, part 5)
+- **Action poses on characters (mannequin):**
+  - `punchL` / `punchR`: that arm thrown forward, the chest turning into it.
+  - `crouch`: knees bent, hips low.
+  - `spread`: arms wide.
+  - `pitch`: the body tips forward round the hips (1 = flat, a dive).
+  - `flip`: turns of a forward somersault.
+- **Press cues in the UI:**
+  - `ui.prompt`: a ring closes on a side's chevron (0 left, 1 right, 2 both; −1 none). `ui.promptK` (0..1) is how far it has closed: at 1 it lands on the chevron, and that is the moment to press.
+  - `ui.balance`: a needle on a gauge (−1..1; below −2 hides it), with warning zones at the ends.
+- **In KIZAO (3:01–3:12, the video's 3:02):** the hero gets out of the car. A new input sheet `onfoot` runs in five phases, each with its own control:
+  1. **Grind** along the guardrail with sparks: keep the balance needle centred with A / D. Leaning too far is a stumble.
+  2. **Jump** to the chrome coupé (which comes back burning) as the ring closes. On time, he does a front flip.
+  3. **Fight** on its roof against the chrome thug: block each blow by pressing its side as the ring closes.
+  4. **Catch the girl:** the coupé explodes and throws her out; steer to the crosshair.
+  5. **Land** on your own car (the diamond on the roof).
+  - **Scoring:** each phase scores a point, 7 in all. The launch off the ramp at the drop now depends on that score, replacing the old nitro charge: 6+ is the full jump, which with the won struggle gives the best ending.
+  - The auto-player scores 7 / 7; with no input the score is 1.

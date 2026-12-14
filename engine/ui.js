@@ -14,6 +14,8 @@
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
 //     (paths relative to the piece, like the song)
+//   ui.prompt binding: a ring closes on a side's chevron to cue a press (-1 none · 0 left · 1 right · 2 both), ui.promptK 0..1 how far it has
+//     closed (1 = press now: it lands on the chevron) · ui.balance binding: a needle on a gauge (-1..1; below -2 = hidden), e.g. a grind's balance
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
 //   alternate · single · together · hold · holdTap · breathe
@@ -108,6 +110,14 @@ const CSS = `
 .bx-choices div { max-width: 34vw; font-size: clamp(18px, 2.4vw, 30px); letter-spacing: .04em; padding: 10px 16px 6px; border: 1px solid rgba(242,236,230,.35); background: rgba(0,0,0,.45); transition: transform .15s, background .15s, color .15s, opacity .3s; }
 .bx-choices div.sel { background: var(--accent-hi); color: #fff; transform: scale(1.08); border-color: var(--accent-hi); }
 .bx-choices.decided div:not(.sel) { opacity: .15; }
+.bx-ring { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 3px solid var(--accent-hi); opacity: 0; pointer-events: none; box-shadow: 0 0 18px var(--accent-hi); }
+.bx-ring.l { left: max(18px, env(safe-area-inset-left)); } .bx-ring.r { right: max(18px, env(safe-area-inset-right)); }
+.bx-ring.now { background: color-mix(in srgb, var(--accent-hi) 35%, transparent); }
+.bx-bal { position: absolute; left: 50%; bottom: 15%; width: min(42vw, 360px); height: 10px; margin-left: min(-21vw, -180px); border-radius: 6px; opacity: 0; transition: opacity .25s;
+  background: linear-gradient(90deg, var(--accent) 0 12%, rgba(255,255,255,.18) 12% 88%, var(--accent) 88%); box-shadow: 0 0 12px #0008; }
+.bx-bal::after { content: ''; position: absolute; left: 50%; top: -5px; width: 2px; height: 20px; background: rgba(255,255,255,.5); }
+.bx-bal i { position: absolute; top: -9px; width: 14px; height: 28px; margin-left: -7px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px var(--accent-hi); }
+.bx-bal.warn i { background: var(--accent-hi); }
 .bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
 .bx-pause { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 21; width: 40px; height: 40px; padding: 9px; border: 1.6px solid color-mix(in srgb, var(--accent) 70%, transparent);
   background: rgba(0,0,0,.25); color: var(--accent-hi); cursor: pointer; opacity: .55; transition: opacity .2s; }
@@ -187,7 +197,7 @@ export class PieceUI {
       <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-card"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
-        <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div></div>
+        <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div><div class="bx-ring l"></div><div class="bx-ring r"></div><div class="bx-bal"><i></i></div></div>
       <div class="bx-chapters"></div><section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>
       <section class="bx-screen bx-hidden" data-s="pause"></section><div class="bx-count bx-hidden"><b></b></div>
       <button class="bx-pause bx-hidden" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" fill="currentColor"/><rect x="12" y="3" width="4" height="14" fill="currentColor"/></svg></button>`;
@@ -417,6 +427,14 @@ export class PieceUI {
       }
       el.style.opacity = card ? 1 : 0;
     }
+    const pr = Math.round(u.prompt ?? -1), pk = Math.max(0, Math.min(1, u.promptK || 0));
+    [this.q('.bx-ring.l'), this.q('.bx-ring.r')].forEach((el, i) => {
+      const on = pr === i || pr === 2;
+      el.style.opacity = on ? Math.min(1, pk * 2.5).toFixed(2) : 0;
+      el.style.transform = `scale(${(on ? 3.2 - 2.2 * pk : 1).toFixed(3)})`; el.classList.toggle('now', on && pk >= 0.98);
+    });
+    const bal = this.q('.bx-bal'), bv = u.balance ?? -9; bal.style.opacity = bv >= -2 ? 1 : 0;
+    if (bv >= -2) { const c = Math.max(-1, Math.min(1, bv)); bal.firstElementChild.style.left = `${(50 + 50 * c).toFixed(1)}%`; bal.classList.toggle('warn', Math.abs(c) > 0.76); }
     const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
     const W = innerWidth, H = innerHeight;
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;

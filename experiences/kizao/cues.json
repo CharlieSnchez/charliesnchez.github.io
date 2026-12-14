@@ -315,7 +315,40 @@
   {
     "t": 181.15,
     "type": "shot",
-    "shot": "chargeCam"
+    "shot": "exitCam"
+  },
+  {
+    "t": 181.15,
+    "type": "mechanic.start",
+    "id": "onfoot"
+  },
+  {
+    "t": 182.33,
+    "type": "shot",
+    "shot": "grindCam"
+  },
+  {
+    "t": 184.62,
+    "type": "shot",
+    "shot": "jumpCam"
+  },
+  {
+    "t": 185.77,
+    "type": "shot",
+    "shot": "fightCam"
+  },
+  {
+    "t": 187.49,
+    "type": "shot",
+    "shot": "fightRev"
+  },
+  {
+    "t": 189.09,
+    "type": "shot",
+    "shot": "diveCam",
+    "transition": "whip",
+    "fade": 0.25,
+    "dir": "up"
   },
   {
     "t": 192.39,
@@ -331,6 +364,11 @@
     "t": 203.34,
     "type": "mechanic.end",
     "id": "climax"
+  },
+  {
+    "t": 203.34,
+    "type": "mechanic.end",
+    "id": "onfoot"
   },
   {
     "t": 220.6,
