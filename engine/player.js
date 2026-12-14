@@ -223,13 +223,19 @@ export async function createPlayer({ container = document.body, base = location.
     ctx.prev = shot.prev;
     let p = resolveShot(def, t - shot.t0, ctx);
     if (p && shot.blend && shot.prev && t - shot.t0 < shot.blend) p = blendPose(shot.prev, p, easeInOut((t - shot.t0) / shot.blend));
-    if (p) {   // lens: the shot's depth of field (focus 0 = on the point it looks at)
-      const d = Math.hypot(p.look[0] - p.pos[0], p.look[1] - p.pos[1], p.look[2] - p.pos[2]);
-      p = { ...p, aperture: def.aperture || 0, focus: def.focus > 0 ? def.focus : d };
+    if (p) {   // lens: the shot's depth of field. focus 0 = on its subject (the target it follows), else on the point it looks at
+      const at = def.target && ctx.anchor(def.target, def.part || 'root');
+      const q = at ? [at.x, at.y, at.z] : p.look;
+      let aperture = def.aperture || 0, focus = def.focus > 0 ? def.focus : Math.hypot(q[0] - p.pos[0], q[1] - p.pos[1], q[2] - p.pos[2]);
+      if (shot.blend && shot.prev?.focus && t - shot.t0 < shot.blend) {   // a blend also racks the lens from the previous shot's
+        const e = easeInOut((t - shot.t0) / shot.blend);
+        aperture = shot.prev.aperture + (aperture - shot.prev.aperture) * e; focus = 1 / (1 / shot.prev.focus + (1 / focus - 1 / shot.prev.focus) * e);
+      }
+      p = { ...p, aperture, focus };
     }
     return p || shot.prev;
   }
-  let camObj = null, keysObj = null;
+  let camObj = null, keysObj = null, lensShot = null;
   const look = new THREE.Vector3();
   function applyCamera(t, dt = 0) {
     if (!live.shot) return;
@@ -248,7 +254,11 @@ export async function createPlayer({ container = document.body, base = location.
     if (p.roll || frame.roll) camera.rotateZ((p.roll || 0) + (frame.roll || 0));
     const fov = p.fov * (frame.zoom || 1), near = p.near ?? 0.1;
     if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
-    if (post) { post.lens.aperture = p.aperture || 0; post.lens.focus = p.focus || 10; }
+    if (post) {   // the focus follows its subject like a focus puller (a quarter of a second behind); a cut snaps it
+      const L = post.lens, f = p.focus || 10, a = p.aperture || 0;
+      if (lensShot !== live.shot || !(dt > 0) || !(L.focus > 0)) { L.focus = f; L.aperture = a; lensShot = live.shot; }
+      else { const k = 1 - Math.exp(-dt / 0.25); L.focus = 1 / (1 / L.focus + (1 / f - 1 / L.focus) * k); L.aperture += (a - L.aperture) * k; }
+    }
   }
 
   /** The outgoing shot of a live transition, drawn this frame into the transition's old image. */

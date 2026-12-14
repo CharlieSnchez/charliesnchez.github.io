@@ -49,6 +49,31 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
 //   1 dissolve · 2 zoom (the old frame grows, as if flown through) · 3 luma (the new shot appears brightest-first)
 //   4 whip (whip pan: both frames slide along trDir under a motion smear) · 5 burn (noise dissolve with a glowing edge)
 //   6 warp (both frames bend through a flow field and the new one takes over in soft patches; trZoom = amount)
+// depth of field, as a lens does it (half resolution): every pixel spreads into a disc whose size grows with its
+// distance from the focus plane (circle of confusion); each output pixel gathers the discs that reach it. Pixels behind
+// a sharper one cannot spread over it (no blurred background bleeding onto the subject); an out-of-focus foreground
+// does spread over what is behind it. Flat discs, plain average: no glow. a = how much of the blurred image to use.
+const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; uniform float aperture, focusDist, aspect, pxY;
+  varying vec2 vUv;
+  float viewZ(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return max(-v.z / v.w, 1e-4); }
+  // signed circle of confusion, as a radius in screen heights (- = in front of the focus plane)
+  float coc(float z) { return clamp(aperture * (1.0 - focusDist / z), -1.6 * aperture, aperture) * 0.03; }
+  void main() {
+    float zc = viewZ(vUv), cc = coc(zc), rc = abs(cc), R = 0.048 * aperture;
+    vec3 sum = texture2D(tScene, vUv).rgb; float wsum = 1.0, fg = 0.0, n = 0.0;
+    for (int i = 0; i < 40; i++) {
+      float k = sqrt((float(i) + 0.5) / 40.0), a = float(i) * 2.39996, d = k * R;
+      vec2 p = clamp(vUv + vec2(cos(a) / aspect, sin(a)) * d, 0.0, 1.0);
+      float zs = viewZ(p), cs = coc(zs), rs = abs(cs);
+      if (zs > zc + 0.02 * zc) rs = min(rs, rc);                  // further away: it can't cover a nearer, sharper pixel
+      float w = clamp((rs - d) / pxY + 1.0, 0.0, 1.0);             // its disc reaches this pixel (1 pixel soft edge)
+      sum += texture2D(tScene, p).rgb * w; wsum += w;
+      if (cs < 0.0 && zs < zc - 0.02 * zc) fg += w;                // an out-of-focus foreground spreading over this pixel
+      n += 1.0;
+    }
+    float a = max(smoothstep(0.5, 2.0, rc / pxY), clamp(fg / n * 3.0, 0.0, 1.0));
+    gl_FragColor = vec4(sum / wsum, a);
+  }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
   uniform float flow, time, useDepth, aperture, focusDist, mblur, grain, vignette; uniform vec2 texel;
@@ -84,13 +109,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
           for (int i = 1; i < 9; i++) s += texture2D(tScene, clamp(uv - vel * ((float(i) + j) / 8.0 - 0.5), 0.0, 1.0)).rgb;
           c = s / 9.0; }
       }
-      if (aperture > 0.0) {   // depth of field: blur grows with the distance from the focus plane (in front of it or behind)
-        float z = max(-vp.z, 1e-4), coc = clamp(aperture * abs(1.0 / focusDist - 1.0 / z) * focusDist, 0.0, 1.0);
-        if (coc > 0.02) { vec3 s = vec3(0.0); float r = coc * 0.018, a0 = hash(uv * 517.0) * 6.2832;
-          for (int i = 0; i < 12; i++) { float a = a0 + float(i) * 2.39996, k = sqrt((float(i) + 0.5) / 12.0);
-            s += texture2D(tBlur, clamp(uv + vec2(cos(a), sin(a)) * vec2(texel.y / texel.x, 1.0) * r * k, 0.0, 1.0)).rgb; }
-          c = mix(c, s / 12.0, smoothstep(0.02, 0.25, coc)); }
-      }
+      if (aperture > 0.0) { vec4 df = texture2D(tBlur, uv); c = mix(c, df.rgb, df.a); }   // depth of field (DOF pass)
     }
     c = grade(addBloom(c, uv));
     if (trType > 0.5) {
@@ -153,6 +172,7 @@ export class PostFX {
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
     };
     this.mComp = mat(COMPOSITE, this.u);
+    this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
     this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
@@ -173,7 +193,7 @@ export class PostFX {
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
     this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));
-    this.blurs = [new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o), new THREE.WebGLRenderTarget(Math.max(1, w >> 2), Math.max(1, h >> 2), o)];   // the frame, softened (depth of field)   // up chain: ups[i] = mips[i] + blur(ups[i+1])
+    this.blurs = [new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o)];   // depth of field: the blurred frame + how much of it to use (alpha)   // up chain: ups[i] = mips[i] + blur(ups[i+1])
   }
 
   /** Keep the frame just drawn as the outgoing shot of a transition (call right after render()). */
@@ -253,9 +273,11 @@ export class PostFX {
     const u = this.u, depth = !!this.target.depthTexture;
     const full = !(this.fx < 2);   // the perf meter drops these first on a slow device
     const aperture = depth && full ? Math.max(0, lens?.aperture || 0) : 0;
-    if (aperture > 0) {   // a softened copy of the frame for the out-of-focus parts
-      let src = this.target;
-      for (const b of this.blurs) { this.mDown.uniforms.tSrc.value = src.texture; this.mDown.uniforms.texel.value.set(1 / src.width, 1 / src.height); this._pass(this.mDown, b); src = b; }
+    if (aperture > 0) {   // the lens blur, at half resolution
+      const du = this.mDof.uniforms, b = this.blurs[0];
+      du.tScene.value = this.target.texture; du.tDepth.value = this.target.depthTexture; du.projInv.value.copy(camera.projectionMatrixInverse);
+      du.aperture.value = aperture; du.focusDist.value = Math.max(0.001, lens?.focus || 10); du.aspect.value = this.target.width / this.target.height; du.pxY.value = 1 / b.height;
+      this._pass(this.mDof, b);
     }
     // motion blur: only for the camera's own movement within a shot (a cut or a jump does not smear)
     let mb = 0;
@@ -265,7 +287,7 @@ export class PostFX {
     }
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.tDepth.value = depth ? this.target.depthTexture : null; u.useDepth.value = depth && (aperture > 0 || mb > 0) ? 1 : 0;
-    u.tBlur.value = this.blurs[1]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
+    u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;

@@ -340,7 +340,12 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Performance check** (Iris Xe, 1920×1080, effects on): 12–15 ms per frame across every scene; at most 160k triangles (the beach).
 
 ### Lens and film (post effects)
-- **Depth of field, per shot**: every shot type has `aperture` (0 = all sharp … 1 = very shallow) and `focus` (metres from the camera; 0 = the point the shot looks at). The blur grows with the distance from the focus plane, in front of it and behind it. It reads the scene's depth: the post target now carries a depth texture.
+- **Depth of field, per shot**: every shot type has `aperture` (0 = all sharp … 1 = very shallow) and `focus` (metres from the camera; 0 = on the shot's subject, the target it follows, or else the point it looks at).
+  - It works like a lens. Each pixel spreads into a flat disc that grows with its distance from the focus plane, computed at half resolution from the depth.
+  - Pixels further away can't spread over a sharper, nearer one, so the subject keeps a clean edge with no glow or halo. An out-of-focus foreground does spread over what's behind it.
+  - At aperture 1 the background's disc is 3 % of the screen height, and the foreground's up to 4.8 %.
+  - A shot's blend also racks the lens from the previous shot. Within a shot the focus follows its subject a quarter of a second behind, like a focus puller. A cut snaps it.
+  - About 1.4 ms at 1536×1152 on an Iris Xe.
 - **Look `motionBlur`** (0 = off, 1 ≈ a 180° film shutter): smear from the camera's own movement, reprojecting each pixel to where it was on screen last frame. Frame-rate independent. Cuts and jumps (over 6 m, 0.6 rad or 8° of fov in a frame) don't smear.
 - **Look `grain`** (0..1, film grain, lighter on bright pixels) and **`vignette`** (0..1, darker corners).
 - All of this is off with `?nofx` and costs nothing while its values are 0.
