@@ -5992,5 +5992,70 @@
       "from": 18.24,
       "to": 37.4
     }
-  }
+  },
+  "chapters": [
+    {
+      "t": 0,
+      "title": {
+        "es": "Autopista",
+        "en": "Expressway"
+      }
+    },
+    {
+      "t": 57.9,
+      "title": {
+        "es": "Callejones",
+        "en": "Back streets"
+      }
+    },
+    {
+      "t": 84.27,
+      "title": {
+        "es": "Sueño",
+        "en": "Dream"
+      }
+    },
+    {
+      "t": 101.6,
+      "title": {
+        "es": "Vuelo",
+        "en": "Flight"
+      }
+    },
+    {
+      "t": 120.58,
+      "title": {
+        "es": "Fuego",
+        "en": "Fire"
+      }
+    },
+    {
+      "t": 139.31,
+      "title": {
+        "es": "Tiroteo",
+        "en": "Shootout"
+      }
+    },
+    {
+      "t": 160.38,
+      "title": {
+        "es": "Explosión",
+        "en": "Explosion"
+      }
+    },
+    {
+      "t": 181.15,
+      "title": {
+        "es": "A pie",
+        "en": "On foot"
+      }
+    },
+    {
+      "t": 194.06,
+      "title": {
+        "es": "キザオ",
+        "en": "キザオ"
+      }
+    }
+  ]
 }
