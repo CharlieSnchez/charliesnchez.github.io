@@ -1,5 +1,51 @@
 [
   {
+    "t": 0,
+    "type": "shot",
+    "shot": "sphereWide"
+  },
+  {
+    "t": 0,
+    "type": "mechanic.start",
+    "id": "cruise"
+  },
+  {
+    "t": 7.51,
+    "type": "shot",
+    "shot": "sideTrack"
+  },
+  {
+    "t": 13.12,
+    "type": "shot",
+    "shot": "hoodSphere"
+  },
+  {
+    "t": 18.24,
+    "type": "shot",
+    "shot": "cruiseChase",
+    "blend": 0.5
+  },
+  {
+    "t": 37.48,
+    "type": "shot",
+    "shot": "alienArrive"
+  },
+  {
+    "t": 39.2,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
+    "t": 55.48,
+    "type": "shot",
+    "shot": "driftOut"
+  },
+  {
+    "t": 57.9,
+    "type": "mechanic.end",
+    "id": "cruise"
+  },
+  {
     "t": 58,
     "type": "shot",
     "shot": "tyre"

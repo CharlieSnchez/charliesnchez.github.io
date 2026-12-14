@@ -544,3 +544,16 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
     - The expressway ends in a ramp (`profile 1850:0, 1892:7`) over a city 30 m below (`cityBelow`, a second `street`). The car flies with lift 11 (perfect), 6 (released early or late) or 2 (no charge). At 193.4 it fades to white.
   - Endings: `legend` (the struggle won and a perfect jump; the title is キザオ), `escape` (one of the two), `wreck` (neither). `?sim=auto` gets `legend`; with no input you get `wreck`.
 - **The whole video is now playable from 1:00 to 3:14:** street, dream, flight, fire dance, shootout and climax.
+
+### KIZAO intro and highway (0:00–0:58)
+- **`debris.upright`**: no tumbling or bobbing, and every item faces +z. Use it for traffic on a road: move the whole group with `z = speed · t`, and items hit with `knocked` still fly off spinning.
+- **In KIZAO** (`cruise` sheet, 0–57.9; the song now starts at 0):
+  - **0–18.24, intro.** An elevated highway (`hwRoad` asphalt with dashed lines, low walls, `hwCity` 26 m below) runs towards a giant red sphere (`introSun`, kept 750 m ahead of the car so it never gets closer). It fades in from black (`frame.fade`), with a wide shot, a side tracking shot and a hood shot towards the sphere. You can already steer.
+    - The credits appear as toasts on the beat: RAUW ALEJANDRO (20.05), TAINY (22.34), MILLENNIUM PARADE (27.41).
+  - **18.24–37.5, traffic.** Eight cars (`traffic`, an upright `debris`) drive at 12 m/s in two lanes (±1.6 m), so you overtake one every ~2.3 s. Car i sits at `D0 + i·G + V·(t − T0)`, the same formula in the sheet, and hitting one sends it flying.
+  - **37.48–52, the chrome coupé.** It arrives from behind (`alienArrive`) and swings at you 5 times.
+    - **Each swing aims at where you were 0.85 s before the hit** (`tx`). Move more than 1.8 m away to dodge it.
+    - Between swings it rides on whichever side has room (`sgn`).
+  - **55.48, the drift.** A side shot as the car fishtails, then the cut to the back streets (58, the tyre shot): from there it carries on as before.
+  - Outcomes: `smooth` (no hits), `bumpy` (≤ 3), `battered`. `?sim=auto` gets `smooth`; with no input you hit all 8 cars and take all 5 swings.
+- **KIZAO is now playable from 0:00 to 3:14.**

@@ -37,9 +37,10 @@ export function debrisPrefab(P) {
     params: {
       position: P.vec3([0, 10, 0]), count: P.num(8, 1, 60, 1), start: P.num(40, -1000, 5000, 0.5), gap: P.num(25, 0.5, 500, 0.5), offset: P.num(2, 0, 50, 0.05), ySpread: P.num(1.5, 0, 50, 0.1),
       kinds: P.text('car,cone,crate,cone,car,panel'), colors: P.text('#e9e4da,#d8261e,#f2a01e,#5f8fb8,#c9c6c0'), size: P.num(1, 0.1, 10, 0.05),
-      tumble: P.num(0.25, 0, 3, 0.01), wobble: P.num(0.4, 0, 5, 0.05), seed: P.num(1, 0, 999, 1),
+      tumble: P.num(0.25, 0, 3, 0.01), wobble: P.num(0.4, 0, 5, 0.05), upright: P.bool(false), seed: P.num(1, 0, 999, 1),
     },
     // kinds: the cycle of shapes (car, cone, crate, panel) · colors: main colours, cycled (cones are always orange-red with a white band)
+    // upright: no tumbling or bobbing, every item faces +z (e.g. traffic on a road; move it with z = speed · t)
     // tumble: turns per second (each item its own axis) · wobble: how far they bob (m) · the formulas for where item i sits are at the top of engine/debris.js
     // knocked: bit i set = item i is hit: the last one hit flies off spinning (kickTime = seconds since that hit), earlier ones are gone · x/y/z offset
     props: { knocked: 0, kickTime: 0, x: 0, y: 0, z: 0 },
@@ -78,8 +79,8 @@ export function debrisPrefab(P) {
           items.forEach((it, i) => {
             const hit = Math.floor(mask / 2 ** i) % 2 === 1;
             const spin = (t || 0) * p.tumble * Math.PI * 2 * (hit ? 4 : 1) + it.phase;
-            q.setFromAxisAngle(it.axis, spin);
-            v.copy(it.home); v.y += Math.sin((t || 0) * 0.9 + it.phase) * p.wobble;
+            if (p.upright && !hit) q.identity(); else q.setFromAxisAngle(it.axis, spin);
+            v.copy(it.home); if (!p.upright) v.y += Math.sin((t || 0) * 0.9 + it.phase) * p.wobble;
             const latest = mask > 0 && i === Math.floor(Math.log2(mask));   // items are met in order: the highest bit is the last hit
             if (hit) { v.x += Math.sign(it.home.x || 1) * kt * 9; v.y += kt * 6; v.z += kt * 14; }
             mtx.compose(v, q, hit && (!latest || kt > 2.5) ? zero : sc); meshes[it.kind].inst.setMatrixAt(it.k, mtx);
