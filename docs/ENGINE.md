@@ -441,3 +441,19 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - 72.48 the car flies down the stairs towards the camera;
   - 80.36 side tracking shot along the shops, with whip pans in and out;
   - 84.27 the camera tilts up to the sky and the exposure burns to white (the "Dream Detected" part comes next).
+
+### KIZAO street polish (compared frame by frame with the video)
+- **`sky.reflections`** (0 = off): the sky is rendered into an environment map. Chrome, glass and paint reflect it at that strength, and the map is redone only when `dawn` moves noticeably. Keep it low (≈0.35): it also lights up every surface and flattens the image.
+- **`vehicle.metalness` / `roughness`**: the paint finish. Metalness 0.8–1 with roughness about 0.2 gives chrome.
+- **`vehicle.kind: coupe`**: a 70s fastback (4.6 m): long hood, roof sloping to the tail, single wide headlights.
+- **`street`**:
+  - `roof`: red tiles on eaves, parapets and over the shops;
+  - `whiteSigns` + `signInk`: white signs with coloured letters, like the video's red-on-white;
+  - `plants` + `greenery`: potted plants by the shops, bushes on roofs and pots all the way up the stairs.
+- **In KIZAO**:
+  - Weathered beige, grey-green and wood walls with red tiles, and mostly white signs with red letters.
+  - Teal shadows and warm highlights (`look.shadows` #9fd0c8, `highlights` #ffe0b0, contrast 1.25), with a weak fill so the shadows stay deep.
+  - The pursuer is a chrome `coupe` driving 10 m behind (bumper to bumper, as in the video). Each hit brings it 3 m closer; the endings are `scraped` if the gap stays above 4 m, otherwise `caught`.
+  - The low shot of the stairs lasts until 74.62, so both cars are seen coming down.
+  - From z 390 a second `street` (`avenue`, 13 m wide, 3–8 storeys) takes over: the alley opens onto the wide empty avenue of 1:22. The sheet straightens `roadX` there and widens the walls.
+  - `frame.flash` whites out the end (84.9 → 85.9).

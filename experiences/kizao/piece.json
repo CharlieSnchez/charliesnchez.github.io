@@ -36,7 +36,8 @@
           ],
           "sunRise": 0,
           "sunSize": 2.2,
-          "sunHalo": 1.6
+          "sunHalo": 1.6,
+          "reflections": 0.35
         },
         "props": {
           "dawn": 1
@@ -46,8 +47,8 @@
         "id": "fog",
         "type": "fog",
         "params": {
-          "dawnColor": "#dccab2",
-          "dawnDensity": 0.0065
+          "dawnColor": "#e2d6c0",
+          "dawnDensity": 0.008
         },
         "props": {
           "dawn": 1
@@ -57,9 +58,9 @@
         "id": "ambient",
         "type": "hemiLight",
         "params": {
-          "sky": "#c4d6ee",
-          "ground": "#a8896a",
-          "intensity": 2
+          "sky": "#a7bfd4",
+          "ground": "#3c4a47",
+          "intensity": 0.7
         }
       },
       {
@@ -71,7 +72,7 @@
             0,
             -100
           ],
-          "length": 660,
+          "length": 490,
           "width": 6,
           "sidewalk": 1.1,
           "amplitude": 2.5,
@@ -90,23 +91,27 @@
           "asphalt": "#6a6c70",
           "line": "#e9e4d6",
           "pavement": "#a39d93",
-          "wallA": "#e2d8c8",
-          "wallB": "#9c9892",
-          "wallC": "#c08a6a",
+          "wallA": "#c9c1b2",
+          "wallB": "#8f9894",
+          "wallC": "#7a5a44",
           "signs": 0.55,
-          "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
+          "signColors": "#d8322a,#1f5fa8,#f2c230",
           "windowGlow": "#ffe2bc",
-          "litWindows": 0.12,
+          "litWindows": 0.1,
           "poles": 16,
           "wires": "#1d1f22",
-          "obstacles": 16,
+          "obstacles": 14,
           "obstacleStart": 149.5,
           "obstacleGap": 25.1,
           "obstacleOffset": 0.9,
-          "seed": 7
+          "seed": 7,
+          "roof": "#9c3a2e",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.7,
+          "plants": 0.55
         },
         "props": {
-          "glow": 0.45
+          "glow": 0.35
         }
       },
       {
@@ -131,7 +136,9 @@
           "attach": "",
           "attachPart": "head",
           "model": "",
-          "bodyGlow": ""
+          "bodyGlow": "",
+          "metalness": 0.3,
+          "roughness": 0.3
         },
         "props": {
           "trail": 0
@@ -141,28 +148,30 @@
         "id": "alien",
         "type": "vehicle",
         "params": {
-          "kind": "sedan",
-          "color": "#c9e4ee",
-          "windowColor": "#8ff6ff",
+          "kind": "coupe",
+          "color": "#e8ecef",
+          "windowColor": "#1a2026",
           "trailColor": "#7fefff",
           "lightColor": "#7fefff",
-          "lightIntensity": 30,
+          "lightIntensity": 0,
           "position": [
             0,
             0,
             0
           ],
           "scale": 1,
-          "trailLength": 40,
+          "trailLength": 2,
           "trailWidth": 0.06,
           "ground": "street",
           "attach": "",
           "attachPart": "head",
           "model": "",
-          "bodyGlow": "#6fe6ff"
+          "bodyGlow": "#000000",
+          "metalness": 0.8,
+          "roughness": 0.22
         },
         "props": {
-          "trail": 0.5
+          "trail": 0
         }
       },
       {
@@ -194,13 +203,13 @@
         "id": "look",
         "type": "look",
         "params": {
-          "bloomStrength": 0.35,
-          "bloomThreshold": 0.86,
+          "bloomStrength": 0.45,
+          "bloomThreshold": 0.8,
           "bloomRadius": 0.7,
-          "saturation": 1.05,
-          "contrast": 1.08,
-          "shadows": "#dde7f4",
-          "highlights": "#fff0dc",
+          "saturation": 0.92,
+          "contrast": 1.25,
+          "shadows": "#9fd0c8",
+          "highlights": "#ffe0b0",
           "grain": 0.28,
           "vignette": 0.4,
           "motionBlur": 0.8
@@ -250,6 +259,57 @@
           "clear": 2.5,
           "seed": 1,
           "blend": "add"
+        }
+      },
+      {
+        "id": "avenue",
+        "type": "street",
+        "params": {
+          "position": [
+            0,
+            0,
+            390
+          ],
+          "length": 300,
+          "width": 13,
+          "sidewalk": 3,
+          "amplitude": 0,
+          "wavelength": 120,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "",
+          "stairSlope": 0.22,
+          "floors": [
+            3,
+            8
+          ],
+          "depth": 14,
+          "alleys": 0.1,
+          "asphalt": "#55575b",
+          "line": "#e9e4d6",
+          "pavement": "#a39d93",
+          "wallA": "#cfcac0",
+          "wallB": "#a3a7a8",
+          "wallC": "#b8a68e",
+          "signs": 0.25,
+          "signColors": "#d8322a,#1f5fa8",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.8,
+          "roof": "",
+          "plants": 0.15,
+          "greenery": "#4f7a3a",
+          "windowGlow": "#ffc98a",
+          "litWindows": 0.08,
+          "poles": 22,
+          "wires": "#1d1f22",
+          "obstacles": 0,
+          "obstacleStart": 60,
+          "obstacleGap": 30,
+          "obstacleOffset": 1.4,
+          "seed": 3
+        },
+        "props": {
+          "glow": 0.3
         }
       }
     ]
@@ -380,9 +440,9 @@
     "stairsDown": {
       "type": "static",
       "pos": [
-        -1.4,
-        0.7,
-        247
+        -3.2,
+        0.8,
+        252
       ],
       "look": [
         0.5,
@@ -399,7 +459,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 1.5,
+      "duration": 2.1,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -496,7 +556,7 @@
         "accel": 1.6,
         "S0": 49.5,
         "G": 25.1,
-        "N": 16,
+        "N": 14,
         "off": 0.9,
         "hitZ": 1.9,
         "hitX": 1.4,
@@ -523,7 +583,7 @@
         "hitT": -10,
         "hx": 0,
         "hz": 0,
-        "gap": 16,
+        "gap": 10,
         "ni": 0,
         "tx": 0,
         "bump": 0
@@ -553,11 +613,11 @@
         },
         {
           "set": "roadX",
-          "expr": "amp * sin(2 * PI() * (z + shift) / wave)"
+          "expr": "z < 390 ? amp * sin(2 * PI() * (z + shift) / wave) : 0"
         },
         {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * spd * dt, roadX - wall, roadX + wall)"
+          "expr": "clamp(x + sin(yaw) * spd * dt, roadX - (z < 390 ? wall : 5.2), roadX + (z < 390 ? wall : 5.2))"
         },
         {
           "set": "i",
@@ -601,7 +661,7 @@
         },
         {
           "set": "gap",
-          "expr": "clamp(gap + (hit ? -6 : 0.6 * dt), 3, 24)"
+          "expr": "clamp(gap + (hit ? -3 : 0.4 * dt), 2, 14)"
         },
         {
           "set": "ni",
@@ -623,7 +683,7 @@
         },
         {
           "id": "scraped",
-          "when": "gap > 6"
+          "when": "gap > 4"
         }
       ],
       "default": "caught",
@@ -656,11 +716,11 @@
     },
     {
       "target": "alien.z",
-      "expr": "car.z - (active.drive ? drive.gap : 16)"
+      "expr": "car.z - (active.drive ? drive.gap : 10)"
     },
     {
       "target": "alien.x",
-      "expr": "2.5 * sin(2 * PI() * (alien.z + 100) / 140)"
+      "expr": "alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0"
     },
     {
       "target": "alien.visible",
@@ -705,6 +765,10 @@
     {
       "target": "frame.exposure",
       "expr": "t > 84.6 ? 1.05 + 5 * smoothstep(84.6, 85.9, t) : 1.05"
+    },
+    {
+      "target": "frame.flash",
+      "expr": "t > 84.9 ? smoothstep(84.9, 85.9, t) : 0"
     }
   ],
   "rules": [],

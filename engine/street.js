@@ -103,12 +103,12 @@ function shopTextures(seed, litShare) {
 }
 
 /** Signs: left half = light glyphs on a mid panel, right half = dark glyphs on white. Top 8 px = pure white (solid lit faces). */
-function signTexture(seed) {
+function signTexture(seed, ink = '#262626') {
   const r = rng(seed + 37), W = 256, H = 512, [c, g] = canvas(W, H);
   for (const half of [0, 1]) {
     const x0 = half * 128; g.fillStyle = half ? '#ffffff' : '#7a7a7a'; g.fillRect(x0, 0, 128, H);
-    g.strokeStyle = half ? '#444' : '#fff'; g.lineWidth = 5; g.strokeRect(x0 + 6, 14, 116, H - 22);
-    const fg = half ? '#262626' : '#ffffff';
+    g.strokeStyle = half ? ink : '#fff'; g.lineWidth = 5; g.strokeRect(x0 + 6, 14, 116, H - 22);
+    const fg = half ? ink : '#ffffff';
     for (let k = 0; k < 5; k++) {   // abstract glyphs: a few strokes in a cell (not real writing)
       const cx = x0 + 20, cy = 28 + k * 94, cw = 88, ch = 80; g.fillStyle = fg;
       const n = 3 + ((r() * 4) | 0);
@@ -132,7 +132,8 @@ export function streetPrefab(P) {
       floors: P.vec3([1, 4, 0]), depth: P.num(10, 3, 40, 0.5), alleys: P.num(0.18, 0, 1, 0.01),
       asphalt: P.color('#55575b'), line: P.color('#e9e4d6'), pavement: P.color('#a39d93'),
       wallA: P.color('#e2d8c8'), wallB: P.color('#9c9892'), wallC: P.color('#c08a6a'),
-      signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'),
+      signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'), signInk: P.color('#262626'), whiteSigns: P.num(0.5, 0, 1, 0.01),
+      roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
       obstacles: P.num(0, 0, 60, 1), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05),
@@ -141,6 +142,8 @@ export function streetPrefab(P) {
     // profile: ground height as "z:y" pairs ("0:0, 120:0, 150:8"); steeper than stairSlope (rise per metre) it is drawn as stairs with handrails
     // floors x/y: fewest / most storeys above the shop (y = 0 → the ground floor only) · depth: building depth · alleys: share of gaps between buildings
     // signs: share of buildings with a vertical sign (and shop signboards) · signColors: comma-separated · poles: distance between utility poles (0 = none)
+    // signInk: letter colour of the white signs · whiteSigns: share of signs that are white with signInk letters (the rest: light letters on signColors)
+    // roof: colour of eaves, parapets and awnings' roofs (empty = a darker wall) · plants: potted plants and bushes by the shops and along the stairs (0..1) · greenery: their green
     // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
     // glow: windows, shops and signs brightness · x/y/z offset
     props: { glow: 1, knocked: 0, x: 0, y: 0, z: 0 },
@@ -192,13 +195,20 @@ export function streetPrefab(P) {
       groundMesh.receiveShadow = true; group.add(groundMesh);
 
       /* buildings */
-      const [fA, fE] = facadeTextures(p.seed, p.litWindows), [sA, sE] = shopTextures(p.seed, p.litWindows), signT = signTexture(p.seed);
+      const [fA, fE] = facadeTextures(p.seed, p.litWindows), [sA, sE] = shopTextures(p.seed, p.litWindows), signT = signTexture(p.seed, p.signInk);
       const upper = builder(), shops = builder(), signs = builder();
       const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
-      const walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
+      const roofC = p.roof ? col(p.roof) : null, walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
       const [fMin, fMax] = [Math.max(0, p.floors[0] | 0), Math.max(0, p.floors[1] | 0)];
       const BAY = 2.4, STORY = 3, SHOP = 3.4;
       const frameAtZ = (z, o, y) => { const f = frame(z); return new THREE.Matrix4().compose(new THREE.Vector3(f.x + f.nx * o, y, z + f.nz * o), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.yaw, 0)), new THREE.Vector3(1, 1, 1)); };
+      const blobs = [], cGreen = col(p.greenery);
+      const plantAt = (mm, size, pot = true) => {   // a pot (box) and a low-poly bush (instanced icosahedron) on top
+        const ph = pot ? size * 0.7 : 0;
+        if (pot) upper.box(mm, size * 0.75, ph, size * 0.75, col(r() < 0.6 ? '#a8573a' : '#8d8a84'), () => SOLID);
+        const q = new THREE.Vector3(0, ph + size * 0.75, 0).applyMatrix4(mm);
+        blobs.push([q, size * (0.9 + r() * 0.5), cGreen.clone().multiplyScalar(0.7 + r() * 0.6).lerp(col('#7a8a3a'), r() * 0.4)]);
+      };
       for (const side of [-1, 1]) {
         let z = -6 - r() * 4;
         while (z < L + 6) {
@@ -230,7 +240,8 @@ export function streetPrefab(P) {
             }
           }
           const top = yc + SHOP + fh;
-          upper.box(local(0, top, -d / 2), w + 0.1, 0.35, d + 0.1, wall.clone().multiplyScalar(0.8), () => SOLID);   // parapet / eave
+          upper.box(local(0, top, -d / 2), w + 0.1, 0.35, d + 0.1, roofC ? roofC.clone().multiplyScalar(0.85 + r() * 0.3) : wall.clone().multiplyScalar(0.8), () => SOLID);   // parapet / eave
+          if (roofC && r() < 0.5) { const em = local(0, yc + SHOP - 0.15, 0.35); em.multiply(new THREE.Matrix4().makeRotationX(0.25)); upper.box(em, w, 0.1, 0.9, roofC, () => SOLID); }   // tiled eave over the shop
           if (r() < 0.35) upper.box(local((r() - 0.5) * w * 0.5, top + 0.35, -d * (0.3 + r() * 0.4)), 1.2 + r(), 1 + r() * 1.2, 1.2 + r(), col('#b9b6b0'), () => SOLID);   // rooftop tank
           // awning over the shop
           if (r() < 0.45) {
@@ -240,15 +251,17 @@ export function streetPrefab(P) {
           }
           // signs: a vertical sign sticking out (seen along the street) + a signboard over the shop
           if (r() < p.signs) {
-            const sc = signCols[(r() * signCols.length) | 0], u0 = r() < 0.5 ? 0 : 0.5, sh = 1.8 + r() * 2.2, sy = yc + SHOP + 0.3 + r() * Math.max(0, fh - sh - 0.5);
+            const wsg = r() < p.whiteSigns, sc = wsg ? col('#ffffff') : signCols[(r() * signCols.length) | 0], u0 = wsg ? 0.5 : 0, sh = 1.8 + r() * 2.2, sy = yc + SHOP + 0.3 + r() * Math.max(0, fh - sh - 0.5);
             const sx = (r() < 0.5 ? -1 : 1) * (w / 2 - 0.4);
             signs.box(local(sx, Math.min(sy, Math.max(yc + SHOP, top - sh)), 0.55), 0.16, sh, 0.8, sc, (k) => (k === 'left' || k === 'right') ? [u0 + 0.03, 0.02, u0 + 0.47, 0.97] : SIGN_SOLID);
           }
           if (r() < p.signs + 0.2) {
-            const sc = signCols[(r() * signCols.length) | 0], u0 = r() < 0.5 ? 0 : 0.5;
+            const wsg = r() < p.whiteSigns, sc = wsg ? col('#ffffff') : signCols[(r() * signCols.length) | 0], u0 = wsg ? 0.5 : 0;
             signs.box(local(0, yc + SHOP - 0.05, 0.06), w * (0.55 + r() * 0.35), 0.6, 0.12, sc, (k) => k === 'front' ? [u0 + 0.03, 0.02, u0 + 0.47, 0.97, true] : SIGN_SOLID);
           }
           if (r() < 0.12) signs.box(local((r() - 0.5) * (w - 1.2), yc, 0.45), 1, 1.8, 0.75, col(r() < 0.5 ? '#e8f4ff' : '#ff5a4a'), (k) => SIGN_SOLID);   // vending machine
+          if (r() < p.plants) for (let k = 0, n = 1 + ((r() * 3) | 0); k < n; k++) plantAt(m.clone().multiply(new THREE.Matrix4().makeTranslation((r() - 0.5) * (w - 0.8), yc, 0.45 + r() * 0.3)), 0.35 + r() * 0.35);
+          if (r() < p.plants * 0.4) plantAt(m.clone().multiply(new THREE.Matrix4().makeTranslation((r() - 0.5) * w * 0.6, top + 0.35, -0.8)), 0.8 + r() * 0.8, false);   // rooftop bush
           z += w + (r() < 0.5 ? 0 : 0.3 + r() * 0.8);
         }
       }
@@ -258,6 +271,8 @@ export function streetPrefab(P) {
         upper.beam(at(z0, o, 0.95), at(z1, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
         for (let z = z0; z <= z1 + 1e-6; z += Math.max(1.5, (z1 - z0) / Math.ceil((z1 - z0) / 2.5))) upper.beam(at(z, o, 0), at(z, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
       }
+      for (const [z0, z1] of stairSegs) if (p.plants > 0) for (let z = z0 + 0.6; z < z1; z += 1.2 + r() * 1.6) for (const sd of [-1, 1])   // plants climbing the stairs
+        if (r() < p.plants) plantAt(new THREE.Matrix4().compose(at(z, sd * (hw + sw * 0.55)), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)), 0.3 + r() * 0.35);
       // utility poles and wires
       const wirePts = [];
       if (p.poles > 0) {
@@ -287,6 +302,12 @@ export function streetPrefab(P) {
       const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).map(([b, m]) => { const me = new THREE.Mesh(b.geometry(), m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
       void meshes; void frameAtZ;
 
+      if (blobs.length) {
+        const bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), blobs.length);
+        const qq = new THREE.Quaternion(), e3 = new THREE.Euler();
+        blobs.forEach(([q, sz, c], i) => { e3.set(r() * 3, r() * 3, r() * 3); qq.setFromEuler(e3); bush.setMatrixAt(i, new THREE.Matrix4().compose(q, qq, new THREE.Vector3(sz, sz * 0.8, sz))); bush.setColorAt(i, c); });
+        bush.castShadow = true; bush.receiveShadow = true; group.add(bush);
+      }
       /* obstacles (instanced, so each can disappear when knocked) */
       const N = Math.max(0, p.obstacles | 0), KINDS = [[0.95, 0.85, 0.95, '#b07a45'], [0.75, 1.1, 0.75, '#2f6fb8'], [1.8, 0.95, 0.35, '#f2ece0'], [0.6, 0.75, 0.6, '#ff6a1a']];
       let obst = null, lastMask = -1;

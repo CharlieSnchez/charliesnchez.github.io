@@ -164,9 +164,10 @@ export const PREFABS = {
   sky: {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
     params: { nightTop: P.color('#010305'), nightHorizon: P.color('#05101a'), dawnTop: P.color('#1a1229'), dawnHorizon: P.color('#d95c38'),
-      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
+      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05), reflections: P.num(0, 0, 3, 0.05) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
+    // reflections: the sky is also mirrored by every lit surface (chrome, glass, wet paint) with this strength (0 = off)
     props: { dawn: 0 },
-    create({ scene }, p) {
+    create({ scene, renderer }, p) {
       const u = { dawn: { value: 0 }, sunDir: { value: v3(p.sunDirection).normalize() }, nT: { value: new THREE.Color(p.nightTop) }, nH: { value: new THREE.Color(p.nightHorizon) },
         dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) }, sunK: { value: 900 / Math.max(0.01, p.sunSize * p.sunSize) }, halo: { value: p.sunHalo } };
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
@@ -183,7 +184,18 @@ export const PREFABS = {
       mesh.onBeforeRender = (r, sc, cam) => { mesh.matrixWorld.setPosition(cam.position); };   // the sky is always around the camera
       scene.add(mesh);
       const base = v3(p.sunDirection);
-      return { object: mesh, update(props) { u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize(); } };
+      // reflections: the same sky rendered into an environment map (again only when dawn moves noticeably)
+      let pmrem = null, env = null, envDawn = -1; const envScene = new THREE.Scene();
+      if (p.reflections > 0 && renderer) { pmrem = new THREE.PMREMGenerator(renderer); envScene.add(new THREE.Mesh(mesh.geometry, mesh.material)); }
+      return { object: mesh,
+        update(props) {
+          u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
+          if (pmrem && props.visible > 0.5) {
+            if (Math.abs(props.dawn - envDawn) > 0.05) { env?.dispose(); env = pmrem.fromScene(envScene, 0, 1, 1000); envDawn = props.dawn; }
+            scene.environment = env.texture; scene.environmentIntensity = p.reflections;
+          }
+        },
+        dispose() { if (env && scene.environment === env.texture) scene.environment = null; env?.dispose(); pmrem?.dispose(); } };
     },
   },
 
@@ -666,16 +678,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   vehicle: {
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
-    params: { kind: P.select('limo', ['limo', 'car', 'sedan']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
+    params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color('') },   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01) },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
-      const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : 4.2; let W = p.kind === 'sedan' ? 1.72 : 1.9;
-      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.35, metalness: 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
+      const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
+      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor });
       const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
@@ -697,17 +709,25 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           geo.translate(0, 0, -(depth - bevel * 2) / 2); geo.rotateY(Math.PI / 2); geo.computeVertexNormals();
           const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true; mesh.receiveShadow = true; body.add(mesh); return mesh;
         };
-        const h = L / 2, limo = p.kind === 'limo', R = p.kind === 'sedan' ? 0.32 : 0.36, wz = h - (limo ? 0.95 : 0.85);
-        if (p.kind === 'sedan') {   // an 80s three-box saloon: long flat hood and trunk, upright glasshouse, chrome bumpers, quad headlights
-          const fr = 0.13, re = -0.2, mChrome = new THREE.MeshStandardMaterial({ color: 0xdedfe2, roughness: 0.18, metalness: 0.9 });
-          ext([[-h, 0.34], [-h, 0.8], [-h + 0.12, 0.88], [L * re - 0.12, 0.9], [L * fr + 0.42, 0.9], [h - 0.1, 0.84], [h, 0.78], [h, 0.34],
-            [wz + R + 0.1, 0.34], [wz + R, 0.6], [wz - R, 0.6], [wz - R - 0.1, 0.34], [-wz + R + 0.1, 0.34], [-wz + R, 0.6], [-wz - R, 0.6], [-wz - R - 0.1, 0.34]], W, mBody, 0.05);
-          ext([[L * re - 0.1, 0.89], [L * re + 0.25, 1.33], [L * fr - 0.1, 1.33], [L * fr + 0.4, 0.89]], W * 0.86, mWin, 0.03);   // glass
-          ext([[L * re + 0.2, 1.32], [L * re + 0.27, 1.38], [L * fr - 0.12, 1.38], [L * fr - 0.05, 1.32]], W * 0.88, mBody, 0.03);   // roof
-          for (const zp of [L * re + 0.22, (L * re + L * fr) / 2, L * fr - 0.08]) box(W * 0.875, 0.43, 0.08, mBody, 0, 1.11, zp);   // pillars
+        const h = L / 2, limo = p.kind === 'limo', R = p.kind === 'sedan' || p.kind === 'coupe' ? 0.33 : 0.36, wz = h - (limo ? 0.95 : 0.85);
+        if (p.kind === 'sedan' || p.kind === 'coupe') {   // sedan: an 80s three-box saloon (upright glasshouse, quad headlights) · coupe: a 70s fastback (long hood, roof sloping to the tail)
+          const cp = p.kind === 'coupe', fr = cp ? 0.06 : 0.13, re = cp ? -0.12 : -0.2, mChrome = new THREE.MeshStandardMaterial({ color: 0xdedfe2, roughness: 0.18, metalness: 0.9 });
+          const belt = cp ? 0.84 : 0.9, top = cp ? 1.22 : 1.33;
+          ext([[-h, 0.36], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, 0.36],
+            [wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]], W, mBody, 0.05);
+          if (cp) {
+            ext([[-h + 0.25, belt - 0.01], [L * re, top], [L * fr - 0.1, top], [L * fr + 0.45, belt - 0.01]], W * 0.84, mWin, 0.03);   // fastback glass
+            ext([[L * re - 0.02, top - 0.01], [L * re + 0.05, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.86, mBody, 0.03);   // roof
+            ext([[-h + 0.2, belt - 0.02], [-h + 0.35, belt + 0.04], [L * re - 0.05, top - 0.04], [L * re + 0.1, top - 0.02], [-h + 0.6, belt - 0.02]], W * 0.88, mBody, 0.02);   // C-pillar sail
+            box(W * 0.855, 0.36, 0.08, mBody, 0, belt + 0.18, L * fr - 0.06);
+          } else {
+            ext([[L * re - 0.1, belt - 0.01], [L * re + 0.25, top], [L * fr - 0.1, top], [L * fr + 0.4, belt - 0.01]], W * 0.86, mWin, 0.03);   // glass
+            ext([[L * re + 0.2, top - 0.01], [L * re + 0.27, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.88, mBody, 0.03);   // roof
+            for (const zp of [L * re + 0.22, (L * re + L * fr) / 2, L * fr - 0.08]) box(W * 0.875, 0.43, 0.08, mBody, 0, 1.11, zp);   // pillars
+          }
           box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, h + 0.02); box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, -h - 0.02);   // bumpers
-          box(W * 0.42, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, metalness: 0.6 }), 0, 0.64, h + 0.01).castShadow = false;   // grille
-          for (const sx of [-1, 1]) for (const k of [0.3, 0.41]) box(0.16, 0.12, 0.04, mLamp, sx * W * k, 0.64, h + 0.02).castShadow = false;   // quad headlights
+          box(W * 0.42, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, metalness: 0.6 }), 0, cp ? 0.56 : 0.64, h + 0.01).castShadow = false;   // grille
+          for (const sx of [-1, 1]) for (const k of (cp ? [0.36] : [0.3, 0.41])) box(cp ? 0.24 : 0.16, cp ? 0.1 : 0.12, 0.04, mLamp, sx * W * k, cp ? 0.56 : 0.64, h + 0.02).castShadow = false;   // headlights
           const mTail = new THREE.MeshBasicMaterial({ color: '#ff2418' });
           for (const sx of [-1, 1]) box(W * 0.3, 0.14, 0.04, mTail, sx * W * 0.32, 0.7, -h - 0.02).castShadow = false;   // tail lights (red, whatever the glass)
           const mRim = new THREE.MeshStandardMaterial({ color: 0xb4b4b8, roughness: 0.25, metalness: 0.9 });
@@ -716,7 +736,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const w = new THREE.Mesh(tyre, mTyre); w.position.set(sx * W * 0.43, R, sz); w.castShadow = true; body.add(w);
             const rr = new THREE.Mesh(rim, mRim); rr.position.copy(w.position); body.add(rr);
           }
-          for (const sx of [-1, 1]) box(0.1, 0.07, 0.12, mChrome, sx * (W / 2 + 0.03), 0.98, L * fr + 0.25);   // mirrors
+          for (const sx of [-1, 1]) box(0.1, 0.07, 0.12, mChrome, sx * (W / 2 + 0.03), belt + 0.08, L * fr + 0.25);   // mirrors
         } else {
         const front = limo ? 0.26 : 0.2, rear = limo ? -0.34 : -0.22;   // where the greenhouse starts / ends (fraction of the length)
         ext([[-h, 0.3], [-h, 0.82], [-h + 0.35, 0.95], [L * rear - 0.25, 0.98], [L * front + 0.3, 0.98], [h - 0.25, 0.86], [h, 0.7], [h, 0.3],
