@@ -51,6 +51,7 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
 //   6 warp (both frames bend through a flow field and the new one takes over in soft patches; trZoom = amount)
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom; uniform vec2 trDir; uniform vec3 trEdge;
+  uniform float flow, time;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -58,9 +59,17 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform fl
   float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
   vec3 smear(sampler2D t, vec2 uv, vec2 d) { vec3 s = vec3(0.0); for (int i = 0; i < 8; i++) s += texture2D(t, clamp(uv + d * (float(i) / 7.0 - 0.5), 0.0, 1.0)).rgb; return s / 8.0; }
   void main() {
-    vec3 c = texture2D(tScene, vUv).rgb;
-    if (aberration > 0.0) { vec2 d = (vUv - 0.5) * aberration * 0.012; c.r = texture2D(tScene, vUv - d).r; c.b = texture2D(tScene, vUv + d).b; }
-    if (useBloom > 0.5) c = 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, vUv).rgb * bloom, 1.0));
+    vec2 uv = vUv;
+    if (flow > 0.0) {   // frame.warp: the picture flows like liquid (a slow drifting field, stronger towards the edges)
+      vec2 q = vUv * vec2(2.2, 1.6) + vec2(time * 0.21, -time * 0.17);
+      vec2 w = vec2(noise(q), noise(q + vec2(4.3, 1.7))) - 0.5;
+      w += (vec2(noise(q * 2.7 + 8.0), noise(q * 2.7 + 2.0)) - 0.5) * 0.5;
+      uv = clamp(vUv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
+    }
+    vec3 c = texture2D(tScene, uv).rgb;
+    float ab = aberration + flow * 1.5;
+    if (ab > 0.0) { vec2 d = (uv - 0.5) * ab * 0.012; c.r = texture2D(tScene, uv - d).r; c.b = texture2D(tScene, uv + d).b; }
+    if (useBloom > 0.5) c = 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, uv).rgb * bloom, 1.0));
     if (trType > 0.5) {
       float k = trK;
       if (trType < 1.5) c = mix(texture2D(tPrev, vUv).rgb, c, k);
@@ -78,8 +87,8 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform fl
         vec2 w = vec2(noise(q + vec2(k * 1.3, 0.0)), noise(q + vec2(5.2, -k * 1.1))) - 0.5;
         w += (vec2(noise(q * 2.9 + 9.1), noise(q * 2.9 + 3.7)) - 0.5) * 0.45;
         vec2 d = w * 0.11 * a;
-        vec3 o = texture2D(tPrev, clamp(vUv + d * (0.5 + k), 0.0, 1.0)).rgb;
-        vec2 un = clamp(vUv - d * (1.5 - k), 0.0, 1.0);
+        vec3 o = texture2D(tPrev, clamp(uv + d * (0.5 + k), 0.0, 1.0)).rgb;
+        vec2 un = clamp(uv - d * (1.5 - k), 0.0, 1.0);
         vec3 nw = texture2D(tScene, un).rgb;
         if (useBloom > 0.5) nw = 1.0 - (1.0 - nw) * (1.0 - min(texture2D(tBloom, un).rgb * bloom, 1.0));
         float m = clamp(k * 1.7 - 0.35 + (noise(vUv * vec2(4.0, 3.0) + 2.0) - 0.5) * 0.8, 0.0, 1.0);
@@ -115,12 +124,13 @@ export class PostFX {
     this.mDown = mat(DOWN, { tSrc: { value: null }, texel: { value: new THREE.Vector2() } });
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
-      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 },
+      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
     };
     this.mComp = mat(COMPOSITE, this.u);
     this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = [];
+    this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.trans = null;   // { type, k (0..1), zoom, dir, edge }: the shot transition in progress (player sets it each frame)
     this.neutral = { p: { bloomStrength: 0, bloomThreshold: 1, bloomRadius: 0, saturation: 1, contrast: 1, shadows: '#ffffff', highlights: '#ffffff' }, props: {} };
   }
@@ -169,7 +179,7 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    if (!tr && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    if (!tr && !(this.flow > 0) && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -198,6 +208,7 @@ export class PostFX {
     const u = this.u;
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
+    u.flow.value = Math.max(0, this.flow || 0); u.time.value = this.time || 0;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
     if (tr) {
       u.tPrev.value = this.prev.texture; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);

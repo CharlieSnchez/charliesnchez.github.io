@@ -339,7 +339,7 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Cue panel**: when a `shot` is selected, the bar shows controls for its transition: type, seconds, whip direction and burn edge colour. No JSON editing needed.
 - **Performance check** (Iris Xe, 1920×1080, effects on): 12–15 ms per frame across every scene; at most 160k triangles (the beach).
 
-### Sequence shots between worlds (fall → Pursuit)
+### Sequence shots between worlds (Escape → Pursuit)
 - **Live transitions**: a shot cue with a transition can set `"live": true` (the **live** box in the cue panel). During the transition the outgoing shot keeps moving instead of freezing on its last frame. Each frame the engine:
   1. draws the outgoing shot first, in the world it showed (the entities visible when the cue fired, plus that world's fog);
   2. then draws the new shot.
@@ -348,7 +348,15 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Warp transition** (`"transition": "warp"`, `"amount"`: how far shapes bend, default 1): both frames flow through one smooth displacement field, strongest halfway through. The new shot then takes over in soft patches. Shapes bend into each other instead of crossfading. It works best with `live` and with two frames that share a layout.
 - **Shot `hold`**: the seconds a shot waits before its `to…` animation starts. A chase can hold a framing (during a transition, for example) and then move, always relative to its moving target. A camera `blend` cannot do this, because it starts from a pose frozen in the world.
 - **Road `calmFrom` / `calmLength`**: the road runs straight until `calmFrom`, then its curve grows to full amplitude over `calmLength` metres. Mirror this in the sheet with `amp * smoothstep(calm0, calm1, z) * sin(...)`.
-- **Tentación fall → Pursuit**:
+- **`frame.warp`** (binding target, 0 = off, ~1 = strong): the whole picture flows like liquid through a slow drifting field, stronger towards the edges, with a little colour split. Ramp it up before a warp transition and down after it, so the world is already melting when the cut comes. It needs post effects (off with `?nofx`).
+- **Character `bandGlow`** (prop, 1 = as painted): how bright the road paint on a `bandLine` blindfold shines.
+- **Vehicle trails** restart while the vehicle is hidden, so a car that appears on a moving body doesn't drag a stale streak.
+- **Tentación Escape → Pursuit, one shot from 89 to 97.4** (the old sea fall is no longer used):
+  1. `escTurn` (89): Escape ends, she brakes (`martyr.speed` eases to 0) and the executioner shatters (`shards` 160, `shatter = t − 89`). The camera cranes from in front of her to straight above her.
+  2. `escBehind` (90.2): the camera comes down behind her while she stops (`clipMix` fades the run clip out) and turns round to face it (`turn`, 90.3–91.5).
+  3. `escFace` (91.4): the camera pushes in to her forehead. The martyr wears the procedural blindfold painted as a road (`modelHeadwear` procedural, `bandLine`). The toy car (`fallCar`, now attached to `martyr`) crosses her forehead around 92.9. `bandGlow` rises to 4, the look's bloom swells and `frame.warp` starts to melt the picture.
+  4. `fallDive` (93.2) and the warp into Pursuit run as below. The car's path angle on the band is `1.15 − 0.55·(t − 91) − (accelerating term)`.
+- **Tentación fall → Pursuit** (the dive itself):
   1. The toy car starts small on the band.
   2. `fallDive` flies the camera down past the car until the band fills the screen. Its final pose is scaled from Pursuit's opening pose by the car scale ratio (0.0174) × the band/road width ratio (0.885).
   3. A live `warp` of 1.1 s bends the band into the road. The band is painted as the road at the same scale, with the same dashes and edges.

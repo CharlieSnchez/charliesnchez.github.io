@@ -27,7 +27,8 @@ import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
-const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0 };   // roll: extra camera bank (radians), e.g. into a curve
+//   warp: the picture flows like liquid (0 = off, 1 = strong; worlds melting into each other — needs post effects)
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0 };   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
 const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0 };
 
@@ -427,7 +428,7 @@ export async function createPlayer({ container = document.body, base = location.
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     if (outgoing && post) renderOutgoing(t);
-    if (post) post.render(scene, camera, scene.userData.look); else renderer.render(scene, camera);
+    if (post) { post.flow = frame.warp; post.time = t; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));

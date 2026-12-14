@@ -133,7 +133,9 @@
           "clipClock": "distance",
           "clipRoot": "inPlace",
           "rimColor": "#5fe0e0",
-          "rimStrength": 1.4
+          "rimStrength": 1.4,
+          "modelHeadwear": "procedural",
+          "bandLine": "#dffbff"
         },
         "props": {
           "clipSpeed": 0.187
@@ -154,7 +156,8 @@
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/drunk-run.glb",
           "clipClock": "distance",
-          "clipRoot": "inPlace"
+          "clipRoot": "inPlace",
+          "shards": 160
         },
         "props": {
           "clipSpeed": 0.3
@@ -2554,7 +2557,7 @@
           "trailLength": 220,
           "trailWidth": 0.3,
           "ground": "",
-          "attach": "fallMartyr",
+          "attach": "martyr",
           "attachPart": "head"
         }
       },
@@ -4282,6 +4285,105 @@
       "near": 0.004,
       "duration": 1.4,
       "easing": "inOut"
+    },
+    "escTurn": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0,
+        5.5,
+        11
+      ],
+      "lookOffset": [
+        0,
+        0.6,
+        -4
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        0,
+        4.8,
+        1
+      ],
+      "toLookOffset": [
+        0,
+        1,
+        -0.2
+      ],
+      "toFov": 46,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 1.4,
+      "easing": "inOut",
+      "hold": 0
+    },
+    "escFace": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "head",
+      "offset": [
+        0,
+        0.28,
+        -3.5
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0,
+        0.03,
+        -0.42
+      ],
+      "toLookOffset": [
+        0,
+        0.01,
+        0
+      ],
+      "toFov": 34,
+      "toRoll": 0.1,
+      "near": 0.01,
+      "duration": 1.8,
+      "easing": "inOut",
+      "hold": 0
+    },
+    "escBehind": {
+      "type": "follow",
+      "target": "martyr",
+      "part": "root",
+      "offset": [
+        0,
+        4.8,
+        1
+      ],
+      "lookOffset": [
+        0,
+        1,
+        -0.2
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        0,
+        1.9,
+        -3.6
+      ],
+      "toLookOffset": [
+        0,
+        1.55,
+        0
+      ],
+      "toFov": 40,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 1.5,
+      "easing": "inOut",
+      "hold": 0
     }
   },
   "sheets": [
@@ -5159,7 +5261,7 @@
   "bindings": [
     {
       "target": "martyr.speed",
-      "expr": "active.escape ? escape.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : 0)"
+      "expr": "active.escape ? escape.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : (t >= 89 && t < 91 ? escape.runnerSpeed * (1 - smoothstep(89, 90.6, t)) : 0))"
     },
     {
       "target": "executioner.offset",
@@ -5168,7 +5270,7 @@
     },
     {
       "target": "executioner.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 91.8 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
@@ -5182,8 +5284,7 @@
     },
     {
       "target": "martyr.turn",
-      "expr": "t >= 89 && t < 93.6 && outcome.escape == \"escaped\" ? 1 : 0",
-      "smooth": 2.5
+      "expr": "t >= 89 && t < 94.6 ? smoothstep(90.3, 91.5, t) : 0"
     },
     {
       "target": "sky.dawn",
@@ -5267,39 +5368,39 @@
     },
     {
       "target": "sky.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "sea.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "tower.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "causeway.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "towerLight.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "martyr.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "moon.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "rim.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "introFog.visible",
@@ -5591,27 +5692,27 @@
     },
     {
       "target": "fallFog.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallSky.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallWater.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallAmb.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallMartyr.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallPapers.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "pursStatue1.shatter",
@@ -6297,15 +6398,15 @@
     },
     {
       "target": "fallCar.x",
-      "expr": "0.1135 * sin((0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
+      "expr": "0.1135 * sin((1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
     },
     {
       "target": "fallCar.z",
-      "expr": "0.1245 * cos((0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
+      "expr": "0.1245 * cos((1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)))"
     },
     {
       "target": "fallCar.heading",
-      "expr": "(0.6 - 0.55 * (t - 89) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)) / (2 * PI()) - 0.25"
+      "expr": "(1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 1), 2)) / (2 * PI()) - 0.25"
     },
     {
       "target": "fallCar.tilt",
@@ -6313,7 +6414,7 @@
     },
     {
       "target": "fallCar.visible",
-      "expr": "t >= 92.4 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 91.4 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "pursStreaks.visible",
@@ -6419,7 +6520,7 @@
     },
     {
       "target": "martyr.clipMix",
-      "expr": "active.escape && escape.caught == true ? 0 : 1"
+      "expr": "active.escape && escape.caught == true ? 0 : (t >= 89.6 && t < 94.6 ? 1 - smoothstep(89.6, 90.5, t) : 1)"
     },
     {
       "target": "executioner.clipMix",
@@ -6427,7 +6528,7 @@
     },
     {
       "target": "fallSurface.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "redSky.dawn",
@@ -6455,11 +6556,11 @@
     },
     {
       "target": "escLook.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "fallLook.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "pursLook.visible",
@@ -6487,11 +6588,11 @@
     },
     {
       "target": "escShaft.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "escSpray.visible",
-      "expr": "t >= 75.8 && t < 89 ? 1 : 0"
+      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
     },
     {
       "target": "beachSparks.visible",
@@ -6503,7 +6604,7 @@
     },
     {
       "target": "fallBubbles.visible",
-      "expr": "t >= 89 && t < 94.6 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "fallMartyr.turn",
@@ -6512,6 +6613,22 @@
     {
       "target": "fallMartyr.clipMix",
       "expr": "smoothstep(90.4, 91.8, t)"
+    },
+    {
+      "target": "executioner.shatter",
+      "expr": "t >= 89 && t < 91.8 ? t - 89 : 0"
+    },
+    {
+      "target": "martyr.bandGlow",
+      "expr": "t >= 89 && t < 94.6 ? 1 + 3 * smoothstep(91.4, 94.4, t) : 1"
+    },
+    {
+      "target": "escLook.bloom",
+      "expr": "t >= 89 && t < 94.6 ? 1 + 0.5 * smoothstep(92, 94.6, t) : 1"
+    },
+    {
+      "target": "frame.warp",
+      "expr": "t >= 91.6 && t < 96.6 ? 0.75 * smoothstep(91.6, 94.6, t) * (1 - smoothstep(94.9, 96.5, t)) : 0"
     }
   ],
   "rules": [

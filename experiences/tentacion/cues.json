@@ -140,18 +140,29 @@
   {
     "t": 89,
     "type": "shot",
-    "shot": "fallA",
-    "note": "1:29 She sinks through the sea, blindfolded, papers around her",
-    "transition": "whip",
-    "fade": 0.7,
-    "dir": "down"
+    "shot": "escTurn",
+    "note": "1:29 Ella se escapa: la cámara pasa por encima y baja tras ella"
+  },
+  {
+    "t": 90.2,
+    "type": "shot",
+    "shot": "escBehind",
+    "blend": 0.5,
+    "note": "Baja tras ella mientras frena y se gira"
+  },
+  {
+    "t": 91.4,
+    "type": "shot",
+    "shot": "escFace",
+    "blend": 0.9,
+    "note": "Se da la vuelta: la cámara se acerca a la cinta de su frente, por la que conduce un coche"
   },
   {
     "t": 93.2,
     "type": "shot",
     "shot": "fallDive",
     "blend": 1,
-    "note": "Plano secuencia: la cámara llega a su banda; el coche aparece y entra en ella"
+    "note": "Plano secuencia: la cámara se lanza tras el coche por la cinta"
   },
   {
     "t": 94.6,

@@ -384,7 +384,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1 },
+    // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities, model }, p) {
@@ -427,6 +428,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         },
         update(props, dt, t) {                   // presentation
           inst.place(props);
+          if (p.bandLine && m.band?.material) m.band.material.emissiveIntensity = 1.2 * Math.max(0, props.bandGlow ?? 1);
           if (shards) {
             const sc = (props.scale ?? 1) * p.scale;
             if (props.shatter > 0) m.root.visible = false;
@@ -749,6 +751,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             tmp.set((j ? 1 : -1) * W * 0.35, 0.62, -L / 2).applyMatrix4(body.matrixWorld);
             const sc = Math.max(p.scale, 0.01);   // spacing and teleport distance follow the size (a toy car leaves a fine trail)
             if (t.pts.length && t.pts[0].distanceToSquared(tmp) > 400 * sc * sc) t.pts.length = 0;   // teleport (seek) → restart the trail
+            if (!g.visible) t.pts.length = 0;                          // hidden: the trail starts afresh where it reappears
             if (!t.pts.length) t.pts.push(tmp.clone(), tmp.clone());
             if (t.pts[1].distanceToSquared(tmp) > 0.04 * sc * sc) { t.pts.unshift(tmp.clone()); if (t.pts.length > N) t.pts.pop(); }
             else t.pts[0].copy(tmp);                                  // the newest point always sits on the car
