@@ -402,9 +402,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0 },
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
+    // bandUnroll: the road-painted blindfold comes off the head and straightens into a road (0 = round the head, 1 = straight),
+    // opening round bandPivot (the angle a car on the band is at: x = 0.1135·sin a, z = 0.1245·cos a, so it stays on the road);
+    // bandStretch: the road's length in blindfold lengths (it runs on ahead and behind) · bandShift: slides the road paint along it (blindfold lengths; 1/32 = one dash)
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities, model }, p) {
@@ -448,6 +451,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         update(props, dt, t) {                   // presentation
           inst.place(props);
           if (p.bandLine && m.band?.material) m.band.material.emissiveIntensity = 1.2 * Math.max(0, props.bandGlow ?? 1);
+          if (m.strip) {   // straight and true in the world: unrolled at the scale it is seen at
+            if (props.bandUnroll > 0) { const ws = m.band.parent.getWorldScale(new THREE.Vector3()), u = Math.max(1e-6, ws.y); m.strip.scaleTo(ws.x / u, 1, ws.z / u); }
+            m.strip.set(props.bandUnroll || 0, props.bandPivot || 0, props.bandStretch || 1, props.bandShift || 0);
+          }
           const skinM = m.head.material; if (skinM?.color) { skinM.userData.base ||= skinM.color.clone(); skinM.color.copy(skinM.userData.base).multiplyScalar(Math.max(0, props.shade ?? 1)); }
           if (shards) {
             const sc = (props.scale ?? 1) * p.scale;
@@ -780,7 +787,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (host) {   // local to the body part, then into the world
             g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(1);
             g.updateMatrix(); host.updateWorldMatrix(true, false);
-            g.matrix.premultiply(host.matrixWorld); g.matrix.decompose(g.position, g.quaternion, g.scale); return;
+            g.matrix.premultiply(host.matrixWorld); g.matrix.decompose(g.position, g.quaternion, g.scale);
+            // a stretched body part (a head fitted to a skull) skews the axes: keep the true heading and the up square to it
+            const e = g.matrix.elements, fw = tmp.set(e[8], e[9], e[10]).normalize(), up = side.set(e[4], e[5], e[6]), rt = new THREE.Vector3().crossVectors(up, fw).normalize();
+            up.crossVectors(fw, rt); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, up, fw)); return;
           }
           let pitch = 0; const ter = p.ground && entities.get(p.ground)?.inst;
           if (ter?.heightAt) {   // on the terrain: its height (+ y) and the slope ahead; off its edges it keeps y (falls)

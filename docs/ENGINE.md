@@ -380,19 +380,29 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
 - **`frame.warp`** (binding target, 0 = off, ~1 = strong): the whole picture flows like liquid through a slow drifting field, stronger towards the edges, with a little colour split. Ramp it up before a warp transition and down after it, so the world is already melting when the cut comes. It needs post effects (off with `?nofx`).
 - **Character `bandGlow`** (prop, 1 = as painted): how bright the road paint on a `bandLine` blindfold shines.
 - **Character `shade`** (prop, 1 = as lit, 0 = black): skin brightness. A body can fade into the dark while its blindfold still shines.
+- **The blindfold comes off as a road** (character props, need `bandLine`): the road-painted blindfold is a strip that can physically unroll.
+  - `bandUnroll` (0 = round the head, 1 = straight) opens the ring round `bandPivot` and straightens it into a road tangent to the head there.
+  - `bandPivot` is a ring angle: the same angle `a` a thing riding the band is placed at (`x = 0.1135·sin a`, `z = 0.1245·cos a`). Bind it to the toy car's angle and the car stays on the road while it unrolls, with the dashes streaming under it.
+  - `bandStretch` is the road's length in blindfold lengths: it runs on ahead and behind with the same paint scale.
+  - `bandShift` slides the paint along it (blindfold lengths; 1/32 = one dash), to line the dashes up with another road.
+  - The road is straight and true in the world even though the blindfold is stretched to fit the skull. It has a `road`'s proportions (2.6 m wide, lines 0.2 m); on Tentación's martyr 1 m of road is 0.014757 m of band.
+- **Vehicles on a body part keep square axes**: a car attached to a stretched part (a head fitted to a skull) keeps its true heading, with its up square to it. Before, it leaned a few degrees off the band.
 - **Live transitions draw the outgoing shot finished** with its own look (bloom, grade, depth of field). Before, the old frame lost its glow on the cut. Bindings that pose the outgoing world must last until its transition ends (Tentación: `martyr.turn`, `clipMix`, `bandGlow`, `shade` run to 96.2), or it changes under the dissolve.
 - **Vehicle trails** restart while the vehicle is hidden, so a car that appears on a moving body doesn't drag a stale streak.
 - **Tentación Escape → Pursuit, one shot from 89 to 97.4** (the old sea fall is no longer used):
   1. `escTurn` (89): Escape ends, she brakes (`martyr.speed` eases to 0) and the executioner shatters (`shards` 160, `shatter = t − 89`). The camera cranes from in front of her to straight above her.
   2. `escBehind` (90.2): the camera comes down behind her while she stops (`clipMix` fades the run clip out) and turns round to face it (`turn`, 90.3–91.5).
-  3. `escFace` (91.4): the camera pushes in to her forehead. The martyr wears the procedural blindfold painted as a road (`modelHeadwear` procedural, `bandLine`). The toy car (`fallCar`, now attached to `martyr`) crosses her forehead around 92.9. `bandGlow` rises to 4, the look's bloom swells and `frame.warp` starts to melt the picture.
-  4. `fallDive` (93.2) and the warp into Pursuit run as below. The car's path angle on the band is `1.15 − 0.55·(t − 91) − (accelerating term)`.
-- **Tentación fall → Pursuit** (the dive itself):
-  1. The toy car starts small on the band.
-  2. `fallDive` flies the camera down past the car until the band fills the screen. Its final pose is scaled from Pursuit's opening pose by the car scale ratio (0.0174) × the band/road width ratio (0.885).
-  3. A live `warp` of 1.1 s bends the band into the road. The band is painted as the road at the same scale, with the same dashes and edges.
-  4. `pursIn` holds the same top-down view over the road for 1 s, then rises over 1.8 s to the driving view. The car enters the frame from below.
-  - The toy car is centred on the band: position y −0.003, because the band is refitted to the model's skull.
+  3. `escFace` (91.4): the camera pushes in to her forehead. The martyr wears the procedural blindfold painted as a road (`modelHeadwear` procedural, `bandLine`). The toy car (`fallCar`, attached to `martyr`) drives round it. Its angle is `A = 1.15 − 0.55·(t − 91) − 1.11·(clamp((t − 93.2)/1.4, 0, 2.2))²`; its heading is the ellipse's tangent, `atan2(−0.1135·cos A, 0.1245·sin A)`.
+  4. The blindfold comes off as the road (92.6–94.3, `bandUnroll`), opening round the car (`bandPivot = A`). It stretches to 15 blindfold lengths by 94.6 (`bandStretch`). Its glow and the look's bloom come back down to Pursuit's by 94.5.
+  5. `fallDive` (93.2) chases the car down onto the road. It ends at Pursuit's opening framing × 0.014757 (offset `[0, 0.0221, 0.0443]`, look `[0, 0, 0.0649]`), the band/road scale.
+  6. At 94.6 a live `dissolve` of 0.6 s goes to `pursIn`, which shows the same picture. Matched:
+     - road width;
+     - dashes (Pursuit's road now has dash 0.675 and gap 0.52, the band's);
+     - dash phase (`bandShift −0.02075`);
+     - speed (the toy car reaches ~14 m/s in road metres, Pursuit's start speed).
+
+     There is no screen warp. `pursIn` then rises to the driving view.
+  - The toy car is centred on the band (`position` `[0, 0, 0]`).
   - Pursuit's road is straight for its first 30 m, so the top-down view sees road and not ground.
 - **Motion through the cut**: the incoming mechanic starts on the cut (Pursuit now starts at 94.6, not 95). The toy car accelerates into the cut instead of easing out, so it reaches roughly the Pursuit car's starting speed.
 - **Shader warm-up**: on load the player jumps to every shot cue, sets that moment's visibility, and compiles what is visible there for that moment's lights. It also uploads every texture.

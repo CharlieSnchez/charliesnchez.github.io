@@ -22,10 +22,64 @@ function roadBand(mat, line) {
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.fillStyle = line; g.globalAlpha = 0.55; g.fillRect(0, 5, W, 3); g.fillRect(0, H - 8, W, 3); g.globalAlpha = 1;
     for (let x = 0; x < W; x += 32) g.fillRect(x, H / 2 - 2.5, 18, 5);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return t;
   };
   mat.map = mk('#' + mat.color.getHexString()); mat.color.set(0xffffff);
   mat.emissiveMap = mk('#000000'); mat.emissive = new THREE.Color(0xffffff); mat.emissiveIntensity = 1.2; mat.side = THREE.DoubleSide;
+}
+
+/**
+ * The road-painted blindfold as a strip that can come off the head: an elliptical ring (rx, rz; height h) that unrolls
+ * round a pivot point into a straight road. unroll 0 = round the head, 1 = straight (tangent to the ring at the pivot);
+ * pivot = the ring angle it opens round (x = rx·sin a, z = rz·cos a: the angle a thing riding the band is placed at, so
+ * it stays on the road); stretch = its length in ring lengths (the road runs on ahead and behind, same paint scale);
+ * shift = slides the paint along it (ring lengths; a road-painted band has 32 dashes round).
+ */
+class BandStrip {
+  constructor(rx, rz, h, cols = 480) {
+    this.r0 = [rx, rz]; this.h0 = h; this.cols = cols; this.sk = '';
+    const g = this.geometry = new THREE.BufferGeometry(); g.userData.strip = this;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((cols + 1) * 6), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((cols + 1) * 4), 2));
+    const idx = []; for (let i = 0; i < cols; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setIndex(idx); this.key = ''; this.set(0, 0, 1);
+  }
+  /** sx, sy, sz: the scale the strip is seen at (its parent's world scale), so the unrolled road is straight and true in the world. */
+  scaleTo(sx = 1, sy = 1, sz = 1) {
+    const sk = `${sx.toFixed(4)}|${sy.toFixed(4)}|${sz.toFixed(4)}`; if (sk === this.sk) return; this.sk = sk; this.key = '';
+    this.s = [sx, sy, sz]; const rx = this.rx = this.r0[0] * sx, rz = this.rz = this.r0[1] * sz, n = 1024;
+    this.tab = new Float32Array(n + 1);   // arc length from angle 0, every 2π/n
+    for (let i = 1; i <= n; i++) { const a = ((i - 0.5) / n) * Math.PI * 2; this.tab[i] = this.tab[i - 1] + Math.hypot(rx * Math.cos(a), rz * Math.sin(a)) * (Math.PI * 2 / n); }
+    this.len = this.tab[n];
+  }
+  arcAt(a) { const n = 1024, T = Math.PI * 2, k = Math.floor(a / T); let f = ((a - k * T) / T) * n; const i = Math.min(n - 1, Math.floor(f)); f -= i; return k * this.len + this.tab[i] + (this.tab[i + 1] - this.tab[i]) * f; }
+  angleAt(s) {   // inverse of arcAt
+    const k = Math.floor(s / this.len), r = s - k * this.len, t = this.tab; let lo = 0, hi = 1024;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= r) lo = m; else hi = m; }
+    return (k + (lo + (r - t[lo]) / Math.max(1e-9, t[lo + 1] - t[lo])) / 1024) * Math.PI * 2;
+  }
+  set(unroll = 0, pivot = 0, stretch = 1, shift = 0) {
+    if (!this.tab) this.scaleTo();
+    unroll = Math.min(1, Math.max(0, unroll)); stretch = Math.max(1, stretch);
+    const key = `${unroll.toFixed(5)}|${pivot.toFixed(5)}|${stretch.toFixed(4)}|${shift.toFixed(5)}`; if (key === this.key) return; this.key = key;
+    const { rx, rz, cols, len } = this, [sx, sy, sz] = this.s, h = this.h0, pos = this.geometry.attributes.position.array, uv = this.geometry.attributes.uv.array;
+    const px = rx * Math.sin(pivot), pz = rz * Math.cos(pivot), s0 = this.arcAt(pivot);
+    let tx = rx * Math.cos(pivot), tz = -rz * Math.sin(pivot); const tl = Math.hypot(tx, tz); tx /= tl; tz /= tl;   // tangent (angle increasing)
+    const nx = -tz, nz = tx;   // outward normal
+    const k0 = (Math.PI * 2) / len, k = k0 * (1 - unroll), keep = (1 - unroll) * (1 - unroll);
+    const arc = (s, kk, o) => { if (kk < 1e-6) { o[0] = s; o[1] = 0; } else { o[0] = Math.sin(kk * s) / kk; o[1] = -(1 - Math.cos(kk * s)) / kk; } return o; };
+    const A = [0, 0], B = [0, 0];
+    for (let i = 0; i <= cols; i++) {
+      const s = (i / cols - 0.5) * len * stretch, a = this.angleAt(s0 + s);
+      const ex = rx * Math.sin(a), ez = rz * Math.cos(a);   // where it sits on the ring
+      arc(s, k, A); arc(s, k0, B);                          // along the bending arc / the round arc (tangent, normal)
+      const cx = px + tx * B[0] + nx * B[1], cz = pz + tz * B[0] + nz * B[1];
+      const x = (px + tx * A[0] + nx * A[1] + (ex - cx) * keep) / sx, z = (pz + tz * A[0] + nz * A[1] + (ez - cz) * keep) / sz;
+      for (let r = 0; r < 2; r++) { const j = (i * 2 + r) * 3; pos[j] = x; pos[j + 1] = r ? -h / 2 : h / 2; pos[j + 2] = z; uv[(i * 2 + r) * 2] = (s0 + s) / len + shift; uv[(i * 2 + r) * 2 + 1] = r ? 0 : 1; }
+    }
+    this.geometry.attributes.position.needsUpdate = true; this.geometry.attributes.uv.needsUpdate = true;
+    this.geometry.computeVertexNormals(); this.geometry.computeBoundingSphere();
+  }
 }
 
 export class Mannequin {
@@ -56,9 +110,9 @@ export class Mannequin {
     const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), skin); neckMesh.position.y = 0.03; this.neck.add(neckMesh);
 
     if (headwear === 'blindfold') {
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.045, 48, 1, true), headwearMat);
-      band.position.y = 0.015; band.scale.set(1.04, 1, 1.14); this.head.add(band);
-      if (bandLine) roadBand(headwearMat, bandLine);
+      if (bandLine) { roadBand(headwearMat, bandLine); this.strip = new BandStrip(0.108 * 1.04, 0.108 * 1.14, 0.045); }   // a road that can come off the head
+      const band = new THREE.Mesh(this.strip ? this.strip.geometry : new THREE.CylinderGeometry(0.108, 0.108, 0.045, 48, 1, true), headwearMat);
+      band.position.y = 0.015; if (!this.strip) band.scale.set(1.04, 1, 1.14); this.head.add(band);
       this.band = band; this.headwear = band;
     } else if (headwear === 'mask') {
       const mask = new THREE.Mesh(new THREE.SphereGeometry(0.113, 20, 16), headwearMat); this.head.add(mask); this.headwear = mask;

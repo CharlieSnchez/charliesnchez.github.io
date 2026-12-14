@@ -173,10 +173,9 @@
     "type": "shot",
     "shot": "pursIn",
     "note": "Persecución: a car on the blindfold road, under the sea, chasing a heart",
-    "transition": "warp",
-    "fade": 1.1,
-    "live": true,
-    "amount": 1
+    "fade": 0.6,
+    "transition": "dissolve",
+    "live": true
   },
   {
     "t": 94.6,

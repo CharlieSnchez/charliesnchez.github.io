@@ -1226,8 +1226,8 @@
           "segments": 900,
           "fog": true,
           "asphalt": "#0b0d0e",
-          "dash": 0.75,
-          "gap": 0.55,
+          "dash": 0.675,
+          "gap": 0.52,
           "lineWidth": 0.2,
           "calmFrom": 120,
           "calmLength": 60,
@@ -2583,7 +2583,7 @@
           "lightIntensity": 0,
           "position": [
             0,
-            -0.003,
+            0,
             0
           ],
           "scale": 0.0139,
@@ -4428,13 +4428,13 @@
       "roll": 0.2,
       "toOffset": [
         0,
-        0.0231,
-        0.0461
+        0.02214,
+        0.04427
       ],
       "toLookOffset": [
         0,
-        -0.0138,
-        0.06
+        0,
+        0.06493
       ],
       "toFov": 62,
       "toRoll": 0,
@@ -6556,15 +6556,15 @@
     },
     {
       "target": "fallCar.x",
-      "expr": "0.1135 * sin((1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
+      "expr": "0.1135 * sin((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
     },
     {
       "target": "fallCar.z",
-      "expr": "0.1245 * cos((1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
+      "expr": "0.1245 * cos((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
     },
     {
       "target": "fallCar.heading",
-      "expr": "(1.15 - 0.55 * (t - 91) - pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)) / (2 * PI()) - 0.25"
+      "expr": "atan2(-0.1135 * cos((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2))), 0.1245 * sin((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))) / (2 * PI())"
     },
     {
       "target": "fallCar.tilt",
@@ -6778,15 +6778,15 @@
     },
     {
       "target": "martyr.bandGlow",
-      "expr": "t >= 89 && t < 96.2 ? 1 + 3 * smoothstep(91.4, 94.4, t) : 1"
+      "expr": "t >= 89 && t < 96.2 ? 1 + 3 * smoothstep(91.4, 93.4, t) * (1 - 0.85 * smoothstep(93.6, 94.5, t)) : 1"
     },
     {
       "target": "escLook.bloom",
-      "expr": "t >= 89 && t < 96.2 ? 1 + 0.5 * smoothstep(92, 94.6, t) : 1"
+      "expr": "t >= 89 && t < 96.2 ? 1 + 0.5 * smoothstep(92, 93.4, t) * (1 - smoothstep(93.8, 94.5, t)) : 1"
     },
     {
       "target": "frame.warp",
-      "expr": "t >= 91.6 && t < 96.6 ? 0.75 * smoothstep(91.6, 94.6, t) * (1 - smoothstep(94.9, 96.5, t)) : 0"
+      "expr": "0"
     },
     {
       "target": "martyr.shade",
@@ -6839,6 +6839,22 @@
     {
       "target": "escShaft.glow",
       "expr": "0.85 + 0.25 * downbeat(3)"
+    },
+    {
+      "target": "martyr.bandPivot",
+      "expr": "t >= 91 && t < 96.2 ? (1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)) : 0"
+    },
+    {
+      "target": "martyr.bandUnroll",
+      "expr": "t >= 92.6 && t < 96.2 ? smoothstep(92.6, 94.3, t) : 0"
+    },
+    {
+      "target": "martyr.bandStretch",
+      "expr": "t >= 92.6 && t < 96.2 ? 1 + 14 * pow(smoothstep(93.2, 94.6, t), 2) : 1"
+    },
+    {
+      "target": "martyr.bandShift",
+      "expr": "-0.02075"
     }
   ],
   "rules": [
