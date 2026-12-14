@@ -303,7 +303,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // rise: m/s upwards (sparks / ash ≈ 0.3–1, dust ≈ 0.02, bubbles 1–2) · drift: sideways sway (m) · twinkle: flicker 0..1
     params: { center: P.vec3([0, 2, 0]), area: P.vec3([20, 4, 20]), count: P.num(300, 1, 4000, 1), size: P.num(0.05, 0.005, 1, 0.005),
       color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), seed: P.num(1, 1, 999, 1) },
-    props: { glow: 1 },
+    props: { glow: 1, x: 0, y: 0, z: 0 },   // x/y/z: moves the whole box (e.g. z = car.z to keep petals around a moving car)
     create({ scene, renderer }, p) {
       const n = p.count | 0, pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
       let s = p.seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -326,9 +326,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }`,
         fragmentShader: `uniform float glow; varying float vA; varying vec3 vC;
           void main() { vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vC * glow * a * a * vA, 1.0); }` });
-      const pts = new THREE.Points(geo, mat); pts.position.copy(v3(p.center)).add(new THREE.Vector3(0, -p.area[1] / 2, 0)); pts.frustumCulled = false; pts.renderOrder = 4;
+      const pts = new THREE.Points(geo, mat), home = v3(p.center).add(new THREE.Vector3(0, -p.area[1] / 2, 0)); pts.position.copy(home); pts.frustumCulled = false; pts.renderOrder = 4;
       scene.add(pts);
       return { object: pts, update(props, dt, t) {
+        pts.position.set(home.x + (props.x || 0), home.y + (props.y || 0), home.z + (props.z || 0));
         if (!pts.visible) return;
         u.time.value = t || 0; u.glow.value = props.glow; u.px.value = renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5;
       } };

@@ -5,7 +5,7 @@
   "song": {
     "file": "song.mp3",
     "from": 58,
-    "to": 161.5,
+    "to": 196,
     "credit": "KIZAO — MILLENNIUM PARADE feat. Rauw Alejandro, Tainy · fan adaptation, used under fair use (non-commercial, transformative)"
   },
   "input": {
@@ -987,14 +987,14 @@
             0,
             -20
           ],
-          "length": 1300,
+          "length": 1892,
           "width": 12,
           "sidewalk": 2.5,
           "amplitude": 0,
           "wavelength": 120,
           "calmFrom": 0,
           "calmLength": 0,
-          "profile": "",
+          "profile": "0:0, 1850:0, 1892:7",
           "stairSlope": 0.22,
           "floors": [
             6,
@@ -1408,6 +1408,188 @@
           "shadows": false,
           "attach": "",
           "bevel": 0
+        }
+      },
+      {
+        "id": "alienFire",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0.3,
+            0
+          ],
+          "attach": "alien",
+          "area": [
+            1.9,
+            0.3,
+            4.2
+          ],
+          "height": 2.4,
+          "count": 600,
+          "size": 0.8,
+          "rise": 4,
+          "sway": 0.35,
+          "core": "#fff2c4",
+          "body": "#ff8a1e",
+          "tip": "#b8261a",
+          "seed": 8
+        }
+      },
+      {
+        "id": "bigBoom",
+        "type": "burst",
+        "params": {
+          "shape": "shard",
+          "count": 220,
+          "color": "#ffc062",
+          "colorB": "#ff3a0a",
+          "size": 0.6,
+          "speed": 18,
+          "life": 1.6,
+          "gravity": -5,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "unlit": true,
+          "seed": 12
+        }
+      },
+      {
+        "id": "fireWall",
+        "type": "fire",
+        "params": {
+          "position": [
+            3000,
+            0,
+            0
+          ],
+          "attach": "",
+          "area": [
+            14,
+            0.6,
+            2.5
+          ],
+          "height": 8,
+          "count": 1600,
+          "size": 2.2,
+          "rise": 9,
+          "sway": 1,
+          "core": "#fff2c4",
+          "body": "#ff8a1e",
+          "tip": "#b8261a",
+          "seed": 14
+        }
+      },
+      {
+        "id": "nitro",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0.25,
+            -2.6
+          ],
+          "attach": "car",
+          "area": [
+            0.9,
+            0.2,
+            0.4
+          ],
+          "height": 1.1,
+          "count": 180,
+          "size": 0.35,
+          "rise": 5,
+          "sway": 0.15,
+          "core": "#e8f4ff",
+          "body": "#5fa8ff",
+          "tip": "#ff6a2a",
+          "seed": 4
+        }
+      },
+      {
+        "id": "crashBoom",
+        "type": "burst",
+        "params": {
+          "shape": "shard",
+          "count": 160,
+          "color": "#ffd27a",
+          "colorB": "#ff4a12",
+          "size": 0.5,
+          "speed": 14,
+          "life": 1.4,
+          "gravity": -6,
+          "direction": [
+            0,
+            0,
+            0
+          ],
+          "spread": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "unlit": true,
+          "seed": 15
+        }
+      },
+      {
+        "id": "cityBelow",
+        "type": "street",
+        "params": {
+          "position": [
+            3000,
+            -30,
+            1885
+          ],
+          "length": 520,
+          "width": 30,
+          "sidewalk": 4,
+          "amplitude": 0,
+          "wavelength": 120,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "",
+          "stairSlope": 0.22,
+          "floors": [
+            5,
+            11
+          ],
+          "depth": 22,
+          "alleys": 0.18,
+          "asphalt": "#55575b",
+          "line": "#e9e4d6",
+          "pavement": "#a39d93",
+          "wallA": "#c9c6c0",
+          "wallB": "#9ea4a8",
+          "wallC": "#b7ab9a",
+          "signs": 0.3,
+          "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.8,
+          "roof": "#9c3a2e",
+          "plants": 0,
+          "greenery": "#4f7a3a",
+          "windowGlow": "#ffc98a",
+          "litWindows": 0.2,
+          "poles": 0,
+          "wires": 0,
+          "obstacles": 0,
+          "obstacleKind": "mixed",
+          "obstacleStart": 60,
+          "obstacleGap": 30,
+          "obstacleOffset": 1.4,
+          "obstacleWidth": 2.4,
+          "seed": 21
         }
       }
     ]
@@ -2235,6 +2417,203 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "explodeSide": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        -7,
+        2.2,
+        5
+      ],
+      "lookOffset": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.1,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "petalSlow": {
+      "type": "orbit",
+      "target": "car",
+      "part": "root",
+      "radius": 7,
+      "height": 1.8,
+      "lookHeight": 1,
+      "angle": 200,
+      "toAngle": 250,
+      "toRadius": null,
+      "toHeight": null,
+      "fov": 48,
+      "roll": 0,
+      "duration": 4.3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "fireWallRun": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        1.2,
+        -5
+      ],
+      "lookOffset": [
+        0,
+        1.4,
+        12
+      ],
+      "fov": 70,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.1,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "struggleCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        1,
+        3.2,
+        -6.5
+      ],
+      "lookOffset": [
+        1,
+        0.8,
+        6
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.15,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "struggleLow": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        4.2,
+        0.9,
+        4.5
+      ],
+      "lookOffset": [
+        1,
+        0.9,
+        -1
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.1,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "chargeCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        1.5,
+        -6.5
+      ],
+      "lookOffset": [
+        0,
+        1.2,
+        14
+      ],
+      "fov": 64,
+      "roll": 0,
+      "toOffset": [
+        0,
+        2.6,
+        -6.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.1,
+      "near": 0.1,
+      "duration": 11,
+      "easing": "in",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "launchCam": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        -9,
+        2,
+        -2
+      ],
+      "lookOffset": [
+        0,
+        -0.5,
+        1
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.12,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -3032,36 +3411,185 @@
         "left": "t >= S0 && t < S1 ? abs(ret) < 0.35 : ((rph >= 0 && rph < fly && tx < 0 && abs(x - tx) < 2.2) || (rph < 0 && x < -3))",
         "right": "t >= S0 ? false : ((rph >= 0 && rph < fly && tx >= 0 && abs(x - tx) < 2.2) || (rph < 0 && x > 3))"
       }
+    },
+    {
+      "id": "climax",
+      "label": "Clímax",
+      "input": true,
+      "teach": "hold",
+      "color": "#ff4a2a",
+      "params": {
+        "speed": 24,
+        "A1": 167.51,
+        "A2": 181.15,
+        "drop": 192.39,
+        "win": 0.22,
+        "mashK": 0.025,
+        "drain": 0.06,
+        "slowA": 163.49,
+        "slowB": 166.39,
+        "H": 7,
+        "grav": 9,
+        "R1": 1872
+      },
+      "vars": {
+        "x": "shoot.x",
+        "z": "shoot.z",
+        "ax": "shoot.ax",
+        "az": "shoot.z - shoot.gap",
+        "slow": 1,
+        "push": 0,
+        "won": false,
+        "crashT": -10,
+        "crashZ": 0,
+        "wz": 0,
+        "both": false,
+        "prevBoth": false,
+        "charge": 0,
+        "rel": false,
+        "relT": -10,
+        "chargeAt": 0,
+        "released": false,
+        "perfect": false,
+        "air": false,
+        "tAir": 0,
+        "lift": 2,
+        "y": 0,
+        "boost": 0
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "slow",
+          "expr": "t > slowA && t < slowB ? 0.25 : 1"
+        },
+        {
+          "set": "boost",
+          "expr": "released ? 1 + 0.5 * chargeAt : 1"
+        },
+        {
+          "set": "z",
+          "expr": "z + speed * slow * boost * dt"
+        },
+        {
+          "set": "wz",
+          "expr": "t < slowB ? z + speed * 1.4 : wz"
+        },
+        {
+          "set": "push",
+          "expr": "t >= A1 && t < A2 && !won ? clamp(push + (altRate(1) * mashK - drain) * dt, 0, 1) : push"
+        },
+        {
+          "set": "won",
+          "expr": "won || push >= 1"
+        },
+        {
+          "set": "crashT",
+          "expr": "won && crashT < 0 ? t : crashT"
+        },
+        {
+          "set": "az",
+          "expr": "crashT > 0 ? az + speed * max(0, 1 - (t - crashT) / 0.9) * dt : (t < slowB ? z - 12 : z - 12 * (1 - smoothstep(slowB, A1, t)))"
+        },
+        {
+          "set": "ax",
+          "expr": "crashT > 0 ? ax + (5.6 - ax) * min(1, 3 * dt) : (t >= A1 - 0.4 ? x + 1.95 - 0.5 * push + (t < A2 ? 0.12 * sin(t * 23) : 0) : ax + (x + 2.4 - ax) * min(1, dt))"
+        },
+        {
+          "set": "both",
+          "expr": "held(0) && held(1)"
+        },
+        {
+          "set": "charge",
+          "expr": "t >= A2 && !released ? (both ? min(1, charge + dt / 2.5) : max(0, charge - dt / 1.5)) : (released ? max(0, charge - dt) : charge)"
+        },
+        {
+          "set": "rel",
+          "expr": "t >= A2 && !released && prevBoth && !both && charge > 0.3"
+        },
+        {
+          "set": "relT",
+          "expr": "rel ? t : relT"
+        },
+        {
+          "set": "chargeAt",
+          "expr": "rel ? charge : chargeAt"
+        },
+        {
+          "set": "released",
+          "expr": "released || rel"
+        },
+        {
+          "set": "perfect",
+          "expr": "released && abs(relT - drop) < win && chargeAt > 0.8"
+        },
+        {
+          "set": "prevBoth",
+          "expr": "both"
+        },
+        {
+          "set": "lift",
+          "expr": "air ? lift : (perfect ? 11 : (released ? 6 : 2))"
+        },
+        {
+          "set": "tAir",
+          "expr": "!air && z > R1 ? t : tAir"
+        },
+        {
+          "set": "air",
+          "expr": "air || z > R1"
+        },
+        {
+          "set": "y",
+          "expr": "air ? H + lift * (t - tAir) - 0.5 * grav * (t - tAir) * (t - tAir) : 0"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "legend",
+          "when": "won && perfect"
+        },
+        {
+          "id": "escape",
+          "when": "won || perfect"
+        }
+      ],
+      "default": "wreck",
+      "auto": {
+        "left": "(t >= A1 && t < A2) ? fract(t * 4) < 0.5 : (t >= drop - 2.8 && t < drop)",
+        "right": "(t >= A1 && t < A2) ? fract(t * 4) >= 0.5 : (t >= drop - 2.8 && t < drop)"
+      }
     }
   ],
   "bindings": [
     {
       "target": "car.z",
-      "expr": "active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z)))))"
+      "expr": "active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z))))))"
     },
     {
       "target": "car.x",
-      "expr": "active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : car.x))))"
+      "expr": "active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : car.x)))))"
     },
     {
       "target": "car.heading",
-      "expr": "active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0))))"
+      "expr": "active.climax ? 0 : (active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0)))))"
     },
     {
       "target": "car.y",
-      "expr": "active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0))))"
+      "expr": "active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0)))))"
     },
     {
       "target": "car.tilt",
-      "expr": "active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0))))"
+      "expr": "active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0)))))"
     },
     {
       "target": "alien.z",
-      "expr": "active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))))"
+      "expr": "active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10)))))"
     },
     {
       "target": "alien.x",
-      "expr": "active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0)))"
+      "expr": "active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0))))"
     },
     {
       "target": "alien.visible",
@@ -3093,11 +3621,11 @@
     },
     {
       "target": "speed.glow",
-      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) || (active.fly && !fly.land) || (active.fly && t > 113.62) || active.duel ? 0.25 : 0"
+      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) || (active.fly && !fly.land) || (active.fly && t > 113.62) || active.duel || (active.climax && (t < 163.49 || t > 166.39)) ? 0.25 : 0"
     },
     {
       "target": "frame.roll",
-      "expr": "active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0))))"
+      "expr": "active.climax ? 0 : (active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0)))))"
     },
     {
       "target": "look.aberration",
@@ -3105,11 +3633,11 @@
     },
     {
       "target": "frame.exposure",
-      "expr": "active.shoot ? 1.3 : (active.dream && dream.air ? 1.05 + 0.5 * smoothstep(dream.tAir, dream.tAir + 1.2, t) : (t >= 101.6 && t < 103 ? 1.55 - 0.5 * smoothstep(101.6, 103, t) : 1.05))"
+      "expr": "active.climax ? (t < 163.49 ? 1.25 : 1.05 + 0.2 * climax.charge + (climax.air ? 0.4 * smoothstep(climax.tAir, climax.tAir + 1, t) : 0)) : (active.shoot ? 1.3 : (active.dream && dream.air ? 1.05 + 0.5 * smoothstep(dream.tAir, dream.tAir + 1.2, t) : (t >= 101.6 && t < 103 ? 1.55 - 0.5 * smoothstep(101.6, 103, t) : 1.05)))"
     },
     {
       "target": "frame.flash",
-      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : 0)))))"
+      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 ? smoothstep(193.4, 194.06, t) : 0))))))))"
     },
     {
       "target": "avenue.knocked",
@@ -3337,11 +3865,11 @@
     },
     {
       "target": "alien.heading",
-      "expr": "active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0)"
+      "expr": "active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))"
     },
     {
       "target": "frame.shake",
-      "expr": "active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)"
+      "expr": "active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0))"
     },
     {
       "target": "sparks.time",
@@ -3429,7 +3957,7 @@
     },
     {
       "target": "petals.visible",
-      "expr": "t >= 138.7 && t < 142.5 ? 1 : 0"
+      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.5 && t < 167.2) ? 1 : 0"
     },
     {
       "target": "rocket.x",
@@ -3558,6 +4086,102 @@
     {
       "target": "bullet.visible",
       "expr": "active.shoot && t >= 158 && (shoot.bp < 1 || !shoot.lethal) ? 1 : 0"
+    },
+    {
+      "target": "alien.tilt",
+      "expr": "active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0)"
+    },
+    {
+      "target": "alienFire.visible",
+      "expr": "t >= 160.38 ? 1 : 0"
+    },
+    {
+      "target": "alienFire.scale",
+      "expr": "smoothstep(160.38, 161, t)"
+    },
+    {
+      "target": "alienFire.glow",
+      "expr": "1 + 0.3 * kick(4)"
+    },
+    {
+      "target": "bigBoom.time",
+      "expr": "t - 160.38"
+    },
+    {
+      "target": "bigBoom.x",
+      "expr": "alien.x"
+    },
+    {
+      "target": "bigBoom.z",
+      "expr": "alien.z"
+    },
+    {
+      "target": "bigBoom.y",
+      "expr": "1"
+    },
+    {
+      "target": "bigBoom.visible",
+      "expr": "t > 160.3 && t < 163 ? 1 : 0"
+    },
+    {
+      "target": "fireWall.z",
+      "expr": "climax.wz"
+    },
+    {
+      "target": "fireWall.visible",
+      "expr": "active.climax && t > 165 && t < 169 ? 1 : 0"
+    },
+    {
+      "target": "fireWall.glow",
+      "expr": "1.2"
+    },
+    {
+      "target": "nitro.visible",
+      "expr": "active.climax && t >= 181.15 ? 1 : 0"
+    },
+    {
+      "target": "nitro.scale",
+      "expr": "0.3 + 1.2 * max(climax.charge, climax.released ? 1 - min(1, (t - climax.relT) / 1.5) : 0)"
+    },
+    {
+      "target": "nitro.glow",
+      "expr": "0.6 + 1.2 * climax.charge"
+    },
+    {
+      "target": "crashBoom.time",
+      "expr": "active.climax ? t - climax.crashT : 0"
+    },
+    {
+      "target": "crashBoom.x",
+      "expr": "alien.x"
+    },
+    {
+      "target": "crashBoom.z",
+      "expr": "alien.z"
+    },
+    {
+      "target": "crashBoom.y",
+      "expr": "1"
+    },
+    {
+      "target": "crashBoom.visible",
+      "expr": "active.climax && climax.crashT > 0 ? 1 : 0"
+    },
+    {
+      "target": "petals.z",
+      "expr": "active.climax ? car.z - 693 : 0"
+    },
+    {
+      "target": "petals.x",
+      "expr": "active.climax ? car.x - 3001 : 0"
+    },
+    {
+      "target": "ui.bar",
+      "expr": "active.climax && t >= climax.A1 && t < climax.A2 ? climax.push : (active.climax && t >= climax.A2 && !climax.released && t < climax.drop + 0.4 ? climax.charge : -1)"
+    },
+    {
+      "target": "cityBelow.visible",
+      "expr": "t > 185 ? 1 : 0"
     }
   ],
   "rules": [
@@ -3616,6 +4240,20 @@
         "es": "Dispara cuando la mira lo cubra",
         "en": "Fire when the sight covers it"
       }
+    },
+    {
+      "when": "t > 167.6",
+      "toast": {
+        "es": "¡Se te echa encima! Alterna izquierda y derecha",
+        "en": "It's on you! Alternate left and right"
+      }
+    },
+    {
+      "when": "t > 181.3",
+      "toast": {
+        "es": "Mantén los dos para cargar. Suelta en el golpe final",
+        "en": "Hold both to charge. Release on the final hit"
+      }
     }
   ],
   "simulate": [
@@ -3631,8 +4269,8 @@
       "kicker": "MILLENNIUM PARADE · Rauw Alejandro · Tainy",
       "title": "KIZAO",
       "subtitle": {
-        "es": "Calles + sueño + vuelo + fuego + tiroteo — prueba jugable",
-        "en": "Streets + dream + flight + fire + shootout — playable test"
+        "es": "La persecución completa — prueba jugable",
+        "en": "The full chase — playable test"
       },
       "hint": {
         "es": "Mantén A / D (o toca cada lado) para girar",
@@ -3642,36 +4280,36 @@
     "phaseIcon": "diamond",
     "end": {
       "kicker": "KIZAO",
-      "sheet": "shoot",
+      "sheet": "climax",
       "outcomes": {
-        "hitman": {
+        "legend": {
           "title": {
-            "es": "Bala de plata",
-            "en": "Silver bullet"
+            "es": "キザオ",
+            "en": "キザオ"
           },
           "text": {
-            "es": "Ni un cohete te tocó, y la última bala dio en el cromo.",
-            "en": "Not one rocket touched you, and the last bullet hit chrome."
+            "es": "El cromo ardiendo contra el quitamiedos y tú volando sobre la ciudad.",
+            "en": "Chrome burning against the guardrail, and you flying over the city."
           }
         },
-        "gunfight": {
+        "escape": {
           "title": {
-            "es": "Tiroteo ganado",
-            "en": "Gunfight won"
+            "es": "Escapada",
+            "en": "Getaway"
           },
           "text": {
-            "es": "Chamuscado, pero la bala encontró su cabeza.",
-            "en": "Singed, but the bullet found its head."
+            "es": "Saliste de esta, por los pelos.",
+            "en": "You got out of this one, barely."
           }
         },
-        "outgunned": {
+        "wreck": {
           "title": {
-            "es": "Sin puntería",
-            "en": "Outgunned"
+            "es": "Chatarra",
+            "en": "Scrap metal"
           },
           "text": {
-            "es": "La bala pasa de largo en cámara lenta.",
-            "en": "The bullet sails past in slow motion."
+            "es": "El sueño termina contra el asfalto.",
+            "en": "The dream ends on the asphalt."
           }
         }
       },

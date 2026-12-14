@@ -528,3 +528,19 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - **157.63, bullet time:** a white flash, then everything slows to 10 % (`slow`). The camera rides behind the last bullet all the way to the coupé.
     - It hits only if you scored at least 3 hits with at least half your shots (`lethal`). Mashing the button doesn't work. A hit gives sparks and a flash; otherwise the bullet goes wide.
   - Endings: `hitman` (lethal and no rocket hit you), `gunfight` (lethal), `outgunned`. `?sim=auto` gets `hitman`; with no input all 4 rockets hit you and you never fire.
+
+### KIZAO climax (2:40–3:14)
+- **`motes` gains `x`/`y`/`z` props** that move the whole box, so petals, ash or sparks can stay around a moving car (`petals.z = car.z − 693`).
+- **In KIZAO** (`climax` sheet, 160.38–194.06; it carries on from `shoot`):
+  - **160.38, the explosion.** The bullet hits: a large `burst` (`bigBoom`) and a flash. The coupé catches fire (`alienFire`, a `fire` attached to it) and keeps chasing.
+  - **163.49–166.39, slow motion.** The car slows to 25 % (`slow`) under falling petals, with an orbit shot as in the video.
+  - **166.39, the fire wall.** You drive through a wall of fire 14 m wide and 8 m tall (`fireWall`, placed where the car will be 1.4 s later).
+  - **167.51–181.15, the struggle.** The burning coupé locks onto your side.
+    - **Alternate left and right fast** (`altRate(1)`) to fill the bar (`ui.bar` = `push`, +0.025 per alternation per second, −0.06/s drain). About 8 alternations per second fill it in roughly 7 s; slower than about 2.5 never fills it.
+    - When the bar is full, it smashes into the guardrail spinning, with an explosion (`crashBoom`).
+  - **181.15–192.39, the charge.**
+    - **Hold both buttons** to charge the nitro (`charge`, full in 2.5 s; it drains if you let go). A blue `fire` burns at the exhaust and the same `ui.bar` shows the charge.
+    - **Release on the final hit (192.39, ±0.22 s) with a full charge** for a perfect jump.
+    - The expressway ends in a ramp (`profile 1850:0, 1892:7`) over a city 30 m below (`cityBelow`, a second `street`). The car flies with lift 11 (perfect), 6 (released early or late) or 2 (no charge). At 193.4 it fades to white.
+  - Endings: `legend` (the struggle won and a perfect jump; the title is キザオ), `escape` (one of the two), `wreck` (neither). `?sim=auto` gets `legend`; with no input you get `wreck`.
+- **The whole video is now playable from 1:00 to 3:14:** street, dream, flight, fire dance, shootout and climax.

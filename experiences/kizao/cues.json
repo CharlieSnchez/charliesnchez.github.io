@@ -233,6 +233,56 @@
   },
   {
     "t": 160.38,
+    "type": "mechanic.start",
+    "id": "climax"
+  },
+  {
+    "t": 160.38,
+    "type": "shot",
+    "shot": "explodeSide"
+  },
+  {
+    "t": 162.12,
+    "type": "shot",
+    "shot": "petalSlow"
+  },
+  {
+    "t": 166.39,
+    "type": "shot",
+    "shot": "fireWallRun"
+  },
+  {
+    "t": 167.51,
+    "type": "shot",
+    "shot": "struggleCam"
+  },
+  {
+    "t": 174.68,
+    "type": "shot",
+    "shot": "struggleLow"
+  },
+  {
+    "t": 178.58,
+    "type": "shot",
+    "shot": "struggleCam"
+  },
+  {
+    "t": 181.15,
+    "type": "shot",
+    "shot": "chargeCam"
+  },
+  {
+    "t": 192.39,
+    "type": "shot",
+    "shot": "launchCam"
+  },
+  {
+    "t": 194.06,
+    "type": "mechanic.end",
+    "id": "climax"
+  },
+  {
+    "t": 194.06,
     "type": "end"
   }
 ]
