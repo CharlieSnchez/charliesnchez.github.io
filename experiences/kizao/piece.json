@@ -5,7 +5,7 @@
   "song": {
     "file": "song.mp3",
     "from": 0,
-    "to": 196,
+    "to": 222,
     "credit": "KIZAO — MILLENNIUM PARADE feat. Rauw Alejandro, Tainy · fan adaptation, used under fair use (non-commercial, transformative)"
   },
   "input": {
@@ -3002,6 +3002,25 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "titleOrbit": {
+      "type": "orbit",
+      "target": "car",
+      "part": "root",
+      "radius": 14,
+      "height": 1.5,
+      "lookHeight": 0.6,
+      "angle": 110,
+      "toAngle": 200,
+      "toRadius": null,
+      "toHeight": null,
+      "fov": 46,
+      "roll": 0,
+      "duration": 9.3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -3843,14 +3862,15 @@
         "tAir": 0,
         "lift": 2,
         "y": 0,
-        "boost": 0
+        "boost": 0,
+        "ft": 0
       },
       "onPress": [],
       "onRelease": [],
       "update": [
         {
           "set": "slow",
-          "expr": "t > slowA && t < slowB ? 0.25 : 1"
+          "expr": "t > slowA && t < slowB ? 0.25 : (t > 194.06 ? 0.05 : 1)"
         },
         {
           "set": "boost",
@@ -3929,8 +3949,12 @@
           "expr": "air || z > R1"
         },
         {
+          "set": "ft",
+          "expr": "air ? ft + dt * (t > 194.06 ? 0.05 : 1) : 0"
+        },
+        {
           "set": "y",
-          "expr": "air ? H + lift * (t - tAir) - 0.5 * grav * (t - tAir) * (t - tAir) : 0"
+          "expr": "air ? H + lift * ft - 0.5 * grav * ft * ft : 0"
         }
       ],
       "outcomes": [
@@ -4198,7 +4222,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 ? smoothstep(193.4, 194.06, t) : 0))))))))"
+      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 && t < 194.06 ? smoothstep(193.4, 194.06, t) : (t >= 194.06 && t < 195 ? 1 - smoothstep(194.06, 195, t) : 0)))))))))"
     },
     {
       "target": "avenue.knocked",
@@ -4518,7 +4542,7 @@
     },
     {
       "target": "petals.visible",
-      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.5 && t < 167.2) ? 1 : 0"
+      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.5 && t < 167.2) || (t > 194 && t < 203.4) ? 1 : 0"
     },
     {
       "target": "rocket.x",
@@ -4654,7 +4678,7 @@
     },
     {
       "target": "alienFire.visible",
-      "expr": "t >= 160.38 ? 1 : 0"
+      "expr": "t >= 160.38 && t < 203.4 ? 1 : 0"
     },
     {
       "target": "alienFire.scale",
@@ -4791,11 +4815,15 @@
     {
       "target": "frame.fade",
       "expr": "t < 2.07 ? 1 - smoothstep(0.6, 2.07, t) : 0"
+    },
+    {
+      "target": "ui.card",
+      "expr": "t >= 194.5 && t < 203.34 ? 0 : (t >= 203.34 && t < 209.3 ? 1 : (t >= 209.3 && t < 215.3 ? 2 : (t >= 215.3 && t < 220.4 ? 3 : -1)))"
     }
   ],
   "rules": [
     {
-      "when": "t > 84.4",
+      "when": "t > 84.4 && t < 86.4",
       "toast": {
         "es": "DREAM DETECTED",
         "en": "DREAM DETECTED"
@@ -4809,98 +4837,98 @@
       }
     },
     {
-      "when": "t > 92.2",
+      "when": "t > 92.2 && t < 94.2",
       "toast": {
         "es": "¡Rompe las barreras!",
         "en": "Smash the barriers!"
       }
     },
     {
-      "when": "t > 101.9",
+      "when": "t > 101.9 && t < 103.9",
       "toast": {
         "es": "Esquiva lo que flota",
         "en": "Dodge what floats"
       }
     },
     {
-      "when": "t > 110.4",
+      "when": "t > 110.4 && t < 112.4",
       "toast": {
         "es": "Aterriza en la autopista",
         "en": "Land on the expressway"
       }
     },
     {
-      "when": "t > 122.4",
+      "when": "t > 122.4 && t < 124.4",
       "toast": {
         "es": "Cuando te embista, empuja hacia él",
         "en": "When it rams you, push into it"
       }
     },
     {
-      "when": "t > 141.5",
+      "when": "t > 141.5 && t < 143.5",
       "toast": {
         "es": "¡Cohetes! Apártate de la mira roja",
         "en": "Rockets! Get away from the red mark"
       }
     },
     {
-      "when": "t > 151.6",
+      "when": "t > 151.6 && t < 153.6",
       "toast": {
         "es": "Dispara cuando la mira lo cubra",
         "en": "Fire when the sight covers it"
       }
     },
     {
-      "when": "t > 167.6",
+      "when": "t > 167.6 && t < 169.6",
       "toast": {
         "es": "¡Se te echa encima! Alterna izquierda y derecha",
         "en": "It's on you! Alternate left and right"
       }
     },
     {
-      "when": "t > 181.3",
+      "when": "t > 181.3 && t < 183.3",
       "toast": {
         "es": "Mantén los dos para cargar. Suelta en el golpe final",
         "en": "Hold both to charge. Release on the final hit"
       }
     },
     {
-      "when": "t > 2.6",
+      "when": "t > 2.6 && t < 4.6",
       "toast": {
         "es": "Mantén A / D para girar",
         "en": "Hold A / D to steer"
       }
     },
     {
-      "when": "t > 18.4",
+      "when": "t > 18.4 && t < 20.4",
       "toast": {
         "es": "Adelanta al tráfico",
         "en": "Weave through the traffic"
       }
     },
     {
-      "when": "t > 20.05",
+      "when": "t > 20.05 && t < 22.05",
       "toast": {
         "es": "RAUW ALEJANDRO",
         "en": "RAUW ALEJANDRO"
       }
     },
     {
-      "when": "t > 22.34",
+      "when": "t > 22.34 && t < 24.34",
       "toast": {
         "es": "TAINY",
         "en": "TAINY"
       }
     },
     {
-      "when": "t > 27.41",
+      "when": "t > 27.41 && t < 29.41",
       "toast": {
         "es": "MILLENNIUM PARADE",
         "en": "MILLENNIUM PARADE"
       }
     },
     {
-      "when": "t > 39.3",
+      "when": "t > 39.3 && t < 41.3",
       "toast": {
         "es": "¡Cromo! Apártate cuando se te eche encima",
         "en": "Chrome! Get out of the way when it swings at you"
@@ -4969,6 +4997,61 @@
         "en": "Again"
       }
     },
-    "secrets": []
+    "secrets": [],
+    "cards": [
+      {
+        "title": "キザオ",
+        "outline": "KIZAO"
+      },
+      {
+        "dark": true,
+        "lines": [
+          {
+            "es": "Canción — \"KIZAO\", MILLENNIUM PARADE feat. Rauw Alejandro, Tainy",
+            "en": "Song — \"KIZAO\", MILLENNIUM PARADE feat. Rauw Alejandro, Tainy"
+          },
+          {
+            "es": "Videoclip original — MILLENNIUM PARADE",
+            "en": "Original music video — MILLENNIUM PARADE"
+          },
+          {
+            "es": "Adaptación jugable — Beast Arts",
+            "en": "Playable adaptation — Beast Arts"
+          },
+          {
+            "es": "Engine y Studio — Beast Runtime",
+            "en": "Engine & Studio — Beast Runtime"
+          }
+        ]
+      },
+      {
+        "dark": true,
+        "lines": [
+          {
+            "es": "Adaptación de fans, sin ánimo de lucro",
+            "en": "A non-commercial fan adaptation"
+          },
+          {
+            "es": "Uso legítimo (fair use) — todos los derechos pertenecen a sus propietarios",
+            "en": "Fair use — all rights belong to their owners"
+          },
+          {
+            "es": "Gracias por jugar",
+            "en": "Thanks for playing"
+          }
+        ]
+      },
+      {
+        "dark": true,
+        "outline": "BEAST",
+        "lines": [
+          "ARTS · LUDOCLIP"
+        ]
+      }
+    ],
+    "visualizer": {
+      "from": 18.24,
+      "to": 37.4
+    }
   }
 }

@@ -8,6 +8,8 @@
 //   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓) · ui.choices { left, right, leftImage, rightImage } (pictures instead of text)
 //   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
 //   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
+//   ui.cards [ { title, outline, lines: ["…"], dark } ]: full-screen title / credit cards shown by the ui.card binding (index, −1 = none):
+//     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
@@ -86,6 +88,12 @@ const CSS = `
 .bx-secrets i { width: 26px; height: 26px; border: 1px solid rgba(242,236,230,.3); transform: rotate(45deg); display: block; }
 .bx-secrets i.got { background: var(--accent-hi); border-color: var(--accent-hi); }
 .bx-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.bx-card { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; padding: 4vh 4vw; }
+.bx-card.dark { background: #000; }
+.bx-card .ct { font-family: var(--bx-title-font, Georgia, serif); font-weight: 900; font-size: clamp(80px, 19vw, 300px); line-height: .9; color: var(--accent-hi); text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent); transform: skewX(-8deg); }
+.bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: clamp(70px, 18vw, 280px); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: -.12em; }
+.bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
+.bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
 .bx-toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
 .bx-toast.show { opacity: 1; }
 .bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
@@ -176,7 +184,7 @@ export class PieceUI {
     this.root.innerHTML = `<div class="bx-grain"></div><div class="bx-vignette"></div>
       <div class="bx-bar" data-b="l" style="left:0;top:0;bottom:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="r" style="right:0;top:0;bottom:0"><i class="bx-art"></i></div>
       <div class="bx-bar" data-b="t" style="left:0;right:0;top:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="b" style="left:0;right:0;bottom:0"><i class="bx-art"></i></div>
-      <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-flash"></div>
+      <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-card"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
         <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div></div>
@@ -372,7 +380,7 @@ export class PieceUI {
    *   ui.intensity 0..1  how hard the player is pushing → indicators grow/glow, meter ring around the phase icon
    *   ui.quality  -1..1  was the last press right? (>0 bright accent, <0 grey + shake)
    *   ui.pulse     0..1  beat pulse on the phase icon      ui.bar 0..1 (−1 hidden)   ui.choice −2 hidden / −1 open / 0 / 1
-   *   ui.caption   text  (empty = hidden)
+   *   ui.caption   text  (empty = hidden)   ui.card  index into ui.cards (−1 = none)
    */
   frame({ aspect = 0, fade = 0, flash = 0 }, u = {}, dt = 0.016) {
     const fx = this.fx ||= { punch: [0, 0], shake: [0, 0], edge: [0, 0], pending: [false, false], bad: [false, false] };
@@ -398,6 +406,17 @@ export class PieceUI {
     const bar = this.q('.bx-bar-ui'); bar.style.opacity = u.bar >= 0 ? 1 : 0; bar.firstElementChild.style.width = `${Math.max(0, Math.min(1, u.bar || 0)) * 100}%`;
     const ch = this.q('.bx-choices'); ch.style.opacity = u.choice > -2 ? 1 : 0; ch.classList.toggle('decided', u.choice >= 0);
     ch.children[0].classList.toggle('sel', u.choice === 0); ch.children[1].classList.toggle('sel', u.choice === 1);
+    const ci = Math.round(u.card ?? -1), card = this.cfg?.cards?.[ci];
+    if (ci !== this._card) {
+      this._card = ci; const el = this.q('.bx-card');
+      if (card) {
+        const esc = (v) => tr(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        el.className = 'bx-card' + (card.dark ? ' dark' : '');
+        el.innerHTML = (card.title ? `<div class="ct">${esc(card.title)}</div>` : '') + (card.outline ? `<div class="co">${esc(card.outline)}</div>` : '')
+          + (card.lines?.length ? `<div class="cl">${card.lines.map((l) => esc(l).replace(/^(.*?) — /, '<b>$1</b> — ')).join('<br>')}</div>` : '');
+      }
+      el.style.opacity = card ? 1 : 0;
+    }
     const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
     const W = innerWidth, H = innerHeight;
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;

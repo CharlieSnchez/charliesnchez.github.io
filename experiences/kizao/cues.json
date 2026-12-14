@@ -324,11 +324,16 @@
   },
   {
     "t": 194.06,
+    "type": "shot",
+    "shot": "titleOrbit"
+  },
+  {
+    "t": 203.34,
     "type": "mechanic.end",
     "id": "climax"
   },
   {
-    "t": 194.06,
+    "t": 220.6,
     "type": "end"
   }
 ]

@@ -557,3 +557,23 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - **55.48, the drift.** A side shot as the car fishtails, then the cut to the back streets (58, the tyre shot): from there it carries on as before.
   - Outcomes: `smooth` (no hits), `bumpy` (≤ 3), `battered`. `?sim=auto` gets `smooth`; with no input you hit all 8 cars and take all 5 swings.
 - **KIZAO is now playable from 0:00 to 3:14.**
+
+### KIZAO outro and publishing (3:14–3:40)
+- **`ui.cards` + the `ui.card` binding.** Full-screen title and credit cards, with no code per piece.
+  - Each card is `{ title, outline, lines: [...], dark }`:
+    - `title`: big text in the title font and accent colour.
+    - `outline`: huge outlined letters under the title.
+    - `lines`: small centred credits. Write a line as "Role — Name" to light up the role.
+    - `dark`: shows the card on black.
+  - `ui.card` is the index of the card to show (−1 = none); cards fade in and out.
+  - Texts can be `{ es, en }`.
+- **In KIZAO:**
+  - **194.06, the title.** The jump freezes into slow motion (the `climax` sheet's flight time `ft` and speed drop to 5 %) while the camera orbits the car over the city among petals. The card キザオ / KIZAO stays on screen until 203.34, as in the video.
+  - **203.34–215.3, the credits** on black, in two pages:
+    - the song, the original video, the playable adaptation and the engine;
+    - then the fan-adaptation and fair-use notice.
+  - **215.3, the closing card:** BEAST ARTS · LUDOCLIP. The end card with your result appears at 220.6.
+  - The toasts now fire only within 2 s of their time (`t > X && t < X + 2`), so starting halfway (`?from=`) doesn't fire them all at once.
+- **Published:** KIZAO is in `experiences/catalog.json` as a featured ludoclip, dated 2026-12-14, with the fair-use notice in its description and credits.
+  - It has a live preview (`preview: visualizer`, `ui.visualizer` 18.24–37.4: the red-sphere highway with traffic) and a cover and share image rendered from the piece itself.
+  - It weighs 5.25 MB, within its 8 MB budget.
