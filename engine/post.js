@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float flow, time, useDepth, aperture, focusDist, mblur, grain, vignette; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -90,11 +90,16 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
   vec3 viewAt(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
   void main() {
     vec2 uv = vUv;
+    if (fisheye > 0.0) {   // frame.fisheye: barrel lens; the centre swells, the edges bend (pair it with frame.zoom > 1 for a wider view)
+      float asp = texel.y / texel.x; vec2 d = (vUv - 0.5) * vec2(asp, 1.0); float r = length(d), rmax = length(vec2(0.5 * asp, 0.5));
+      float k = min(fisheye, 1.0) * 1.45, rs = tan(r / rmax * k) / tan(k) * rmax;
+      uv = clamp(0.5 + d / max(r, 1e-5) * rs / vec2(asp, 1.0), 0.0, 1.0);
+    }
     if (flow > 0.0) {   // frame.warp: the picture flows like liquid (a slow drifting field, stronger towards the edges)
       vec2 q = vUv * vec2(2.2, 1.6) + vec2(time * 0.21, -time * 0.17);
       vec2 w = vec2(noise(q), noise(q + vec2(4.3, 1.7))) - 0.5;
       w += (vec2(noise(q * 2.7 + 8.0), noise(q * 2.7 + 2.0)) - 0.5) * 0.5;
-      uv = clamp(vUv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
+      uv = clamp(uv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
     }
     vec3 c = texture2D(tScene, uv).rgb;
     float ab = aberration + flow * 1.5;
@@ -164,7 +169,7 @@ export class PostFX {
     this.mDown = mat(DOWN, { tSrc: { value: null }, texel: { value: new THREE.Vector2() } });
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
-      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
+      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
       grain: { value: 0 }, vignette: { value: 0 }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
@@ -174,6 +179,7 @@ export class PostFX {
     this.mComp = mat(COMPOSITE, this.u);
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
     this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
+    this.fisheye = 0;   // frame.fisheye (player sets it each frame)
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
     this.fx = 2;   // effects level from the perf meter (2 = all, 1 = no motion blur / depth of field)
@@ -231,7 +237,7 @@ export class PostFX {
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
     const fx = look && (look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0);
-    if (!tr && !(this.flow > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    if (!tr && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -291,7 +297,7 @@ export class PostFX {
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
-    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.time.value = this.time || 0;
+    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
     u.tPrev.value = out === this.prev ? this.blurs[0].texture : this.prev.texture;   // never read the target being drawn (a feedback loop draws nothing)
     if (tr) {

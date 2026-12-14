@@ -5,7 +5,7 @@
   "song": {
     "file": "song.mp3",
     "from": 58,
-    "to": 86,
+    "to": 102,
     "credit": "KIZAO — MILLENNIUM PARADE feat. Rauw Alejandro, Tainy"
   },
   "input": {
@@ -270,14 +270,14 @@
             0,
             390
           ],
-          "length": 300,
+          "length": 395,
           "width": 13,
           "sidewalk": 3,
           "amplitude": 0,
           "wavelength": 120,
           "calmFrom": 0,
           "calmLength": 0,
-          "profile": "",
+          "profile": "0:0, 355:0, 395:7",
           "stairSlope": 0.22,
           "floors": [
             3,
@@ -302,14 +302,527 @@
           "litWindows": 0.08,
           "poles": 22,
           "wires": "#1d1f22",
-          "obstacles": 0,
-          "obstacleStart": 60,
-          "obstacleGap": 30,
-          "obstacleOffset": 1.4,
-          "seed": 3
+          "obstacles": 6,
+          "obstacleStart": 232,
+          "obstacleGap": 23,
+          "obstacleOffset": 3.4,
+          "seed": 3,
+          "obstacleKind": "roadblock",
+          "obstacleWidth": 4
         },
         "props": {
           "glow": 0.3
+        }
+      },
+      {
+        "id": "neon0",
+        "type": "road",
+        "params": {
+          "position": [
+            -6.2,
+            3.2,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ff3fa0",
+          "edgeColor": "#ff3fa0",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon1",
+        "type": "road",
+        "params": {
+          "position": [
+            6.2,
+            3.2,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#3fe0ff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon2",
+        "type": "road",
+        "params": {
+          "position": [
+            -6.2,
+            5.6,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ffb03a",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon3",
+        "type": "road",
+        "params": {
+          "position": [
+            6.2,
+            5.6,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ff3fa0",
+          "edgeColor": "#ff3fa0",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon4",
+        "type": "road",
+        "params": {
+          "position": [
+            -6.2,
+            8,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#3fe0ff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon5",
+        "type": "road",
+        "params": {
+          "position": [
+            6.2,
+            8,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ffb03a",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "dreamLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.75,
+          "bloomRadius": 0.9,
+          "saturation": 1.35,
+          "contrast": 1.1,
+          "shadows": "#9fb6ff",
+          "highlights": "#ffe6c8",
+          "grain": 0.25,
+          "vignette": 0.35,
+          "motionBlur": 1
+        }
+      },
+      {
+        "id": "smash",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 60,
+          "color": "#f2c01e",
+          "colorB": "#1c1c1c",
+          "size": 0.45,
+          "speed": 11,
+          "life": 1.4,
+          "gravity": -9,
+          "direction": [
+            0,
+            0.5,
+            1
+          ],
+          "spread": 0.9,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "unlit": true,
+          "seed": 1
+        }
+      },
+      {
+        "id": "neon6",
+        "type": "road",
+        "params": {
+          "position": [
+            -7.4,
+            2.2,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ff3fa0",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon7",
+        "type": "road",
+        "params": {
+          "position": [
+            -8,
+            3.9000000000000004,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#b46bff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon8",
+        "type": "road",
+        "params": {
+          "position": [
+            -7.4,
+            5.6,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ffb03a",
+          "edgeColor": "#ff3fa0",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon9",
+        "type": "road",
+        "params": {
+          "position": [
+            -8,
+            7.3,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#b46bff",
+          "edgeColor": "#3fe0ff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon10",
+        "type": "road",
+        "params": {
+          "position": [
+            -7.4,
+            9,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ff3fa0",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon11",
+        "type": "road",
+        "params": {
+          "position": [
+            -8,
+            10.7,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#b46bff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon12",
+        "type": "road",
+        "params": {
+          "position": [
+            7.4,
+            2.2,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon13",
+        "type": "road",
+        "params": {
+          "position": [
+            8,
+            3.9000000000000004,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ffb03a",
+          "edgeColor": "#b46bff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon14",
+        "type": "road",
+        "params": {
+          "position": [
+            7.4,
+            5.6,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#b46bff",
+          "edgeColor": "#ff3fa0",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon15",
+        "type": "road",
+        "params": {
+          "position": [
+            8,
+            7.3,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ff3fa0",
+          "edgeColor": "#3fe0ff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon16",
+        "type": "road",
+        "params": {
+          "position": [
+            7.4,
+            9,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#3fe0ff",
+          "edgeColor": "#ffb03a",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
+        }
+      },
+      {
+        "id": "neon17",
+        "type": "road",
+        "params": {
+          "position": [
+            8,
+            10.7,
+            430
+          ],
+          "length": 200,
+          "width": 0.32,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#ffb03a",
+          "edgeColor": "#b46bff",
+          "segments": 40,
+          "fog": false,
+          "asphalt": "",
+          "dash": 0,
+          "gap": 0.7,
+          "lineWidth": 0.2,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0
         }
       }
     ]
@@ -498,38 +1011,157 @@
       "aperture": 0,
       "focus": 0
     },
-    "skyUp": {
+    "dreamChase": {
       "type": "chase",
       "target": "car",
       "part": "root",
       "offset": [
         0,
-        2.4,
-        -6.5
+        3.2,
+        -5
+      ],
+      "lookOffset": [
+        0,
+        0.4,
+        8
+      ],
+      "fov": 68,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.2,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "dreamTop": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        4.5,
+        -2
       ],
       "lookOffset": [
         0,
         1,
-        6
+        10
       ],
-      "fov": 60,
+      "fov": 70,
       "roll": 0,
       "toOffset": [
         0,
-        3.2,
+        3.5,
         -4
       ],
       "toLookOffset": [
         0,
-        40,
-        40
+        0.8,
+        10
       ],
-      "toFov": 70,
+      "toFov": null,
+      "toRoll": 3.14,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 3.7,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "blockRun": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        1.7,
+        -5.8
+      ],
+      "lookOffset": [
+        0,
+        1.2,
+        10
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.25,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "rampLow": {
+      "type": "static",
+      "pos": [
+        0.5,
+        0.6,
+        806
+      ],
+      "look": [
+        0,
+        6,
+        776
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toPos": null,
+      "toLook": [
+        0,
+        13,
+        798
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.8,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "hoodPOV": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        1.5,
+        0.4
+      ],
+      "lookOffset": [
+        0,
+        1.3,
+        8
+      ],
+      "fov": 64,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": [
+        0,
+        3.5,
+        8
+      ],
+      "toFov": null,
       "toRoll": null,
       "align": "yaw",
       "lag": 0,
       "near": 0.1,
-      "duration": 1.6,
+      "duration": 1.8,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -691,32 +1323,194 @@
         "left": "tx - x > 0.25",
         "right": "tx - x < -0.25"
       }
+    },
+    {
+      "id": "dream",
+      "label": "Sueño",
+      "input": true,
+      "teach": "hold",
+      "color": "#ff3fa0",
+      "params": {
+        "speed": 22,
+        "wall": 5.2,
+        "maxYaw": 0.45,
+        "follow": 6,
+        "steerIn": 6,
+        "steerOut": 5,
+        "accel": 1.6,
+        "flipEnd": 92.06,
+        "B0": 622,
+        "G": 23,
+        "N": 6,
+        "off": 3.4,
+        "half": 2,
+        "R1": 785,
+        "H": 7,
+        "lift": 7,
+        "grav": 3
+      },
+      "vars": {
+        "x": "drive.x",
+        "z": "drive.z",
+        "spd": "drive.spd",
+        "gap": "drive.gap",
+        "yaw": 0,
+        "steer": 0,
+        "input": 0,
+        "flip": -1,
+        "i": 0,
+        "oz": 0,
+        "ox": 0,
+        "hit": false,
+        "knocked": 0,
+        "smashed": 0,
+        "missed": 0,
+        "lastMissed": 0,
+        "passed": 0,
+        "hitT": -10,
+        "hx": 0,
+        "hz": 0,
+        "air": false,
+        "tAir": 0,
+        "y": 0
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "input",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
+          "set": "flip",
+          "expr": "t < flipEnd ? -1 : 1"
+        },
+        {
+          "set": "steer",
+          "expr": "steer + (input * flip - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
+        },
+        {
+          "set": "yaw",
+          "expr": "air ? yaw * (1 - min(1, 2 * dt)) : yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "spd",
+          "expr": "spd + ((t - hitT < 0.5 ? 1.25 : 1) * speed - spd) * min(1, accel * dt)"
+        },
+        {
+          "set": "z",
+          "expr": "z + cos(yaw) * spd * dt"
+        },
+        {
+          "set": "x",
+          "expr": "clamp(x + sin(yaw) * spd * dt, -wall, wall)"
+        },
+        {
+          "set": "i",
+          "expr": "clamp(round((z - B0) / G), 0, N - 1)"
+        },
+        {
+          "set": "oz",
+          "expr": "B0 + i * G"
+        },
+        {
+          "set": "ox",
+          "expr": "(fract(sin((i + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off"
+        },
+        {
+          "set": "hit",
+          "expr": "!bit(knocked, i) && abs(z - oz) < 1.6 && abs(x - ox) < half + 0.6"
+        },
+        {
+          "set": "knocked",
+          "expr": "hit ? setbit(knocked, i, 1) : knocked"
+        },
+        {
+          "set": "smashed",
+          "expr": "hit ? smashed + 1 : smashed"
+        },
+        {
+          "set": "hx",
+          "expr": "hit ? ox : hx"
+        },
+        {
+          "set": "hz",
+          "expr": "hit ? oz : hz"
+        },
+        {
+          "set": "hitT",
+          "expr": "hit ? t : hitT"
+        },
+        {
+          "set": "passed",
+          "expr": "clamp(floor((z - B0 - 1.6) / G) + 1, 0, N)"
+        },
+        {
+          "set": "missed",
+          "expr": "passed - smashed"
+        },
+        {
+          "set": "gap",
+          "expr": "clamp(gap + (hit ? 2 : 0) - (missed - lastMissed) * 3 + 0.3 * dt, 2, 14)"
+        },
+        {
+          "set": "lastMissed",
+          "expr": "missed"
+        },
+        {
+          "set": "air",
+          "expr": "air || z > R1"
+        },
+        {
+          "set": "tAir",
+          "expr": "air && tAir == 0 ? t : tAir"
+        },
+        {
+          "set": "y",
+          "expr": "air ? H + lift * (t - tAir) - 0.5 * grav * pow(t - tAir, 2) : 0"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "lucid",
+          "when": "smashed >= 5"
+        },
+        {
+          "id": "dreaming",
+          "when": "smashed >= 2"
+        }
+      ],
+      "default": "woken",
+      "auto": {
+        "left": "t < flipEnd ? x > 0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x > 0.3",
+        "right": "t < flipEnd ? x < -0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x < -0.3"
+      }
     }
   ],
   "bindings": [
     {
       "target": "car.z",
-      "expr": "active.drive ? drive.z : (t < 62.34 ? 22 * (t - 62.34) : car.z)"
+      "expr": "active.drive ? drive.z : (active.dream ? dream.z : (t < 62.34 ? 22 * (t - 62.34) : car.z))"
     },
     {
       "target": "car.x",
-      "expr": "active.drive ? drive.x : car.x"
+      "expr": "active.drive ? drive.x : (active.dream ? dream.x : car.x)"
     },
     {
       "target": "car.heading",
-      "expr": "active.drive ? drive.yaw / (2 * PI()) : 0"
+      "expr": "active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : 0)"
     },
     {
       "target": "car.y",
-      "expr": "active.drive ? drive.bump : 0"
+      "expr": "active.drive ? drive.bump : (active.dream ? dream.y : 0)"
     },
     {
       "target": "car.tilt",
-      "expr": "active.drive ? -drive.steer * 0.012 : 0"
+      "expr": "active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : 0)"
     },
     {
       "target": "alien.z",
-      "expr": "car.z - (active.drive ? drive.gap : 10)"
+      "expr": "car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))"
     },
     {
       "target": "alien.x",
@@ -724,7 +1518,7 @@
     },
     {
       "target": "alien.visible",
-      "expr": "t > 69.5 ? 1 : 0"
+      "expr": "t > 69.5 && t < 99.5 ? 1 : 0"
     },
     {
       "target": "street.knocked",
@@ -752,11 +1546,11 @@
     },
     {
       "target": "speed.glow",
-      "expr": "active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.06) ? 0.25 : 0"
+      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) ? 0.25 : 0"
     },
     {
       "target": "frame.roll",
-      "expr": "active.drive ? drive.steer * 0.05 : 0"
+      "expr": "active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) : 0)"
     },
     {
       "target": "look.aberration",
@@ -764,14 +1558,220 @@
     },
     {
       "target": "frame.exposure",
-      "expr": "t > 84.6 ? 1.05 + 5 * smoothstep(84.6, 85.9, t) : 1.05"
+      "expr": "active.dream && dream.air ? 1.05 + 0.5 * smoothstep(dream.tAir, dream.tAir + 1.2, t) : 1.05"
     },
     {
       "target": "frame.flash",
-      "expr": "t > 84.9 ? smoothstep(84.9, 85.9, t) : 0"
+      "expr": "t > 100.9 ? smoothstep(100.9, 101.6, t) : 0"
+    },
+    {
+      "target": "avenue.knocked",
+      "expr": "active.dream ? dream.knocked : 0"
+    },
+    {
+      "target": "smash.time",
+      "expr": "active.dream ? t - dream.hitT : 0"
+    },
+    {
+      "target": "smash.x",
+      "expr": "dream.hx"
+    },
+    {
+      "target": "smash.z",
+      "expr": "dream.hz"
+    },
+    {
+      "target": "smash.y",
+      "expr": "0.8"
+    },
+    {
+      "target": "look.visible",
+      "expr": "t < 84.27 ? 1 : 0"
+    },
+    {
+      "target": "dreamLook.visible",
+      "expr": "t >= 84.27 ? 1 : 0"
+    },
+    {
+      "target": "frame.fisheye",
+      "expr": "1 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0)"
+    },
+    {
+      "target": "frame.zoom",
+      "expr": "1 + 0.7 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0)"
+    },
+    {
+      "target": "neon0.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon0.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon1.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon1.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon2.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon2.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon3.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon3.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon4.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon4.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon5.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon5.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "dreamLook.aberration",
+      "expr": "0.25 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + (active.dream && t - dream.hitT < 0.4 ? 0.7 * (1 - (t - dream.hitT) / 0.4) : 0)"
+    },
+    {
+      "target": "neon6.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon6.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon7.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon7.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon8.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon8.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon9.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon9.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon10.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon10.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon11.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon11.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon12.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon12.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon13.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon13.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon14.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon14.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon15.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon15.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon16.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon16.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "neon17.visible",
+      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+    },
+    {
+      "target": "neon17.glow",
+      "expr": "1.4 + 1.2 * kick(4)"
     }
   ],
-  "rules": [],
+  "rules": [
+    {
+      "when": "t > 84.4",
+      "toast": {
+        "es": "DREAM DETECTED",
+        "en": "DREAM DETECTED"
+      }
+    },
+    {
+      "when": "t > 84.9 && t < 92",
+      "toast": {
+        "es": "En el sueño el volante va al revés",
+        "en": "In the dream the wheel is reversed"
+      }
+    },
+    {
+      "when": "t > 92.2",
+      "toast": {
+        "es": "¡Rompe las barreras!",
+        "en": "Smash the barriers!"
+      }
+    }
+  ],
   "simulate": [
     {
       "id": "none",
@@ -785,8 +1785,8 @@
       "kicker": "MILLENNIUM PARADE · Rauw Alejandro · Tainy",
       "title": "KIZAO",
       "subtitle": {
-        "es": "Persecución por calles — prueba jugable",
-        "en": "Street chase — playable test"
+        "es": "Calles + sueño — prueba jugable",
+        "en": "Streets + dream — playable test"
       },
       "hint": {
         "es": "Mantén A / D (o toca cada lado) para girar",
@@ -796,36 +1796,36 @@
     "phaseIcon": "diamond",
     "end": {
       "kicker": "KIZAO",
-      "sheet": "drive",
+      "sheet": "dream",
       "outcomes": {
-        "clean": {
+        "lucid": {
           "title": {
-            "es": "Limpio",
-            "en": "Clean"
+            "es": "Lúcido",
+            "en": "Lucid"
           },
           "text": {
-            "es": "Ni un rasguño. Siguen detrás.",
-            "en": "Not a scratch. They are still behind."
+            "es": "No quedó ni una barrera en pie.",
+            "en": "Not a single barrier left standing."
           }
         },
-        "scraped": {
+        "dreaming": {
           "title": {
-            "es": "Con arañazos",
-            "en": "Scraped"
+            "es": "Soñando",
+            "en": "Dreaming"
           },
           "text": {
-            "es": "Has escapado, por poco.",
-            "en": "You got away, barely."
+            "es": "Algunas barreras siguen ahí. El sueño continúa.",
+            "en": "Some barriers are still there. The dream goes on."
           }
         },
-        "caught": {
+        "woken": {
           "title": {
-            "es": "Alcanzado",
-            "en": "Caught"
+            "es": "Despierto",
+            "en": "Awake"
           },
           "text": {
-            "es": "El coche de cristal te tiene.",
-            "en": "The glass car has you."
+            "es": "Las barreras te devolvieron a la calle.",
+            "en": "The barriers threw you back to the street."
           }
         }
       },

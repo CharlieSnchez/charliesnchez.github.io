@@ -457,3 +457,22 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - The low shot of the stairs lasts until 74.62, so both cars are seen coming down.
   - From z 390 a second `street` (`avenue`, 13 m wide, 3–8 storeys) takes over: the alley opens onto the wide empty avenue of 1:22. The sheet straightens `roadX` there and widens the walls.
   - `frame.flash` whites out the end (84.9 → 85.9).
+
+### KIZAO dream, part 1 (1:24–1:41)
+- **`frame.fisheye`** (0..1, binding): a barrel lens in the final pass, where the centre swells and the edges bend. Pair it with `frame.zoom` > 1 for a wider view, and with a shot `toRoll` of 3.14 to turn the world upside down. It is off with `?nofx` and costs nothing at 0.
+- **`street.obstacleKind`**: `mixed`, or a single kind: `crate`, `bin`, `barrier` or `cone`. A fifth kind, `roadblock`, is a Japanese road-closed barrier (yellow and black striped bar on posts, round red sign) as wide as `obstacleWidth`.
+- **Sheet variables can start from another sheet** (`x: drive.x`, `z: drive.z`): the dream carries on exactly where the street chase left off.
+- **In KIZAO** (`dream` sheet, song 84.27–101.6):
+  - **84.27, "DREAM DETECTED".**
+    - A live warp into a second look, `dreamLook` (saturated, cool shadows, strong bloom), and fisheye 1 with zoom ×1.7.
+    - 18 neon ribbons (`road` entities 0.32 m wide, raised along the avenue) pulse with `kick(4)`.
+    - New rule: the steering wheel is reversed (`flip = -1` until 92.06).
+    - At 88.34 the camera turns the world upside down (`dreamTop`, roll 0 → π).
+  - **92.06, the rule flips again: "Smash the barriers!"**
+    - Six `roadblock`s alternate sides on the `avenue`, two beats apart. You have to steer *into* them.
+    - Each smash sends out yellow and black pieces, briefly speeds the car up and pushes the chrome coupé back.
+    - Each barrier missed brings it 3 m closer.
+  - **98.62, the ramp.** The avenue rises 7 m over its last 40 m (`profile`) and ends. Shot from below as the car flies over the camera against the sky.
+  - **100.36**, a view over the hood into the sun while the car flies (lift 7, gravity 3). It fades to white at 101.6.
+  - Endings: `lucid` (5–6 barriers), `dreaming` (2–4), `woken` (0–1). `?sim=auto` smashes all 6; with no input you smash none.
+- Next part: the flight among the clouds, with floating cars and cones, the chrome woman dancing on a car and the red sphere (1:41–2:00).

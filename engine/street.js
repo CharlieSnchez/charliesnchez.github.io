@@ -136,7 +136,7 @@ export function streetPrefab(P) {
       roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
-      obstacles: P.num(0, 0, 60, 1), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05),
+      obstacles: P.num(0, 0, 60, 1), obstacleKind: P.select('mixed', ['mixed', 'crate', 'bin', 'barrier', 'cone', 'roadblock']), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05), obstacleWidth: P.num(2.4, 0.5, 30, 0.1),
       seed: P.num(1, 0, 999, 1),
     },
     // profile: ground height as "z:y" pairs ("0:0, 120:0, 150:8"); steeper than stairSlope (rise per metre) it is drawn as stairs with handrails
@@ -144,6 +144,7 @@ export function streetPrefab(P) {
     // signs: share of buildings with a vertical sign (and shop signboards) · signColors: comma-separated · poles: distance between utility poles (0 = none)
     // signInk: letter colour of the white signs · whiteSigns: share of signs that are white with signInk letters (the rest: light letters on signColors)
     // roof: colour of eaves, parapets and awnings' roofs (empty = a darker wall) · plants: potted plants and bushes by the shops and along the stairs (0..1) · greenery: their green
+    // obstacleKind: mixed (crates, bins, barriers, cones) or one kind · roadblock = a Japanese road-closed barrier (striped bar on posts + round red sign) across obstacleWidth
     // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
     // glow: windows, shops and signs brightness · x/y/z offset
     props: { glow: 1, knocked: 0, x: 0, y: 0, z: 0 },
@@ -312,12 +313,26 @@ export function streetPrefab(P) {
       const N = Math.max(0, p.obstacles | 0), KINDS = [[0.95, 0.85, 0.95, '#b07a45'], [0.75, 1.1, 0.75, '#2f6fb8'], [1.8, 0.95, 0.35, '#f2ece0'], [0.6, 0.75, 0.6, '#ff6a1a']];
       let obst = null, lastMask = -1;
       if (N) {
-        obst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), N);
+        const ONE = { crate: 0, bin: 1, barrier: 2, cone: 3 }, block = p.obstacleKind === 'roadblock';
+        let geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+        if (block) {   // unit width (x 1 = obstacleWidth): two posts, a bar striped yellow / black, a round red "no entry" sign on top
+          const b = builder(), W = 1, I = new THREE.Matrix4(), yel = col('#f2c01e'), blk = col('#1c1c1c'), red = col('#d8261e'), wht = col('#f4f1ea');
+          for (const sx of [-0.46, 0.46]) b.box(new THREE.Matrix4().makeTranslation(sx * W, 0, 0), 0.06, 1.05, 0.06, col('#d9d6d0'));
+          for (let k = 0; k < 8; k++) b.box(new THREE.Matrix4().makeTranslation(-0.5 + (k + 0.5) / 8, 0.82, 0), 1 / 8, 0.16, 0.05, k % 2 ? blk : yel);
+          b.box(new THREE.Matrix4().makeTranslation(0, 1.05, 0), 0.03, 0.18, 0.03, col('#d9d6d0'));
+          for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI * 2, a1 = (k + 1) / 10 * Math.PI * 2, c0 = new THREE.Vector3(0, 1.45, 0.03);
+            b.quad(c0, new THREE.Vector3(Math.cos(a0) * 0.22, 1.45 + Math.sin(a0) * 0.22, 0.03), new THREE.Vector3(Math.cos(a1) * 0.22, 1.45 + Math.sin(a1) * 0.22, 0.03), c0.clone(), red); }
+          b.box(new THREE.Matrix4().makeTranslation(0, 1.42, 0.04), 0.3, 0.06, 0.01, wht); void I;
+          geo = b.geometry();
+        }
+        obst = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, vertexColors: block, side: block ? THREE.DoubleSide : THREE.FrontSide }), N);
         obst.castShadow = true; obst.receiveShadow = true; group.add(obst);
         obst.userData.mats = Array.from({ length: N }, (_, i) => {
-          const z = p.obstacleStart + i * p.obstacleGap, k = KINDS[Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4], q = at(z, obstacleSide(i) * p.obstacleOffset, 0);
-          obst.setColorAt(i, col(k[3]));
-          return new THREE.Matrix4().compose(q, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (Math.sin(i * 3.7) * 0.25), 0)), new THREE.Vector3(k[0], k[1], k[2]));
+          const z = p.obstacleStart + i * p.obstacleGap, q = at(z, obstacleSide(i) * p.obstacleOffset, 0);
+          const k = KINDS[p.obstacleKind in ONE ? ONE[p.obstacleKind] : Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4];
+          obst.setColorAt(i, block ? col('#ffffff') : col(k[3]));
+          const sc = block ? new THREE.Vector3(p.obstacleWidth, 1, 1) : new THREE.Vector3(k[0], k[1], k[2]);
+          return new THREE.Matrix4().compose(q, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (block ? 0 : Math.sin(i * 3.7) * 0.25), 0)), sc);
         });
       }
       const zero = new THREE.Matrix4().makeScale(0, 0, 0);

@@ -63,11 +63,52 @@
   },
   {
     "t": 84.27,
-    "type": "shot",
-    "shot": "skyUp"
+    "type": "mechanic.start",
+    "id": "dream"
   },
   {
-    "t": 85.9,
+    "t": 84.27,
+    "type": "shot",
+    "shot": "dreamChase",
+    "transition": "warp",
+    "fade": 0.6,
+    "live": true,
+    "amount": 1
+  },
+  {
+    "t": 88.34,
+    "type": "shot",
+    "shot": "dreamTop",
+    "transition": "whip",
+    "fade": 0.3,
+    "dir": "up"
+  },
+  {
+    "t": 92.06,
+    "type": "shot",
+    "shot": "blockRun",
+    "transition": "warp",
+    "fade": 0.5,
+    "live": true,
+    "amount": 0.8
+  },
+  {
+    "t": 98.62,
+    "type": "shot",
+    "shot": "rampLow"
+  },
+  {
+    "t": 100.36,
+    "type": "shot",
+    "shot": "hoodPOV"
+  },
+  {
+    "t": 101.6,
+    "type": "mechanic.end",
+    "id": "dream"
+  },
+  {
+    "t": 101.6,
     "type": "end"
   }
 ]
