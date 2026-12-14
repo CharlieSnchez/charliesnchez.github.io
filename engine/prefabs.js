@@ -950,7 +950,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
       color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
       asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01),
-      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1) },
+      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), wet: P.num(0, 0, 1, 0.05) },
+    // wet (asphalt only): 0 = matte … 1 = a wet road that catches the lights' glints
     // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
     // calmFrom / calmLength: straight until z = calmFrom, then the curve grows to full amplitude over calmLength metres
     // (x = amplitude · smoothstep(calmFrom, calmFrom + calmLength, z) · sin(…); calmLength 0 = curved all along)
@@ -973,7 +974,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4, v + 1, v + 4, v + 2, v + 2, v + 4, v + 5); v += 6; zs.push(z);
         }
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog, polygonOffset: true, polygonOffsetFactor: -parts.length, polygonOffsetUnits: -parts.length });
+        const lit = parts.length === 0 && p.asphalt && p.wet > 0;   // the wet asphalt is lit (glints); the paint keeps glowing
+        const mat = new (lit ? THREE.MeshStandardMaterial : THREE.MeshBasicMaterial)({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog, polygonOffset: true, polygonOffsetFactor: -parts.length, polygonOffsetUnits: -parts.length,
+          ...(lit ? { roughness: 1 - 0.82 * p.wet, metalness: 0 } : {}) });
         const mesh = new THREE.Mesh(geo, mat); group.add(mesh); parts.push({ mesh, mat, zs }); return mesh;
       };
       const mid = new THREE.Color(p.color), edge = new THREE.Color(p.edgeColor), hw = p.width / 2;

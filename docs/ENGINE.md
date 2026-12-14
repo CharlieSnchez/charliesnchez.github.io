@@ -353,6 +353,10 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
 - Longing: red ambient up to 1.1 and a red uplight (`longUplight`) for the low-angle shot under the pagoda.
 - Outro: the body landscape was washed out to white. Darker skin tones, thinner fog, weaker ambient and bloom: the dunes now have shape.
 - Atmosphere: red dust in Risk (`riskDust`), warm dust in Provocation (`provDust`), motes under the Intro spotlight (`introDust`).
+- **Road `wet`** (asphalt roads only, 0..1): the asphalt becomes a lit, glossy surface that catches the lights' glints while the paint keeps glowing. Pursuit's road uses 0.9.
+- Characters: rim light in their world's key colour on the Intro dancers (red), Elusion's dancer (cold blue), the executioners (red), Pursuit's statues (cyan) and Risk's giant.
+- Transitions between worlds: Intro → Elusion (18) and Risk → Outro (148.6) are live warps; CRT → Risk (120.5) is a live zoom. The Intro dims to black first because its spotlight follows the falling curtain.
+- Subtle musical pulses (no camera moves): the Intro's red floor light, Pursuit's road paint and cyan lights, the CRT's glow (`kick`), and Escape's light shaft (`downbeat`).
 
 ### Sequence shots between worlds (Escape → Pursuit)
 - **Live transitions**: a shot cue with a transition can set `"live": true` (the **live** box in the cue panel). During the transition the outgoing shot keeps moving instead of freezing on its last frame. Each frame the engine:

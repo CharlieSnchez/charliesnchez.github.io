@@ -157,7 +157,9 @@
           "clip": "assets/clips/drunk-run.glb",
           "clipClock": "distance",
           "clipRoot": "inPlace",
-          "shards": 160
+          "shards": 160,
+          "rimColor": "#ff3040",
+          "rimStrength": 0.8
         },
         "props": {
           "clipSpeed": 0.3
@@ -260,7 +262,10 @@
           "facing": 12,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose5.glb"
+          "clip": "assets/clips/pose5.glb",
+          "rimColor": "#ff5a5a",
+          "rimStrength": 0.9,
+          "scatter": 0.25
         },
         "props": {
           "armR": 0.85,
@@ -290,7 +295,9 @@
           "facing": -25,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose3.glb"
+          "clip": "assets/clips/pose3.glb",
+          "rimColor": "#ff5a5a",
+          "rimStrength": 0.9
         },
         "props": {
           "armL": 0.9,
@@ -319,7 +326,9 @@
           "facing": 30,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose-male.glb"
+          "clip": "assets/clips/pose-male.glb",
+          "rimColor": "#ff5a5a",
+          "rimStrength": 0.9
         },
         "props": {
           "armR": 1,
@@ -347,7 +356,9 @@
           "facing": -40,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose4.glb"
+          "clip": "assets/clips/pose4.glb",
+          "rimColor": "#ff5a5a",
+          "rimStrength": 0.9
         },
         "props": {
           "armL": 0.6,
@@ -376,7 +387,9 @@
           "facing": 5,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose1.glb"
+          "clip": "assets/clips/pose1.glb",
+          "rimColor": "#ff5a5a",
+          "rimStrength": 0.9
         },
         "props": {
           "armR": 0.95,
@@ -517,7 +530,10 @@
           "facing": 25,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/idle.glb"
+          "clip": "assets/clips/idle.glb",
+          "rimColor": "#cfd8ff",
+          "rimStrength": 0.8,
+          "scatter": 0.2
         },
         "props": {
           "armL": 0.55,
@@ -1214,7 +1230,8 @@
           "gap": 0.55,
           "lineWidth": 0.2,
           "calmFrom": 120,
-          "calmLength": 60
+          "calmLength": 60,
+          "wet": 0.9
         }
       },
       {
@@ -1374,7 +1391,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose2.glb"
+          "clip": "assets/clips/pose2.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1406,7 +1425,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose-male2.glb"
+          "clip": "assets/clips/pose-male2.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1438,7 +1459,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose6.glb"
+          "clip": "assets/clips/pose6.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1470,7 +1493,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose0.glb"
+          "clip": "assets/clips/pose0.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1502,7 +1527,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose3.glb"
+          "clip": "assets/clips/pose3.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1534,7 +1561,9 @@
           "metalness": 0.35,
           "shards": 70,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose1.glb"
+          "clip": "assets/clips/pose1.glb",
+          "rimColor": "#6ff4ff",
+          "rimStrength": 0.7
         },
         "props": {
           "scale": 3.4,
@@ -1565,7 +1594,9 @@
           "roughness": 0.55,
           "metalness": 0,
           "shards": 0,
-          "model": "assets/models/executioner.glb"
+          "model": "assets/models/executioner.glb",
+          "rimColor": "#ff2a14",
+          "rimStrength": 1
         },
         "props": {
           "scale": 4.2
@@ -1847,7 +1878,9 @@
           "roughness": 0.9,
           "metalness": 0,
           "shards": 0,
-          "model": "assets/models/executioner.glb"
+          "model": "assets/models/executioner.glb",
+          "rimColor": "#ff6a40",
+          "rimStrength": 0.8
         }
       },
       {
@@ -5569,7 +5602,7 @@
     },
     {
       "target": "introRed.intensity",
-      "expr": "6 * clamp(1 - t / 7, 0, 1)"
+      "expr": "6 * clamp(1 - t / 7, 0, 1) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
@@ -6786,6 +6819,26 @@
     {
       "target": "introDust.visible",
       "expr": "t >= 0 && t < 18 ? 1 : 0"
+    },
+    {
+      "target": "pursRoad.glow",
+      "expr": "1 + 0.12 * kick(6)"
+    },
+    {
+      "target": "pursCyanA.intensity",
+      "expr": "500 * (0.8 + 0.35 * kick(6))"
+    },
+    {
+      "target": "pursCyanB.intensity",
+      "expr": "500 * (0.8 + 0.35 * kick(6))"
+    },
+    {
+      "target": "crtGlow.intensity",
+      "expr": "4 * (0.8 + 0.4 * kick(6))"
+    },
+    {
+      "target": "escShaft.glow",
+      "expr": "0.85 + 0.25 * downbeat(3)"
     }
   ],
   "rules": [
