@@ -499,3 +499,19 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
     - Top-down shots of the two cars.
     - The chrome coupé comes level (`alien.z = car.z − max(0, 119.39 − t)·2.5`), and a front shot at 119.39 shows them side by side, as at 2:00 in the video.
   - Endings: `clean` (no hits and a good landing), `landed`, `rough`. `?sim=auto` gets `clean`; with no input the car hits all six and lands off the road.
+
+### KIZAO fire dance (2:00–2:19)
+- **`fire` prefab** (`engine/fire.js`): flames rising from an area (`area`, `height`, `rise`, `sway`, colours `core` → `body` → `tip`).
+  - Hundreds of additive sprites animated on the GPU, in one draw call.
+  - `attach` puts it on another entity (a car, a character), with `position` as the offset from that entity.
+  - `scale` grows the whole fire (0 → 1 = ignition) and `glow` sets the brightness.
+- **In KIZAO** (`duel` sheet, 120.58–139.31; it carries on from where `fly` landed):
+  - **120.58, the fire.** The chrome woman's car (×2.2) bursts into flames (`carFire` attached to `fireCar`, `scale` 0 → 1 over 0.8 s). She keeps dancing on the roof while it floats ahead of and above the expressway. The flames pulse with `kick(4)`, and an orange `pointLight` follows her.
+  - **The duel, door to door.** The chrome coupé rides on your left and rams 7 times, every 4 beats from 123.48 (`R0 + k·P`, with `P` = 2.27).
+    - **The tell:** it pulls away (`wind`, 0.85 s before the hit), then lunges in (`lunge`, 0.28 s).
+    - **To block, press towards it in time** (`held(0) && heldFor(0) < win`, a press started less than 0.5 s before the hit). It bounces off, and you get sparks and a small shake.
+    - **If you don't block,** it shoves you towards the right-hand guardrail (`vx = -push`), with a bigger shake.
+    - The camera only cuts right after a hit, never during a tell.
+  - **137.65, the bazooka:** a front shot of the coupé, which now carries a bazooka (a `primitive` cylinder `attach`ed to it). At 138.71 it fades to white while pink petals fall (`motes` with negative `rise`), as in the video.
+  - Endings: `king` (6–7 blocks), `standoff` (3–5), `shoved`. `?sim=auto` blocks all 7; with no input you block none.
+- The song is now in the repo, used under fair use (see `.gitignore` and the page description).

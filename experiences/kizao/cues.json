@@ -168,6 +168,41 @@
   },
   {
     "t": 120.58,
+    "type": "mechanic.start",
+    "id": "duel"
+  },
+  {
+    "t": 120.58,
+    "type": "shot",
+    "shot": "fireIgnite"
+  },
+  {
+    "t": 122.34,
+    "type": "shot",
+    "shot": "duelChase"
+  },
+  {
+    "t": 128.62,
+    "type": "shot",
+    "shot": "duelLow"
+  },
+  {
+    "t": 133.05,
+    "type": "shot",
+    "shot": "duelChase"
+  },
+  {
+    "t": 137.65,
+    "type": "shot",
+    "shot": "bazookaFront"
+  },
+  {
+    "t": 139.31,
+    "type": "mechanic.end",
+    "id": "duel"
+  },
+  {
+    "t": 139.31,
     "type": "end"
   }
 ]
