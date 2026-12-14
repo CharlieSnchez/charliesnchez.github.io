@@ -515,3 +515,16 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - **137.65, the bazooka:** a front shot of the coupé, which now carries a bazooka (a `primitive` cylinder `attach`ed to it). At 138.71 it fades to white while pink petals fall (`motes` with negative `rise`), as in the video.
   - Endings: `king` (6–7 blocks), `standoff` (3–5), `shoved`. `?sim=auto` blocks all 7; with no input you block none.
 - The song is now in the repo, used under fair use (see `.gitignore` and the page description).
+
+### KIZAO shootout (2:19–2:40)
+- **The `marker` prefab gains a `shape` param**: `diamond` (the HUD ◇→, as before) or `crosshair` (a ring with four ticks pointing in). Lay it flat with `tilt` 0.25 to mark a spot on the ground, or keep it upright as a gun sight.
+- **In KIZAO** (`shoot` sheet, 139.31–160.38; it carries on from `duel`):
+  - **139.31:** the white flash with petals fades out to a shot looking back over the roof at the coupé (`mirrorBack`). The image stays overexposed (`frame.exposure` 1.3) for the whole section, like the bright, washed-out look of the video.
+  - **Rockets (142.47–151).** The coupé fires 4 bazooka rockets (`rocket` with a `trail` of smoke), every 4 beats. The camera sits behind and above the coupé, so you see each rocket fly towards you.
+    - Each rocket aims at where you were when it was fired (`tx`). A red crosshair on the asphalt marks the spot.
+    - You have 1.15 s to steer more than 1.6 m away. If you do, the rocket flies past and explodes ahead. If not, it hits you: explosion and a strong shake.
+  - **Firing back (151.46–157.63).** The camera leans out of the passenger window upside-down (`roll` π), as the singer does in the video. A sight sweeps across the coupé (`ret = amp·sin(2π(t−S0)/sweep)`).
+    - **Any button fires** (`onPress`, with a 0.3 s cooldown). A shot hits if the sight is within 0.55 m of the target, and you see a muzzle flash and sparks on the chrome.
+  - **157.63, bullet time:** a white flash, then everything slows to 10 % (`slow`). The camera rides behind the last bullet all the way to the coupé.
+    - It hits only if you scored at least 3 hits with at least half your shots (`lethal`). Mashing the button doesn't work. A hit gives sparks and a flash; otherwise the bullet goes wide.
+  - Endings: `hitman` (lethal and no rocket hit you), `gunfight` (lethal), `outgunned`. `?sim=auto` gets `hitman`; with no input all 4 rockets hit you and you never fire.

@@ -1254,13 +1254,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   marker: {
-    label: 'Indicator (the HUD diamond ◇→, in the world)', category: 'Effects',
-    params: { color: P.color('#ff2a3a'), size: P.num(1, 0.05, 50, 0.05), thickness: P.num(0.06, 0.005, 2, 0.005), position: P.vec3([0, 1, 0]) },
+    label: 'Indicator (the HUD diamond ◇→ or a crosshair, in the world)', category: 'Effects',
+    params: { shape: P.select('diamond', ['diamond', 'crosshair']), color: P.color('#ff2a3a'), size: P.num(1, 0.05, 50, 0.05), thickness: P.num(0.06, 0.005, 2, 0.005), position: P.vec3([0, 1, 0]) },
     // x/y/z offset · rotY / tilt (turns) · scale · glow (brightness)
     props: { x: 0, y: 0, z: 0, rotY: 0, tilt: 0, scale: 1, glow: 1 },
     create({ scene }, p) {
       const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: p.color, fog: false }), base = v3(p.position), c0 = new THREE.Color(p.color);
-      const s = p.size / 36, pts = [[[23, 5], [41, 23], [23, 41], [5, 23], [23, 5]], [[5, 23], [31, 23]], [[25, 17], [31, 23], [25, 29]]];
+      const s = p.size / 36, pts = p.shape === 'crosshair'   // crosshair: a ring (diameter = size) with four ticks pointing in
+        ? [Array.from({ length: 25 }, (_, i) => [23 + 18 * Math.cos(i / 24 * Math.PI * 2), 23 + 18 * Math.sin(i / 24 * Math.PI * 2)]), [[23, 1], [23, 13]], [[23, 33], [23, 45]], [[1, 23], [13, 23]], [[33, 23], [45, 23]], [[22, 23], [24, 23]]]
+        : [[[23, 5], [41, 23], [23, 41], [5, 23], [23, 5]], [[5, 23], [31, 23]], [[25, 17], [31, 23], [25, 29]]];
       for (const line of pts) for (let i = 0; i < line.length - 1; i++) {
         const a = new THREE.Vector3((line[i][0] - 23) * s, (23 - line[i][1]) * s, 0), b = new THREE.Vector3((line[i + 1][0] - 23) * s, (23 - line[i + 1][1]) * s, 0);
         const m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b) + p.thickness, p.thickness, p.thickness), mat);

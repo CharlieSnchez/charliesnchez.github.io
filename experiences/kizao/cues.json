@@ -203,6 +203,36 @@
   },
   {
     "t": 139.31,
+    "type": "mechanic.start",
+    "id": "shoot"
+  },
+  {
+    "t": 139.31,
+    "type": "shot",
+    "shot": "mirrorBack"
+  },
+  {
+    "t": 141.4,
+    "type": "shot",
+    "shot": "rearAlien"
+  },
+  {
+    "t": 151.46,
+    "type": "shot",
+    "shot": "shootPOV"
+  },
+  {
+    "t": 157.9,
+    "type": "shot",
+    "shot": "bulletCam"
+  },
+  {
+    "t": 160.38,
+    "type": "mechanic.end",
+    "id": "shoot"
+  },
+  {
+    "t": 160.38,
     "type": "end"
   }
 ]
