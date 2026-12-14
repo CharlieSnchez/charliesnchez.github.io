@@ -222,6 +222,10 @@ export async function createPlayer({ container = document.body, base = location.
     ctx.prev = shot.prev;
     let p = resolveShot(def, t - shot.t0, ctx);
     if (p && shot.blend && shot.prev && t - shot.t0 < shot.blend) p = blendPose(shot.prev, p, easeInOut((t - shot.t0) / shot.blend));
+    if (p) {   // lens: the shot's depth of field (focus 0 = on the point it looks at)
+      const d = Math.hypot(p.look[0] - p.pos[0], p.look[1] - p.pos[1], p.look[2] - p.pos[2]);
+      p = { ...p, aperture: def.aperture || 0, focus: def.focus > 0 ? def.focus : d };
+    }
     return p || shot.prev;
   }
   let camObj = null, keysObj = null;
@@ -243,6 +247,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (p.roll || frame.roll) camera.rotateZ((p.roll || 0) + (frame.roll || 0));
     const fov = p.fov * (frame.zoom || 1), near = p.near ?? 0.1;
     if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== near) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
+    if (post) { post.lens.aperture = p.aperture || 0; post.lens.focus = p.focus || 10; }
   }
 
   /** The outgoing shot of a live transition, drawn this frame into the transition's old image. */
@@ -255,7 +260,8 @@ export async function createPlayer({ container = document.body, base = location.
     camera.position.set(...p.pos); camera.up.set(...(p.up || [0, 1, 0])); look.set(...p.look); camera.lookAt(look);
     if (p.roll) camera.rotateZ(p.roll);
     camera.fov = p.fov; camera.near = p.near ?? 0.1; camera.updateProjectionMatrix();
-    post.renderPrev(scene, camera);
+    camera.updateMatrixWorld();
+    post.renderPrev(scene, camera, o.look, { aperture: p.aperture || 0, focus: p.focus || 10 });
     for (const [obj, v] of now) obj.visible = v;
     scene.fog = fog; scene.userData.look = lk;
     camera.position.copy(pos); camera.quaternion.copy(q); camera.up.copy(up); camera.fov = fov; camera.near = near; camera.updateProjectionMatrix();
@@ -428,7 +434,7 @@ export async function createPlayer({ container = document.body, base = location.
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     if (outgoing && post) renderOutgoing(t);
-    if (post) { post.flow = frame.warp; post.time = t; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
+    if (post) { post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));

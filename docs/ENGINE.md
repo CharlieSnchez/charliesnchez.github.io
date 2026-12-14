@@ -339,6 +339,12 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Cue panel**: when a `shot` is selected, the bar shows controls for its transition: type, seconds, whip direction and burn edge colour. No JSON editing needed.
 - **Performance check** (Iris Xe, 1920×1080, effects on): 12–15 ms per frame across every scene; at most 160k triangles (the beach).
 
+### Lens and film (post effects)
+- **Depth of field, per shot**: every shot type has `aperture` (0 = all sharp … 1 = very shallow) and `focus` (metres from the camera; 0 = the point the shot looks at). The blur grows with the distance from the focus plane, in front of it and behind it. It reads the scene's depth: the post target now carries a depth texture.
+- **Look `motionBlur`** (0 = off, 1 ≈ a 180° film shutter): smear from the camera's own movement, reprojecting each pixel to where it was on screen last frame. Frame-rate independent. Cuts and jumps (over 6 m, 0.6 rad or 8° of fov in a frame) don't smear.
+- **Look `grain`** (0..1, film grain, lighter on bright pixels) and **`vignette`** (0..1, darker corners).
+- All of this is off with `?nofx` and costs nothing while its values are 0.
+
 ### Sequence shots between worlds (Escape → Pursuit)
 - **Live transitions**: a shot cue with a transition can set `"live": true` (the **live** box in the cue panel). During the transition the outgoing shot keeps moving instead of freezing on its last frame. Each frame the engine:
   1. draws the outgoing shot first, in the world it showed (the entities visible when the cue fired, plus that world's fog);
@@ -350,6 +356,8 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Road `calmFrom` / `calmLength`**: the road runs straight until `calmFrom`, then its curve grows to full amplitude over `calmLength` metres. Mirror this in the sheet with `amp * smoothstep(calm0, calm1, z) * sin(...)`.
 - **`frame.warp`** (binding target, 0 = off, ~1 = strong): the whole picture flows like liquid through a slow drifting field, stronger towards the edges, with a little colour split. Ramp it up before a warp transition and down after it, so the world is already melting when the cut comes. It needs post effects (off with `?nofx`).
 - **Character `bandGlow`** (prop, 1 = as painted): how bright the road paint on a `bandLine` blindfold shines.
+- **Character `shade`** (prop, 1 = as lit, 0 = black): skin brightness. A body can fade into the dark while its blindfold still shines.
+- **Live transitions draw the outgoing shot finished** with its own look (bloom, grade, depth of field). Before, the old frame lost its glow on the cut. Bindings that pose the outgoing world must last until its transition ends (Tentación: `martyr.turn`, `clipMix`, `bandGlow`, `shade` run to 96.2), or it changes under the dissolve.
 - **Vehicle trails** restart while the vehicle is hidden, so a car that appears on a moving body doesn't drag a stale streak.
 - **Tentación Escape → Pursuit, one shot from 89 to 97.4** (the old sea fall is no longer used):
   1. `escTurn` (89): Escape ends, she brakes (`martyr.speed` eases to 0) and the executioner shatters (`shards` 160, `shatter = t − 89`). The camera cranes from in front of her to straight above her.

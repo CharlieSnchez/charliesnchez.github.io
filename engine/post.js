@@ -49,15 +49,20 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
 //   1 dissolve · 2 zoom (the old frame grows, as if flown through) · 3 luma (the new shot appears brightest-first)
 //   4 whip (whip pan: both frames slide along trDir under a motion smear) · 5 burn (noise dissolve with a glowing edge)
 //   6 warp (both frames bend through a flow field and the new one takes over in soft patches; trZoom = amount)
-const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform float bloom, aberration, saturation, contrast, useBloom;
-  uniform float trType, trK, trZoom; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float flow, time;
+const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
+  uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
+  uniform float flow, time, useDepth, aperture, focusDist, mblur, grain, vignette; uniform vec2 texel;
+  uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+  vec3 grade(vec3 c) { float l = lum(c); c = mix(vec3(l), c, saturation); c = (c - 0.5) * contrast + 0.5; return c * mix(shadows, highlights, smoothstep(0.0, 1.0, l)); }
+  vec3 old(vec2 p) { vec3 o = texture2D(tPrev, clamp(p, 0.0, 1.0)).rgb; return prevGraded > 0.5 ? o : grade(o); }
+  vec3 addBloom(vec3 c, vec2 p) { return useBloom > 0.5 ? 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, p).rgb * bloom, 1.0)) : c; }
   vec3 smear(sampler2D t, vec2 uv, vec2 d) { vec3 s = vec3(0.0); for (int i = 0; i < 8; i++) s += texture2D(t, clamp(uv + d * (float(i) / 7.0 - 0.5), 0.0, 1.0)).rgb; return s / 8.0; }
+  vec3 viewAt(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
   void main() {
     vec2 uv = vUv;
     if (flow > 0.0) {   // frame.warp: the picture flows like liquid (a slow drifting field, stronger towards the edges)
@@ -69,41 +74,57 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev; uniform fl
     vec3 c = texture2D(tScene, uv).rgb;
     float ab = aberration + flow * 1.5;
     if (ab > 0.0) { vec2 d = (uv - 0.5) * ab * 0.012; c.r = texture2D(tScene, uv - d).r; c.b = texture2D(tScene, uv + d).b; }
-    if (useBloom > 0.5) c = 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, uv).rgb * bloom, 1.0));
+    if (useDepth > 0.5 && (mblur > 0.0 || aperture > 0.0)) {
+      vec3 vp = viewAt(uv);
+      if (mblur > 0.0) {   // camera motion blur: where this pixel was on screen last frame, smeared along the way
+        vec4 pc = prevVP * (viewInv * vec4(vp, 1.0));
+        vec2 vel = uv - (pc.xy / pc.w * 0.5 + 0.5);
+        vel *= mblur; float L = length(vel); if (L > 0.05) vel *= 0.05 / L;
+        if (L > 0.0015) { vec3 s = c; float j = hash(uv * 913.0 + time) - 0.5;
+          for (int i = 1; i < 9; i++) s += texture2D(tScene, clamp(uv - vel * ((float(i) + j) / 8.0 - 0.5), 0.0, 1.0)).rgb;
+          c = s / 9.0; }
+      }
+      if (aperture > 0.0) {   // depth of field: blur grows with the distance from the focus plane (in front of it or behind)
+        float z = max(-vp.z, 1e-4), coc = clamp(aperture * abs(1.0 / focusDist - 1.0 / z) * focusDist, 0.0, 1.0);
+        if (coc > 0.02) { vec3 s = vec3(0.0); float r = coc * 0.018, a0 = hash(uv * 517.0) * 6.2832;
+          for (int i = 0; i < 12; i++) { float a = a0 + float(i) * 2.39996, k = sqrt((float(i) + 0.5) / 12.0);
+            s += texture2D(tBlur, clamp(uv + vec2(cos(a), sin(a)) * vec2(texel.y / texel.x, 1.0) * r * k, 0.0, 1.0)).rgb; }
+          c = mix(c, s / 12.0, smoothstep(0.02, 0.25, coc)); }
+      }
+    }
+    c = grade(addBloom(c, uv));
     if (trType > 0.5) {
       float k = trK;
-      if (trType < 1.5) c = mix(texture2D(tPrev, vUv).rgb, c, k);
-      else if (trType < 2.5) c = mix(texture2D(tPrev, 0.5 + (vUv - 0.5) / (1.0 + (trZoom - 1.0) * k)).rgb, c, k);
-      else if (trType < 3.5) { float th = 1.0 - k * 1.35; c = mix(texture2D(tPrev, vUv).rgb, c, smoothstep(th, th + 0.18, lum(c))); }
+      if (trType < 1.5) c = mix(old(uv), c, k);
+      else if (trType < 2.5) c = mix(old(0.5 + (uv - 0.5) / (1.0 + (trZoom - 1.0) * k)), c, k);
+      else if (trType < 3.5) { float th = 1.0 - k * 1.35; c = mix(old(uv), c, smoothstep(th, th + 0.18, lum(c))); }
       else if (trType < 4.5) {
         float blur = sin(k * 3.14159) * 0.22;   // the smear peaks mid-whip
-        vec3 a = smear(tPrev, vUv - trDir * k * 0.6, trDir * blur), b = smear(tScene, vUv + trDir * (1.0 - k) * 0.6, trDir * blur);
+        vec3 a = smear(tPrev, uv - trDir * k * 0.6, trDir * blur), b = grade(addBloom(smear(tScene, uv + trDir * (1.0 - k) * 0.6, trDir * blur), uv));
+        if (prevGraded < 0.5) a = grade(a);
         c = mix(a, b, smoothstep(0.35, 0.65, k));
       } else if (trType > 5.5) {
         // warp: both frames flow through one smooth displacement field (strongest mid-way) and the new one
         // takes over in soft patches, so shapes bend into each other instead of crossfading
         float a = sin(k * 3.14159) * trZoom;
-        vec2 q = vUv * vec2(2.6, 1.9);
+        vec2 q = uv * vec2(2.6, 1.9);
         vec2 w = vec2(noise(q + vec2(k * 1.3, 0.0)), noise(q + vec2(5.2, -k * 1.1))) - 0.5;
         w += (vec2(noise(q * 2.9 + 9.1), noise(q * 2.9 + 3.7)) - 0.5) * 0.45;
         vec2 d = w * 0.11 * a;
-        vec3 o = texture2D(tPrev, clamp(uv + d * (0.5 + k), 0.0, 1.0)).rgb;
+        vec3 o = old(uv + d * (0.5 + k));
         vec2 un = clamp(uv - d * (1.5 - k), 0.0, 1.0);
-        vec3 nw = texture2D(tScene, un).rgb;
-        if (useBloom > 0.5) nw = 1.0 - (1.0 - nw) * (1.0 - min(texture2D(tBloom, un).rgb * bloom, 1.0));
-        float m = clamp(k * 1.7 - 0.35 + (noise(vUv * vec2(4.0, 3.0) + 2.0) - 0.5) * 0.8, 0.0, 1.0);
+        vec3 nw = grade(addBloom(texture2D(tScene, un).rgb, un));
+        float m = clamp(k * 1.7 - 0.35 + (noise(uv * vec2(4.0, 3.0) + 2.0) - 0.5) * 0.8, 0.0, 1.0);
         c = mix(o, nw, smoothstep(0.0, 1.0, m));
       } else {
-        float n = noise(vUv * vec2(7.0, 4.5)) * 0.7 + noise(vUv * vec2(23.0, 15.0)) * 0.3, th = k * 1.25 - 0.12;
+        float n = noise(uv * vec2(7.0, 4.5)) * 0.7 + noise(uv * vec2(23.0, 15.0)) * 0.3, th = k * 1.25 - 0.12;
         float m = smoothstep(th - 0.02, th + 0.02, n);   // 1 = still the old frame
         float edge = 1.0 - smoothstep(0.0, 0.07, abs(n - th));
-        c = mix(c, texture2D(tPrev, vUv).rgb, m) + trEdge * edge * (1.0 - k * 0.5) * 1.6;
+        c = mix(c, old(uv), m) + trEdge * edge * (1.0 - k * 0.5) * 1.6;
       }
     }
-    float l = lum(c);
-    c = mix(vec3(l), c, saturation);
-    c = (c - 0.5) * contrast + 0.5;
-    c *= mix(shadows, highlights, smoothstep(0.0, 1.0, l));
+    if (vignette > 0.0) { vec2 v = (vUv - 0.5) * vec2(1.0, texel.x / texel.y); c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(v, v) * 2.2); }
+    if (grain > 0.0) c += (hash(vUv * vec2(1931.0, 1777.0) + fract(time * 7.13)) - 0.5) * grain * 0.09 * (1.0 - lum(c) * 0.6);
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
@@ -125,26 +146,33 @@ export class PostFX {
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
+      tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
     };
     this.mComp = mat(COMPOSITE, this.u);
-    this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = [];
+    this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
+    this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
+    this.dt = 1 / 60; this.prevVP = new THREE.Matrix4(); this.prevCam = null; this.prevGraded = false;
     this.trans = null;   // { type, k (0..1), zoom, dir, edge }: the shot transition in progress (player sets it each frame)
     this.neutral = { p: { bloomStrength: 0, bloomThreshold: 1, bloomRadius: 0, saturation: 1, contrast: 1, shadows: '#ffffff', highlights: '#ffffff' }, props: {} };
   }
 
   _ensure(w, h) {
     if (this.target && this.target.width === w && this.target.height === h) return;
-    [this.target, this.prev, ...this.mips, ...this.ups].forEach((m) => m?.dispose());
+    [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || [])].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.target = new THREE.WebGLRenderTarget(w, h, { samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.target.isXRRenderTarget = true; this.target.texture.colorSpace = THREE.SRGBColorSpace; this.target.texture.internalFormat = 'RGBA8';
+    this.target.depthTexture = new THREE.DepthTexture(w, h); this.target.depthTexture.type = THREE.UnsignedIntType;   // depth of field + motion blur read it
     this.prev = new THREE.WebGLRenderTarget(w, h, o); this.prev.texture.internalFormat = 'RGBA8'; this.r.initRenderTarget(this.prev);   // the outgoing shot's last frame
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
-    this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));   // up chain: ups[i] = mips[i] + blur(ups[i+1])
+    this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));
+    this.blurs = [new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o), new THREE.WebGLRenderTarget(Math.max(1, w >> 2), Math.max(1, h >> 2), o)];   // the frame, softened (depth of field)   // up chain: ups[i] = mips[i] + blur(ups[i+1])
   }
 
   /** Keep the frame just drawn as the outgoing shot of a transition (call right after render()). */
@@ -153,13 +181,15 @@ export class PostFX {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, r.properties.get(this.prev).__webglFramebuffer);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    r.resetState();
+    r.resetState(); this.prevGraded = false;
   }
 
-  /** Draw the outgoing shot straight into the transition's old frame (a "live" transition keeps it moving). */
-  renderPrev(scene, camera) {
+  /** Draw the outgoing shot, finished with its own look (bloom, grade, lens), into the transition's old frame (a "live" transition keeps it moving). */
+  renderPrev(scene, camera, look, lens) {
     const r = this.r; r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
-    r.setRenderTarget(this.target); r.render(scene, camera); this.grab();
+    r.setRenderTarget(this.target); r.render(scene, camera);
+    this._compose(camera, look, null, this.prev, { lens: lens || { aperture: 0 }, motion: false });
+    this.prevGraded = true;
   }
 
   _pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam); }
@@ -179,14 +209,25 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    if (!tr && !(this.flow > 0) && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    const fx = look && (look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0);
+    if (!tr && !(this.flow > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-      r.resetState(); r.setRenderTarget(null); return;
+      r.resetState(); r.setRenderTarget(null); this._keepCam(camera); return;
     }
-    const { p, props } = look || this.neutral;
+    this._compose(camera, look, tr, null, { lens: this.lens, motion: true });
+    this._keepCam(camera);
+  }
 
+  /** Remember this frame's camera (motion blur compares the next frame with it). */
+  _keepCam(camera) {
+    this.prevVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this.prevCam = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+  }
+
+  _compose(camera, look, tr, out, { lens, motion }) {
+    const { p, props } = look || this.neutral;
     const strength = p.bloomStrength * (props.bloom ?? 1);
     const doBloom = this.allowBloom && strength > 0.001;
     if (doBloom) {
@@ -205,18 +246,35 @@ export class PostFX {
         this._pass(this.mUp, this.ups[i]);
       }
     }
-    const u = this.u;
+    const u = this.u, depth = !!this.target.depthTexture;
+    const aperture = depth ? Math.max(0, lens?.aperture || 0) : 0;
+    if (aperture > 0) {   // a softened copy of the frame for the out-of-focus parts
+      let src = this.target;
+      for (const b of this.blurs) { this.mDown.uniforms.tSrc.value = src.texture; this.mDown.uniforms.texel.value.set(1 / src.width, 1 / src.height); this._pass(this.mDown, b); src = b; }
+    }
+    // motion blur: only for the camera's own movement within a shot (a cut or a jump does not smear)
+    let mb = 0;
+    if (motion && depth && p.motionBlur > 0 && this.prevCam) {
+      const jump = this.prevCam.pos.distanceTo(camera.position) > 6 || this.prevCam.q.angleTo(camera.quaternion) > 0.6 || Math.abs(this.prevCam.fov - camera.fov) > 8;
+      if (!jump) mb = p.motionBlur * Math.min(2, Math.max(0.25, (1 / 60) / Math.max(1e-3, this.dt)));
+    }
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
+    u.tDepth.value = depth ? this.target.depthTexture : null; u.useDepth.value = depth && (aperture > 0 || mb > 0) ? 1 : 0;
+    u.tBlur.value = this.blurs[1]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
+    u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
+    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
-    u.flow.value = Math.max(0, this.flow || 0); u.time.value = this.time || 0;
+    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.time.value = this.time || 0;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
+    u.tPrev.value = out === this.prev ? this.blurs[0].texture : this.prev.texture;   // never read the target being drawn (a feedback loop draws nothing)
     if (tr) {
-      u.tPrev.value = this.prev.texture; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);
+      u.tPrev.value = this.prev.texture; u.prevGraded.value = this.prevGraded ? 1 : 0; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);
       const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB();
     }
     u.saturation.value = p.saturation; u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
-    this._pass(this.mComp, null);
+    if (out) u.vignette.value = 0, u.grain.value = 0;   // the old frame of a transition: the new frame adds them once
+    this._pass(this.mComp, out);
   }
 }

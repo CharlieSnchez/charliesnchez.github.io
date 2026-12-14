@@ -108,6 +108,10 @@ export const SHOT_TYPES = {
   },
 };
 
+// Lens, on every shot type: aperture (0 = everything sharp … 1 = very shallow depth of field) and focus (metres from the
+// camera; 0 = on the point it looks at). Needs post effects.
+for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { aperture: F.num(0, 0, 1, 0.01), focus: F.num(0, 0, 2000, 0.1) });
+
 export function shotDefaults(type) {
   return { type, ...Object.fromEntries(Object.entries(SHOT_TYPES[type].fields).map(([k, f]) => [k, structuredClone(f.default)])) };
 }

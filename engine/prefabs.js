@@ -245,7 +245,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // bloomThreshold: how bright a pixel on screen must be to glow (0..1; 0.8 ≈ near white) · bloomRadius: how wide the glow spreads
     // shadows / highlights: colour the dark / bright parts (white = neutral)
     params: { bloomStrength: P.num(0.6, 0, 3), bloomThreshold: P.num(0.8, 0, 1), bloomRadius: P.num(0.8, 0, 1.5),
-      saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff') },
+      saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff'),
+      grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05) },
+    // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     props: { bloom: 1, aberration: 0 },   // bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit
     create({ scene }, p) {
       const look = { p, props: null };
@@ -384,7 +386,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1 },
+    // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
@@ -429,6 +432,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         update(props, dt, t) {                   // presentation
           inst.place(props);
           if (p.bandLine && m.band?.material) m.band.material.emissiveIntensity = 1.2 * Math.max(0, props.bandGlow ?? 1);
+          const skinM = m.head.material; if (skinM?.color) { skinM.userData.base ||= skinM.color.clone(); skinM.color.copy(skinM.userData.base).multiplyScalar(Math.max(0, props.shade ?? 1)); }
           if (shards) {
             const sc = (props.scale ?? 1) * p.scale;
             if (props.shatter > 0) m.root.visible = false;
