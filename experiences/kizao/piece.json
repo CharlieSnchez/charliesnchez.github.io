@@ -212,7 +212,10 @@
           "highlights": "#ffe0b0",
           "grain": 0.28,
           "vignette": 0.4,
-          "motionBlur": 0.8
+          "motionBlur": 0.8,
+          "halation": 0.55,
+          "weave": 0.35,
+          "gate": 0.7
         }
       },
       {
@@ -483,7 +486,10 @@
           "highlights": "#ffe6c8",
           "grain": 0.25,
           "vignette": 0.35,
-          "motionBlur": 1
+          "motionBlur": 1,
+          "halation": 0.55,
+          "weave": 0.35,
+          "gate": 0.7
         }
       },
       {
@@ -4254,11 +4260,11 @@
     },
     {
       "target": "frame.fisheye",
-      "expr": "1 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0)"
+      "expr": "1 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.55 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0)"
     },
     {
       "target": "frame.zoom",
-      "expr": "1 + 0.7 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0)"
+      "expr": "1 + 0.7 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.35 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0)"
     },
     {
       "target": "neon0.visible",
@@ -4819,6 +4825,26 @@
     {
       "target": "ui.card",
       "expr": "t >= 194.5 && t < 203.34 ? 0 : (t >= 203.34 && t < 209.3 ? 1 : (t >= 209.3 && t < 215.3 ? 2 : (t >= 215.3 && t < 220.4 ? 3 : -1)))"
+    },
+    {
+      "target": "frame.bend",
+      "expr": "0.6 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 194.06 && t < 203.4 ? -0.08 * smoothstep(194.06, 196, t) : 0)"
+    },
+    {
+      "target": "frame.coil",
+      "expr": "14 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 7 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0)"
+    },
+    {
+      "target": "frame.coilUp",
+      "expr": "8 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 3 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0)"
+    },
+    {
+      "target": "frame.twist",
+      "expr": "0.25 * sin(t * 0.7) * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 101.6 && t < 110.18 ? 0.35 * sin((t - 101.6) * 0.9) * smoothstep(101.6, 103, t) * (1 - smoothstep(109.5, 110.18, t)) : 0)"
+    },
+    {
+      "target": "frame.coilLen",
+      "expr": "150"
     }
   ],
   "rules": [

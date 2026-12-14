@@ -587,3 +587,21 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
 - **Published:** KIZAO is in `experiences/catalog.json` as a featured ludoclip, dated 2026-12-14, with the fair-use notice in its description and credits.
   - It has a live preview (`preview: visualizer`, `ui.visualizer` 18.24–37.4: the red-sphere highway with traffic) and a cover and share image rendered from the piece itself.
   - It weighs 5.25 MB, within its 8 MB budget.
+
+### World bend and film finish (KIZAO polish, part 1)
+- **World bend (`engine/bend.js`).** The whole world curls ahead of the camera, driven by `frame.*` bindings:
+  - `frame.bend`: the world curves up (+) or falls away (−) with distance, rising bend × d² / 100 m.
+  - `frame.twist`: the world rolls around the view axis, in radians per 100 m (a corkscrew horizon).
+  - `frame.coil` / `frame.coilUp`: roads snake sideways / up and down, in metres. Both together make a rollercoaster spiral.
+  - `frame.coilLen`: the snake's wavelength. The waves are fixed in the world, so you drive through them.
+  - `frame.bendStart`: the distance where the bending starts (default 12 m), so the car and what is near it stay true.
+  - Every built-in mesh material is patched once, only if the piece's bindings name a bend target. Custom shaders (sky, particles, fire) stay straight.
+- **Film finish (look entity):**
+  - `halation`: red-orange light bleeding around bright parts.
+  - `weave`: the frame drifting in the gate.
+  - `gate`: rounded, slightly burnt frame edges.
+  - `leak` prop: a warm light leak, which can be bound.
+- **In KIZAO:**
+  - The landing in the streets (1:50–2:00, as in the video's 1:53) curls into roads that climb and spiral into the sky, and the top-down shot gets a fisheye.
+  - The barrel flight twists the horizon, the duel's road snakes, and under the title the city falls away like a small planet.
+  - Both looks get halation, gate weave and the film gate.

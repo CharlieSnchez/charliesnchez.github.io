@@ -261,9 +261,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // shadows / highlights: colour the dark / bright parts (white = neutral)
     params: { bloomStrength: P.num(0.6, 0, 3), bloomThreshold: P.num(0.8, 0, 1), bloomRadius: P.num(0.8, 0, 1.5),
       saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff'),
-      grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05) },
+      grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05),
+      halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01) },
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
-    props: { bloom: 1, aberration: 0 },   // bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit
+    // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
+    props: { bloom: 1, aberration: 0, leak: 0 },   // bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
       const look = { p, props: null };
       return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };

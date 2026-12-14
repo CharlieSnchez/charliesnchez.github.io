@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -90,6 +90,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
   vec3 viewAt(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
   void main() {
     vec2 uv = vUv;
+    if (weave > 0.0) uv += (vec2(noise(vec2(time * 3.1, 0.5)), noise(vec2(1.5, time * 2.7))) - 0.5) * weave * vec2(0.003, 0.005);   // gate weave: the film frame drifts in the projector
     if (fisheye > 0.0) {   // frame.fisheye: barrel lens; the centre swells, the edges bend (pair it with frame.zoom > 1 for a wider view)
       float asp = texel.y / texel.x; vec2 d = (vUv - 0.5) * vec2(asp, 1.0); float r = length(d), rmax = length(vec2(0.5 * asp, 0.5));
       float k = min(fisheye, 1.0) * 1.45, rs = tan(r / rmax * k) / tan(k) * rmax;
@@ -116,6 +117,8 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
       }
       if (aperture > 0.0) { vec4 df = texture2D(tBlur, uv); c = mix(c, df.rgb, df.a); }   // depth of field (DOF pass)
     }
+    if (halation > 0.0 && useBloom > 0.5) {   // film halation: light bleeding red-orange around the bright parts
+      vec3 hb = min(vec3(lum(texture2D(tBloom, uv).rgb * bloom)) * vec3(1.0, 0.32, 0.1) * halation * 1.6, 1.0); c = 1.0 - (1.0 - c) * (1.0 - hb); }
     c = grade(addBloom(c, uv));
     if (trType > 0.5) {
       float k = trK;
@@ -147,6 +150,13 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
         c = mix(c, old(uv), m) + trEdge * edge * (1.0 - k * 0.5) * 1.6;
       }
     }
+    if (leak > 0.0) {   // light leak: a warm glow drifting in from an edge (screen blend)
+      vec2 lp = vec2(1.05 + 0.15 * sin(time * 0.31), 0.35 + 0.35 * sin(time * 0.23)); float lm = 1.0 - smoothstep(0.0, 0.95, length((vUv - lp) * vec2(1.0, 1.5)));
+      lm += 0.5 * (1.0 - smoothstep(0.0, 0.7, length((vUv - vec2(-0.1, 0.9 - 0.3 * sin(time * 0.17))) * vec2(1.2, 1.6))));
+      c = 1.0 - (1.0 - c) * (1.0 - clamp(vec3(1.0, 0.42, 0.16) * lm * leak, 0.0, 1.0)); }
+    if (gate > 0.0) {   // film gate: the frame's rounded, slightly burnt edges, as on a projected print
+      vec2 q = abs(vUv - 0.5) * 2.0; float e = pow(pow(q.x, 10.0) + pow(q.y, 10.0), 0.1);
+      c = mix(c, c * vec3(1.0, 0.75, 0.55), gate * smoothstep(0.8, 0.97, e)); c *= 1.0 - gate * smoothstep(0.95, 1.0, e); }
     if (vignette > 0.0) { vec2 v = (vUv - 0.5) * vec2(1.0, texel.x / texel.y); c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(v, v) * 2.2); }
     if (grain > 0.0) c += (hash(vUv * vec2(1931.0, 1777.0) + fract(time * 7.13)) - 0.5) * grain * 0.09 * (1.0 - lum(c) * 0.6);
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
@@ -171,7 +181,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
@@ -236,7 +246,7 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    const fx = look && (look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0);
+    const fx = look && (look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.props.leak > 0);
     if (!tr && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -295,7 +305,7 @@ export class PostFX {
     u.tDepth.value = depth ? this.target.depthTexture : null; u.useDepth.value = depth && (aperture > 0 || mb > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
-    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
+    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
     u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
@@ -307,7 +317,7 @@ export class PostFX {
     u.saturation.value = p.saturation; u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
-    if (out) u.vignette.value = 0, u.grain.value = 0;   // the old frame of a transition: the new frame adds them once
+    if (out) u.vignette.value = 0, u.grain.value = 0, u.gate.value = 0, u.leak.value = 0, u.weave.value = 0;   // the old frame of a transition: the new frame adds them once
     this._pass(this.mComp, out);
   }
 }

@@ -23,12 +23,13 @@ import { PieceUI, tr } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
 import { PostFX, TRANSITION_TYPES } from './post.js';
+import { WorldBend } from './bend.js';
 import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
 //   warp: the picture flows like liquid (0 = off, 1 = strong; worlds melting into each other — needs post effects)
-const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0 };   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0, bend: 0, twist: 0, coil: 0, coilUp: 0, coilLen: 120, bendStart: 12 };   // bend…bendStart: the world curls ahead (bend.js)   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
 const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1 };
 
@@ -83,6 +84,7 @@ export async function createPlayer({ container = document.body, base = location.
   const perf = new PerfMeter(renderer, resolveBudget(doc.budget));
   // ?nofx: draw without the scene's look (to compare / measure)
   const post = NOFX ? null : new PostFX(renderer, { bloom: resolveBudget(doc.budget).tier !== 'low' });
+  const bender = new WorldBend(scene);
   if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
 
   /* ---------- logic ---------- */
@@ -111,6 +113,7 @@ export async function createPlayer({ container = document.body, base = location.
   function applyAll() {
     kit.build(doc.scene?.entities || []);
     sheets.setDefs(doc.sheets || []); bindings.setDefs(doc.bindings || []); rules.setDefs(doc.rules || []);
+    bender.setDefs(doc.bindings, doc.frame);
     ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
     renderer.toneMappingExposure = frame.exposure;
   }
@@ -444,6 +447,7 @@ export async function createPlayer({ container = document.body, base = location.
     ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
+    bender.update(frame, camera);
     if (outgoing && post) renderOutgoing(t);
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     transition(t, dt);
@@ -542,7 +546,7 @@ export async function createPlayer({ container = document.body, base = location.
       if (part === 'scene') kit.build(doc.scene?.entities || []);
       else if (part?.startsWith('entity:')) { const d = doc.scene.entities.find((e) => e.id === part.slice(7)); if (d) kit.rebuild(d); else kit.remove(part.slice(7)); }
       else if (part === 'sheets') sheets.setDefs(doc.sheets || []);
-      else if (part === 'bindings') bindings.setDefs(doc.bindings || []);
+      else if (part === 'bindings') { bindings.setDefs(doc.bindings || []); bender.setDefs(doc.bindings, doc.frame); }
       else if (part === 'rules') rules.setDefs(doc.rules || []);
       else if (part === 'ui') ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
       simulateTo(lastT);
