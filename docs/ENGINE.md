@@ -476,3 +476,26 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - **100.36**, a view over the hood into the sun while the car flies (lift 7, gravity 3). It fades to white at 101.6.
   - Endings: `lucid` (5–6 barriers), `dreaming` (2–4), `woken` (0–1). `?sim=auto` smashes all 6; with no input you smash none.
 - Next part: the flight among the clouds, with floating cars and cones, the chrome woman dancing on a car and the red sphere (1:41–2:00).
+
+### KIZAO dream, part 2: the flight (1:41–2:00)
+- **`debris` prefab** (`engine/debris.js`): things floating in the air that tumble slowly: toy-like 70s cars, cones with a white band, crates, panels (`kinds`, `colors`, `tumble`, `wobble`).
+  - Item i sits at `z = start + i·gap`, `x = side(i)·offset` (same `side(i)` as the street obstacles) and `y = (fract(sin((i+1)·78.233)·43758.5453) − 0.5)·ySpread`, all from `position`.
+  - Bit i of `knocked` hits item i. The last one hit flies off spinning (`kickTime` = seconds since the hit); earlier ones are gone.
+- **Engine fix (`sheets.js`)**: when one input sheet hands over to the next while a button is held, the new sheet now sees it as held (from the moment it starts). Before, it read as released until pressed again. This affected players holding a direction across sections, and the autoplay.
+- **In KIZAO** (`fly` sheet, 101.6–120.58; it carries on from `dream`'s position, height and gap):
+  - **101.6, out of the white.**
+    - The car flies over a sea of clouds (`sea` with white and pale-blue crests, under a second, almost clear fog `dreamFog`).
+    - A cruise height of about 11 m.
+    - Six `debris` items in the car's path, two beats apart. Steering dodges them; each hit costs 3 m to the chrome pursuer and gives an aberration hit.
+  - **105.64, the chrome woman.**
+    - A `character` with the `dancer.glb` model (a copy of the Tentación mannequin, standing in for the video's character), metalness 1, rough 0.14.
+    - She dances `bellydance` on top of a floating sedan, with an orbit shot around her.
+    - At 108.52 a low shot frames her against the giant red sphere (`primitive` sphere, unlit, 170 m).
+  - **110.18, the landing.**
+    - A live warp to an expressway between towers (`street` `expressway` at x 3000, 12 m wide, 6–14 storeys).
+    - The car drops from 45 m to touch down at 113.62. Its lateral position `lx` starts 6 m off-centre and is steered in the air (range ±9 m). It bounces on landing.
+    - `landX` records where it touched down: inside ±4.5 m is a good landing.
+  - **113.62–120.58.**
+    - Top-down shots of the two cars.
+    - The chrome coupé comes level (`alien.z = car.z − max(0, 119.39 − t)·2.5`), and a front shot at 119.39 shows them side by side, as at 2:00 in the video.
+  - Endings: `clean` (no hits and a good landing), `landed`, `rough`. `?sim=auto` gets `clean`; with no input the car hits all six and lands off the road.

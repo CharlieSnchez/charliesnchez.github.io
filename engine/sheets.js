@@ -85,7 +85,10 @@ export class SheetRunner {
   start(id, t) {
     const d = this.defs.get(id), c = this.compiled.get(id);
     if (!d) throw new Error(`Unknown sheet "${id}"`);
-    if (d.input) this.grammar.reset();
+    if (d.input) {   // fresh input history, but a button still held from the previous section stays held (from now)
+      const held = this.grammar.downAt.map((v) => v !== null); this.grammar.reset();
+      held.forEach((h, l) => { if (h) this.grammar.downAt[l] = t; });
+    }
     const s = {}; this.state.set(id, s);
     const env = this._env(id, { t, dt: 0, since: 0 });
     for (const [k, fn] of Object.entries(c.vars)) s[k] = fn(env);
@@ -99,11 +102,11 @@ export class SheetRunner {
   }
 
   press(lane, t) {
-    if ([...this.active.keys()].some((id) => this.defs.get(id).input)) this.grammar.press(lane, t);
+    this.grammar.press(lane, t);   // always tracked, so a sheet that starts while it is held sees it
     for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onPress, { t, dt: 0, since: t - t0, lane });
   }
   release(lane, t) {
-    if ([...this.active.keys()].some((id) => this.defs.get(id).input)) this.grammar.release(lane, t);
+    this.grammar.release(lane, t);
     for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onRelease, { t, dt: 0, since: t - t0, lane });
   }
 

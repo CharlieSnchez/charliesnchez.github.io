@@ -5,7 +5,7 @@
   "song": {
     "file": "song.mp3",
     "from": 58,
-    "to": 102,
+    "to": 121,
     "credit": "KIZAO — MILLENNIUM PARADE feat. Rauw Alejandro, Tainy"
   },
   "input": {
@@ -824,6 +824,212 @@
           "calmLength": 0,
           "wet": 0
         }
+      },
+      {
+        "id": "dreamFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#cfdcf0",
+          "dawnColor": "#cfdcf0",
+          "nightDensity": 0.0016,
+          "dawnDensity": 0.0016
+        },
+        "props": {
+          "dawn": 1
+        }
+      },
+      {
+        "id": "clouds",
+        "type": "sea",
+        "params": {
+          "deep": "#b9c9e6",
+          "crest": "#ffffff",
+          "vein": "#ffffff",
+          "veinAmount": 0,
+          "dawnTint": "#000000",
+          "scale": 0.025,
+          "speed": 0.05,
+          "size": 2400,
+          "position": [
+            0,
+            -6,
+            1100
+          ],
+          "sharpness": 0
+        }
+      },
+      {
+        "id": "floaters",
+        "type": "debris",
+        "params": {
+          "position": [
+            0,
+            11,
+            785
+          ],
+          "count": 6,
+          "start": 50,
+          "gap": 27,
+          "offset": 1.2,
+          "ySpread": 0.8,
+          "kinds": "car,cone,crate,cone,car,panel",
+          "colors": "#e9e4da,#d8261e,#f2a01e,#5f8fb8,#c9c6c0",
+          "size": 1,
+          "tumble": 0.18,
+          "wobble": 0.4,
+          "seed": 4
+        }
+      },
+      {
+        "id": "dancerCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "sedan",
+          "color": "#d9e6ee",
+          "windowColor": "#1a2a36",
+          "trailColor": "#4f9dff",
+          "lightColor": "#ff6a2a",
+          "lightIntensity": 0,
+          "position": [
+            0,
+            6,
+            1000
+          ],
+          "scale": 1,
+          "trailLength": 2,
+          "trailWidth": 0.09,
+          "ground": "",
+          "attach": "",
+          "attachPart": "head",
+          "model": "",
+          "bodyGlow": "",
+          "metalness": 0.5,
+          "roughness": 0.25
+        },
+        "props": {
+          "trail": 0,
+          "heading": 0.5
+        }
+      },
+      {
+        "id": "dancer",
+        "type": "character",
+        "params": {
+          "skin": "#e3ebf2",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            0,
+            7.37,
+            1000
+          ],
+          "facing": 180,
+          "castShadow": true,
+          "roughness": 0.14,
+          "metalness": 1,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/dancer.glb",
+          "clip": "assets/clips/bellydance.glb",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "modelHeadwear": "model",
+          "rimColor": "#cfeaff",
+          "rimStrength": 1.2,
+          "scatter": 0
+        },
+        "props": {
+          "clipMix": 1,
+          "clipSpeed": 1
+        }
+      },
+      {
+        "id": "redSun",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            170,
+            170,
+            170
+          ],
+          "position": [
+            0,
+            150,
+            1450
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c41c3e",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "expressway",
+        "type": "street",
+        "params": {
+          "position": [
+            3000,
+            0,
+            -20
+          ],
+          "length": 440,
+          "width": 12,
+          "sidewalk": 2.5,
+          "amplitude": 0,
+          "wavelength": 120,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "",
+          "stairSlope": 0.22,
+          "floors": [
+            6,
+            14
+          ],
+          "depth": 16,
+          "alleys": 0.06,
+          "asphalt": "#55575b",
+          "line": "#e9e4d6",
+          "pavement": "#a39d93",
+          "wallA": "#c9c6c0",
+          "wallB": "#9ea4a8",
+          "wallC": "#b7ab9a",
+          "signs": 0.15,
+          "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.8,
+          "roof": "",
+          "plants": 0,
+          "greenery": "#4f7a3a",
+          "windowGlow": "#ffc98a",
+          "litWindows": 0.08,
+          "poles": 0,
+          "wires": "#1d1f22",
+          "obstacles": 0,
+          "obstacleKind": "mixed",
+          "obstacleStart": 60,
+          "obstacleGap": 30,
+          "obstacleOffset": 1.4,
+          "obstacleWidth": 2.4,
+          "seed": 11
+        },
+        "props": {
+          "glow": 0.3
+        }
       }
     ]
   },
@@ -1166,6 +1372,242 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "flyChase": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        2.2,
+        -7
+      ],
+      "lookOffset": [
+        0,
+        0.5,
+        10
+      ],
+      "fov": 62,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.3,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "debrisSide": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        4.5,
+        1,
+        3
+      ],
+      "lookOffset": [
+        0,
+        0.6,
+        0
+      ],
+      "fov": 55,
+      "roll": 0,
+      "toOffset": [
+        3.5,
+        1.6,
+        -3.5
+      ],
+      "toLookOffset": [
+        0,
+        0.6,
+        4
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 2.3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "womanOrbit": {
+      "type": "orbit",
+      "target": "dancer",
+      "part": "root",
+      "radius": 6.5,
+      "height": 1.6,
+      "lookHeight": 1.1,
+      "angle": 150,
+      "toAngle": 215,
+      "toRadius": null,
+      "toHeight": null,
+      "fov": 45,
+      "roll": 0,
+      "duration": 2.9,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "womanLow": {
+      "type": "static",
+      "pos": [
+        1.2,
+        6.6,
+        993
+      ],
+      "look": [
+        0,
+        9.6,
+        1003
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": null,
+      "toLook": [
+        0,
+        10.4,
+        1003
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "aerial": {
+      "type": "static",
+      "pos": [
+        3000,
+        110,
+        20
+      ],
+      "look": [
+        3000,
+        0,
+        24
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        3000,
+        48,
+        72
+      ],
+      "toLook": [
+        3000,
+        0,
+        76
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3.4,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "landChase": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0,
+        2.4,
+        -7
+      ],
+      "lookOffset": [
+        0,
+        0.8,
+        10
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.25,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "topDown": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        2.35,
+        26,
+        0.5
+      ],
+      "lookOffset": [
+        2.35,
+        0,
+        1.5
+      ],
+      "fov": 45,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "sideBySide": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        2.35,
+        1.1,
+        9.5
+      ],
+      "lookOffset": [
+        2.35,
+        0.9,
+        0
+      ],
+      "fov": 48,
+      "roll": 0,
+      "toOffset": [
+        2.35,
+        0.9,
+        7.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 1.2,
+      "easing": "out",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -1485,40 +1927,192 @@
         "left": "t < flipEnd ? x > 0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x > 0.3",
         "right": "t < flipEnd ? x < -0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x < -0.3"
       }
+    },
+    {
+      "id": "fly",
+      "label": "Vuelo",
+      "input": true,
+      "teach": "hold",
+      "color": "#7fc8ff",
+      "params": {
+        "speed": 24,
+        "wall": 7,
+        "landWall": 9,
+        "maxYaw": 0.5,
+        "follow": 5,
+        "steerIn": 6,
+        "steerOut": 5,
+        "D0": 835,
+        "G": 27,
+        "N": 6,
+        "off": 1.2,
+        "hitZ": 2.2,
+        "hitX": 1.7,
+        "landT": 110.18,
+        "touchT": 113.62,
+        "dropH": 45,
+        "good": 4.5
+      },
+      "vars": {
+        "x": "dream.x",
+        "z": "dream.z",
+        "y": "dream.y",
+        "gap": "dream.gap",
+        "yaw": 0,
+        "steer": 0,
+        "input": 0,
+        "i": 0,
+        "oz": 0,
+        "ox": 0,
+        "hit": false,
+        "knocked": 0,
+        "hits": 0,
+        "hitT": -10,
+        "land": false,
+        "lx": 6,
+        "lz": 0,
+        "ly": 45,
+        "landX": 99,
+        "ni": 0,
+        "tx": 0
+      },
+      "onPress": [],
+      "onRelease": [],
+      "update": [
+        {
+          "set": "input",
+          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+        },
+        {
+          "set": "steer",
+          "expr": "steer + (input - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
+        },
+        {
+          "set": "yaw",
+          "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
+        },
+        {
+          "set": "land",
+          "expr": "t >= landT"
+        },
+        {
+          "set": "z",
+          "expr": "land ? z : z + cos(yaw) * speed * dt"
+        },
+        {
+          "set": "x",
+          "expr": "land ? x : clamp(x + sin(yaw) * speed * dt, -wall, wall)"
+        },
+        {
+          "set": "y",
+          "expr": "y + (11 + 0.6 * sin(t * 1.7) - y) * min(1, 1.2 * dt)"
+        },
+        {
+          "set": "i",
+          "expr": "clamp(round((z - D0) / G), 0, N - 1)"
+        },
+        {
+          "set": "oz",
+          "expr": "D0 + i * G"
+        },
+        {
+          "set": "ox",
+          "expr": "(fract(sin((i + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off"
+        },
+        {
+          "set": "hit",
+          "expr": "!land && !bit(knocked, i) && abs(z - oz) < hitZ && abs(x - ox) < hitX"
+        },
+        {
+          "set": "knocked",
+          "expr": "hit ? setbit(knocked, i, 1) : knocked"
+        },
+        {
+          "set": "hits",
+          "expr": "hit ? hits + 1 : hits"
+        },
+        {
+          "set": "hitT",
+          "expr": "hit ? t : hitT"
+        },
+        {
+          "set": "gap",
+          "expr": "clamp(gap - (hit ? 3 : 0), 2, 14)"
+        },
+        {
+          "set": "lz",
+          "expr": "land ? lz + speed * dt : 0"
+        },
+        {
+          "set": "lx",
+          "expr": "land ? clamp(lx + sin(yaw) * speed * dt, -landWall, landWall) : lx"
+        },
+        {
+          "set": "ly",
+          "expr": "t < touchT ? dropH * pow(clamp(1 - (t - landT) / (touchT - landT), 0, 1), 2) : 0.35 * abs(sin((t - touchT) * 14)) * max(0, 1 - (t - touchT) / 0.8)"
+        },
+        {
+          "set": "landX",
+          "expr": "t >= touchT && landX == 99 ? lx : landX"
+        },
+        {
+          "set": "ni",
+          "expr": "clamp(ceil((z - D0 - hitZ) / G), 0, N - 1)"
+        },
+        {
+          "set": "tx",
+          "expr": "land ? -1.5 : -(fract(sin((ni + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * 2.4"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "clean",
+          "when": "hits == 0 && abs(landX) < good"
+        },
+        {
+          "id": "landed",
+          "when": "abs(landX) < good"
+        }
+      ],
+      "default": "rough",
+      "auto": {
+        "left": "tx - (land ? lx : x) > 0.3",
+        "right": "tx - (land ? lx : x) < -0.3"
+      }
     }
   ],
   "bindings": [
     {
       "target": "car.z",
-      "expr": "active.drive ? drive.z : (active.dream ? dream.z : (t < 62.34 ? 22 * (t - 62.34) : car.z))"
+      "expr": "active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z)))"
     },
     {
       "target": "car.x",
-      "expr": "active.drive ? drive.x : (active.dream ? dream.x : car.x)"
+      "expr": "active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : car.x))"
     },
     {
       "target": "car.heading",
-      "expr": "active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : 0)"
+      "expr": "active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0))"
     },
     {
       "target": "car.y",
-      "expr": "active.drive ? drive.bump : (active.dream ? dream.y : 0)"
+      "expr": "active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0))"
     },
     {
       "target": "car.tilt",
-      "expr": "active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : 0)"
+      "expr": "active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0))"
     },
     {
       "target": "alien.z",
-      "expr": "car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))"
+      "expr": "active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))"
     },
     {
       "target": "alien.x",
-      "expr": "alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0"
+      "expr": "active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0)"
     },
     {
       "target": "alien.visible",
-      "expr": "t > 69.5 && t < 99.5 ? 1 : 0"
+      "expr": "(t > 69.5 && t < 99.5) || t > 113 ? 1 : 0"
     },
     {
       "target": "street.knocked",
@@ -1546,11 +2140,11 @@
     },
     {
       "target": "speed.glow",
-      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) ? 0.25 : 0"
+      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) || (active.fly && !fly.land) || (active.fly && t > 113.62) ? 0.25 : 0"
     },
     {
       "target": "frame.roll",
-      "expr": "active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) : 0)"
+      "expr": "active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0))"
     },
     {
       "target": "look.aberration",
@@ -1558,11 +2152,11 @@
     },
     {
       "target": "frame.exposure",
-      "expr": "active.dream && dream.air ? 1.05 + 0.5 * smoothstep(dream.tAir, dream.tAir + 1.2, t) : 1.05"
+      "expr": "active.dream && dream.air ? 1.05 + 0.5 * smoothstep(dream.tAir, dream.tAir + 1.2, t) : (t >= 101.6 && t < 103 ? 1.55 - 0.5 * smoothstep(101.6, 103, t) : 1.05)"
     },
     {
       "target": "frame.flash",
-      "expr": "t > 100.9 ? smoothstep(100.9, 101.6, t) : 0"
+      "expr": "t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : 0)"
     },
     {
       "target": "avenue.knocked",
@@ -1586,11 +2180,11 @@
     },
     {
       "target": "look.visible",
-      "expr": "t < 84.27 ? 1 : 0"
+      "expr": "t < 84.27 || t >= 110.18 ? 1 : 0"
     },
     {
       "target": "dreamLook.visible",
-      "expr": "t >= 84.27 ? 1 : 0"
+      "expr": "t >= 84.27 && t < 110.18 ? 1 : 0"
     },
     {
       "target": "frame.fisheye",
@@ -1650,7 +2244,7 @@
     },
     {
       "target": "dreamLook.aberration",
-      "expr": "0.25 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + (active.dream && t - dream.hitT < 0.4 ? 0.7 * (1 - (t - dream.hitT) / 0.4) : 0)"
+      "expr": "0.25 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + (active.dream && t - dream.hitT < 0.4 ? 0.7 * (1 - (t - dream.hitT) / 0.4) : 0) + (active.fly && t - fly.hitT < 0.4 ? 0.7 * (1 - (t - fly.hitT) / 0.4) : 0)"
     },
     {
       "target": "neon6.visible",
@@ -1747,6 +2341,46 @@
     {
       "target": "neon17.glow",
       "expr": "1.4 + 1.2 * kick(4)"
+    },
+    {
+      "target": "floaters.knocked",
+      "expr": "active.fly ? fly.knocked : 0"
+    },
+    {
+      "target": "floaters.kickTime",
+      "expr": "active.fly ? t - fly.hitT : 0"
+    },
+    {
+      "target": "clouds.visible",
+      "expr": "t > 99 && t < 110.18 ? 1 : 0"
+    },
+    {
+      "target": "floaters.visible",
+      "expr": "t > 99 && t < 110.18 ? 1 : 0"
+    },
+    {
+      "target": "dancerCar.visible",
+      "expr": "t > 99 && t < 110.18 ? 1 : 0"
+    },
+    {
+      "target": "dancer.visible",
+      "expr": "t > 99 && t < 110.18 ? 1 : 0"
+    },
+    {
+      "target": "redSun.visible",
+      "expr": "t > 99 && t < 110.18 ? 1 : 0"
+    },
+    {
+      "target": "expressway.visible",
+      "expr": "t > 109 ? 1 : 0"
+    },
+    {
+      "target": "fog.visible",
+      "expr": "t < 99 || t >= 110.18 ? 1 : 0"
+    },
+    {
+      "target": "dreamFog.visible",
+      "expr": "t >= 99 && t < 110.18 ? 1 : 0"
     }
   ],
   "rules": [
@@ -1770,6 +2404,20 @@
         "es": "¡Rompe las barreras!",
         "en": "Smash the barriers!"
       }
+    },
+    {
+      "when": "t > 101.9",
+      "toast": {
+        "es": "Esquiva lo que flota",
+        "en": "Dodge what floats"
+      }
+    },
+    {
+      "when": "t > 110.4",
+      "toast": {
+        "es": "Aterriza en la autopista",
+        "en": "Land on the expressway"
+      }
     }
   ],
   "simulate": [
@@ -1785,8 +2433,8 @@
       "kicker": "MILLENNIUM PARADE · Rauw Alejandro · Tainy",
       "title": "KIZAO",
       "subtitle": {
-        "es": "Calles + sueño — prueba jugable",
-        "en": "Streets + dream — playable test"
+        "es": "Calles + sueño + vuelo — prueba jugable",
+        "en": "Streets + dream + flight — playable test"
       },
       "hint": {
         "es": "Mantén A / D (o toca cada lado) para girar",
@@ -1796,36 +2444,36 @@
     "phaseIcon": "diamond",
     "end": {
       "kicker": "KIZAO",
-      "sheet": "dream",
+      "sheet": "fly",
       "outcomes": {
-        "lucid": {
+        "clean": {
           "title": {
-            "es": "Lúcido",
-            "en": "Lucid"
+            "es": "Aterrizaje perfecto",
+            "en": "Perfect landing"
           },
           "text": {
-            "es": "No quedó ni una barrera en pie.",
-            "en": "Not a single barrier left standing."
+            "es": "Ni un rasguño en el cielo, y justo en el carril.",
+            "en": "Not a scratch in the sky, right in the lane."
           }
         },
-        "dreaming": {
+        "landed": {
           "title": {
-            "es": "Soñando",
-            "en": "Dreaming"
+            "es": "En la autopista",
+            "en": "On the expressway"
           },
           "text": {
-            "es": "Algunas barreras siguen ahí. El sueño continúa.",
-            "en": "Some barriers are still there. The dream goes on."
+            "es": "Algo abollado, pero de vuelta al asfalto.",
+            "en": "A bit dented, but back on the asphalt."
           }
         },
-        "woken": {
+        "rough": {
           "title": {
-            "es": "Despierto",
-            "en": "Awake"
+            "es": "Aterrizaje forzoso",
+            "en": "Crash landing"
           },
           "text": {
-            "es": "Las barreras te devolvieron a la calle.",
-            "en": "The barriers threw you back to the street."
+            "es": "Fuera del carril. El sueño te escupe.",
+            "en": "Off the lane. The dream spits you out."
           }
         }
       },

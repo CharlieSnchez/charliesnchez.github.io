@@ -10,6 +10,7 @@ import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
+import { debrisPrefab } from './debris.js';
 
 const P = {
   num: (d, min, max, step = 0.01) => ({ type: 'number', default: d, min, max, step }),
@@ -1174,6 +1175,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   street: streetPrefab(P),
+  debris: debrisPrefab(P),
 
   terrain: {
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',

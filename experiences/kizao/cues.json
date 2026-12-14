@@ -109,6 +109,65 @@
   },
   {
     "t": 101.6,
+    "type": "mechanic.start",
+    "id": "fly"
+  },
+  {
+    "t": 101.6,
+    "type": "shot",
+    "shot": "flyChase"
+  },
+  {
+    "t": 104.45,
+    "type": "shot",
+    "shot": "debrisSide"
+  },
+  {
+    "t": 105.64,
+    "type": "shot",
+    "shot": "womanOrbit"
+  },
+  {
+    "t": 107.35,
+    "type": "shot",
+    "shot": "flyChase"
+  },
+  {
+    "t": 108.52,
+    "type": "shot",
+    "shot": "womanLow"
+  },
+  {
+    "t": 110.18,
+    "type": "shot",
+    "shot": "aerial",
+    "transition": "warp",
+    "fade": 0.7,
+    "live": true,
+    "amount": 1
+  },
+  {
+    "t": 113.62,
+    "type": "shot",
+    "shot": "landChase"
+  },
+  {
+    "t": 116.38,
+    "type": "shot",
+    "shot": "topDown"
+  },
+  {
+    "t": 119.39,
+    "type": "shot",
+    "shot": "sideBySide"
+  },
+  {
+    "t": 120.58,
+    "type": "mechanic.end",
+    "id": "fly"
+  },
+  {
+    "t": 120.58,
     "type": "end"
   }
 ]
