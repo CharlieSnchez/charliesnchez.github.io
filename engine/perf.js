@@ -6,11 +6,12 @@
 // (?debug / ?studio) and drops resolution automatically when the device can't keep up.
 // tools/build.py enforces the download weight (maxMB) before publishing.
 
+// dprTouch: resolution cap on touch screens (phones are small and the post effects' cost grows with every pixel)
 export const TIERS = {
   // Reference devices are a starting point — calibrate them with real phones.
-  low:  { label: 'Low (≈ entry Android, 4 GB RAM)',  drawCalls: 60,  triangles: 80_000,    textures: 12, geometries: 80,  frameMs: 33.3, dprMax: 1.25, maxMB: 5 },
-  mid:  { label: 'Mid (≈ 3-year-old mid-range phone)', drawCalls: 150, triangles: 300_000,   textures: 32, geometries: 250, frameMs: 16.7, dprMax: 2,    maxMB: 12 },
-  high: { label: 'High (≈ recent flagship / laptop)', drawCalls: 400, triangles: 1_500_000, textures: 64, geometries: 600, frameMs: 16.7, dprMax: 2,    maxMB: 25 },
+  low:  { label: 'Low (≈ entry Android, 4 GB RAM)',  drawCalls: 60,  triangles: 80_000,    textures: 12, geometries: 80,  frameMs: 33.3, dprMax: 1.25, dprTouch: 1.25, maxMB: 5 },
+  mid:  { label: 'Mid (≈ 3-year-old mid-range phone)', drawCalls: 150, triangles: 300_000,   textures: 32, geometries: 250, frameMs: 16.7, dprMax: 2,    dprTouch: 1.5,  maxMB: 12 },
+  high: { label: 'High (≈ recent flagship / laptop)', drawCalls: 400, triangles: 1_500_000, textures: 64, geometries: 600, frameMs: 16.7, dprMax: 2,    dprTouch: 2,    maxMB: 25 },
 };
 
 /** Resolve a budget object: tier preset + per-experience overrides. */
@@ -35,8 +36,12 @@ export class PerfMeter {
    */
   constructor(renderer, budget, { adaptive = true, minDpr = 0.75 } = {}) {
     this.r = renderer; this.b = budget; this.adaptive = adaptive; this.minDpr = minDpr;
-    this.dpr = Math.min(window.devicePixelRatio || 1, budget.dprMax);
+    const touch = !!window.matchMedia?.('(pointer: coarse)').matches;
+    this.cap = touch ? Math.min(budget.dprMax, budget.dprTouch ?? budget.dprMax) : budget.dprMax;
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.cap);
     this.r.setPixelRatio(this.dpr);
+    this.fx = 2;          // effects level: 2 = all · 1 = without motion blur and depth of field (dropped before resolution)
+    this.reserved = 0;    // textures the engine itself owns (post-processing targets): not counted against the budget
     this.frames = []; this.slowFor = 0; this.fastFor = 0; this.peak = {};
     this.el = null;
   }
@@ -50,7 +55,7 @@ export class PerfMeter {
     const p90 = sorted[Math.floor(sorted.length * 0.9)] || 0;
     const now = {
       drawCalls: i.render.calls, triangles: i.render.triangles,
-      textures: i.memory.textures, geometries: i.memory.geometries, frameMs: p90,
+      textures: Math.max(0, i.memory.textures - this.reserved), geometries: i.memory.geometries, frameMs: p90,
     };
     for (const k in now) this.peak[k] = Math.max(this.peak[k] || 0, now[k]);
     this.now = now;
@@ -60,9 +65,12 @@ export class PerfMeter {
       if (p90 > this.b.frameMs * 1.2) { this.slowFor += dt; this.fastFor = 0; }
       else if (p90 < this.b.frameMs * 0.75) { this.fastFor += dt; this.slowFor = 0; }
       else { this.slowFor = 0; this.fastFor = 0; }
-      const maxDpr = Math.min(window.devicePixelRatio || 1, this.b.dprMax);
-      if (this.slowFor > 1.5 && this.dpr > this.minDpr) this.setDpr(this.dpr - 0.25);
+      // too slow: first the costly effects go, then resolution · headroom: resolution comes back first, then the effects
+      const maxDpr = Math.min(window.devicePixelRatio || 1, this.cap);
+      if (this.slowFor > 1.5 && this.fx > 1) { this.fx = 1; this.slowFor = 0; }
+      else if (this.slowFor > 1.5 && this.dpr > this.minDpr) this.setDpr(this.dpr - 0.25);
       else if (this.fastFor > 4 && this.dpr < maxDpr) this.setDpr(Math.min(maxDpr, this.dpr + 0.25));
+      else if (this.fastFor > 6 && this.fx < 2) { this.fx = 2; this.fastFor = 0; }
     }
     if (this.el) this.draw();
   }
@@ -99,6 +107,6 @@ export class PerfMeter {
     const load = this.load, lc = load > 1 ? '#ff4d4d' : load > 0.8 ? '#ffb800' : '#3ddc84';
     this.el.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>CARGA MÁX · ${this.b.tier.toUpperCase()}</b><b style="color:${lc}">${Math.round(load * 100)}%</b></div>
       ${row('Frame p90 (ms)', 'frameMs', (v) => v.toFixed(1))}${row('Draw calls', 'drawCalls')}${row('Triangles', 'triangles')}${row('Textures', 'textures')}${row('Geometries', 'geometries')}
-      <div style="opacity:.7">DPR ${this.dpr}${this.adaptive ? ' (adaptive)' : ''}</div>`;
+      <div style="opacity:.7">DPR ${this.dpr}${this.adaptive ? ' (adaptive)' : ''}${this.fx < 2 ? ' · FX reducidos' : ''}</div>`;
   }
 }

@@ -435,7 +435,7 @@ export async function createPlayer({ container = document.body, base = location.
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     if (outgoing && post) renderOutgoing(t);
-    if (post) { post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
+    if (post) { post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));

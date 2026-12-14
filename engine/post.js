@@ -156,6 +156,7 @@ export class PostFX {
     this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
+    this.fx = 2;   // effects level from the perf meter (2 = all, 1 = no motion blur / depth of field)
     this.dt = 1 / 60; this.prevVP = new THREE.Matrix4(); this.prevCam = null; this.prevGraded = false;
     this.trans = null;   // { type, k (0..1), zoom, dir, edge }: the shot transition in progress (player sets it each frame)
     this.neutral = { p: { bloomStrength: 0, bloomThreshold: 1, bloomRadius: 0, saturation: 1, contrast: 1, shadows: '#ffffff', highlights: '#ffffff' }, props: {} };
@@ -221,6 +222,9 @@ export class PostFX {
   }
 
   /** Remember this frame's camera (motion blur compares the next frame with it). */
+  /** Textures the post targets hold (the perf meter leaves them out of the content budget). */
+  get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length : 0; }
+
   _keepCam(camera) {
     this.prevVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.prevCam = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
@@ -247,14 +251,15 @@ export class PostFX {
       }
     }
     const u = this.u, depth = !!this.target.depthTexture;
-    const aperture = depth ? Math.max(0, lens?.aperture || 0) : 0;
+    const full = !(this.fx < 2);   // the perf meter drops these first on a slow device
+    const aperture = depth && full ? Math.max(0, lens?.aperture || 0) : 0;
     if (aperture > 0) {   // a softened copy of the frame for the out-of-focus parts
       let src = this.target;
       for (const b of this.blurs) { this.mDown.uniforms.tSrc.value = src.texture; this.mDown.uniforms.texel.value.set(1 / src.width, 1 / src.height); this._pass(this.mDown, b); src = b; }
     }
     // motion blur: only for the camera's own movement within a shot (a cut or a jump does not smear)
     let mb = 0;
-    if (motion && depth && p.motionBlur > 0 && this.prevCam) {
+    if (motion && depth && full && p.motionBlur > 0 && this.prevCam) {
       const jump = this.prevCam.pos.distanceTo(camera.position) > 6 || this.prevCam.q.angleTo(camera.quaternion) > 0.6 || Math.abs(this.prevCam.fov - camera.fov) > 8;
       if (!jump) mb = p.motionBlur * Math.min(2, Math.max(0.25, (1 / 60) / Math.max(1e-3, this.dt)));
     }

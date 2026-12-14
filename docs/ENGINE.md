@@ -344,6 +344,11 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - **Look `motionBlur`** (0 = off, 1 ≈ a 180° film shutter): smear from the camera's own movement, reprojecting each pixel to where it was on screen last frame. Frame-rate independent. Cuts and jumps (over 6 m, 0.6 rad or 8° of fov in a frame) don't smear.
 - **Look `grain`** (0..1, film grain, lighter on bright pixels) and **`vignette`** (0..1, darker corners).
 - All of this is off with `?nofx` and costs nothing while its values are 0.
+- **On phones**:
+  - Touch screens cap the resolution at the tier's `dprTouch` (mid 1.5, low 1.25, high 2) instead of `dprMax`.
+  - When frames run slow, the perf meter first drops motion blur and depth of field ("FX reducidos" in `?debug`), and only then lowers the resolution. When there is headroom again, the resolution comes back first, then the effects.
+  - The post-processing's own render targets no longer count against the content texture budget.
+  - Measured at 750×1624 on an Iris Xe (Pursuit): scene 4.7 ms; post with bloom, grade, grain, vignette and motion blur about 3 ms more; motion blur about 0.4 ms; depth of field about 0.7 ms. At the 1.5× touch cap the full frame was 4.4 ms. Real phones still need checking.
 
 ### Formulas reading other entities
 A formula can read another entity's prop (`redSky.dawn`). Props go back to their resting values every frame and bindings run in list order, so a prop bound further down the list used to read as its resting value (0). Now such a read returns last frame's value. Tentación's Longing ambient light (`redAmbient.intensity` reading `redSky.dawn`) had stayed at 0.05 because of this: the pagoda was a black silhouette.
