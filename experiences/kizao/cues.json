@@ -325,6 +325,11 @@
     "shot": "grindCam"
   },
   {
+    "t": 183.45,
+    "type": "shot",
+    "shot": "grindFront"
+  },
+  {
     "t": 184.62,
     "type": "shot",
     "shot": "jumpCam"
@@ -337,10 +342,20 @@
   {
     "t": 189.09,
     "type": "shot",
-    "shot": "diveCam",
+    "shot": "ejectCam",
     "transition": "whip",
     "fade": 0.25,
     "dir": "up"
+  },
+  {
+    "t": 190.2,
+    "type": "shot",
+    "shot": "catchCam"
+  },
+  {
+    "t": 190.95,
+    "type": "shot",
+    "shot": "roofLand"
   },
   {
     "t": 192.39,

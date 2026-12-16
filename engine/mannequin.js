@@ -151,8 +151,12 @@ export class Mannequin {
    * crouch (knees bent, hips low: landing, grinding, ready) · spread (arms wide to the sides: balancing, falling) ·
    * sit (seated: hips on the root, thighs forward, shins down — in a car seat) ·
    * pitch (-1..1: the whole body tips forward / back round the hips, 1 = flat, a dive) · flip (turns of a forward somersault round the hips)
+   * Fight / stunt poses: guard (fists up in front of the face) · windL / windR (that arm drawn back before a punch, the chest
+   * turned away) · recoil (hit: head snapped back, chest arched, arms thrown out) · look (-1..1 head turned left / right) ·
+   * tuck (knees to the chest: a readable somersault) · flail (arms and legs thrashing: thrown, falling) · reachUp (arms up
+   * overhead: catching, grabbing a ledge) · kick (the right leg thrown forward)
    */
-  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0, hug = 0, punchL = 0, punchR = 0, crouch = 0, spread = 0, pitch = 0, flip = 0, sit = 0 }) {
+  pose({ run = 0, caught = 0, reach = 0, time = 0, armL = 0, armR = 0, legL = 0, legR = 0, bend = 0, hug = 0, punchL = 0, punchR = 0, crouch = 0, spread = 0, pitch = 0, flip = 0, sit = 0, guard = 0, windL = 0, windR = 0, recoil = 0, look = 0, tuck = 0, flail = 0, reachUp = 0, kick = 0 }) {
     const φ = this.phase, k = run;
     const sL = Math.sin(φ), sR = Math.sin(φ + Math.PI);
     const breath = Math.sin(time * 2.2) * 0.02 * (1 - k);
@@ -178,11 +182,26 @@ export class Mannequin {
       if (pu) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - pu) - pu * 1.55; side.shoulder.rotation.z *= 1 - pu; side.elbow.rotation.x *= 1 - pu; }
       if (crouch) { side.thigh.rotation.x -= crouch * 1.15; side.knee.rotation.x += crouch * 2.0; }
       if (sit) { side.thigh.rotation.x = side.thigh.rotation.x * (1 - sit) - sit * 1.5; side.knee.rotation.x = side.knee.rotation.x * (1 - sit) + sit * 0.6; }   // legs out forward, as in a low car
+      const g = guard * (1 - pu);   // guard: upper arm forward and in, forearm up, fist by the chin
+      if (g) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - g) - g * 1.25; side.shoulder.rotation.z = side.shoulder.rotation.z * (1 - g) - sg * g * 0.5; side.elbow.rotation.x = side.elbow.rotation.x * (1 - g) - g * 1.85; }
+      const wd = side === this.L ? windL : windR;   // wind-up: elbow back and high, fist by the ear
+      if (wd) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - wd) + wd * 0.55; side.shoulder.rotation.z += sg * wd * 0.5; side.elbow.rotation.x = side.elbow.rotation.x * (1 - wd) - wd * 2.2; }
+      if (recoil) { side.shoulder.rotation.z += sg * recoil * 1.1; side.shoulder.rotation.x += recoil * 0.5; side.elbow.rotation.x *= 1 - recoil * 0.6; }
+      if (tuck) { side.thigh.rotation.x = side.thigh.rotation.x * (1 - tuck) - tuck * 2.1; side.knee.rotation.x = side.knee.rotation.x * (1 - tuck) + tuck * 2.3;
+        side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - tuck) - tuck * 0.9; side.elbow.rotation.x = side.elbow.rotation.x * (1 - tuck) - tuck * 1.3; }
+      if (flail) { const w = Math.sin(time * 13 + (sg > 0 ? 0 : 2.1)), v = Math.sin(time * 9.5 + (sg > 0 ? 1 : 3.4));
+        side.shoulder.rotation.z += sg * flail * (1.2 + 0.7 * w); side.shoulder.rotation.x += flail * 0.9 * v; side.elbow.rotation.x -= flail * (0.5 + 0.4 * w);
+        side.thigh.rotation.x += flail * 0.6 * v; side.knee.rotation.x += flail * (0.6 + 0.4 * w); }
+      if (reachUp) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - reachUp) - reachUp * 2.75; side.shoulder.rotation.z = side.shoulder.rotation.z * (1 - reachUp) + sg * reachUp * 0.2; side.elbow.rotation.x *= 1 - reachUp * 0.8; }
+      if (kick && side === this.R) { side.thigh.rotation.x -= kick * 1.6; side.knee.rotation.x *= 1 - kick; }
     }
     this.hips.position.y -= crouch * 0.36;
     if (sit) this.hips.position.y += (0.1 - this.hips.position.y) * sit;   // seated: the hips on the root (the seat), legs forward
-    this.spine.rotation.x += bend * 0.6 + crouch * 0.35;
-    this.spine.rotation.y = (punchL - punchR) * 0.4;
+    this.spine.rotation.x += bend * 0.6 + crouch * 0.35 - recoil * 0.45 + tuck * 0.5 + guard * 0.12;
+    this.spine.rotation.y = (punchL - punchR) * 0.5 - (windL - windR) * 0.45;
+    this.neck.rotation.x += -recoil * 0.6 + tuck * 0.3 - reachUp * 0.35;
+    this.neck.rotation.y = look * 1.0 + (punchR - punchL) * 0.15;
+    this.hips.rotation.y = kick * 0.3;
     this.hips.rotation.x = pitch * Math.PI / 2 + flip * Math.PI * 2;
   }
 }

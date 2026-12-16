@@ -708,3 +708,35 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - `look` y `dreamLook`: dos tonos, sombra lila o azul, gradiente 0.45, rim cálido (rosa en el sueño), contorno fino tintado;
   - proporciones anime: héroe con cabeza 1.18 y slim 0.5, chica con 1.25 y 0.6, matón con 1.05 y 0.35;
   - pelo `spiky` para el héroe.
+
+### Reparto fiel, coches con detalle, pelea legible y choques reales (KIZAO)
+
+- **Coches con detalle (vehículo):**
+  - `detail` (true por defecto) añade las piezas pequeñas que hacen que un sedán o un cupé parezcan reales: parrilla cromada con lamas, biseles, faros redondos en el cupé, intermitentes ámbar, paragolpes con goma, pilotos traseros (rojo encendido, ámbar y marcha atrás; redondos en el cupé), escape, molduras cromadas, tiradores, canaletas, hubcaps y antena;
+  - todo va fundido por material, y la carrocería esculpida también se funde en una malla por material (el sedán pasa de ≈ 78 a ≈ 25 draw calls);
+  - `plate`: texto luminoso en la matrícula trasera, de color `plateColor`; la textura se comparte entre coches con el mismo texto, y las matrículas lisas no llevan textura;
+  - `wheelSide` left | right: lado del volante (KIZAO va con volante a la derecha, como en Japón).
+- **Accesorios nuevos (personaje):**
+  - `hair: braids` (trenzas);
+  - `hat: trapper` (gorro con orejeras, cordones y borlas);
+  - `glasses: sunglasses`;
+  - `hood` con `hoodColor`;
+  - `long` gana flequillo y mechones laterales.
+  - Todo se funde por material, y la cara anime también (un material por color).
+- **Poses nuevas (personaje):**
+  - `guard` (guardia);
+  - `windL` / `windR` (cargar el puñetazo);
+  - `recoil` (encajar un golpe);
+  - `tuck` (encogerse en el aire);
+  - `flail` (agitarse al caer);
+  - `reachUp`;
+  - `kick`;
+  - `look` (gira la cabeza).
+  - Se combinan con los puñetazos y la columna, el cuello y la cadera acompañan.
+- **Choques reales (hoja Autopista):**
+  - el tráfico y el cupé ya no se atraviesan: al tocarse, el coche se recoloca fuera del otro y sale rebotado lateralmente (`bounce`; `carW` para el cupé);
+  - el empujón del ciclope también lanza el coche a un lado.
+- **KIZAO:**
+  - reparto como en el vídeo: en el sedán (matrícula «PUT ME ON») conduce el de las trenzas y gafas de sol, con el protagonista al lado; en el cupé conduce la chica del gorro amarillo, con el ciclope cromado de copiloto; la pelirroja de sudadera gris es la que cae al final;
+  - la pelea se ve desde dentro del cupé, de frente: la cámara entra por el parabrisas, el ciclope ataca con aviso (cargando el golpe) y el protagonista bloquea y contraataca;
+  - el final tiene planos propios: la expulsión tras la explosión (`ejectCam`), el abrazo en el aire (`catchCam`) y el aterrizaje sobre el techo del sedán (`roofLand`).

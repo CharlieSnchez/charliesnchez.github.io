@@ -163,6 +163,87 @@ function skinMaterial(p) {
 }
 
 /** A side profile ([z, y] points) cut at z = at: keep the part ahead (dir 1) or behind (dir -1) — Sutherland–Hodgman on one line. */
+/** Merge geometries (position + normal) into one, so a car's many small parts cost one draw call per material. */
+function mergeGeo(list) {
+  const parts = list.map((g) => (g.index ? g.toNonIndexed() : g)), n = parts.reduce((a, g) => a + g.attributes.position.count, 0);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
+  for (const g of parts) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return out;
+}
+
+/** Replace a group's static child meshes by one merged mesh per material (textured ones are kept as they are). */
+function mergeByMaterial(group) {
+  const by = new Map();
+  for (const c of [...group.children]) {
+    if (!c.isMesh || c.material.map || Array.isArray(c.material) || !c.geometry.attributes.normal) continue;
+    c.updateMatrix(); const e = by.get(c.material) || by.set(c.material, { geos: [], shadow: false, receive: false }).get(c.material);
+    e.geos.push(c.geometry.clone().applyMatrix4(c.matrix)); e.shadow ||= c.castShadow; e.receive ||= c.receiveShadow; group.remove(c);
+  }
+  for (const [mat, e] of by) { const m = new THREE.Mesh(mergeGeo(e.geos), mat); m.castShadow = e.shadow; m.receiveShadow = e.receive; group.add(m); }
+}
+
+const PLATES = new Map();   // plate textures, shared by every car with the same text
+
+/** The small parts that make a sedan / coupe read as a real car (front = +z, driver's side = +x). */
+function carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate, plateColor }) {
+  h += 0.045;   // the body's bevel puts its true front / back 5 cm out: parts sit on that surface, not inside it
+  const B = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const put = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(m4); (B.get(mat) || B.set(mat, []).get(mat)).push(geo); };
+  const bx = (mat, w, hh, d, x, y, z, rx, ry, rz) => put(mat, new THREE.BoxGeometry(w, hh, d), x, y, z, rx, ry, rz);
+  const cyl = (mat, r, d, x, y, z, seg = 14) => put(mat, new THREE.CylinderGeometry(r, r, d, seg).rotateX(Math.PI / 2), x, y, z);
+  const rub = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.7 }), amber = new THREE.MeshBasicMaterial({ color: '#ffa21a' });
+  const red = new THREE.MeshBasicMaterial({ color: '#d41410' }), redDim = new THREE.MeshStandardMaterial({ color: '#5a0c0c', roughness: 0.3 });
+  const fy = cp ? 0.56 : 0.64;   // headlight height
+  // front: chrome grille frame and slats, lamp bezels, indicators, a rubber strip on the bumper, the plate
+  if (cp) { bx(rub, W * 0.82, 0.16, 0.03, 0, fy, h + 0.015); for (let i = 0; i < 4; i++) bx(mChrome, W * 0.8, 0.012, 0.035, 0, fy - 0.06 + i * 0.04, h + 0.02);
+    for (const sx of [-1, 1]) { cyl(mChrome, 0.085, 0.04, sx * W * 0.36, fy, h + 0.025); cyl(mLamp, 0.065, 0.045, sx * W * 0.36, fy, h + 0.03); } }
+  else { bx(mChrome, W * 0.46, 0.2, 0.03, 0, fy, h + 0.012); for (let i = 0; i < 5; i++) bx(rub, W * 0.42, 0.018, 0.035, 0, fy - 0.07 + i * 0.035, h + 0.02);
+    for (let i = -3; i <= 3; i++) bx(mChrome, 0.012, 0.17, 0.04, i * W * 0.06, fy, h + 0.025);
+    for (const sx of [-1, 1]) bx(mChrome, W * 0.24, 0.16, 0.03, sx * W * 0.355, fy, h + 0.012);
+    put(mChrome, new THREE.ConeGeometry(0.025, 0.09, 6), 0, belt + 0.04, h - 0.35); }   // hood ornament
+  for (const sx of [-1, 1]) { bx(amber, 0.16, 0.05, 0.04, sx * W * 0.36, 0.5, h + 0.06); bx(amber, 0.04, 0.06, 0.1, sx * (W / 2 + 0.03), fy, h - 0.16); }
+  bx(rub, W + 0.05, 0.035, 0.16, 0, 0.42, h + 0.03); bx(rub, W + 0.05, 0.035, 0.16, 0, 0.42, -h - 0.03);
+  // rear: a lamp cluster across the tail (red, dark red, amber, white reverse), trim between, plate and exhaust
+  const ty = cp ? 0.66 : 0.7;
+  if (cp) for (const sx of [-1, 1]) for (const k of [0.24, 0.38]) { cyl(mChrome, 0.07, 0.03, sx * W * k, ty, -h - 0.015); cyl(red, 0.055, 0.035, sx * W * k, ty, -h - 0.025); }
+  else { for (const sx of [-1, 1]) { bx(red, W * 0.34, 0.16, 0.03, sx * W * 0.31, ty, -h - 0.015); bx(redDim, W * 0.34, 0.03, 0.035, sx * W * 0.31, ty, -h - 0.02); bx(amber, W * 0.07, 0.12, 0.035, sx * W * 0.45, ty, -h - 0.03); bx(mLamp, W * 0.06, 0.12, 0.035, sx * W * 0.16, ty, -h - 0.03); }
+    bx(mChrome, W * 0.24, 0.1, 0.03, 0, ty, -h - 0.015); bx(mChrome, W * 0.95, 0.015, 0.03, 0, ty + 0.1, -h - 0.015); }
+  cyl(mChrome, 0.035, 0.18, -W * 0.3, 0.3, -h - 0.04, 10);
+  // sides: belt-line chrome, a rubbing strip, door handles, the window drip rail, side markers
+  for (const sx of [-1, 1]) {
+    const x = sx * (W / 2 + 0.026);
+    bx(mChrome, 0.012, 0.022, L * 0.9, x, belt - 0.03, 0); bx(rub, 0.02, 0.05, L * 0.7, x, 0.56, 0);
+    for (const z of cp ? [L * fr - 0.25] : [L * fr - 0.15, L * re + 0.45]) bx(mChrome, 0.025, 0.03, 0.16, sx * (W / 2 + 0.034), belt - 0.1, z);
+    bx(mChrome, 0.02, 0.02, (fr - re) * L + 0.3, sx * W * (cp ? 0.42 : 0.43), top - 0.01, (fr + re) * L / 2 + 0.05);
+    bx(amber, 0.02, 0.04, 0.08, x, 0.6, h - 0.28); bx(red, 0.02, 0.04, 0.08, x, 0.62, -h + 0.25);
+  }
+  // hubcaps: a dished disc with slots and a centre cap on every wheel
+  for (const sx of [-1, 1]) for (const sz of [-wz, wz]) {
+    const x = sx * (W * 0.43 + 0.105);
+    put(mChrome, new THREE.CylinderGeometry(R - 0.14, R - 0.1, 0.03, 18).rotateZ(Math.PI / 2), x, R, sz);
+    put(rub, new THREE.CylinderGeometry(0.06, 0.06, 0.035, 10).rotateZ(Math.PI / 2), x + sx * 0.004, R, sz);
+    for (let i = 0; i < (cp ? 6 : 8); i++) { const a = (i / (cp ? 6 : 8)) * Math.PI * 2; bx(rub, 0.032, 0.035, 0.05, x + sx * 0.003, R + Math.cos(a) * (R - 0.2), sz + Math.sin(a) * (R - 0.2), a); }
+  }
+  put(rub, new THREE.CylinderGeometry(0.006, 0.006, 0.9, 4), -W * 0.42, belt + 0.45, -h + 0.5);   // antenna
+  for (const [mat, list] of B) { const mesh = new THREE.Mesh(mergeGeo(list), mat); mesh.castShadow = mat !== amber && mat !== red; body.add(mesh); }
+  // plates: plain ones are flat colour (no texture); a rear plate with text is a lit canvas, shared by every car with that text
+  const pg = new THREE.PlaneGeometry(0.42, 0.21), plain = new THREE.MeshBasicMaterial({ color: '#efeee6' });
+  let rm = plain;
+  if (plate) {
+    const key = plate + '|' + plateColor; let tex = PLATES.get(key);
+    if (!tex) {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d');
+      c.fillStyle = '#161012'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#3a2a2c'; c.lineWidth = 8; c.strokeRect(6, 6, 244, 116);
+      c.font = 'bold 52px Impact, Arial Black, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = plateColor; c.shadowBlur = 18; c.fillStyle = plateColor; c.fillText(plate.toUpperCase(), 128, 66, 236);
+      tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; PLATES.set(key, tex);
+    }
+    rm = new THREE.MeshBasicMaterial({ map: tex });
+  }
+  const rp = new THREE.Mesh(pg, rm); rp.position.set(0, cp ? 0.52 : 0.55, -h - 0.025); rp.rotation.y = Math.PI; body.add(rp);
+  const fp = new THREE.Mesh(pg, plain); fp.position.set(0, 0.3, h + 0.09); body.add(fp);
+}
+
 function clipZ(pts, at, dir) {
   const inside = (q) => (q[0] - at) * dir >= 0, out = [];
   pts.forEach((a, i) => {
@@ -182,37 +263,64 @@ function accessories(p) {
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const n = new THREE.Mesh(geo, mat); n.position.set(x, y, z); n.rotation.set(rx, ry, rz); n.castShadow = true; grp.add(n); return n; };
   const capGeo = (k, cut) => new THREE.SphereGeometry(r * k, 22, 12, 0, Math.PI * 2, 0, Math.PI * cut);
   const hairM = std(p.hairColor, { roughness: 0.9 }), gold = std('#d8b04a', { roughness: 0.25, metalness: 1 });
+  const lock = new THREE.ConeGeometry(r * 0.3, r * 0.95, 4); lock.translate(0, r * 0.47, 0); lock.scale(1, 1, 0.45);
+  const lockAt = (n, len, w, lift = 0.35) => {   // a flat lock of hair lying on the skull at direction n, falling down and back
+    const up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, -0.35).normalize(); n.normalize();
+    const d = down.clone().addScaledVector(n, -down.dot(n)).normalize().addScaledVector(n, lift).normalize();
+    const m = new THREE.Mesh(lock, hairM); m.position.copy(n).multiplyScalar(r * 1.0); m.position.y += r * 0.05; m.quaternion.setFromUnitVectors(up, d);
+    m.rotateY(Math.atan2(n.x, n.z)); m.scale.set(w, len, w); m.castShadow = true; grp.add(m); };
   if (p.hair !== 'none' && p.hat === 'none' || p.hair === 'long') {
     if (p.hair === 'buzz') add(capGeo(1.03, 0.38), hairM, 0, 0.004, -0.008, -0.3);
     else if (p.hair === 'spiky') {   // anime hair: a cap and flat locks lying on the skull, falling down and back, a fringe over the brow
       add(capGeo(1.07, 0.44), hairM, 0, 0.008, -0.012, -0.32);
-      const lock = new THREE.ConeGeometry(r * 0.3, r * 0.95, 4); lock.translate(0, r * 0.47, 0); lock.scale(1, 1, 0.45);
-      const up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, -0.35).normalize();
-      const put = (n, len, w, lift = 0.35) => { n.normalize();
-        const d = down.clone().addScaledVector(n, -down.dot(n)).normalize().addScaledVector(n, lift).normalize();   // along the skull, a little out
-        const m = new THREE.Mesh(lock, hairM); m.position.copy(n).multiplyScalar(r * 1.0); m.position.y += r * 0.05; m.quaternion.setFromUnitVectors(up, d);
-        m.rotateY(Math.atan2(n.x, n.z)); m.scale.set(w, len, w); m.castShadow = true; grp.add(m); };
-      for (let i = 0; i < 11; i++) { const a = -2.4 + (i / 10) * 4.8; put(new THREE.Vector3(Math.sin(a), 0.55, Math.cos(a) * 0.8 - 0.35), 1.1, 1); }   // round the head
-      for (let i = 0; i < 5; i++) put(new THREE.Vector3((i - 2) * 0.3, 0.75, 0.62), 0.85, 1.05, 0.5);   // fringe, over the brow
-      for (let i = 0; i < 3; i++) put(new THREE.Vector3((i - 1) * 0.35, 0.95, -0.2), 1.2, 1.1, 0.6);    // the crown, a little up
+      for (let i = 0; i < 11; i++) { const a = -2.4 + (i / 10) * 4.8; lockAt(new THREE.Vector3(Math.sin(a), 0.55, Math.cos(a) * 0.8 - 0.35), 1.1, 1); }   // round the head
+      for (let i = 0; i < 5; i++) lockAt(new THREE.Vector3((i - 2) * 0.3, 0.75, 0.62), 0.85, 1.05, 0.5);   // fringe, over the brow
+      for (let i = 0; i < 3; i++) lockAt(new THREE.Vector3((i - 1) * 0.35, 0.95, -0.2), 1.2, 1.1, 0.6);    // the crown, a little up
+    } else if (p.hair === 'braids') {   // twists / dreads: a cap and thick cords from the scalp, out and down to the jaw
+      add(capGeo(1.06, 0.45), hairM, 0, 0.006, -0.01, -0.3);
+      const cord = new THREE.CylinderGeometry(r * 0.075, r * 0.06, r * 1.5, 6); cord.translate(0, -r * 0.75, 0);
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
+        const a = -2.5 + (i / 8) * 5 + row * 0.18, y = 0.25 + row * 0.25, n = new THREE.Vector3(Math.sin(a) * (1 - y * 0.4), y, Math.cos(a) * (1 - y * 0.4) - 0.1).normalize();
+        if (n.z > 0.55 && n.y < 0.7) continue;   // not over the face
+        const m = new THREE.Mesh(cord, hairM); m.position.copy(n).multiplyScalar(r * 1.02);
+        const out = new THREE.Vector3(n.x, 0, n.z).normalize(), dir = out.multiplyScalar(0.55 - row * 0.12).add(new THREE.Vector3(0, -1 + row * 0.35, -0.15)).normalize();
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir); m.castShadow = true; grp.add(m);
+      }
+    } else if (p.hair !== 'none') add(capGeo(1.08, 0.44), hairM, 0, 0.008, -0.012, -0.32);
+    if (p.hair === 'long') {   // long hair: a straight fringe and side locks framing the face
+      for (let i = 0; i < 6; i++) lockAt(new THREE.Vector3((i - 2.5) * 0.24, 0.7, 0.66), 0.95, 1.15, 0.45);
+      for (const sx of [-1, 1]) for (let i = 0; i < 2; i++) lockAt(new THREE.Vector3(sx * 0.95, 0.15 - i * 0.2, 0.25 - i * 0.2), 1.9, 1.1, 0.15);
     }
     if (p.hair === 'bun') add(new THREE.SphereGeometry(r * 0.42, 14, 10), hairM, 0, r * 0.95, -r * 0.62);
     if (p.hair === 'long') add(new THREE.CylinderGeometry(r * 1.02, r * 1.25, r * 2.4, 18, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: p.hairColor, roughness: 0.9, side: THREE.DoubleSide }), 0, -r * 0.75, -r * 0.08);
   }
-  if (p.hat === 'beanie') {   // a knitted hood: down over the ears, a turned-up rim and a bobble
+  if (p.hat === 'beanie' || p.hat === 'trapper') {   // a knitted hood: down over the ears, a turned-up rim and a bobble
     const m = std(p.hatColor, { roughness: 1 });
     add(capGeo(1.14, 0.6), m, 0, r * 0.3, -r * 0.12, -0.42).scale.set(1, 1.05, 1.05);
     add(new THREE.TorusGeometry(r * 1.1, r * 0.13, 8, 26), m, 0, r * 0.3, r * 0.02, Math.PI / 2 - 0.42);
     add(new THREE.SphereGeometry(r * 0.24, 10, 8), m, 0, r * 1.42, -r * 0.42);
+    if (p.hat === 'trapper') for (const sx of [-1, 1]) {   // ear flaps down to the jaw, a cord and a tassel hanging from each
+      add(new THREE.SphereGeometry(r * 0.5, 12, 10), m, sx * r * 1.0, -r * 0.35, -r * 0.05).scale.set(0.42, 1.25, 0.95);
+      add(new THREE.CylinderGeometry(r * 0.035, r * 0.035, r * 1.3, 5), m, sx * r * 0.98, -r * 1.35, r * 0.05);
+      add(new THREE.ConeGeometry(r * 0.12, r * 0.35, 7), m, sx * r * 0.98, -r * 2.05, r * 0.05);
+    }
   } else if (p.hat === 'cap') {
     const m = std(p.hatColor);
     add(capGeo(1.1, 0.42), m, 0, r * 0.08, 0, -0.15);
     add(new THREE.BoxGeometry(r * 1.4, r * 0.06, r * 0.9), m, 0, r * 0.42, r * 1.05, 0.12);
   }
+  if (p.hood) {   // a hood lying on the shoulders behind the head
+    const m = std(p.hoodColor || '#8a8a90', { roughness: 0.95, side: THREE.DoubleSide });
+    add(new THREE.SphereGeometry(r * 1.35, 18, 12, Math.PI * 0.15, Math.PI * 1.7, Math.PI * 0.3, Math.PI * 0.55), m, 0, -r * 1.1, -r * 0.55, 0.3, Math.PI).scale.set(1.05, 0.8, 0.9);
+  }
+  if (p.glasses === 'sunglasses') {   // wraparound shades: one curved dark lens across the eyes, a thin frame
+    add(new THREE.CylinderGeometry(r * 1.13, r * 1.13, r * 0.36, 20, 1, true, -1.0, 2.0), new THREE.MeshStandardMaterial({ color: '#0d0d12', roughness: 0.05, metalness: 0.6, side: THREE.DoubleSide }), 0, r * 0.02, -r * 0.02);
+    add(new THREE.CylinderGeometry(r * 1.15, r * 1.15, r * 0.05, 20, 1, true, -1.05, 2.1), std('#d8d8dc', { metalness: 1, roughness: 0.2, side: THREE.DoubleSide }), 0, r * 0.2, -r * 0.02);
+  }
   if (p.earrings) for (const sx of [-1, 1]) add(new THREE.TorusGeometry(r * 0.16, r * 0.04, 6, 14), gold, sx * r * 0.98, -r * 0.42, r * 0.02, 0, Math.PI / 2);
   if (p.chain) add(new THREE.TorusGeometry(r * 0.78, r * 0.05, 6, 28), gold, 0, -r * 1.95, -r * 0.05, Math.PI / 2 - 0.55);
   if (p.face === 'anime' && p.eye !== 'cyclops') {   // drawn on the face: flat, unlit, facing out from the skull
-    const flat = (c) => new THREE.MeshBasicMaterial({ color: c }), d = p.faceDepth || 1, k = p.eyeSize || 1;
+    const mats = new Map(), flat = (c) => mats.get(c) || mats.set(c, new THREE.MeshBasicMaterial({ color: c })).get(c), d = p.faceDepth || 1, k = p.eyeSize || 1;   // one material per colour: the face merges into a few meshes
     const disc = new THREE.CircleGeometry(1, 28), up = new THREE.Vector3(0, 0, 1);
     const onFace = (mat, x, y, w, h, out = 0, rot = 0) => {   // x, y: across / up the face (fractions of r) → on the sphere, facing out
       const n = new THREE.Vector3(x, y, Math.sqrt(Math.max(0.05, 1 - x * x - y * y))).normalize();
@@ -237,7 +345,12 @@ function accessories(p) {
     add(new THREE.SphereGeometry(r * 0.58 * k, 20, 14), std('#f4f4f2', { roughness: 0.15 }), 0, r * 0.18, r * (0.62 + 0.3 * k));
     add(new THREE.SphereGeometry(r * 0.2 * k, 12, 10), std('#0c0c10', { roughness: 0.1 }), 0, r * 0.2, r * (0.62 + 0.3 * k) + r * 0.5 * k);
   }
-  return grp.children.length ? grp : null;
+  if (!grp.children.length) return null;
+  // one mesh per material: a full head of hair, a face and a hat cost a few draw calls, not dozens
+  const by = new Map(); for (const c of grp.children) { c.updateMatrix(); const g = c.geometry.clone().applyMatrix4(c.matrix); (by.get(c.material) || by.set(c.material, []).get(c.material)).push(g); }
+  const out = new THREE.Group();
+  for (const [mat, list] of by) { const mesh = new THREE.Mesh(mergeGeo(list), mat); mesh.castShadow = !mat.isMeshBasicMaterial; out.add(mesh); }
+  return out;
 }
 
 export const PREFABS = {
@@ -482,7 +595,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
-      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'cap']), hatColor: P.color('#e0b21c'),
+      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
@@ -491,14 +604,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // headScale: head size (anime ≈ 1.15–1.3) · slim 0..1: slimmer neck, waist, arms and legs (needs a model)
     // face anime: big drawn eyes (irisColor, two highlights), brows (browColor) and a mouth line, unlit like a cel; faceDepth: how far out
     //   on the skull they sit (1 = on the head's sphere; more if they sink into the face, less if they float) · eyeSize scales the eyes
-    // hair none | short | buzz | spiky (anime locks) | bun | long (hairColor) · hat none | beanie | cap (hatColor) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
+    // hair none | short | buzz | spiky (anime locks) | braids (twists) | bun | long (fringe and side locks) (hairColor)
+    // hat … | trapper (beanie with ear flaps and tassels) · glasses sunglasses (wraparound) · hood (hoodColor): a hood on the shoulders · hat none | beanie | cap (hatColor) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0 },
     // punchL/punchR: that arm thrown forward · crouch: knees bent, hips low · spread: arms wide · pitch: tips forward round the hips (1 = flat, a dive) · flip: turns of a forward somersault
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
@@ -514,7 +628,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       let rig = null;
       const g = p.model && model?.(p.model);
-      const outfit = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime')
+      const outfit = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime' || p.hood || p.glasses === 'sunglasses')
         ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: accessories(p) } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       let clip = null;
@@ -571,7 +685,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug,
-            punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit });
+            punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
+            guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
@@ -799,9 +914,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01) },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), plate: P.text(''), plateColor: P.color('#ff2a3a') },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
+    // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
+    // detail (sedan / coupe): chrome grille and trim, lamp clusters, indicators, plates, hubcaps, handles, exhaust — merged into a few meshes
+    //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
@@ -845,11 +963,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             box(W - wall * 2, 0.3, z1 - z0, mDark, 0, 0.23, (z0 + z1) / 2).castShadow = false;                      // floor pan (deep: feet rest in it)
             box(W - wall * 2, 0.22, 0.32, mDark, 0, belt - 0.06, z1 - 0.18);                                         // dashboard
             for (const sx of [-1, 1]) {                                                                            // front seats
-              box(W * 0.36, 0.12, 0.5, mIn, sx * W * 0.22, 0.42, 0.12); box(W * 0.36, 0.62, 0.12, mIn, sx * W * 0.22, 0.75, -0.18).rotation.x = -0.18;
+              box(W * 0.36, 0.12, 0.5, mIn, sx * W * 0.22, 0.42, 0.12); box(W * 0.36, cp ? 0.44 : 0.62, 0.12, mIn, sx * W * 0.22, cp ? 0.66 : 0.75, -0.18).rotation.x = -0.18;   // a coupe's low bucket backs
             }
             const rz = cp ? -0.62 : -0.78;                                                                         // back bench
             box(W - wall * 2 - 0.04, 0.12, 0.48, mIn, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mIn, 0, 0.72, rz - 0.3).rotation.x = -0.22;
-            const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22, belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
+            const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
           }
           if (cp) {
             ext([[-h + 0.25, belt - 0.01], [L * re, top], [L * fr - 0.1, top], [L * fr + 0.45, belt - 0.01]], W * 0.84, mWin, 0.03);   // fastback glass
@@ -864,10 +982,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             }
           }
           box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, h + 0.02); box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, -h - 0.02);   // bumpers
-          box(W * 0.42, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, metalness: 0.6 }), 0, cp ? 0.56 : 0.64, h + 0.01).castShadow = false;   // grille
-          for (const sx of [-1, 1]) for (const k of (cp ? [0.36] : [0.3, 0.41])) box(cp ? 0.24 : 0.16, cp ? 0.1 : 0.12, 0.04, mLamp, sx * W * k, cp ? 0.56 : 0.64, h + 0.02).castShadow = false;   // headlights
+          box(W * 0.42, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, metalness: 0.6 }), 0, cp ? 0.56 : 0.64, h + 0.055).castShadow = false;   // grille
+          if (!(cp && p.detail !== false)) for (const sx of [-1, 1]) for (const k of (cp ? [0.36] : [0.3, 0.41])) box(cp ? 0.24 : 0.16, cp ? 0.1 : 0.12, 0.04, mLamp, sx * W * k, cp ? 0.56 : 0.64, h + 0.07).castShadow = false;   // headlights
           const mTail = new THREE.MeshBasicMaterial({ color: '#ff2418' });
-          for (const sx of [-1, 1]) box(W * 0.3, 0.14, 0.04, mTail, sx * W * 0.32, 0.7, -h - 0.02).castShadow = false;   // tail lights (red, whatever the glass)
+          if (p.detail === false) for (const sx of [-1, 1]) box(W * 0.3, 0.14, 0.04, mTail, sx * W * 0.32, 0.7, -h - 0.055).castShadow = false;   // tail lights (red, whatever the glass)
           const mRim = new THREE.MeshStandardMaterial({ color: 0xb4b4b8, roughness: 0.25, metalness: 0.9 });
           const tyre = new THREE.TorusGeometry(R - 0.1, 0.11, 8, 20).rotateY(Math.PI / 2), rim = new THREE.CylinderGeometry(R - 0.11, R - 0.11, 0.2, 16).rotateZ(Math.PI / 2);
           for (const sx of [-1, 1]) for (const sz of [-wz, wz]) {
@@ -875,6 +993,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const rr = new THREE.Mesh(rim, mRim); rr.position.copy(w.position); body.add(rr);
           }
           for (const sx of [-1, 1]) box(0.1, 0.07, 0.12, mChrome, sx * (W / 2 + 0.03), belt + 0.08, L * fr + 0.25);   // mirrors
+          if (p.detail !== false) carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate: p.plate, plateColor: p.plateColor });
         } else {
         const front = limo ? 0.26 : 0.2, rear = limo ? -0.34 : -0.22;   // where the greenhouse starts / ends (fraction of the length)
         ext([[-h, 0.3], [-h, 0.82], [-h + 0.35, 0.95], [L * rear - 0.25, 0.98], [L * front + 0.3, 0.98], [h - 0.25, 0.86], [h, 0.7], [h, 0.3],
@@ -894,6 +1013,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         for (const sx of [-1, 1]) box(0.12, 0.08, 0.16, mBody, sx * (W / 2 + 0.04), 1.02, L * front + 0.1);   // mirrors
         }
       }
+      if (!src) mergeByMaterial(body);   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
