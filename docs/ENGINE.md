@@ -671,3 +671,21 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - `girl` (dancer.glb): gorro amarillo. Va en el asiento trasero del cupé hasta la explosión.
   - `thug` (man.glb): cromado y con un solo ojo. Conduce el cupé.
   - `fightInside` (`path`, 185.77–189.09): la cámara entra por la ventanilla, la pelea pasa entre los asientos y sale por delante justo antes de la explosión. El fuego del cupé se apaga mientras la cámara está dentro.
+
+### Estilo anime: cel shading, contorno de tinta y caras dibujadas
+
+- **Cel shading (parámetros del look):**
+  - `toon` (0..1) activa el estilo; el prop `toon` del look lo multiplica, para fundirlo con un binding;
+  - `toonSteps`: cuántas bandas de luz hay;
+  - `toonShadow`: lo oscura que es la banda de sombra, como fracción del color;
+  - `toonSoft`: lo suave que es el borde entre bandas.
+  Parchea el fragment shader de los materiales iluminados (`engine/toon.js`, igual que `bend.js` con los vértices), así que las sombras, las luces de color y los bindings de color siguen funcionando. Los metales (metalness ≥ 0.8) conservan sus reflejos.
+- **Contorno de tinta (look):** `outline` (grosor en px), `outlineColor` y `outlineDepth` (salto de profundidad relativo a partir del cual se dibuja la línea). Se hace en el composite a partir del depth buffer.
+- **Caras anime (personaje):** `face: anime` dibuja ojos grandes (blanco, iris en `irisColor`, pupila, dos brillos, línea de pestaña gruesa con un remate en la esquina), cejas (`browColor`) y una línea de boca. No reciben luz, como en un cel.
+  - `eyeSize` escala los ojos;
+  - `faceDepth` ajusta lo que sobresalen del cráneo.
+- **Rig:** los cuerpos con esqueleto ya no se ocultan por frustum culling; los límites eran los de la pose de reposo y desaparecían al saltar o al ir sentados.
+- **KIZAO:**
+  - `look` y `dreamLook`: toon 1, 2 bandas, sombra 0.5, contorno 1.3 px;
+  - caras anime en `hero`, `girl` (ojos ×1.25) y `portrait` (doble exposición);
+  - portada nueva con el estilo nuevo.

@@ -200,6 +200,27 @@ function accessories(p) {
   }
   if (p.earrings) for (const sx of [-1, 1]) add(new THREE.TorusGeometry(r * 0.16, r * 0.04, 6, 14), gold, sx * r * 0.98, -r * 0.42, r * 0.02, 0, Math.PI / 2);
   if (p.chain) add(new THREE.TorusGeometry(r * 0.78, r * 0.05, 6, 28), gold, 0, -r * 1.95, -r * 0.05, Math.PI / 2 - 0.55);
+  if (p.face === 'anime' && p.eye !== 'cyclops') {   // drawn on the face: flat, unlit, facing out from the skull
+    const flat = (c) => new THREE.MeshBasicMaterial({ color: c }), d = p.faceDepth || 1, k = p.eyeSize || 1;
+    const disc = new THREE.CircleGeometry(1, 28), up = new THREE.Vector3(0, 0, 1);
+    const onFace = (mat, x, y, w, h, out = 0, rot = 0) => {   // x, y: across / up the face (fractions of r) → on the sphere, facing out
+      const n = new THREE.Vector3(x, y, Math.sqrt(Math.max(0.05, 1 - x * x - y * y))).normalize();
+      const o = new THREE.Mesh(disc, mat); o.position.copy(n).multiplyScalar(r * (d + out)); o.quaternion.setFromUnitVectors(up, n); o.rotateZ(rot);
+      o.scale.set(r * w, r * h, 1); grp.add(o); return o;
+    };
+    for (const sx of [-1, 1]) {
+      const ex = sx * 0.36, ey = 0.02;
+      onFace(flat('#fbfaf6'), ex, ey, 0.21 * k, 0.24 * k, 0.0);                      // white
+      onFace(flat(p.irisColor), ex - sx * 0.015, ey - 0.02, 0.16 * k, 0.23 * k, 0.012);  // iris: tall, filling the eye
+      onFace(flat('#0c0a0c'), ex - sx * 0.015, ey - 0.03, 0.08 * k, 0.12 * k, 0.02);     // pupil
+      onFace(flat('#ffffff'), ex + sx * 0.03, ey + 0.08, 0.055 * k, 0.065 * k, 0.03);    // highlight
+      onFace(flat('#ffffff'), ex - sx * 0.07, ey - 0.1, 0.025 * k, 0.025 * k, 0.03);     // small highlight
+      onFace(flat('#0c0a0c'), ex + sx * 0.01, ey + 0.2 * k, 0.26 * k, 0.07, 0.025, -sx * 0.14);   // upper lash line (thick, over the top of the eye)
+      onFace(flat('#0c0a0c'), ex + sx * 0.22 * k, ey + 0.14 * k, 0.07, 0.03, 0.026, -sx * 0.7);  // its flick at the outer corner
+      onFace(flat(p.browColor), ex + sx * 0.02, ey + 0.4 * k, 0.17, 0.035, 0.005, -sx * 0.18);   // brow
+    }
+    onFace(flat('#5a1e1e'), 0, -0.46, 0.09, 0.02, 0.0);                            // mouth
+  }
   if (p.eye === 'cyclops') {   // one big eye on the face (the chrome creature)
     const k = p.eyeSize || 1;
     add(new THREE.SphereGeometry(r * 0.58 * k, 20, 14), std('#f4f4f2', { roughness: 0.15 }), 0, r * 0.18, r * (0.62 + 0.3 * k));
@@ -308,10 +329,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { bloomStrength: P.num(0.6, 0, 3), bloomThreshold: P.num(0.8, 0, 1), bloomRadius: P.num(0.8, 0, 1.5),
       saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff'),
       grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05),
-      halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01) },
+      halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01),
+      toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01),
+      outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005) },
+    // toon: cel shading (0..1) — the light cut into toonSteps flat bands, the darkest at toonShadow of the colour, toonSoft: band edges
+    // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, aberration: 0, leak: 0 },   // bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
+    props: { bloom: 1, aberration: 0, leak: 0, toon: 1 },   // toon: × the cel shading (fade it in / out) · bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
       const look = { p, props: null };
       return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };
@@ -445,11 +470,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
       hair: P.select('none', ['none', 'short', 'buzz', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'cap']), hatColor: P.color('#e0b21c'),
-      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
     //   riding (prop): 1 = in ride / seat (default), 2 = in ride2 / seat2 (changing cars), 0 = free (its own position / path: out of the car)
     // outfit (needs a model): shirt / pants / shoes / gloves colours painted on the body by bone (empty = skin), sleeves long | short | none
+    // face anime: big drawn eyes (irisColor, two highlights), brows (browColor) and a mouth line, unlit like a cel; faceDepth: how far out
+    //   on the skull they sit (1 = on the head's sphere; more if they sink into the face, less if they float) · eyeSize scales the eyes
     // hair none | short | buzz | bun | long (hairColor) · hat none | beanie | cap (hatColor) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
@@ -473,7 +500,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       let rig = null;
       const g = p.model && model?.(p.model);
-      const outfit = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops')
+      const outfit = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime')
         ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: accessories(p) } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { outfit, body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       let clip = null;

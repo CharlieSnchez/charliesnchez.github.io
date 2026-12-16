@@ -24,6 +24,7 @@ import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
 import { PostFX, TRANSITION_TYPES } from './post.js';
 import { WorldBend } from './bend.js';
+import { ToonShade } from './toon.js';
 import { AudioFeatures } from './analysis.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
@@ -85,6 +86,7 @@ export async function createPlayer({ container = document.body, base = location.
   // ?nofx: draw without the scene's look (to compare / measure)
   const post = NOFX ? null : new PostFX(renderer, { bloom: resolveBudget(doc.budget).tier !== 'low' });
   const bender = new WorldBend(scene);
+  const toon = new ToonShade(scene);   // cel shading (look.toon)
   if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
 
   /* ---------- logic ---------- */
@@ -467,6 +469,7 @@ export async function createPlayer({ container = document.body, base = location.
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     bender.update(frame, camera);
+    toon.update(scene.userData.look);
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);

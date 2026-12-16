@@ -31,6 +31,7 @@ export class ModelRig {
       n.material = hw && headwear ? headwear : body || n.material;
       if (hw && (!showHeadwear || !ownHeadwear)) n.visible = false;
       n.castShadow = castShadow; n.receiveShadow = false;
+      if (n.isSkinnedMesh) n.frustumCulled = false;   // its bounds are the rest pose's: a posed body (flying, seated in a car) would vanish
     });
     // one skeleton for the whole character (each skeleton costs a bone texture on the GPU)
     const skinned = []; model.traverse((n) => { if (n.isSkinnedMesh) skinned.push(n); });

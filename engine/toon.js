@@ -1,0 +1,67 @@
+// Beast Runtime — Cel shading: the light on every lit surface is cut into flat bands, like an anime cel.
+//
+// Driven by the visible look's params (look entity):
+//   toon        0..1 how much of the cel look (0 = the usual smooth light; a binding can fade it in and out)
+//   toonSteps   how many bands of light (2 = light / shadow, 3 = light / mid / shadow …)
+//   toonShadow  how dark the darkest band is (0..1 of the colour: anime shadows are rarely black)
+//   toonSoft    the softness of the band edges (0 = hard, 0.5 = gentle)
+// The bands follow how lit each pixel is (sun, lamps, shadows, all of it), and keep the light's tint (a fire still
+// paints things orange) but not its gradient. Metals (metalness ≥ 0.8: chrome) keep their reflections; unlit and
+// custom shaders (sky, particles, fire, screens) are left as they are. Every lit material is patched once, like the
+// world bend; a piece pays only while its look has toon > 0.
+
+import * as THREE from 'three';
+
+const CHUNK = /* glsl */`
+if (uToon > 0.0 && metalnessFactor < 0.8) {
+  vec3 alb = max(diffuseColor.rgb, vec3(0.02));
+  vec3 lit = max(outgoingLight - totalEmissiveRadiance, vec3(0.0));
+  vec3 lc = lit / alb;                                         // the light reaching this pixel, per channel
+  float k = dot(lc, vec3(0.299, 0.587, 0.114));                // … how strong
+  vec3 hue = min(lc / max(k, 1e-3), vec3(2.0));                // … and its tint
+  float s = k * uToonSteps, f = fract(s);
+  float band = (floor(s) + smoothstep(0.5 - uToonSoft, 0.5 + uToonSoft, f)) / uToonSteps;
+  band = clamp(max(band, uToonShadow), 0.0, 1.4);
+  vec3 cel = diffuseColor.rgb * band * mix(vec3(1.0), hue, 0.55) + totalEmissiveRadiance;
+  outgoingLight = mix(outgoingLight, cel, uToon);
+}
+#include <opaque_fragment>`;
+
+export class ToonShade {
+  constructor(scene) {
+    this.scene = scene; this.n = 0; this.active = false;
+    this.u = { uToon: { value: 0 }, uToonSteps: { value: 2 }, uToonShadow: { value: 0.45 }, uToonSoft: { value: 0.04 } };
+    this.done = new WeakSet();
+  }
+
+  patch(m) {
+    if (!m || this.done.has(m) || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
+    this.done.add(m);
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.u;
+    m.onBeforeCompile = function (sh, r) {
+      prev?.call(this, sh, r);
+      Object.assign(sh.uniforms, u);
+      sh.fragmentShader = 'uniform float uToon, uToonSteps, uToonShadow, uToonSoft;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CHUNK);
+    };
+    m.customProgramCacheKey = () => prevKey + '|toon';
+    m.needsUpdate = true;
+  }
+
+  patchAll() {
+    this.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) this.patch(m);
+    });
+  }
+
+  /** Each frame, before rendering: look = the visible look entity ({ p, props }) or null. */
+  update(look) {
+    const p = look?.p, k = Math.max(0, Math.min(1, (p?.toon || 0) * (look?.props?.toon ?? 1)));
+    this.u.uToon.value = k;
+    if (!(k > 0)) return;
+    if (!this.active || ++this.n % 30 === 0) { this.patchAll(); this.active = true; }   // entities built later (rebuilds, the Studio)
+    this.u.uToonSteps.value = Math.max(1, Math.round(p.toonSteps || 2));
+    this.u.uToonShadow.value = p.toonShadow ?? 0.45;
+    this.u.uToonSoft.value = Math.max(0.001, Math.min(0.5, p.toonSoft ?? 0.04));
+  }
+}

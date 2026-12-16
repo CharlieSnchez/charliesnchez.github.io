@@ -219,7 +219,12 @@
           "motionBlur": 0.8,
           "halation": 0.55,
           "weave": 0.35,
-          "gate": 0.7
+          "gate": 0.7,
+          "toon": 1,
+          "toonSteps": 2,
+          "toonShadow": 0.5,
+          "toonSoft": 0.03,
+          "outline": 1.3
         }
       },
       {
@@ -493,7 +498,12 @@
           "motionBlur": 1,
           "halation": 0.55,
           "weave": 0.35,
-          "gate": 0.7
+          "gate": 0.7,
+          "toon": 1,
+          "toonSteps": 2,
+          "toonShadow": 0.5,
+          "toonSoft": 0.03,
+          "outline": 1.3
         }
       },
       {
@@ -1854,7 +1864,9 @@
             -0.4,
             0.2,
             0.04
-          ]
+          ],
+          "face": "anime",
+          "irisColor": "#3a2418"
         }
       },
       {
@@ -1900,7 +1912,10 @@
             0,
             0.24,
             -0.62
-          ]
+          ],
+          "face": "anime",
+          "irisColor": "#7a4a1e",
+          "eyeSize": 1.25
         }
       },
       {
@@ -2115,7 +2130,9 @@
           "modelHeadwear": "model",
           "rimColor": "#ffd2a0",
           "rimStrength": 1.6,
-          "scatter": 0
+          "scatter": 0,
+          "face": "anime",
+          "irisColor": "#2a4a6a"
         }
       },
       {
