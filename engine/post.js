@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth; uniform vec3 outlineColor; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint; uniform vec3 outlineColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -127,7 +127,8 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
         float zn = -viewAt(clamp(uv + o, 0.0, 1.0)).z;
         e = max(e, (zn - zc) / max(min(zn, zc), 0.05));
       }
-      c = mix(c, outlineColor, smoothstep(outlineDepth, outlineDepth * 2.0, e));
+      vec3 lineC = mix(outlineColor, c * c * 0.55, outlineTint);   // ink, or a deeper shade of the colour under it
+      c = mix(c, lineC, smoothstep(outlineDepth, outlineDepth * 2.0, e));
     }
     if (dblK > 0.0) {   // double exposure: another shot filmed at the same time, laid over this one (already graded)
       vec3 d = texture2D(tDouble, uv).rgb;
@@ -196,7 +197,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineColor: { value: new THREE.Color() }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineColor: { value: new THREE.Color() }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
@@ -328,7 +329,7 @@ export class PostFX {
       if (!jump) mb = p.motionBlur * Math.min(2, Math.max(0.25, (1 / 60) / Math.max(1e-3, this.dt)));
     }
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
-    u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineColor.value.set(p.outlineColor || '#16121a');
+    u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineColor.value.set(p.outlineColor || '#16121a');
     u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);

@@ -221,10 +221,17 @@
           "weave": 0.35,
           "gate": 0.7,
           "toon": 1,
-          "toonSteps": 2,
-          "toonShadow": 0.5,
-          "toonSoft": 0.03,
-          "outline": 1.3
+          "toonSteps": 1,
+          "toonShadow": 0.78,
+          "toonSoft": 0.07,
+          "outline": 0.9,
+          "toonGradient": 0.45,
+          "toonRim": 0.55,
+          "toonSpecular": 0.45,
+          "outlineTint": 0.85,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#b4aedb",
+          "toonRimColor": "#ffd2a4"
         }
       },
       {
@@ -500,10 +507,17 @@
           "weave": 0.35,
           "gate": 0.7,
           "toon": 1,
-          "toonSteps": 2,
-          "toonShadow": 0.5,
-          "toonSoft": 0.03,
-          "outline": 1.3
+          "toonSteps": 1,
+          "toonShadow": 0.78,
+          "toonSoft": 0.07,
+          "outline": 0.9,
+          "toonGradient": 0.45,
+          "toonRim": 0.55,
+          "toonSpecular": 0.45,
+          "outlineTint": 0.85,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#a9b0e6",
+          "toonRimColor": "#ff9bd8"
         }
       },
       {
@@ -1849,7 +1863,7 @@
           "pants": "#1c1c22",
           "shoes": "#ece9e2",
           "sleeves": "short",
-          "hair": "buzz",
+          "hair": "spiky",
           "hairColor": "#15100d",
           "earrings": true,
           "chain": true,
@@ -1866,7 +1880,9 @@
             0.04
           ],
           "face": "anime",
-          "irisColor": "#3a2418"
+          "irisColor": "#3a2418",
+          "headScale": 1.18,
+          "slim": 0.5
         }
       },
       {
@@ -1915,7 +1931,9 @@
           ],
           "face": "anime",
           "irisColor": "#7a4a1e",
-          "eyeSize": 1.25
+          "eyeSize": 1.25,
+          "headScale": 1.25,
+          "slim": 0.6
         }
       },
       {
@@ -1956,7 +1974,9 @@
             0.4,
             0.2,
             0.04
-          ]
+          ],
+          "headScale": 1.05,
+          "slim": 0.35
         }
       },
       {

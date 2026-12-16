@@ -689,3 +689,22 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - `look` y `dreamLook`: toon 1, 2 bandas, sombra 0.5, contorno 1.3 px;
   - caras anime en `hero`, `girl` (ojos ×1.25) y `portrait` (doble exposición);
   - portada nueva con el estilo nuevo.
+
+### Anime moderno (tipo Beastars / Trigger)
+
+- **Look, cel shading moderno:**
+  - `toonSteps: 1`: dos tonos, luz y sombra;
+  - `toonShadeColor`: el tono de la sombra, que se desplaza hacia el frío (violeta o azul) en vez de oscurecer a gris;
+  - `toonGradient`: cuánto degradado real se conserva dentro de cada banda;
+  - `toonRim` y `toonRimColor`: luz de contorno nítida;
+  - `toonSpecular`: brillos recortados como formas.
+- **Look, contorno:** con `outlineTint` (0..1) las líneas toman un tono más oscuro del color que rodean en lugar de tinta negra (líneas finas de CG actual).
+- **Personaje:**
+  - `headScale`: tamaño de la cabeza;
+  - `slim` (0..1): cuello, cintura, brazos y piernas más finos, escalando los huesos;
+  - con `face: anime`, las normales de la cabeza se curvan hacia una esfera, así la cara se ilumina lisa (sin nariz ni labios marcados por la sombra), como en el CG anime;
+  - pelo `spiky`: mechones planos sobre el cráneo, con flequillo.
+- **KIZAO:**
+  - `look` y `dreamLook`: dos tonos, sombra lila o azul, gradiente 0.45, rim cálido (rosa en el sueño), contorno fino tintado;
+  - proporciones anime: héroe con cabeza 1.18 y slim 0.5, chica con 1.25 y 0.6, matón con 1.05 y 0.35;
+  - pelo `spiky` para el héroe.

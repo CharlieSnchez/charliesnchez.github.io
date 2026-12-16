@@ -5,6 +5,11 @@
 //   toonSteps   how many bands of light (2 = light / shadow, 3 = light / mid / shadow …)
 //   toonShadow  how dark the darkest band is (0..1 of the colour: anime shadows are rarely black)
 //   toonSoft    the softness of the band edges (0 = hard, 0.5 = gentle)
+//   toonShadeColor  the shadow's hue (× the colour): modern anime shadows shift cool (violet, blue) instead of going grey
+//   toonGradient    0..1 how much of the real light gradient stays inside each band (0 = flat cels, 0.5 = soft modern CG)
+//   toonRim, toonRimColor  a crisp rim of light round every shape (back light), strongest on the lit side
+//   toonSpecular    highlights cut as hard shapes (car paint, hair, eyes)
+// toonSteps 1 = two tones (light / shadow) split at half light — the usual modern look.
 // The bands follow how lit each pixel is (sun, lamps, shadows, all of it), and keep the light's tint (a fire still
 // paints things orange) but not its gradient. Metals (metalness ≥ 0.8: chrome) keep their reflections; unlit and
 // custom shaders (sky, particles, fire, screens) are left as they are. Every lit material is patched once, like the
@@ -20,17 +25,25 @@ if (uToon > 0.0 && metalnessFactor < 0.8) {
   float k = dot(lc, vec3(0.299, 0.587, 0.114));                // … how strong
   vec3 hue = min(lc / max(k, 1e-3), vec3(2.0));                // … and its tint
   float s = k * uToonSteps, f = fract(s);
-  float band = (floor(s) + smoothstep(0.5 - uToonSoft, 0.5 + uToonSoft, f)) / uToonSteps;
-  band = clamp(max(band, uToonShadow), 0.0, 1.4);
-  vec3 cel = diffuseColor.rgb * band * mix(vec3(1.0), hue, 0.55) + totalEmissiveRadiance;
-  outgoingLight = mix(outgoingLight, cel, uToon);
+  float band = clamp((floor(s) + smoothstep(0.5 - uToonSoft, 0.5 + uToonSoft, f)) / uToonSteps, 0.0, 1.0);
+  vec3 shade = diffuseColor.rgb * uToonShadow * uToonShadeColor;          // the shadow: its own hue, not just darker
+  vec3 light = diffuseColor.rgb * mix(vec3(1.0), hue, 0.55);
+  vec3 cel = mix(shade, light, band);
+  cel *= mix(1.0, clamp(0.78 + 0.3 * k, 0.65, 1.25), uToonGrad);         // a little of the real gradient inside each band
+  vec3 V = normalize(vViewPosition);
+  float fres = 1.0 - clamp(dot(normal, V), 0.0, 1.0);
+  cel += uToonRimColor * uToonRim * smoothstep(0.62, 0.7, fres) * (0.35 + 0.65 * band);   // a crisp rim of light round the shape
+  float sp = dot(totalSpecular, vec3(0.299, 0.587, 0.114));
+  cel += vec3(smoothstep(0.32, 0.38, sp)) * uToonSpec;                    // highlights cut as shapes
+  outgoingLight = mix(outgoingLight, cel + totalEmissiveRadiance, uToon);
 }
 #include <opaque_fragment>`;
 
 export class ToonShade {
   constructor(scene) {
     this.scene = scene; this.n = 0; this.active = false;
-    this.u = { uToon: { value: 0 }, uToonSteps: { value: 2 }, uToonShadow: { value: 0.45 }, uToonSoft: { value: 0.04 } };
+    this.u = { uToon: { value: 0 }, uToonSteps: { value: 2 }, uToonShadow: { value: 0.45 }, uToonSoft: { value: 0.04 }, uToonGrad: { value: 0 },
+      uToonRim: { value: 0 }, uToonSpec: { value: 0 }, uToonShadeColor: { value: new THREE.Color(1, 1, 1) }, uToonRimColor: { value: new THREE.Color(1, 1, 1) } };
     this.done = new WeakSet();
   }
 
@@ -41,7 +54,7 @@ export class ToonShade {
     m.onBeforeCompile = function (sh, r) {
       prev?.call(this, sh, r);
       Object.assign(sh.uniforms, u);
-      sh.fragmentShader = 'uniform float uToon, uToonSteps, uToonShadow, uToonSoft;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CHUNK);
+      sh.fragmentShader = 'uniform float uToon, uToonSteps, uToonShadow, uToonSoft, uToonGrad, uToonRim, uToonSpec; uniform vec3 uToonShadeColor, uToonRimColor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CHUNK);
     };
     m.customProgramCacheKey = () => prevKey + '|toon';
     m.needsUpdate = true;
@@ -63,5 +76,7 @@ export class ToonShade {
     this.u.uToonSteps.value = Math.max(1, Math.round(p.toonSteps || 2));
     this.u.uToonShadow.value = p.toonShadow ?? 0.45;
     this.u.uToonSoft.value = Math.max(0.001, Math.min(0.5, p.toonSoft ?? 0.04));
+    this.u.uToonGrad.value = p.toonGradient || 0; this.u.uToonRim.value = p.toonRim || 0; this.u.uToonSpec.value = p.toonSpecular || 0;
+    this.u.uToonShadeColor.value.set(p.toonShadeColor || '#ffffff'); this.u.uToonRimColor.value.set(p.toonRimColor || '#ffffff');
   }
 }

@@ -17,7 +17,7 @@ export class ModelRig {
    * @param {import('./mannequin.js').Mannequin} m
    * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean, ownHeadwear?: boolean }} o   ownHeadwear false: hide the model's headwear and wear the mannequin's (road paint)
    */
-  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true, outfit = null } = {}) {
+  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true, outfit = null, headScale = 1, slim = 0, smoothFace = false } = {}) {
     this.m = m; this.model = model;
     const B = (n) => find(model, n);
     const hips = B('Hips');
@@ -52,6 +52,7 @@ export class ModelRig {
       s.bind(main.skeleton, s.bindMatrix);
     }
     if (outfit) this._dress(skinned.filter((s) => !hwMeshes.has(s)), main, outfit, body);
+    if (smoothFace) this._smoothFace(skinned.filter((s) => !hwMeshes.has(s)));
     // fit: hips at the mannequin's hip height, standing on the ground
     model.updateMatrixWorld(true);
     const hp = hips.getWorldPosition(new THREE.Vector3());
@@ -122,6 +123,14 @@ export class ModelRig {
     // bones in hierarchy order (parents first), so each one's parent is already posed
     this.order = []; hips.traverse((n) => { if (n.isBone) this.order.push(n); });
     this.hips = hips;
+    // anime proportions: a bigger head, a slimmer neck, waist and limbs (bones scaled across their length; children inherit)
+    if (headScale !== 1 || slim) {
+      const thin = (name, k) => { const b = B(name); if (b) { b.scale.x *= k; b.scale.z *= k; } return b; };
+      const kn = 1 - 0.3 * slim, ka = 1 - 0.28 * slim, kl = 1 - 0.18 * slim, ks = 1 - 0.1 * slim;
+      thin('Spine1', ks); thin('LeftArm', ka); thin('RightArm', ka); thin('LeftUpLeg', kl); thin('RightUpLeg', kl);
+      const neck = thin('Neck', kn), head = B('Head');
+      if (head) { const ix = 1 / (kn * ks), iy = 1; head.scale.set(headScale * ix, headScale * iy, headScale * ix); }
+    }
     this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._pw = new THREE.Quaternion();
     this._w = new Map(this.order.map((b) => [b, new THREE.Quaternion()]));   // each bone's world rotation this frame
   }
@@ -148,7 +157,7 @@ export class ModelRig {
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: body?.roughness ?? 0.7, metalness: body?.metalness ?? 0 });
     mat.name = 'outfit';
     for (const s of meshes) {
-      const g = s.geometry = s.geometry.clone(), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count;
+      const g = s.geometry = s.geometry.clone(); g.userData.own = true; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count;
       const cols = s.skeleton.bones.map((b) => region(b.name)), col = new Float32Array(n * 3), c = new THREE.Color();
       for (let i = 0; i < n; i++) {   // the bone with most weight decides: crisp seams, like the edge of a sleeve
         let best = -1, bw = 0;
@@ -160,6 +169,30 @@ export class ModelRig {
       s.material = mat;
     }
     this.outfitMaterial = mat;
+  }
+
+  /**
+   * Anime faces are lit like a smooth ball: the head's normals are bent towards the direction from the head's centre,
+   * so nose, lips and brow ridges stop catching their own shading (the trick anime CG uses with edited normals).
+   */
+  _smoothFace(meshes) {
+    const v = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Vector3();
+    for (const s of meshes) {
+      const bi = s.skeleton.bones.findIndex((b) => /Head$/.test(b.name.replace(/[^A-Za-z0-9]/g, ''))); if (bi < 0) continue;
+      if (!s.geometry.userData.own) { s.geometry = s.geometry.clone(); s.geometry.userData.own = true; }
+      const g = s.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const wOf = (i) => { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === bi) w += sw.getComponent(i, k); return w; };
+      const box = new THREE.Box3(); for (let i = 0; i < pos.count; i++) if (wOf(i) > 0.5) box.expandByPoint(v.fromBufferAttribute(pos, i));
+      if (box.isEmpty()) continue;
+      box.getCenter(c); const size = box.getSize(new THREE.Vector3()); c.y -= size.y * 0.08;   // a little below the middle: the face's centre
+      for (let i = 0; i < pos.count; i++) {
+        const w = wOf(i); if (w <= 0.05) continue;
+        v.fromBufferAttribute(pos, i).sub(c).divide(size).normalize();
+        n.fromBufferAttribute(nor, i).lerp(v, Math.min(1, w * 1.1)).normalize();
+        nor.setXYZ(i, n.x, n.y, n.z);
+      }
+      nor.needsUpdate = true;
+    }
   }
 
   _inModel(n) { for (let o = n; o; o = o.parent) if (o === this.model) return true; return false; }
