@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -120,6 +120,12 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
     if (halation > 0.0 && useBloom > 0.5) {   // film halation: light bleeding red-orange around the bright parts
       vec3 hb = min(vec3(lum(texture2D(tBloom, uv).rgb * bloom)) * vec3(1.0, 0.32, 0.1) * halation * 1.6, 1.0); c = 1.0 - (1.0 - c) * (1.0 - hb); }
     c = grade(addBloom(c, uv));
+    if (dblK > 0.0) {   // double exposure: another shot filmed at the same time, laid over this one (already graded)
+      vec3 d = texture2D(tDouble, uv).rgb;
+      if (dblMode < 0.5) c = 1.0 - (1.0 - c) * (1.0 - d * dblK);
+      else if (dblMode < 1.5) c = mix(c, d, dblK * smoothstep(0.25, 0.85, 1.0 - lum(c)));
+      else c = mix(c, d, dblK);
+    }
     if (trType > 0.5) {
       float k = trK;
       if (trType < 1.5) c = mix(old(uv), c, k);
@@ -181,7 +187,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
@@ -229,6 +235,17 @@ export class PostFX {
     this.prevGraded = true;
   }
 
+  /** Double exposure: film another shot (its camera) into its own frame, finished with the look; render() lays it over (dbl = { k, mode }). */
+  renderDouble(scene, camera, look) {
+    const r = this.r; r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
+    if (!this.dbl || this.dbl.width !== this.size.x || this.dbl.height !== this.size.y) {
+      this.dbl?.dispose(); this.dbl = new THREE.WebGLRenderTarget(this.size.x, this.size.y, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this.dbl.texture.internalFormat = 'RGBA8'; r.initRenderTarget(this.dbl);
+    }
+    r.setRenderTarget(this.target); r.render(scene, camera);
+    this._compose(camera, look, null, this.dbl, { lens: { aperture: 0 }, motion: false });
+  }
+
   _pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam); }
 
   /** True when a look changes nothing (then the frame is left as drawn). */
@@ -247,7 +264,7 @@ export class PostFX {
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
     const fx = look && (look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.props.leak > 0);
-    if (!tr && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -308,6 +325,8 @@ export class PostFX {
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
     u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
+    const dk = !out && this.double?.k > 0 && this.dbl ? this.double.k : 0;
+    u.dblK.value = dk; u.dblMode.value = { screen: 0, inside: 1, mix: 2 }[this.double?.mode] ?? 0; u.tDouble.value = dk > 0 ? this.dbl.texture : null;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;
     u.tPrev.value = out === this.prev ? this.blurs[0].texture : this.prev.texture;   // never read the target being drawn (a feedback loop draws nothing)
     if (tr) {

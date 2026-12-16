@@ -285,32 +285,7 @@
   {
     "t": 160.38,
     "type": "shot",
-    "shot": "explodeSide"
-  },
-  {
-    "t": 162.12,
-    "type": "shot",
-    "shot": "petalSlow"
-  },
-  {
-    "t": 166.39,
-    "type": "shot",
-    "shot": "fireWallRun"
-  },
-  {
-    "t": 167.51,
-    "type": "shot",
-    "shot": "struggleCam"
-  },
-  {
-    "t": 174.68,
-    "type": "shot",
-    "shot": "struggleLow"
-  },
-  {
-    "t": 178.58,
-    "type": "shot",
-    "shot": "struggleCam"
+    "shot": "longTake"
   },
   {
     "t": 181.15,

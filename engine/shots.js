@@ -12,7 +12,12 @@ const F = {
   vec3: (d) => ({ type: 'vec3', default: d }),
   entity: (d = '') => ({ type: 'entity', default: d }),
   select: (d, options) => ({ type: 'select', default: d, options }),
+  keys: (d) => ({ type: 'keys', default: d }),   // camera waypoints: [{ t, offset, look, fov, roll }]
+  text: (d = '') => ({ type: 'text', default: d }),
 };
+// Catmull-Rom through p1..p2 (p0, p3 the neighbours), k 0..1
+const cr = (p0, p1, p2, p3, k) => { const k2 = k * k, k3 = k2 * k; return 0.5 * (2 * p1 + (-p0 + p2) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k2 + (-p0 + 3 * p1 - 3 * p2 + p3) * k3); };
+const crV = (a, b, c, d, k) => [0, 1, 2].map((i) => cr(a[i], b[i], c[i], d[i], k));
 const ANIM = { duration: F.num(0, 0, 60), easing: F.select('inOut', ['linear', 'in', 'out', 'inOut']), hold: F.num(0, 0, 60) };
 const PART = F.select('root', ['root', 'chest', 'head']);
 const NEAR = F.num(0.1, 0.001, 10, 0.001);   // near clipping plane: lower it for tiny close-ups (toy car on a head)
@@ -71,6 +76,32 @@ export const SHOT_TYPES = {
       return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0, up, near: s.near };
     },
   },
+  path: {
+    label: 'Long take (a camera path through waypoints, in the target’s own axes)',
+    // keys: waypoints { t: seconds into the shot, offset: where the camera is (x = to its left, y = up, z = ahead), look: where it
+    // looks (same axes), fov, roll }. The camera glides through them on a smooth curve (no stops); before the first / after the
+    // last it holds. One unbroken move round a moving car: a plano secuencia. lag: as in chase.
+    fields: { target: F.entity(), part: PART, keys: F.keys([{ t: 0, offset: [0, 3, -7], look: [0, 1, 8], fov: 50, roll: 0 }, { t: 4, offset: [6, 2, 0], look: [0, 1, 0], fov: 50, roll: 0 }]),
+      lag: F.num(0, 0, 3, 0.01), near: NEAR },
+    resolve(s, k, ctx) {
+      const base = ctx.anchor(s.target, s.part || 'root'); if (!base) return null;
+      const K = (s.keys || []).slice().sort((a, b) => a.t - b.t); if (!K.length) return null;
+      let i = 0; while (i < K.length - 1 && k >= K[i + 1].t) i++;
+      const a = K[Math.max(0, i - 1)], b = K[i], c = K[Math.min(K.length - 1, i + 1)], d = K[Math.min(K.length - 1, i + 2)];
+      const u = c === b ? 0 : Math.min(1, Math.max(0, (k - b.t) / (c.t - b.t)));
+      const o = crV(a.offset, b.offset, c.offset, d.offset, u), l = crV(a.look, b.look, c.look, d.look, u);
+      const fov = cr(a.fov ?? 50, b.fov ?? 50, c.fov ?? 50, d.fov ?? 50, u), roll = cr(a.roll || 0, b.roll || 0, c.roll || 0, d.roll || 0, u);
+      let yaw = ctx.yaw?.(s.target) || 0;
+      if (s.lag > 0 && ctx.mem) {
+        const m = ctx.mem['path:' + s.target] ||= { yaw };
+        const dd = Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw));
+        m.yaw = ctx.dt > 0 && ctx.dt < 0.25 && Math.abs(dd) < 1.5 ? m.yaw + dd * Math.min(1, ctx.dt / s.lag) : yaw; yaw = m.yaw;
+      }
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), turn = (v) => [v[0] * cy + v[2] * sy, v[1], -v[0] * sy + v[2] * cy];
+      const to = turn(o), tl = turn(l);
+      return { pos: [base.x + to[0], base.y + to[1], base.z + to[2]], look: [base.x + tl[0], base.y + tl[1], base.z + tl[2]], fov, roll, near: s.near };
+    },
+  },
   orbit: {
     label: 'Orbit (circle round a target, from one angle to another)',
     // angle in degrees round the target (0 = in front along +z, 90 = to its +x side) · height above it · lookHeight: where it looks (above the target)
@@ -111,6 +142,10 @@ export const SHOT_TYPES = {
 // Lens, on every shot type: aperture (0 = everything sharp … 1 = very shallow depth of field) and focus (metres from the
 // camera; 0 = on the point it looks at). Needs post effects.
 for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { aperture: F.num(0, 0, 1, 0.01), focus: F.num(0, 0, 2000, 0.1) });
+// Double exposure, on every shot type: another shot (double = its name) is filmed at the same time and laid over this one.
+// doubleMix 0..1 (× the frame.double binding) · doubleMode: screen (its bright parts glow through, like two exposures on one negative) ·
+// inside (it shows only inside this shot's dark shapes: a silhouette filled with another world) · mix (plain crossfade)
+for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { double: F.text(''), doubleMix: F.num(0.6, 0, 1, 0.01), doubleMode: F.select('screen', ['screen', 'inside', 'mix']) });
 
 export function shotDefaults(type) {
   return { type, ...Object.fromEntries(Object.entries(SHOT_TYPES[type].fields).map(([k, f]) => [k, structuredClone(f.default)])) };

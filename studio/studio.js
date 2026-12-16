@@ -321,6 +321,22 @@ async function boot(slug) {
         const ins = arr.map((x, i) => { const n = h('input', { type: 'number', step: 0.1, value: on ? x : '' }); n.oninput = () => { arr[i] = +n.value; onChange([...arr]); }; return n; });
         return h('div', { class: 'vec' }, ins);
       }
+      case 'keys': {   // camera waypoints of a long take: one row each (time · camera offset · look offset · fov · roll)
+        const L = (v || []).map((k) => ({ ...k, offset: [...k.offset], look: [...k.look] }));
+        const emit = () => onChange(L.map((k) => ({ ...k, offset: [...k.offset], look: [...k.look] })));
+        const num = (val, set, step = 0.1) => { const n = h('input', { type: 'number', step, value: val, style: 'width:4.2em' }); n.oninput = () => { set(+n.value); emit(); }; return n; };
+        const box = h('div', { class: 'keys' });
+        const draw = () => {
+          box.innerHTML = '';
+          box.append(h('div', { class: 'hint' }, 't (s) · camera x y z · looks at x y z · fov · roll'));
+          L.forEach((k, i) => box.append(h('div', { class: 'vec' },
+            num(k.t, (x) => { k.t = x; }), ...[0, 1, 2].map((j) => num(k.offset[j], (x) => { k.offset[j] = x; })), h('span', {}, '→'),
+            ...[0, 1, 2].map((j) => num(k.look[j], (x) => { k.look[j] = x; })), num(k.fov ?? 50, (x) => { k.fov = x; }, 1), num(k.roll || 0, (x) => { k.roll = x; }, 0.01),
+            h('button', { class: 'small', onclick: () => { L.splice(i, 1); emit(); draw(); } }, '×'))));
+          box.append(h('button', { class: 'small', onclick: () => { const p = L[L.length - 1] || { t: -1, offset: [0, 3, -7], look: [0, 1, 8], fov: 50, roll: 0 }; L.push({ ...p, t: p.t + 1, offset: [...p.offset], look: [...p.look] }); emit(); draw(); } }, '+ waypoint'));
+        };
+        draw(); return box;
+      }
       default: { const t = h('input', { value: v ?? '' }); t.oninput = () => onChange(t.value); return t; }
     }
   }
@@ -492,7 +508,7 @@ async function boot(slug) {
   /* ---------- Bindings ---------- */
   function renderBindings(b) {
     b.append(h('h3', {}, 'Bindings'), h('p', { class: 'hint' }, 'target ← formula, every frame. Targets: entity props (sky.dawn, martyr.speed…), frame.aspect / fade / exposure / shake, world.*. Smooth = follow speed (1/s).'));
-    const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake', 'frame.zoom', 'frame.flash', 'frame.roll', 'frame.fisheye', 'frame.warp', 'frame.bend', 'frame.twist', 'frame.coil', 'frame.coilUp', 'frame.coilLen', 'frame.bendStart',
+    const targets = player.kit.targets().concat(['frame.aspect', 'frame.fade', 'frame.exposure', 'frame.shake', 'frame.zoom', 'frame.flash', 'frame.roll', 'frame.fisheye', 'frame.warp', 'frame.bend', 'frame.twist', 'frame.coil', 'frame.coilUp', 'frame.coilLen', 'frame.bendStart', 'frame.double', 'frame.timeScale',
       'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption', 'ui.card', 'ui.prompt', 'ui.promptK', 'ui.balance']);
     if (!$('tgtList')) document.body.append(h('datalist', { id: 'tgtList' }));
     $('tgtList').innerHTML = ''; targets.forEach((t) => $('tgtList').append(h('option', { value: t })));

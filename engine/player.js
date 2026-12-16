@@ -29,7 +29,7 @@ import { AudioFeatures } from './analysis.js';
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
 //   warp: the picture flows like liquid (0 = off, 1 = strong; worlds melting into each other — needs post effects)
-const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0, bend: 0, twist: 0, coil: 0, coilUp: 0, coilLen: 120, bendStart: 12 };   // bend…bendStart: the world curls ahead (bend.js)   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
+const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0, bend: 0, twist: 0, coil: 0, coilUp: 0, coilLen: 120, bendStart: 12, double: 1, timeScale: 1 };   // double: × the shot's doubleMix · timeScale: slow motion for what entities animate on their own (fire, motes, dancers…)   // bend…bendStart: the world curls ahead (bend.js)   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
 const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1, prompt: -1, promptK: 0, balance: -9 };
 
@@ -264,6 +264,21 @@ export async function createPlayer({ container = document.body, base = location.
     }
   }
 
+  /** Double exposure: the active shot's "double" shot, filmed into post.dbl this frame (post.double tells render() how to lay it over). */
+  function renderDoubleExposure(t) {
+    if (!post) return; post.double = null;
+    const def = live.shot && doc.shots?.[live.shot.name], k = (def?.doubleMix ?? 0) * (frame.double ?? 1);
+    if (!def?.double || !doc.shots[def.double] || !(k > 0.001)) return;
+    const p = poseFor({ name: def.double, t0: live.shot.t0, blend: 0, prev: null }, t); if (!p) return;
+    const pos = camera.position.clone(), q = camera.quaternion.clone(), up = camera.up.clone(), fov = camera.fov, near = camera.near;
+    camera.position.set(...p.pos); camera.up.set(...(p.up || [0, 1, 0])); look.set(...p.look); camera.lookAt(look);
+    if (p.roll) camera.rotateZ(p.roll);
+    camera.fov = p.fov; camera.near = p.near ?? 0.1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    post.renderDouble(scene, camera, scene.userData.look);
+    camera.position.copy(pos); camera.quaternion.copy(q); camera.up.copy(up); camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    post.double = { k, mode: def.doubleMode || 'screen' };
+  }
+
   /** The outgoing shot of a live transition, drawn this frame into the transition's old image. */
   function renderOutgoing(t) {
     const o = outgoing, p = poseFor(o.shot, t); if (!p) return;
@@ -416,6 +431,7 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- loop ---------- */
   let last = performance.now(), lastT = FROM();
   let primed = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
+  let fxT = FROM(), fxLast = FROM();   // the entities' own clock (frame.timeScale)
   const listeners = new Set();
   function frameLoop(now) {
     requestAnimationFrame(frameLoop);
@@ -439,7 +455,10 @@ export async function createPlayer({ container = document.body, base = location.
     lastT = t;
     const moving = (running && !holding) || STUDIO;   // a held preview stays on its first frame
     scene.userData.look = null;   // the visible look entity claims it in kit.update
-    kit.update(moving ? dt : 0, t);
+    // frame.timeScale: slow motion for what entities animate on their own clock (fire, motes, clips…); a jump or a seek is not slowed
+    const dT = t - fxLast; fxLast = t; const ts = Math.max(0, frame.timeScale ?? 1);
+    fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
+    kit.update(moving ? dt * ts : 0, fxT);
     applyCamera(t, moving ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
@@ -448,6 +467,7 @@ export async function createPlayer({ container = document.body, base = location.
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     bender.update(frame, camera);
+    renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     transition(t, dt);

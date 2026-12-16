@@ -624,3 +624,17 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   5. **Land** on your own car (the diamond on the roof).
   - **Scoring:** each phase scores a point, 7 in all. The launch off the ramp at the drop now depends on that score, replacing the old nitro charge: 6+ is the full jump, which with the won struggle gives the best ending.
   - The auto-player scores 7 / 7; with no input the score is 1.
+
+### KIZAO pulido, partes 3 y 4 — doble exposición y plano secuencia
+
+- **Doble exposición (en cualquier plano):** campos `double` (nombre de otro plano), `doubleMix` (0..1) y `doubleMode`:
+  - `screen`: lo claro del otro plano brilla a través, como dos exposiciones en un negativo;
+  - `inside`: solo dentro de las sombras de este plano (una silueta rellena de otro mundo);
+  - `mix`: fundido simple.
+  El otro plano se filma a la vez desde su cámara, con el mismo look, y se superpone en el composite. El binding `frame.double` multiplica `doubleMix`, para abrirla y cerrarla en el tiempo.
+  KIZAO: `rearAlien` lleva encima `portraitCam` (un retrato en un set negro en x = 5000) entre 143 y 148.6 s (2:24).
+- **Plano tipo `path` (plano secuencia):** `keys` = puntos de paso `{ t, offset, look, fov, roll }` en los ejes del objetivo (x izquierda, y arriba, z delante). La cámara pasa por todos sobre una curva suave (Catmull-Rom); antes del primero y después del último se queda quieta. `lag` funciona como en `chase`.
+  En el Studio se edita como una tabla de puntos, con "+ waypoint".
+  KIZAO: `longTake` sustituye los cinco cortes de 160.38 a 181.15 por un solo movimiento alrededor del coche.
+- **`frame.timeScale`:** cámara lenta para lo que las entidades animan con su propio reloj (fuego, motas, ráfagas, clips). Saltar o buscar no se ralentiza.
+  KIZAO: `climax.slow` cae a 0.22 entre 161 y 166 s, y `frame.timeScale` la sigue: la explosión flota mientras la cámara rodea el coche.
