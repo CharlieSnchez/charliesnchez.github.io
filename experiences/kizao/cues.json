@@ -26,6 +26,16 @@
     "blend": 0.5
   },
   {
+    "t": 27.36,
+    "type": "shot",
+    "shot": "toyCity"
+  },
+  {
+    "t": 30.78,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
     "t": 37.48,
     "type": "shot",
     "shot": "alienArrive"
@@ -124,10 +134,7 @@
   {
     "t": 88.34,
     "type": "shot",
-    "shot": "dreamTop",
-    "transition": "whip",
-    "fade": 0.3,
-    "dir": "up"
+    "shot": "giantLow"
   },
   {
     "t": 92.06,
@@ -228,9 +235,24 @@
     "shot": "duelChase"
   },
   {
+    "t": 125.76,
+    "type": "shot",
+    "shot": "ants"
+  },
+  {
+    "t": 127.47,
+    "type": "shot",
+    "shot": "duelChase"
+  },
+  {
     "t": 128.62,
     "type": "shot",
     "shot": "duelLow"
+  },
+  {
+    "t": 131.27,
+    "type": "shot",
+    "shot": "wheelMacro"
   },
   {
     "t": 133.05,

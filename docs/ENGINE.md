@@ -638,3 +638,13 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   KIZAO: `longTake` sustituye los cinco cortes de 160.38 a 181.15 por un solo movimiento alrededor del coche.
 - **`frame.timeScale`:** cámara lenta para lo que las entidades animan con su propio reloj (fuego, motas, ráfagas, clips). Saltar o buscar no se ralentiza.
   KIZAO: `climax.slow` cae a 0.22 entre 161 y 166 s, y `frame.timeScale` la sigue: la explosión flota mientras la cámara rodea el coche.
+
+### KIZAO pulido, parte 2 — escalas y planos
+
+- **Vehículo `grow`:** prop animable que multiplica el tamaño del coche en el tiempo (un coche de juguete, un coche del tamaño de los edificios).
+- **Efecto miniatura sin efecto nuevo:** un plano alto y lejano, con fov cerrado y `aperture` cerca de 1 enfocando al objetivo (`focus` 0), convierte la ciudad en una maqueta.
+- **KIZAO, 4 inserts a tempo:**
+  - `toyCity` (27.4–30.8): la ciudad en miniatura;
+  - `giantLow` (88.3–92.1): el coche crece ×9 en el sueño, visto desde la calle;
+  - `ants` (125.8–127.5): el duelo desde 95 m de altura;
+  - `wheelMacro` (131.3–133.1): a ras de rueda, con el rival al lado.

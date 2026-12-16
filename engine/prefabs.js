@@ -697,7 +697,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01) },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0 },
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -802,7 +802,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const h = ter.heightAt(x, z), h1 = ter.heightAt(x + fx, z + fz), h0 = ter.heightAt(x - fx, z - fz);
             if (Number.isFinite(h)) { g.position.y = h + props.y; if (Number.isFinite(h1) && Number.isFinite(h0)) pitch = -Math.atan2(h1 - h0, 3.2); }
           }
-          g.rotation.set(pitch, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ');
+          g.rotation.set(pitch, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
         },
         step(props) { inst.place(props); },
         update(props) {
