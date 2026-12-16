@@ -162,6 +162,52 @@ function skinMaterial(p) {
   return mat;
 }
 
+/** A side profile ([z, y] points) cut at z = at: keep the part ahead (dir 1) or behind (dir -1) — Sutherland–Hodgman on one line. */
+function clipZ(pts, at, dir) {
+  const inside = (q) => (q[0] - at) * dir >= 0, out = [];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+    if (ia) out.push(a);
+    if (ia !== ib) { const k = (at - a[0]) / (b[0] - a[0]); out.push([at, a[1] + (b[1] - a[1]) * k]); }
+  });
+  return out;
+}
+
+/**
+ * A character's accessories, in its head's frame (the mannequin head sphere, radius ≈ 0.104, +y up, +z forward); the
+ * model rig fits that frame to the model's skull, so hair and hats sit on any head.
+ */
+function accessories(p) {
+  const r = 0.104, grp = new THREE.Group(), std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
+  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const n = new THREE.Mesh(geo, mat); n.position.set(x, y, z); n.rotation.set(rx, ry, rz); n.castShadow = true; grp.add(n); return n; };
+  const capGeo = (k, cut) => new THREE.SphereGeometry(r * k, 22, 12, 0, Math.PI * 2, 0, Math.PI * cut);
+  const hairM = std(p.hairColor, { roughness: 0.9 }), gold = std('#d8b04a', { roughness: 0.25, metalness: 1 });
+  if (p.hair !== 'none' && p.hat === 'none' || p.hair === 'long') {
+    if (p.hair === 'buzz') add(capGeo(1.03, 0.38), hairM, 0, 0.004, -0.008, -0.3);
+    else if (p.hair !== 'none') add(capGeo(1.08, 0.44), hairM, 0, 0.008, -0.012, -0.32);
+    if (p.hair === 'bun') add(new THREE.SphereGeometry(r * 0.42, 14, 10), hairM, 0, r * 0.95, -r * 0.62);
+    if (p.hair === 'long') add(new THREE.CylinderGeometry(r * 1.02, r * 1.25, r * 2.4, 18, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: p.hairColor, roughness: 0.9, side: THREE.DoubleSide }), 0, -r * 0.75, -r * 0.08);
+  }
+  if (p.hat === 'beanie') {   // a knitted hood: down over the ears, a turned-up rim and a bobble
+    const m = std(p.hatColor, { roughness: 1 });
+    add(capGeo(1.14, 0.6), m, 0, r * 0.3, -r * 0.12, -0.42).scale.set(1, 1.05, 1.05);
+    add(new THREE.TorusGeometry(r * 1.1, r * 0.13, 8, 26), m, 0, r * 0.3, r * 0.02, Math.PI / 2 - 0.42);
+    add(new THREE.SphereGeometry(r * 0.24, 10, 8), m, 0, r * 1.42, -r * 0.42);
+  } else if (p.hat === 'cap') {
+    const m = std(p.hatColor);
+    add(capGeo(1.1, 0.42), m, 0, r * 0.08, 0, -0.15);
+    add(new THREE.BoxGeometry(r * 1.4, r * 0.06, r * 0.9), m, 0, r * 0.42, r * 1.05, 0.12);
+  }
+  if (p.earrings) for (const sx of [-1, 1]) add(new THREE.TorusGeometry(r * 0.16, r * 0.04, 6, 14), gold, sx * r * 0.98, -r * 0.42, r * 0.02, 0, Math.PI / 2);
+  if (p.chain) add(new THREE.TorusGeometry(r * 0.78, r * 0.05, 6, 28), gold, 0, -r * 1.95, -r * 0.05, Math.PI / 2 - 0.55);
+  if (p.eye === 'cyclops') {   // one big eye on the face (the chrome creature)
+    const k = p.eyeSize || 1;
+    add(new THREE.SphereGeometry(r * 0.58 * k, 20, 14), std('#f4f4f2', { roughness: 0.15 }), 0, r * 0.18, r * (0.62 + 0.3 * k));
+    add(new THREE.SphereGeometry(r * 0.2 * k, 12, 10), std('#0c0c10', { roughness: 0.1 }), 0, r * 0.2, r * (0.62 + 0.3 * k) + r * 0.5 * k);
+  }
+  return grp.children.length ? grp : null;
+}
+
 export const PREFABS = {
   sky: {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
@@ -397,14 +443,21 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
+      hair: P.select('none', ['none', 'short', 'buzz', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'cap']), hatColor: P.color('#e0b21c'),
+      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+    // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
+    //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
+    //   riding (prop): 1 = in ride / seat (default), 2 = in ride2 / seat2 (changing cars), 0 = free (its own position / path: out of the car)
+    // outfit (needs a model): shirt / pants / shoes / gloves colours painted on the body by bone (empty = skin), sleeves long | short | none
+    // hair none | short | buzz | bun | long (hairColor) · hat none | beanie | cap (hatColor) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0 },
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1 },
     // punchL/punchR: that arm thrown forward · crouch: knees bent, hips low · spread: arms wide · pitch: tips forward round the hips (1 = flat, a dive) · flip: turns of a forward somersault
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
@@ -420,7 +473,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       let rig = null;
       const g = p.model && model?.(p.model);
-      if (g) try { rig = new ModelRig(g.scene, m, { body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
+      const outfit = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops')
+        ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: accessories(p) } : null;
+      if (g) try { rig = new ModelRig(g.scene, m, { outfit, body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
       if (cg) try { clip = new ClipPlayer(rig, cg, { inPlace: p.clipRoot === 'inPlace' }); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }
@@ -438,6 +493,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           inst.place(props);
         },
         place(props) {                           // position on the path (needed by shots during simulation too)
+          const rv = Math.round(props.riding ?? 1), car = rv > 0 && entities.get(rv === 2 ? p.ride2 : p.ride);
+          if (car?.inst) {   // in the car's frame: placed after the car this frame, so it never lags behind its seat
+            car.inst.place(car.props); car.inst.object.updateMatrixWorld(true);
+            const st = (rv === 2 ? p.seat2 : p.seat) || [0, 0, 0];
+            m.root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)).applyMatrix4(car.inst.object.matrixWorld);
+            car.inst.object.getWorldQuaternion(m.root.quaternion); m.root.rotateY(Math.PI * (props.turn || 0)); m.root.rotateZ(-(props.lean || 0) * 0.9);
+            m.root.scale.setScalar(props.scale ?? 1); return;
+          }
           const path = entities.get(p.path)?.inst;
           if (!path) {
             m.root.position.set(p.position[0] + (props.x || 0), p.position[1] + (props.lift || 0), p.position[2] + (props.z || 0));
@@ -458,6 +521,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             if (props.bandUnroll > 0) { const ws = m.band.parent.getWorldScale(new THREE.Vector3()), u = Math.max(1e-6, ws.y); m.strip.scaleTo(ws.x / u, 1, ws.z / u); }
             m.strip.set(props.bandUnroll || 0, props.bandPivot || 0, props.bandStretch || 1, props.bandShift || 0);
           }
+          const om = rig?.outfitMaterial; if (om) { om.userData.base ||= om.color.clone(); om.color.copy(om.userData.base).multiplyScalar(Math.max(0, props.shade ?? 1)); }
           const skinM = m.head.material; if (skinM?.color) { skinM.userData.base ||= skinM.color.clone(); skinM.color.copy(skinM.userData.base).multiplyScalar(Math.max(0, props.shade ?? 1)); }
           if (shards) {
             const sc = (props.scale ?? 1) * p.scale;
@@ -466,7 +530,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug,
-            punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip });
+            punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit });
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
         },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
@@ -694,7 +758,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01) },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01) },   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+    // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
+    //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
@@ -702,7 +768,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
-      const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor });
+      const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
       const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
       const mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
@@ -727,17 +793,34 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         if (p.kind === 'sedan' || p.kind === 'coupe') {   // sedan: an 80s three-box saloon (upright glasshouse, quad headlights) · coupe: a 70s fastback (long hood, roof sloping to the tail)
           const cp = p.kind === 'coupe', fr = cp ? 0.06 : 0.13, re = cp ? -0.12 : -0.2, mChrome = new THREE.MeshStandardMaterial({ color: 0xdedfe2, roughness: 0.18, metalness: 0.9 });
           const belt = cp ? 0.84 : 0.9, top = cp ? 1.22 : 1.33;
-          ext([[-h, 0.36], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, 0.36],
-            [wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]], W, mBody, 0.05);
+          const outline = [[-h, 0.36], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, 0.36],
+            [wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]];
+          if (!p.interior) ext(outline, W, mBody, 0.05);
+          else {   // hollow: two side walls, the bonnet and the boot as blocks, a floor; then the cabin
+            const z0 = (cp ? L * re - 0.3 : L * re - 0.12), z1 = L * fr + 0.42, wall = 0.09;
+            for (const sx of [-1, 1]) ext(outline, wall, mBody, 0.02).position.x = sx * (W / 2 - wall / 2);
+            ext(clipZ(outline, z1, 1), W, mBody, 0.05); ext(clipZ(outline, z0, -1), W, mBody, 0.05);
+            const mIn = new THREE.MeshStandardMaterial({ color: p.interior, roughness: 0.85 }), mDark = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.6 });
+            box(W - wall * 2, 0.3, z1 - z0, mDark, 0, 0.23, (z0 + z1) / 2).castShadow = false;                      // floor pan (deep: feet rest in it)
+            box(W - wall * 2, 0.22, 0.32, mDark, 0, belt - 0.06, z1 - 0.18);                                         // dashboard
+            for (const sx of [-1, 1]) {                                                                            // front seats
+              box(W * 0.36, 0.12, 0.5, mIn, sx * W * 0.22, 0.42, 0.12); box(W * 0.36, 0.62, 0.12, mIn, sx * W * 0.22, 0.75, -0.18).rotation.x = -0.18;
+            }
+            const rz = cp ? -0.62 : -0.78;                                                                         // back bench
+            box(W - wall * 2 - 0.04, 0.12, 0.48, mIn, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mIn, 0, 0.72, rz - 0.3).rotation.x = -0.22;
+            const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22, belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
+          }
           if (cp) {
             ext([[-h + 0.25, belt - 0.01], [L * re, top], [L * fr - 0.1, top], [L * fr + 0.45, belt - 0.01]], W * 0.84, mWin, 0.03);   // fastback glass
             ext([[L * re - 0.02, top - 0.01], [L * re + 0.05, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.86, mBody, 0.03);   // roof
             ext([[-h + 0.2, belt - 0.02], [-h + 0.35, belt + 0.04], [L * re - 0.05, top - 0.04], [L * re + 0.1, top - 0.02], [-h + 0.6, belt - 0.02]], W * 0.88, mBody, 0.02);   // C-pillar sail
-            box(W * 0.855, 0.36, 0.08, mBody, 0, belt + 0.18, L * fr - 0.06);
+            if (p.interior) for (const sx of [-1, 1]) box(0.07, 0.36, 0.08, mBody, sx * W * 0.4, belt + 0.18, L * fr - 0.06); else box(W * 0.855, 0.36, 0.08, mBody, 0, belt + 0.18, L * fr - 0.06);
           } else {
             ext([[L * re - 0.1, belt - 0.01], [L * re + 0.25, top], [L * fr - 0.1, top], [L * fr + 0.4, belt - 0.01]], W * 0.86, mWin, 0.03);   // glass
             ext([[L * re + 0.2, top - 0.01], [L * re + 0.27, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.88, mBody, 0.03);   // roof
-            for (const zp of [L * re + 0.22, (L * re + L * fr) / 2, L * fr - 0.08]) box(W * 0.875, 0.43, 0.08, mBody, 0, 1.11, zp);   // pillars
+            for (const zp of [L * re + 0.22, (L * re + L * fr) / 2, L * fr - 0.08]) {   // pillars (posts at the sides when the cabin shows)
+              if (p.interior) for (const sx of [-1, 1]) box(0.07, 0.43, 0.08, mBody, sx * W * 0.41, 1.11, zp); else box(W * 0.875, 0.43, 0.08, mBody, 0, 1.11, zp);
+            }
           }
           box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, h + 0.02); box(W + 0.04, 0.12, 0.14, mChrome, 0, 0.42, -h - 0.02);   // bumpers
           box(W * 0.42, 0.16, 0.04, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, metalness: 0.6 }), 0, cp ? 0.56 : 0.64, h + 0.01).castShadow = false;   // grille

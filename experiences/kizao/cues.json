@@ -332,12 +332,7 @@
   {
     "t": 185.77,
     "type": "shot",
-    "shot": "fightCam"
-  },
-  {
-    "t": 187.49,
-    "type": "shot",
-    "shot": "fightRev"
+    "shot": "fightInside"
   },
   {
     "t": 189.09,

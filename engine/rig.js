@@ -17,7 +17,7 @@ export class ModelRig {
    * @param {import('./mannequin.js').Mannequin} m
    * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean, ownHeadwear?: boolean }} o   ownHeadwear false: hide the model's headwear and wear the mannequin's (road paint)
    */
-  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true } = {}) {
+  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true, outfit = null } = {}) {
     this.m = m; this.model = model;
     const B = (n) => find(model, n);
     const hips = B('Hips');
@@ -50,6 +50,7 @@ export class ModelRig {
       }
       s.bind(main.skeleton, s.bindMatrix);
     }
+    if (outfit) this._dress(skinned.filter((s) => !hwMeshes.has(s)), main, outfit, body);
     // fit: hips at the mannequin's hip height, standing on the ground
     model.updateMatrixWorld(true);
     const hp = hips.getWorldPosition(new THREE.Vector3());
@@ -64,7 +65,7 @@ export class ModelRig {
     // mannequin's head sphere. this.head is then the head part things attach to (a toy car on the blindfold…).
     this.head = null;
     const hb = B('Head');
-    if (!hasHeadwear && m.headwear && hb) {
+    if (hb && (outfit?.accessories || (!hasHeadwear && m.headwear))) {
       m.root.updateMatrixWorld(true);
       const box = new THREE.Box3(), v = new THREE.Vector3();
       for (const s of skinned) {
@@ -81,7 +82,9 @@ export class ModelRig {
       if (!box.isEmpty()) {
         const anchor = new THREE.Group(), half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5); hb.add(anchor);
         box.getCenter(anchor.position); anchor.scale.copy(half).divideScalar(0.11 / 1.06);   // 0.11: the mannequin head sphere's radius (+6 % so it sits on the skull)
-        anchor.add(m.headwear); m.headwear.position.set(0, 0, 0); m.headwear.traverse((n) => { n.visible = true; }); this.head = anchor;
+        if (!hasHeadwear && m.headwear) { anchor.add(m.headwear); m.headwear.position.set(0, 0, 0); m.headwear.traverse((n) => { n.visible = true; }); }
+        this.head = anchor;
+        if (outfit?.accessories) anchor.add(outfit.accessories);
       }
     }
 
@@ -120,6 +123,42 @@ export class ModelRig {
     this.hips = hips;
     this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._pw = new THREE.Quaternion();
     this._w = new Map(this.order.map((b) => [b, new THREE.Quaternion()]));   // each bone's world rotation this frame
+  }
+
+  /**
+   * Clothes painted on the body by the bone that drives each vertex: torso and upper arms → shirt, forearms → shirt
+   * (long sleeves) or skin, hands → gloves or skin, hips and legs → trousers, feet → shoes, head and neck → skin.
+   * Each character gets its own copy of the geometry (the glTF's is shared by every copy of the model).
+   */
+  _dress(meshes, main, o, body) {
+    const C = (c, d) => new THREE.Color(c || d);
+    const skin = C(o.skin, '#d9bfae'), shirt = C(o.shirt, o.skin), pants = C(o.pants, o.skin), shoes = C(o.shoes, o.pants || o.skin);
+    const gloves = o.gloves ? C(o.gloves) : skin, fore = o.sleeves === 'long' ? shirt : skin, upper = o.sleeves === 'none' ? skin : shirt;
+    const region = (name) => {
+      const n = name.replace(/[^A-Za-z0-9]/g, '');
+      if (/(Head|Neck|Eye|Jaw)/.test(n)) return skin;
+      if (/(Hand|Thumb|Index|Middle|Ring|Pinky)/.test(n)) return gloves;
+      if (/ForeArm/.test(n)) return fore;
+      if (/(Arm|Shoulder|Spine)/.test(n)) return upper;
+      if (/(Foot|Toe)/.test(n)) return shoes;
+      if (/(Hips|UpLeg|Leg)/.test(n)) return pants;
+      return skin;
+    };
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: body?.roughness ?? 0.7, metalness: body?.metalness ?? 0 });
+    mat.name = 'outfit';
+    for (const s of meshes) {
+      const g = s.geometry = s.geometry.clone(), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count;
+      const cols = s.skeleton.bones.map((b) => region(b.name)), col = new Float32Array(n * 3), c = new THREE.Color();
+      for (let i = 0; i < n; i++) {   // the bone with most weight decides: crisp seams, like the edge of a sleeve
+        let best = -1, bw = 0;
+        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+        c.copy(cols[best] || skin);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      s.material = mat;
+    }
+    this.outfitMaterial = mat;
   }
 
   _inModel(n) { for (let o = n; o; o = o.parent) if (o === this.model) return true; return false; }

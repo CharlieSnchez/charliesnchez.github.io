@@ -648,3 +648,26 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - `giantLow` (88.3–92.1): el coche crece ×9 en el sueño, visto desde la calle;
   - `ants` (125.8–127.5): el duelo desde 95 m de altura;
   - `wheelMacro` (131.3–133.1): a ras de rueda, con el rival al lado.
+
+### Personajes con ropa, en los coches, y pelea dentro del cupé
+
+- **Ropa (personaje con `model`):** `shirt`, `pants`, `shoes` y `gloves` (colores; vacío = piel) y `sleeves` (long / short / none).
+  - Se pintan sobre el cuerpo según el hueso que mueve cada vértice: torso y brazos → camisa, piernas → pantalón, pies → zapatos, manos → guantes.
+  - Cada personaje tiene su copia de la geometría, así que dos personajes con el mismo `.glb` pueden vestir distinto.
+- **Accesorios, colgados del hueso de la cabeza y ajustados al cráneo del modelo:**
+  - `hair`: none / short / buzz / bun / long, con `hairColor`;
+  - `hat`: none / beanie / cap, con `hatColor`;
+  - `earrings` y `chain` (oro);
+  - `eye: cyclops`: un solo ojo grande, con `eyeSize`.
+- **Ir en un coche:**
+  - `ride` + `seat`: el vehículo y el asiento, en los ejes del coche (x izquierda, y arriba, z delante); `ride2` + `seat2` para otro coche;
+  - prop `riding`: 1 = asiento 1, 2 = asiento 2, 0 = libre (fuera del coche);
+  - prop `sit`: pose sentada, piernas hacia delante.
+  El personaje se coloca justo después del coche en cada fotograma, así que nunca se queda atrás.
+- **Vehículo `interior` (sedan / coupe):** un color de cabina vuelve hueca la carrocería: paredes laterales, capó, maletero, suelo, asientos delanteros, banco trasero, salpicadero y volante (conductor a la izquierda, +x).
+  Los pilares pasan a ser postes laterales. `glass` (0..1) es la opacidad de los cristales: con ~0.3 se ve la cabina y la cámara puede entrar.
+- **KIZAO, reparto:**
+  - `hero`, el conductor (man.glb): camisa blanca, rapado, aros y cadena. Conduce el sedán hasta 181.15 y va en el asiento del copiloto del cupé durante la pelea.
+  - `girl` (dancer.glb): gorro amarillo. Va en el asiento trasero del cupé hasta la explosión.
+  - `thug` (man.glb): cromado y con un solo ojo. Conduce el cupé.
+  - `fightInside` (`path`, 185.77–189.09): la cámara entra por la ventanilla, la pelea pasa entre los asientos y sale por delante justo antes de la explosión. El fuego del cupé se apaga mientras la cámara está dentro.
