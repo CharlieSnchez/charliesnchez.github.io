@@ -135,7 +135,8 @@
           "rimColor": "#5fe0e0",
           "rimStrength": 1.4,
           "modelHeadwear": "procedural",
-          "bandLine": "#dffbff"
+          "bandLine": "#dffbff",
+          "clip2": "assets/clips/idle.glb"
         },
         "props": {
           "clipSpeed": 0.187
@@ -6932,6 +6933,26 @@
     {
       "target": "provMartyr.headPitch",
       "expr": "0.38"
+    },
+    {
+      "target": "martyr.clip2Mix",
+      "expr": "t >= 89.6 && t < 96.2 ? smoothstep(89.8, 90.6, t) * (1 - 0.6 * sin(PI() * clamp((t - 90.3) / 1.2, 0, 1))) : 0"
+    },
+    {
+      "target": "martyr.legL",
+      "expr": "t >= 90.3 && t < 91.5 ? 0.5 * max(0, sin(PI() * (t - 90.3) / 0.4)) : 0"
+    },
+    {
+      "target": "martyr.legR",
+      "expr": "t >= 90.3 && t < 91.5 ? 0.5 * max(0, -sin(PI() * (t - 90.3) / 0.4)) : 0"
+    },
+    {
+      "target": "martyr.alive",
+      "expr": "t >= 89.4 && t < 96.2 ? 1 : 0"
+    },
+    {
+      "target": "martyr.pant",
+      "expr": "t >= 89.4 && t < 96.2 ? smoothstep(89.6, 90.4, t) * (1 - 0.5 * smoothstep(92, 94, t)) : 0"
     }
   ],
   "rules": [

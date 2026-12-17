@@ -438,6 +438,14 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - the martyr in the cemetery now really texts: a phone in her hands, head bowed over it (`headPitch` 0.38), `alive` 0.35. The walk's `clipSpeed` 1.22 was already the value with the least foot sliding.
   - the intro dancers (`d1`–`d5`) have `alive` 1, the Elusion dancer 0.6 and the kissing couple 0.4. The giant statues of Pursuit stay still.
 
+### Escape ends out of breath: a second clip and panting
+- **Character `clip2`**: a second animation clip, played on song time and blended over the first by the prop `clip2Mix` (0..1). Props `clip2Speed` / `clip2Offset` set its rate and start. Use it to let a run settle into an idle, or to layer a gesture over a walk.
+- **Character prop `pant`** (0..1, with `alive`): the breathing quickens to about 1.2 breaths a second and deepens, and the body heaves with it.
+- **Tentación**: the martyr no longer stops dead in mid-stride when the run ends (89.6):
+  - she eases into the idle clip (`clip2Mix` 0 → 1 over 89.8–90.6);
+  - she takes a couple of steps as she turns round (`legL` / `legR` 90.3–91.5);
+  - she pants (`pant`), calming down from 92 s until the cut into Pursuit.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).
