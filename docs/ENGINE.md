@@ -446,6 +446,13 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - she takes a couple of steps as she turns round (`legL` / `legR` 90.3–91.5);
   - she pants (`pant`), calming down from 92 s until the cut into Pursuit.
 
+### Feet that don't skate (Escape, Risk)
+- **How to tune a clip with `clipClock: distance`**: measure the horizontal speed of the foot bones while they are planted (the slowest 5–15 % of frames) for a few `clipSpeed` values, and keep the value where it is lowest. Too low and the feet skate forwards; too high and they skate backwards.
+- **Tentación**:
+  - the executioner's drunk run was 50 % too slow for its pace (planted feet skating at ~1.8 m/s). `clipSpeed` 0.3 → 0.48, now ~0.3 m/s.
+  - the martyr's fast run (0.187) was already at its best.
+  - the Risk giant no longer slides towards the camera like a statue. It strides with the drunk run in slow motion (`clipSpeed` 0.33, in place, on the distance clock). When it rises (129.4–129.9) it blends into its arms-up pose, and from then on it breathes (`alive`).
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

@@ -163,7 +163,7 @@
           "rimStrength": 0.8
         },
         "props": {
-          "clipSpeed": 0.3
+          "clipSpeed": 0.48
         }
       },
       {
@@ -1899,7 +1899,13 @@
           "shards": 0,
           "model": "assets/models/executioner.glb",
           "rimColor": "#ff6a40",
-          "rimStrength": 0.8
+          "rimStrength": 0.8,
+          "clip": "assets/clips/drunk-run.glb",
+          "clipClock": "distance",
+          "clipRoot": "inPlace"
+        },
+        "props": {
+          "clipSpeed": 0.33
         }
       },
       {
@@ -6953,6 +6959,14 @@
     {
       "target": "martyr.pant",
       "expr": "t >= 89.4 && t < 96.2 ? smoothstep(89.6, 90.4, t) * (1 - 0.5 * smoothstep(92, 94, t)) : 0"
+    },
+    {
+      "target": "riskGiant.clipMix",
+      "expr": "t < 129.4 ? 1 : 1 - smoothstep(129.4, 129.9, t)"
+    },
+    {
+      "target": "riskGiant.alive",
+      "expr": "t >= 129.6 ? 1 : 0"
     }
   ],
   "rules": [
