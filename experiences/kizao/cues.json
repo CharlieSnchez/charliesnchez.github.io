@@ -340,6 +340,11 @@
     "shot": "fightInside"
   },
   {
+    "t": 188.75,
+    "type": "shot",
+    "shot": "girlScream"
+  },
+  {
     "t": 189.09,
     "type": "shot",
     "shot": "ejectCam",

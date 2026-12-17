@@ -52,6 +52,15 @@ function builder() {
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
+/** Street textures shared by every street with the same key (seed, lit share, sign ink): built once, freed with the last user. */
+const TEXTURES = new Map();
+function sharedTextures(key, make) {
+  let e = TEXTURES.get(key);
+  if (!e) { e = { list: make(), users: 0 }; TEXTURES.set(key, e); }
+  e.users++;
+  return { list: e.list, release() { if (--e.users <= 0) { e.list.forEach((t) => t.dispose()); TEXTURES.delete(key); } } };
+}
+
 /** Upper floors: 4 bays × 4 storeys. Returns [albedo, emissive]. The top-left 16 px stay plain wall (solid faces use them). */
 function facadeTextures(seed, litShare) {
   const r = rng(seed + 11), S = 512, [c, g] = canvas(S, S), [e, ge] = canvas(S, S);
@@ -137,7 +146,7 @@ export function streetPrefab(P) {
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
       obstacles: P.num(0, 0, 60, 1), obstacleKind: P.select('mixed', ['mixed', 'crate', 'bin', 'barrier', 'cone', 'roadblock']), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05), obstacleWidth: P.num(2.4, 0.5, 30, 0.1),
-      seed: P.num(1, 0, 999, 1),
+      seed: P.num(1, 0, 999, 1), texSeed: P.num(0, 0, 999, 1),   // texSeed: take the facade / shop / sign textures from another seed (0 = own) — streets with the same textures share them on the GPU
     },
     // profile: ground height as "z:y" pairs ("0:0, 120:0, 150:8"); steeper than stairSlope (rise per metre) it is drawn as stairs with handrails
     // floors x/y: fewest / most storeys above the shop (y = 0 → the ground floor only) · depth: building depth · alleys: share of gaps between buildings
@@ -196,7 +205,8 @@ export function streetPrefab(P) {
       groundMesh.receiveShadow = true; group.add(groundMesh);
 
       /* buildings */
-      const [fA, fE] = facadeTextures(p.seed, p.litWindows), [sA, sE] = shopTextures(p.seed, p.litWindows), signT = signTexture(p.seed, p.signInk);
+      const texKey = `${p.texSeed || p.seed}|${p.litWindows}|${p.signInk}`, texSet = sharedTextures(texKey, () => { const ts = p.texSeed || p.seed; return [...facadeTextures(ts, p.litWindows), ...shopTextures(ts, p.litWindows), signTexture(ts, p.signInk)]; });
+      const [fA, fE, sA, sE, signT] = texSet.list;
       const upper = builder(), shops = builder(), signs = builder();
       const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
       const roofC = p.roof ? col(p.roof) : null, walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
@@ -347,7 +357,7 @@ export function streetPrefab(P) {
         /** Ground height (world y) at world x/z, or NaN beyond the ends. */
         heightAt(x, z) { const lz = z - group.position.z; if (lz < 0 || lz > L) return NaN; return group.position.y + hy(lz); },
         anchor: () => group.position.clone(),
-        dispose() { [fA, fE, sA, sE, signT].forEach((t) => t.dispose()); },
+        dispose() { texSet.release(); },
       };
       inst.step = inst.update;
       return inst;

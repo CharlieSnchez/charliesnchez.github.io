@@ -740,3 +740,22 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - reparto como en el vídeo: en el sedán (matrícula «PUT ME ON») conduce el de las trenzas y gafas de sol, con el protagonista al lado; en el cupé conduce la chica del gorro amarillo, con el ciclope cromado de copiloto; la pelirroja de sudadera gris es la que cae al final;
   - la pelea se ve desde dentro del cupé, de frente: la cámara entra por el parabrisas, el ciclope ataca con aviso (cargando el golpe) y el protagonista bloquea y contraataca;
   - el final tiene planos propios: la expulsión tras la explosión (`ejectCam`), el abrazo en el aire (`catchCam`) y el aterrizaje sobre el techo del sedán (`roofLand`).
+
+### Más fidelidad: objetos en la mano, gritos, encaje y texturas compartidas
+
+- **Personaje:**
+  - `hold`: none | shotgun | pistol | bat — un objeto en la mano derecha. Va en el hueso de la mano del modelo, no en el del maniquí, para que no se separe del puño.
+  - Prop `aim`: el objeto gira de cruzado en el puño (0, en reposo) a alineado con el antebrazo (1, apuntando hacia donde apunta el brazo). Con `guard` 0.6 y `aim` 1 se lleva en alto, apuntando al frente.
+  - Prop `shout` (0..1): la boca de la cara anime se abre y asoman los dientes. Es la única pieza de la cara que no se funde, así que solo cuesta un draw call.
+  - `chainColor`: color de la cadena (plateada, dorada…).
+- **Vehículo:** `seatCover` (color) pone fundas de encaje sobre los respaldos, como en el sedán del vídeo. La textura de encaje se comparte entre todos los coches.
+- **Calle:**
+  - `texSeed` toma las texturas de fachadas, tiendas y carteles de otra semilla sin cambiar la disposición de sus edificios;
+  - las calles con las mismas texturas las comparten en la GPU, con un recuento de usos para liberarlas con la última.
+- **KIZAO:**
+  - el ciclope lleva la escopeta en alto durante la persecución (en la pelea, en guardia);
+  - el sedán tiene tapicería burdeos con fundas de encaje;
+  - el protagonista lleva cadena plateada y la pelirroja, vaqueros;
+  - gritos: el protagonista al golpear, saltar y atrapar; la chica del gorro durante la pelea; la pelirroja al caer;
+  - un plano corto de la pelirroja gritando (`girlScream`) justo antes de la explosión;
+  - la ciudad del fondo de la autopista reutiliza las texturas de Expressway: la obra pasa de 34 a 29 texturas en el tramo más cargado.

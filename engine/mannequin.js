@@ -131,7 +131,7 @@ export class Mannequin {
       const thigh = limb(H.thigh, 0.072, skin); hip.add(thigh.pivot);
       const shin = limb(H.shin, 0.058, skin); thigh.end.add(shin.pivot);
       const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.22), skin); foot.position.set(0, -0.02, 0.06); shin.end.add(foot);
-      return { shoulder: upper.pivot, elbow: fore.pivot, thigh: thigh.pivot, knee: shin.pivot };
+      return { shoulder: upper.pivot, elbow: fore.pivot, hand: fore.end, thigh: thigh.pivot, knee: shin.pivot };
     };
     this.L = side(1); this.R = side(-1);
     this.phase = 0;
