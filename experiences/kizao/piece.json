@@ -12,7 +12,7 @@
     "scheme": "AD"
   },
   "budget": {
-    "tier": "mid"
+    "tier": "high"
   },
   "camera": {
     "anchor": ""
@@ -1837,16 +1837,9 @@
       },
       {
         "id": "hero",
-        "type": "character",
+        "type": "avatar",
         "params": {
-          "skin": "#a8714c",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
-          "path": "",
-          "start": 30,
-          "leader": "",
           "position": [
             3000,
             0,
@@ -1854,57 +1847,48 @@
           ],
           "facing": 0,
           "castShadow": true,
-          "roughness": 0.6,
-          "metalness": 0,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/man.glb",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "procedural",
-          "rimColor": "#ffd9a0",
-          "rimStrength": 0.8,
-          "scatter": 0,
-          "shirt": "#f3f1ec",
-          "pants": "#1c1c22",
-          "shoes": "#ece9e2",
-          "sleeves": "short",
-          "hair": "spiky",
-          "hairColor": "#15100d",
-          "earrings": true,
-          "chain": true,
           "ride": "car",
           "seat": [
             0.38,
-            0.3,
+            0.1,
             0.04
           ],
           "ride2": "alien",
           "seat2": [
             0.02,
-            0.16,
+            -0.1,
             -0.5
           ],
-          "face": "anime",
-          "irisColor": "#3a2418",
-          "headScale": 1.18,
-          "slim": 0.5,
-          "chainColor": "#e4e7ee"
+          "model": "assets/models/hero.vrm",
+          "clips": "sit=assets/clips/sit-idle.glb, block=assets/clips/sit-block.glb, climb=assets/clips/climb.glb, jump=assets/clips/jump.glb, grind=assets/clips/edge-slip.glb, fall=assets/clips/fall.glb, carrying=assets/clips/carrying.glb, landing=assets/clips/hard-landing.glb, cross=assets/clips/cross.glb, jab=assets/clips/punch-a.glb",
+          "acts": [
+            {
+              "t": 0,
+              "clip": "sit",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 185.77,
+              "clip": "block",
+              "layer": "upper",
+              "dur": 3.32,
+              "loop": true,
+              "fade": 0.2
+            }
+          ],
+          "slots": "1=climb:full:still, 2=jump:full:still, 3=grind:full:still, 4=fall:full:still, 5=carrying:full:still, 6=landing:full:still, 7=cross:upper, 8=jab:upper",
+          "look": "HairBack=#15100d, Tops=#dcdce0, SKIN=#a8714c, EyeIris=#2a1a12, Tie=hide",
+          "chain": true,
+          "chainColor": "#e4e7ee",
+          "earrings": true
         }
       },
       {
         "id": "girl",
-        "type": "character",
+        "type": "avatar",
         "params": {
-          "skin": "#f0c9a8",
           "scale": 0.9,
-          "headwear": "none",
-          "headwearColor": "#e3b23c",
-          "eyeColor": "#1a1a1a",
-          "path": "",
-          "start": 30,
-          "leader": "",
           "position": [
             3000,
             0,
@@ -1912,53 +1896,46 @@
           ],
           "facing": 0,
           "castShadow": true,
-          "roughness": 0.7,
-          "metalness": 0,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/dancer.glb",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "procedural",
-          "rimColor": "#ffe0a0",
-          "rimStrength": 0.7,
-          "scatter": 0,
-          "shirt": "#7d7b80",
-          "pants": "#4b6596",
-          "shoes": "#e9e6df",
-          "sleeves": "long",
-          "hat": "none",
-          "hatColor": "#e2b423",
-          "hair": "long",
           "ride": "alien",
           "seat": [
             -0.34,
-            0.2,
+            0.0,
             -0.55
           ],
-          "face": "anime",
-          "irisColor": "#3f6f9a",
-          "eyeSize": 1.2,
-          "headScale": 1.25,
-          "slim": 0.6,
-          "hairColor": "#c8562a",
-          "hood": true,
-          "hoodColor": "#7d7b80"
+          "model": "assets/models/girl.vrm",
+          "clips": "sit=assets/clips/sit-idle.glb, dodge=assets/clips/sit-dodge.glb, yellb=assets/clips/sit-yell-back.glb, thrown=assets/clips/thrown.glb, fall=assets/clips/fall.glb, carried=assets/clips/carried.glb, landing=assets/clips/hard-landing.glb",
+          "acts": [
+            {
+              "t": 0,
+              "clip": "sit",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 185.77,
+              "clip": "dodge",
+              "layer": "upper",
+              "dur": 2.98,
+              "loop": true,
+              "fade": 0.25
+            },
+            {
+              "t": 188.75,
+              "clip": "yellb",
+              "layer": "upper",
+              "dur": 0.34,
+              "fade": 0.08
+            }
+          ],
+          "slots": "1=thrown:full:still, 2=fall:full:still, 3=carried:full:still, 4=landing:full:still",
+          "look": "Hair=#d2522a, Tops=#8a8a90, Bottoms=#4b6596, Accessory=hide, EyeIris=#3a5a7a"
         }
       },
       {
         "id": "thug",
-        "type": "character",
+        "type": "avatar",
         "params": {
-          "skin": "#d7dbe0",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
-          "path": "",
-          "start": 30,
-          "leader": "",
           "position": [
             3000,
             0,
@@ -1966,29 +1943,37 @@
           ],
           "facing": 180,
           "castShadow": true,
-          "roughness": 0.12,
-          "metalness": 1,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/man.glb",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "procedural",
-          "rimColor": "#7fefff",
-          "rimStrength": 1.2,
-          "scatter": 0,
-          "eye": "cyclops",
-          "eyeSize": 1.3,
           "ride": "alien",
           "seat": [
             0.4,
-            0.24,
+            -0.04,
             0.04
           ],
-          "headScale": 1.05,
-          "slim": 0.35,
-          "hold": "shotgun"
+          "hold": "shotgun",
+          "model": "assets/models/chrome.vrm",
+          "clips": "sit=assets/clips/sit-idle.glb, gun=assets/clips/sit-gun.glb, jab=assets/clips/punch-a.glb, cross=assets/clips/cross.glb, hit=assets/clips/hit.glb, thrown=assets/clips/thrown.glb",
+          "acts": [
+            {
+              "t": 0,
+              "clip": "sit",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 0,
+              "clip": "gun",
+              "layer": "upper",
+              "dur": 185.77,
+              "loop": true,
+              "fade": 0.3
+            }
+          ],
+          "slots": "1=jab:upper, 2=cross:upper, 3=hit:upper, 4=thrown:full:still",
+          "finish": "chrome",
+          "look": "FaceBrow=hide, FaceEyelash=hide, FaceEyeline=hide, EyeHighlight=hide, EyeIris=hide, HairBack=hide",
+          "eye": "cyclops",
+          "eyeSize": 0.75,
+          "outline": false
         }
       },
       {
@@ -2213,16 +2198,9 @@
       },
       {
         "id": "driver",
-        "type": "character",
+        "type": "avatar",
         "params": {
-          "skin": "#7a4a32",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
-          "path": "",
-          "start": 30,
-          "leader": "",
           "position": [
             3000,
             0,
@@ -2230,66 +2208,58 @@
           ],
           "facing": 0,
           "castShadow": true,
-          "roughness": 0.6,
-          "metalness": 0,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/man.glb",
-          "shirt": "#1b1b22",
-          "pants": "#1b1b22",
-          "shoes": "#e9e6df",
-          "gloves": "",
-          "sleeves": "long",
-          "hair": "braids",
-          "hairColor": "#e0567a",
-          "hat": "none",
-          "glasses": "sunglasses",
-          "hood": false,
-          "hoodColor": "#8a8a90",
-          "hatColor": "#e0b21c",
           "ride": "car",
           "seat": [
             -0.38,
-            0.3,
+            0.0,
             0.04
           ],
-          "ride2": "",
           "seat2": [
             -0.38,
             0.42,
             0.1
           ],
-          "earrings": true,
-          "chain": false,
-          "eye": "normal",
-          "eyeSize": 1,
-          "face": "anime",
-          "headScale": 1.15,
-          "slim": 0.45,
-          "irisColor": "#2a1a12",
-          "faceDepth": 1,
-          "browColor": "#1b1512",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "procedural",
-          "rimColor": "#ffb6d0",
-          "rimStrength": 0.8,
-          "scatter": 0
+          "model": "assets/models/driver.vrm",
+          "clips": "drive=assets/clips/drive.glb, honk=assets/clips/honk.glb, yellb=assets/clips/sit-yell-back.glb",
+          "acts": [
+            {
+              "t": 0,
+              "clip": "drive",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 57.9,
+              "clip": "honk",
+              "layer": "upper",
+              "fade": 0.2
+            },
+            {
+              "t": 160.38,
+              "clip": "honk",
+              "layer": "upper",
+              "fade": 0.2
+            },
+            {
+              "t": 189.09,
+              "clip": "yellb",
+              "layer": "upper",
+              "dur": 1.11,
+              "fade": 0.12
+            }
+          ],
+          "look": "Hair=hide, HairBack=hide, Tops=#1b1b22, Bottoms=#1b1b22, SKIN=#7a4a32, EyeIris=#2a1a12, Accessory=hide",
+          "hair": "braids",
+          "hairColor": "#e0567a",
+          "glasses": "sunglasses",
+          "earrings": true
         }
       },
       {
         "id": "beanie",
-        "type": "character",
+        "type": "avatar",
         "params": {
-          "skin": "#e8c4a0",
           "scale": 0.9,
-          "headwear": "none",
-          "headwearColor": "#e3b23c",
-          "eyeColor": "#1a1a1a",
-          "path": "",
-          "start": 30,
-          "leader": "",
           "position": [
             3000,
             0,
@@ -2297,52 +2267,39 @@
           ],
           "facing": 0,
           "castShadow": true,
-          "roughness": 0.7,
-          "metalness": 0,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/dancer.glb",
-          "shirt": "#1d1d22",
-          "pants": "#1d1d22",
-          "shoes": "#2a2a30",
-          "gloves": "#ece6d6",
-          "sleeves": "long",
-          "hair": "none",
-          "hairColor": "#1b1512",
-          "hat": "trapper",
-          "glasses": "none",
-          "hood": false,
-          "hoodColor": "#8a8a90",
-          "hatColor": "#e2b423",
           "ride": "alien",
           "seat": [
             -0.4,
-            0.24,
+            -0.1,
             0.04
           ],
-          "ride2": "",
           "seat2": [
             -0.38,
             0.42,
             0.1
           ],
-          "earrings": false,
-          "chain": false,
-          "eye": "normal",
-          "eyeSize": 1.25,
-          "face": "anime",
-          "headScale": 1.25,
-          "slim": 0.6,
-          "irisColor": "#6a4a2a",
-          "faceDepth": 1,
-          "browColor": "#1b1512",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "procedural",
-          "rimColor": "#ffe0a0",
-          "rimStrength": 0.7,
-          "scatter": 0
+          "model": "assets/models/beanie.vrm",
+          "clips": "drive=assets/clips/drive.glb, yell=assets/clips/sit-yell-fwd.glb, hit=assets/clips/hit.glb",
+          "acts": [
+            {
+              "t": 0,
+              "clip": "drive",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 185.77,
+              "clip": "yell",
+              "layer": "upper",
+              "dur": 3.32,
+              "loop": true,
+              "fade": 0.2
+            }
+          ],
+          "slots": "1=hit:upper",
+          "look": "HairBack=#1b1512, Tops=#1d1d22, Bottoms=#1d1d22, Tie=hide, SKIN=#e8c4a0, EyeIris=#3a2418",
+          "hat": "trapper",
+          "hatColor": "#e2b423"
         }
       }
     ]
@@ -4404,21 +4361,21 @@
       "target": "girl",
       "part": "root",
       "offset": [
-        0.2,
-        0.62,
-        0.22
+        0.18,
+        0.9,
+        0.3
       ],
       "lookOffset": [
         0,
-        0.6,
+        0.86,
         0
       ],
       "fov": 68,
       "roll": 0.05,
       "toOffset": [
-        0.16,
-        0.63,
-        0.3
+        0.14,
+        0.91,
+        0.38
       ],
       "toLookOffset": null,
       "toFov": 62,
@@ -6465,20 +6422,8 @@
       "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.hy)"
     },
     {
-      "target": "hero.run",
-      "expr": "0"
-    },
-    {
       "target": "hero.turn",
       "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 0 ? 0.5 * smoothstep(181.75, 182.25, t) : (onfoot.ph == 1 ? 0.5 - smoothstep(182.33, 182.78, t) : ((onfoot.ph == 2 || onfoot.ph == 3) ? -0.5 : 0)))"
-    },
-    {
-      "target": "hero.crouch",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 0 ? 0.85 * smoothstep(181.7, 182.0, t) : (onfoot.ph == 1 ? 0.25 : (onfoot.ph == 2 ? 0.85 : (onfoot.ph == 3 ? 0.15 : (onfoot.ph == 6 ? 0.2 + 0.6 * smoothstep(191.52, 191.77, t) : (onfoot.ph == 7 ? 0.8 * (1 - smoothstep(192.2, 193.1, t)) : 0))))))"
-    },
-    {
-      "target": "hero.spread",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 1 ? 0.45 : (onfoot.ph == 2 ? 0.85 : (onfoot.ph == 3 ? 0.5 * (1 - onfoot.kj) : 0)))"
     },
     {
       "target": "hero.lean",
@@ -6491,30 +6436,6 @@
     {
       "target": "hero.pitch",
       "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 3 ? 0.9 * smoothstep(0.2, 0.65, onfoot.kj) : (onfoot.ph == 5 ? 0.75 * (1 - smoothstep(190.3, 190.69, t)) : 0))"
-    },
-    {
-      "target": "hero.punchR",
-      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 1 ? ((t - onfoot.punchT - 0.1) > 0 && (t - onfoot.punchT - 0.1) < 0.34 ? ((t - onfoot.punchT - 0.1) < 0.08 ? (t - onfoot.punchT - 0.1) / 0.08 : 1 - ((t - onfoot.punchT - 0.1) - 0.08) / 0.26) : 0) : 0"
-    },
-    {
-      "target": "hero.punchL",
-      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 0 && onfoot.nOk > 0 ? ((t - onfoot.punchT - 0.1) > 0 && (t - onfoot.punchT - 0.1) < 0.34 ? ((t - onfoot.punchT - 0.1) < 0.08 ? (t - onfoot.punchT - 0.1) / 0.08 : 1 - ((t - onfoot.punchT - 0.1) - 0.08) / 0.26) : 0) : 0"
-    },
-    {
-      "target": "hero.armL",
-      "expr": "0"
-    },
-    {
-      "target": "hero.armR",
-      "expr": "0"
-    },
-    {
-      "target": "hero.hug",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph >= 6 && onfoot.caught ? 1 : 0)"
-    },
-    {
-      "target": "hero.bend",
-      "expr": "0"
     },
     {
       "target": "girl.visible",
@@ -6533,24 +6454,8 @@
       "expr": "t < 189.09 ? 0 : (onfoot.gy)"
     },
     {
-      "target": "girl.run",
-      "expr": "0"
-    },
-    {
-      "target": "girl.spread",
-      "expr": "t < 189.09 ? 0 : (t < 190.69 ? 0.25 : 0)"
-    },
-    {
       "target": "girl.flip",
       "expr": "t < 189.09 ? 0 : (t < 190.69 ? (t - 189.09) * 0.3 * (1 - smoothstep(190.2, 190.69, t)) : 0)"
-    },
-    {
-      "target": "girl.hug",
-      "expr": "t < 189.09 ? 0 : (t >= 190.69 && onfoot.caught ? 1 : 0)"
-    },
-    {
-      "target": "girl.crouch",
-      "expr": "t < 189.09 ? 0 : (t >= 190.69 && !onfoot.caught ? 0.7 : 0)"
     },
     {
       "target": "girl.turn",
@@ -6569,24 +6474,8 @@
       "expr": "t < 189.09 ? 0 : (onfoot.az + 0.4)"
     },
     {
-      "target": "thug.run",
-      "expr": "0"
-    },
-    {
       "target": "thug.lift",
       "expr": "t < 189.09 ? 0 : 0.4 + 6 * (t - 189.09) - 9 * (t - 189.09) * (t - 189.09)"
-    },
-    {
-      "target": "thug.punchL",
-      "expr": "max(0, 1 - abs(t - 186.38) / 0.16) + max(0, 1 - abs(t - 188.58) / 0.16)"
-    },
-    {
-      "target": "thug.punchR",
-      "expr": "max(0, 1 - abs(t - 187.53) / 0.16)"
-    },
-    {
-      "target": "thug.bend",
-      "expr": "0"
     },
     {
       "target": "thug.flip",
@@ -6725,14 +6614,6 @@
       "expr": "t < 181.15 ? 1 : ((t >= 185.77 && t < 189.09) ? 2 : 0)"
     },
     {
-      "target": "hero.sit",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 1 : (onfoot.ph == 0 ? 1 - 0.45 * smoothstep(181.15, 181.6, t) - 0.55 * smoothstep(181.65, 181.95, t) : 0)"
-    },
-    {
-      "target": "hero.reach",
-      "expr": "t < 181.15 ? 0 : ((t >= 185.77 && t < 189.09) ? 0 : (onfoot.ph == 3 ? smoothstep(0.15, 0.55, onfoot.kj) : (onfoot.ph == 5 ? 0.95 : 0)))"
-    },
-    {
       "target": "hero.scale",
       "expr": "t < 181.15 ? 0.95 * car.grow : 1"
     },
@@ -6741,23 +6622,7 @@
       "expr": "t < 189.09 ? 1 : 0"
     },
     {
-      "target": "girl.sit",
-      "expr": "t < 189.09 ? 1 : 0"
-    },
-    {
-      "target": "girl.armL",
-      "expr": "0"
-    },
-    {
-      "target": "girl.armR",
-      "expr": "0"
-    },
-    {
       "target": "thug.riding",
-      "expr": "t < 189.09 ? 1 : 0"
-    },
-    {
-      "target": "thug.sit",
       "expr": "t < 189.09 ? 1 : 0"
     },
     {
@@ -6765,20 +6630,8 @@
       "expr": "(t >= 185.77 && t < 189.09) ? 0.85 : 0"
     },
     {
-      "target": "thug.reach",
-      "expr": "0"
-    },
-    {
       "target": "driver.riding",
       "expr": "1"
-    },
-    {
-      "target": "driver.sit",
-      "expr": "1"
-    },
-    {
-      "target": "driver.reach",
-      "expr": "0.55"
     },
     {
       "target": "driver.scale",
@@ -6797,14 +6650,6 @@
       "expr": "1"
     },
     {
-      "target": "beanie.sit",
-      "expr": "1"
-    },
-    {
-      "target": "beanie.reach",
-      "expr": "t < 189.09 ? 0.55 : 0.2"
-    },
-    {
       "target": "beanie.visible",
       "expr": "alien.visible"
     },
@@ -6817,64 +6662,8 @@
       "expr": "t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))"
     },
     {
-      "target": "hero.reachUp",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 0 ? 0.85 * smoothstep(181.15, 181.4, t) * (1 - smoothstep(181.75, 182.05, t)) : 0)"
-    },
-    {
-      "target": "hero.tuck",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 1 ? 0.8 * sin(PI() * clamp((t - 182.33) / 0.45, 0, 1)) : 0)"
-    },
-    {
-      "target": "hero.guard",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.9 + (t - onfoot.punchT < 0.1 ? 0.1 : 0) : 0"
-    },
-    {
-      "target": "hero.recoil",
-      "expr": "t - onfoot.hurtT < 0.45 ? 0.9 * (1 - (t - onfoot.hurtT) / 0.45) : 0"
-    },
-    {
-      "target": "thug.windL",
-      "expr": "(t > 185.9 && t < 186.34 ? smoothstep(185.94, 186.22, t) * (1 - smoothstep(186.26, 186.34, t)) : 0) + (t > 188.1 && t < 188.54 ? smoothstep(188.14, 188.42, t) * (1 - smoothstep(188.46, 188.54, t)) : 0)"
-    },
-    {
-      "target": "thug.windR",
-      "expr": "t > 187.05 && t < 187.49 ? smoothstep(187.09, 187.37, t) * (1 - smoothstep(187.41, 187.49, t)) : 0"
-    },
-    {
-      "target": "thug.recoil",
-      "expr": "t > 189.09 ? 0.7 : (onfoot.punchT > 185.7 && t - onfoot.punchT > 0.17 && t - onfoot.punchT < 0.62 ? 1 - (t - onfoot.punchT - 0.17) / 0.45 : 0)"
-    },
-    {
-      "target": "thug.flail",
-      "expr": "t > 189.09 ? 1 : 0"
-    },
-    {
-      "target": "thug.guard",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.45 : (t < 185.77 ? 0.6 : 0)"
-    },
-    {
-      "target": "girl.guard",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.75 : 0"
-    },
-    {
       "target": "girl.look",
       "expr": "(t >= 185.77 && t < 189.09) ? 0.55 + 0.1 * sin(t * 5) : 0"
-    },
-    {
-      "target": "girl.flail",
-      "expr": "t > 189.09 && t < 190.4 ? 1 - smoothstep(190.1, 190.4, t) : 0"
-    },
-    {
-      "target": "girl.reachUp",
-      "expr": "t > 190.1 && t < 190.69 ? 0.8 * smoothstep(190.1, 190.45, t) : 0"
-    },
-    {
-      "target": "beanie.recoil",
-      "expr": "t > 189.09 && t < 189.6 ? 1 - (t - 189.09) / 0.51 : 0"
-    },
-    {
-      "target": "thug.aim",
-      "expr": "t < 185.77 ? 1 : 0"
     },
     {
       "target": "hero.shout",
@@ -6891,6 +6680,142 @@
     {
       "target": "driver.shout",
       "expr": "t > 189.09 && t < 190.2 ? 0.8 : 0"
+    },
+    {
+      "target": "hero.s1",
+      "expr": "t >= 181.15 && onfoot.ph == 0 ? smoothstep(181.15, 181.3, t) : 0"
+    },
+    {
+      "target": "hero.s1t",
+      "expr": "clamp((t - 181.15) / 1.18, 0, 1)"
+    },
+    {
+      "target": "hero.s2",
+      "expr": "onfoot.ph == 1 || onfoot.ph == 3 ? 1 : 0"
+    },
+    {
+      "target": "hero.s2t",
+      "expr": "onfoot.ph == 1 ? 0.15 + 0.8 * clamp((t - 182.33) / 0.45, 0, 1) : 0.15 + 0.8 * onfoot.kj"
+    },
+    {
+      "target": "hero.s3",
+      "expr": "onfoot.ph == 2 ? 1 : 0"
+    },
+    {
+      "target": "hero.s3t",
+      "expr": "-1"
+    },
+    {
+      "target": "hero.s4",
+      "expr": "onfoot.ph == 5 || (onfoot.ph == 6 && !onfoot.caught) ? 1 : 0"
+    },
+    {
+      "target": "hero.s4t",
+      "expr": "-1"
+    },
+    {
+      "target": "hero.s5",
+      "expr": "onfoot.ph >= 6 && onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "hero.s5t",
+      "expr": "-1"
+    },
+    {
+      "target": "hero.s6",
+      "expr": "onfoot.ph == 7 && !onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "hero.s6t",
+      "expr": "clamp((t - 191.77) / 2.5, 0, 1)"
+    },
+    {
+      "target": "hero.s7",
+      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 1 && onfoot.nOk > 0 ? max(0, 1 - abs(t - onfoot.punchT - 0.25) / 0.3) : 0"
+    },
+    {
+      "target": "hero.s7t",
+      "expr": "0.2 + 0.5 * clamp((t - onfoot.punchT) / 0.6, 0, 1)"
+    },
+    {
+      "target": "hero.s8",
+      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 0 && onfoot.nOk > 0 ? max(0, 1 - abs(t - onfoot.punchT - 0.25) / 0.3) : 0"
+    },
+    {
+      "target": "hero.s8t",
+      "expr": "0.1 + 0.6 * clamp((t - onfoot.punchT) / 0.6, 0, 1)"
+    },
+    {
+      "target": "girl.s1",
+      "expr": "t > 189.09 && t < 190.1 ? 1 : 0"
+    },
+    {
+      "target": "girl.s1t",
+      "expr": "clamp((t - 189.09) / 1.01, 0, 1) * 0.35"
+    },
+    {
+      "target": "girl.s2",
+      "expr": "t >= 190.1 && (t < 190.69 || (!onfoot.caught && t < 191.6)) ? 1 : 0"
+    },
+    {
+      "target": "girl.s2t",
+      "expr": "-1"
+    },
+    {
+      "target": "girl.s3",
+      "expr": "t >= 190.69 && onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "girl.s3t",
+      "expr": "-1"
+    },
+    {
+      "target": "girl.s4",
+      "expr": "t >= 191.6 && !onfoot.caught ? 1 : 0"
+    },
+    {
+      "target": "girl.s4t",
+      "expr": "clamp((t - 191.6) / 2.5, 0, 1)"
+    },
+    {
+      "target": "thug.s1",
+      "expr": "max(0, 1 - abs(t - 186.3) / 0.45) + max(0, 1 - abs(t - 188.5) / 0.45)"
+    },
+    {
+      "target": "thug.s1t",
+      "expr": "t < 187.4 ? clamp((t - 185.95) / 0.8, 0, 1) : clamp((t - 188.15) / 0.8, 0, 1)"
+    },
+    {
+      "target": "thug.s2",
+      "expr": "max(0, 1 - abs(t - 187.45) / 0.5)"
+    },
+    {
+      "target": "thug.s2t",
+      "expr": "clamp((t - 186.95) / 1.25, 0, 1)"
+    },
+    {
+      "target": "thug.s3",
+      "expr": "t < 189.09 && onfoot.punchT > 185.7 && t - onfoot.punchT > 0.12 && t - onfoot.punchT < 0.6 ? 1 - (t - onfoot.punchT - 0.12) / 0.48 : 0"
+    },
+    {
+      "target": "thug.s3t",
+      "expr": "clamp((t - onfoot.punchT - 0.12) / 0.43, 0, 1)"
+    },
+    {
+      "target": "thug.s4",
+      "expr": "t > 189.09 ? 1 : 0"
+    },
+    {
+      "target": "thug.s4t",
+      "expr": "clamp((t - 189.09) / 0.91, 0, 1) * 0.3"
+    },
+    {
+      "target": "beanie.s1",
+      "expr": "t > 189.09 && t < 189.6 ? 1 - (t - 189.09) / 0.51 : 0"
+    },
+    {
+      "target": "beanie.s1t",
+      "expr": "clamp((t - 189.09) / 0.43, 0, 1)"
     }
   ],
   "rules": [

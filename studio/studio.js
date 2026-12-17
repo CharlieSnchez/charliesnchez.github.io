@@ -311,7 +311,7 @@ async function boot(slug) {
       case 'model': {   // .glb files in the piece's folder (drop them in assets/models/)
         const s = h('select', {}, h('option', { value: '' }, '— none —'), v ? h('option', { value: v }, v) : null); s.value = v || '';
         fetch(`/__dev/list?dir=experiences/${slug}`).then((r) => r.json()).then(({ files }) => {
-          const re = schema.type === 'image' ? /\.(png|webp|jpe?g)$/i : /\.(glb|gltf)$/i;
+          const re = schema.type === 'image' ? /\.(png|webp|jpe?g)$/i : /\.(glb|gltf|vrm)$/i;
           for (const f of files.filter((x) => re.test(x) && x !== v && !x.startsWith('_'))) s.append(h('option', { value: f }, f));
         }).catch(() => {});
         s.onchange = () => onChange(s.value); return s;
@@ -334,6 +334,25 @@ async function boot(slug) {
             ...[0, 1, 2].map((j) => num(k.look[j], (x) => { k.look[j] = x; })), num(k.fov ?? 50, (x) => { k.fov = x; }, 1), num(k.roll || 0, (x) => { k.roll = x; }, 0.01),
             h('button', { class: 'small', onclick: () => { L.splice(i, 1); emit(); draw(); } }, '×'))));
           box.append(h('button', { class: 'small', onclick: () => { const p = L[L.length - 1] || { t: -1, offset: [0, 3, -7], look: [0, 1, 8], fov: 50, roll: 0 }; L.push({ ...p, t: p.t + 1, offset: [...p.offset], look: [...p.look] }); emit(); draw(); } }, '+ waypoint'));
+        };
+        draw(); return box;
+      }
+      case 'acts': {   // an avatar's performance: one row per clip it starts (time · clip · speed · from · fade · layer · length · loop)
+        const L = (v || []).map((k) => ({ ...k }));
+        const emit = () => onChange(L.map((k) => ({ ...k })));
+        const num = (val, set, step = 0.1, w = '4em') => { const n = h('input', { type: 'number', step, value: val ?? 0, style: `width:${w}` }); n.oninput = () => { set(+n.value); emit(); }; return n; };
+        const box = h('div', { class: 'keys' });
+        const draw = () => {
+          box.innerHTML = '';
+          box.append(h('div', { class: 'hint' }, 't (s) · clip · speed · from (s) · fade (s) · layer · length (s, upper) · loop'));
+          L.forEach((k, i) => {
+            const c = h('input', { value: k.clip || '', style: 'width:6em' }); c.oninput = () => { k.clip = c.value; emit(); };
+            const ly = h('select', {}, h('option', { value: 'full' }, 'full'), h('option', { value: 'upper' }, 'upper')); ly.value = k.layer || 'full'; ly.onchange = () => { k.layer = ly.value; emit(); };
+            const lp = h('input', { type: 'checkbox' }); lp.checked = !!k.loop; lp.onchange = () => { k.loop = lp.checked; emit(); };
+            box.append(h('div', { class: 'vec' }, num(k.t, (x) => { k.t = x; }, 0.01, '4.6em'), c, num(k.speed ?? 1, (x) => { k.speed = x; }), num(k.from || 0, (x) => { k.from = x; }), num(k.fade ?? 0.3, (x) => { k.fade = x; }, 0.05),
+              ly, num(k.dur || 0, (x) => { k.dur = x; }), lp, h('button', { class: 'small', onclick: () => { L.splice(i, 1); emit(); draw(); } }, '×')));
+          });
+          box.append(h('button', { class: 'small', onclick: () => { const p = L[L.length - 1] || { t: 0, clip: '', speed: 1, from: 0, fade: 0.3, layer: 'full', dur: 0, loop: false }; L.push({ ...p, t: +(p.t + 1).toFixed(2) }); emit(); draw(); } }, '+ act'));
         };
         draw(); return box;
       }

@@ -10,6 +10,7 @@ import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
+import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { firePrefab } from './fire.js';
 
@@ -21,6 +22,8 @@ const P = {
   select: (d, options) => ({ type: 'select', default: d, options }),
   entity: (d = '', of = null) => ({ type: 'entity', default: d, of }),
   model: (d = '') => ({ type: 'model', default: d }),
+  models: (d = '') => ({ type: 'models', default: d }),   // several model files, named: "walk=assets/clips/walk.glb, run=…" (all preloaded)
+  acts: (d = []) => ({ type: 'acts', default: d }),       // an avatar's performance: clips started at song times (see engine/avatar.js)
   image: (d = '') => ({ type: 'image', default: d }),   // a picture (.png/.webp/.jpg) relative to the piece
   text: (d = '') => ({ type: 'text', default: d }),   // a .glb path relative to the piece (preloaded before the scene is built)
 };
@@ -327,7 +330,7 @@ function accessories(p) {
       const cord = new THREE.CylinderGeometry(r * 0.075, r * 0.06, r * 1.5, 6); cord.translate(0, -r * 0.75, 0);
       for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
         const a = -2.5 + (i / 8) * 5 + row * 0.18, y = 0.25 + row * 0.25, n = new THREE.Vector3(Math.sin(a) * (1 - y * 0.4), y, Math.cos(a) * (1 - y * 0.4) - 0.1).normalize();
-        if (n.z > 0.55 && n.y < 0.7) continue;   // not over the face
+        if (n.z > 0.25) continue;   // not over the face (they fall at the sides and the back)
         const m = new THREE.Mesh(cord, hairM); m.position.copy(n).multiplyScalar(r * 1.02);
         const out = new THREE.Vector3(n.x, 0, n.z).normalize(), dir = out.multiplyScalar(0.55 - row * 0.12).add(new THREE.Vector3(0, -1 + row * 0.35, -0.15)).normalize();
         m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir); m.castShadow = true; grp.add(m);
@@ -1564,6 +1567,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   street: streetPrefab(P),
+  avatar: avatarPrefab(P, { heldItem, accessories }),
   debris: debrisPrefab(P),
   fire: firePrefab(P),
 
