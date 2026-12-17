@@ -49,18 +49,26 @@
     "id": "elusion"
   },
   {
+    "t": 36.3,
+    "type": "shot",
+    "shot": "elusUp",
+    "blend": 0.7,
+    "note": "La limusina salta por encima: la cámara la sigue hacia el cielo"
+  },
+  {
     "t": 37.5,
     "type": "shot",
     "shot": "provTilt",
-    "transition": "zoom",
-    "fade": 0.5,
-    "zoom": 2.2
+    "transition": "dissolve",
+    "fade": 1,
+    "live": true,
+    "note": "El cielo negro se llena de luz: es el cielo del desierto; la cámara baja hasta ella"
   },
   {
-    "t": 38.6,
+    "t": 39.5,
     "type": "shot",
     "shot": "provTrack",
-    "blend": 0.6
+    "blend": 1
   },
   {
     "t": 42.8,

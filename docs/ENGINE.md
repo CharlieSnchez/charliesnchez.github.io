@@ -115,7 +115,7 @@ Su página es el reproductor genérico (5 líneas, igual para todas); la pieza s
   luces…). Cada una tiene **parámetros** (inspector) y **propiedades conectables** (p. ej. `sky.dawn`,
   `martyr.speed`, `executioner.offset`, `martyr.turn`), con su valor en vivo.
 - **Shots** — tipos de plano con parámetros: `static` (grúa con animación), `follow` (seguir a un personaje, con
-  offsets animables), `twoShot` (plano lateral que encuadra a dos según su distancia), `dollyTo` (acercarse desde el
+  offsets animables), `track` (cámara en un punto fijo que gira para no perder a su objetivo), `twoShot` (plano lateral que encuadra a dos según su distancia), `dollyTo` (acercarse desde el
   plano anterior a la cabeza/pecho de un personaje, con roll). Los cues eligen qué plano está activo.
 - **Sheets** — las **mecánicas como hojas de fórmulas**: parámetros (constantes ajustables), variables (valor
   inicial o fórmula), fórmulas *On press* / *On release* / *Every frame* (de arriba abajo) y **desenlaces** (el
@@ -409,6 +409,19 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.
   - Cost in Tentación: about 110 programs, 0.5–0.8 s, behind the title screen.
   - `?debug` logs `[warmUp]`.
+
+### Elusion → Provocation: through the sky (one camera move)
+- **New `track` shot type**: the camera stands at a world position (`pos` → `toPos`) and pans and tilts to keep a target in frame (`lookOffset` → `toLookOffset`, plus fov and roll). It works like a camera operator following something that flies past.
+- **Tentación, 36.3–39.2**, replacing the limo-into-the-lens crash and the zoom cut:
+  1. `elusUp` (36.3, blend 0.7) is a `track` on `limoCar` from just above the black sea. The limo takes off from its circle and rises up and away into the sky, keeping its blue trails. It reaches 12 m at 37.6 and keeps climbing until 38.5. The camera tilts up after it.
+  2. As it lifts off, the dancer opens her arms towards it and arches back (`armL` / `armR` / `bend` ramps from 36.4).
+  3. At 37.5 a live `dissolve` of 1 s takes place while both cameras look about 55° up: the black sky fills with light and becomes the desert sky. A soft white flash peaks at 37.55, and the limo disappears into the light.
+  4. `provTilt` starts on that same piece of sky (`lookOffset` high above the martyr; same fov 48 and roll −0.2). After 0.2 s it tilts down through the sun's haze onto her, landing at 39.2. `provTrack` follows at 39.5 (blend 1).
+- **Elusion dancer**: she now moves instead of standing in a stiff pose.
+  - She turns slowly on the spot (`turn`).
+  - Her arms float out of phase with each other (`armL` / `armR` + 0.07·sin).
+  - She shifts her weight with a gentle leg lift and back arch (`legL`, `bend`).
+  - The balance mechanic's lean and fall still drive her on top of this.
 
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 

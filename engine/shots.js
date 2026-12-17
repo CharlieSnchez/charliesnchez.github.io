@@ -38,6 +38,18 @@ export const SHOT_TYPES = {
       toPos: F.vec3(null), toLook: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), ...ANIM },
     resolve(s, k) { const e = progress(s, k); return { pos: pick(s.pos, s.toPos, e), look: pick(s.look, s.toLook, e), fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0 }; },
   },
+  track: {
+    label: 'Track a target from a fixed spot (the camera stays put and pans / tilts to keep it in frame)',
+    // pos (→ toPos): where the camera stands, in the world · lookOffset (→ toLookOffset): aimed this far from the target
+    fields: { target: F.entity(), part: PART, pos: F.vec3([0, 2, 10]), lookOffset: F.vec3([0, 0, 0]), fov: F.num(42, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
+      toPos: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), near: NEAR, ...ANIM },
+    resolve(s, k, ctx) {
+      const base = ctx.anchor(s.target, s.part || 'root'), e = progress(s, k);
+      if (!base) return null;
+      const lo = pick(s.lookOffset, s.toLookOffset, e);
+      return { pos: pick(s.pos, s.toPos, e), look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0, near: s.near };
+    },
+  },
   follow: {
     label: 'Follow a character (offset in world axes)',
     fields: { target: F.entity(), part: PART, offset: F.vec3([0, 2, 10]), lookOffset: F.vec3([0, 1.3, -3]), fov: F.num(42, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
