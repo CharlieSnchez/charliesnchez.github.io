@@ -423,6 +423,21 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - She shifts her weight with a gentle leg lift and back arch (`legL`, `bend`).
   - The balance mechanic's lean and fall still drive her on top of this.
 
+### Animation pass: a phone in her hands, a bowed head, poses that breathe
+- **Character `hold: phone`**: a smartphone with a lit screen. Unlike the shotgun / pistol / bat, it goes in the hand bone's own frame, so it follows the clip's fingers.
+  - `holdOffset` (metres) and `holdTurn` (degrees, XYZ) place it in that frame.
+  - On the texting-walk clip the hands hold it in landscape between the palms, screen up towards the face: `holdTurn [90, 72.5, −25.2]`, `holdOffset [0.002, 0.04, 0.066]`.
+- **Character prop `headPitch`** (radians, + = looks down): bows the head on top of the animation clip, 40 % from the neck and 60 % from the head, about the body's side axis.
+- **Character prop `alive`** (0..1): a held pose or clip that isn't frozen. On top of everything else she:
+  - shifts her weight from side to side (spine);
+  - breathes (the chest lifts);
+  - lets her head drift.
+
+  Each body is out of step with the others (the phase comes from the entity's id).
+- **Tentación**:
+  - the martyr in the cemetery now really texts: a phone in her hands, head bowed over it (`headPitch` 0.38), `alive` 0.35. The walk's `clipSpeed` 1.22 was already the value with the least foot sliding.
+  - the intro dancers (`d1`–`d5`) have `alive` 1, the Elusion dancer 0.6 and the kissing couple 0.4. The giant statues of Pursuit stay still.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

@@ -174,7 +174,7 @@ function mergeGeo(list) {
 }
 
 /**
- * Something held in the right hand: shotgun (pump, wooden stock) · pistol · bat. Built along +z (the barrel points out
+ * Something held in the right hand: shotgun (pump, wooden stock) · pistol · bat · phone (lit screen; placed in the hand bone's frame). Built along +z (the barrel points out
  * of the fist, the way the hand faces), merged per material.
  */
 function heldItem(kind) {
@@ -194,8 +194,11 @@ function heldItem(kind) {
     put(new THREE.BoxGeometry(0.028, 0.1, 0.045), metal, 0, -0.01, 0.0, 0.25);
   } else if (kind === 'bat') {
     put(new THREE.CylinderGeometry(0.035, 0.018, 0.8, 10).rotateX(Math.PI / 2), wood, 0, 0, 0.36);
+  } else if (kind === 'phone') {   // a smartphone with a lit screen, held in the hand bone's own frame (holdOffset / holdTurn)
+    put(new THREE.BoxGeometry(0.072, 0.15, 0.009), new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.3, metalness: 0.6 }), 0, 0, 0);
+    put(new THREE.PlaneGeometry(0.064, 0.138), new THREE.MeshBasicMaterial({ color: 0xd8ecff, toneMapped: false }), 0, 0, 0.0047);
   }
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.inHand = kind === 'phone';
   for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeo(list), mat); m.castShadow = true; g.add(m); }
   return g;
 }
@@ -655,7 +658,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
-      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat']), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
     //   riding (prop): 1 = in ride / seat (default), 2 = in ride2 / seat2 (changing cars), 0 = free (its own position / path: out of the car)
@@ -671,7 +674,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0 },   // shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0 },   // alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
+    // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
+    // holdOffset (m) / holdTurn (degrees): where a phone sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
     // punchL/punchR: that arm thrown forward · crouch: knees bent, hips low · spread: arms wide · pitch: tips forward round the hips (1 = flat, a dive) · flip: turns of a forward somersault
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
@@ -680,7 +685,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // bandStretch: the road's length in blindfold lengths (it runs on ahead and behind) · bandShift: slides the road paint along it (blindfold lengths; 1/32 = one dash)
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
     // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
-    create({ scene, entities, model }, p) {
+    create({ scene, entities, model, id }, p) {
       const m = new Mannequin({ skin: skinMaterial(p), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor, bandLine: p.bandLine });
       scene.add(m.root);
@@ -692,7 +697,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: acc } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       const held = heldItem(p.hold); if (held) m.R.hand.add(held);   // in the right fist (placed on the model's hand bone each frame)
-      let handBone = null; rig?.model.traverse((n) => { if (n.isBone && /RightHand$/.test(n.name)) handBone = n; });
+      let handBone = null, headBone = null, neckBone = null;
+      let chestBone = null, spineBone = null;
+      rig?.model.traverse((n) => { if (!n.isBone) return; if (/RightHand$/.test(n.name)) handBone = n; else if (/Head$/.test(n.name)) headBone = n; else if (/Neck$/.test(n.name)) neckBone = n; else if (/Spine2$/.test(n.name)) chestBone = n; else if (/Spine$/.test(n.name)) spineBone = n; });
+      const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
+      const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
+      const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
       if (cg) try { clip = new ClipPlayer(rig, cg, { inPlace: p.clipRoot === 'inPlace' }); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }
@@ -750,8 +760,35 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
             guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); }
+          const turnBone = (b, axis, ang) => {   // rotate a bone about a world axis, on top of what it already does
+            if (!b || !ang) return; b.updateWorldMatrix(true, false);
+            const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(axis, ang));
+            b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
+          };
+          if (rig && m.root.visible && props.alive > 0) {
+            const a = props.alive, tt = t || 0, rq = m.root.getWorldQuaternion(new THREE.Quaternion());
+            const side = new THREE.Vector3(1, 0, 0).applyQuaternion(rq), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rq), up = new THREE.Vector3(0, 1, 0);
+            turnBone(spineBone, fwd, a * 0.03 * Math.sin(tt * 0.82 + seed));                                  // weight shifts side to side
+            turnBone(chestBone, side, a * -0.03 * (0.5 + 0.5 * Math.sin(tt * 1.65 + seed * 2)));               // breathing: the chest lifts
+            turnBone(headBone, up, a * 0.07 * Math.sin(tt * 0.53 + seed * 3));                                  // the head drifts
+            turnBone(headBone, side, a * 0.025 * Math.sin(tt * 0.71 + seed * 5));
+          }
+          if (rig && m.root.visible && props.headPitch) {   // bow the head over the clip: about the body's side axis, 40 % neck · 60 % head
+            const ax = hv.set(1, 0, 0).applyQuaternion(m.root.getWorldQuaternion(hq3));
+            for (const [b, f] of [[neckBone, 0.4], [headBone, 0.6]]) {
+              if (!b) continue; b.updateWorldMatrix(true, false);
+              const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(ax, props.headPitch * f));
+              b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
+            }
+          }
           acc?.userData.setShout?.(props.shout);
-          if (held) {   // on the model's hand bone (its arm is not the mannequin's length), turned from down the forearm to ahead by aim
+          if (held?.userData.inHand && handBone) {   // in the hand bone's own frame (it follows the clip's fingers), nudged by holdOffset / holdTurn
+            handBone.updateWorldMatrix(true, false); held.parent.updateWorldMatrix(true, false);
+            const wq = handBone.getWorldQuaternion(hq), wp = handBone.getWorldPosition(hs).add(hv.fromArray(p.holdOffset || [0, 0, 0]).applyQuaternion(wq));
+            held.position.copy(held.parent.worldToLocal(wp));
+            held.quaternion.copy(held.parent.getWorldQuaternion(hq2).invert().multiply(wq).multiply(holdQ));
+            held.scale.setScalar(1 / Math.max(1e-6, held.parent.getWorldScale(hv).x));
+          } else if (held) {   // on the model's hand bone (its arm is not the mannequin's length), turned from down the forearm to ahead by aim
             if (handBone) { handBone.updateWorldMatrix(true, false); held.position.copy(m.R.hand.worldToLocal(handBone.getWorldPosition(new THREE.Vector3()))); }
             held.rotation.set(-Math.PI / 2 * (1 - (props.aim || 0)) + Math.PI / 2, 0, 0);
           }
@@ -1644,7 +1681,7 @@ export class SceneKit {
     // a model chosen in the Studio that is not loaded yet: build now without it, rebuild when it arrives
     if (this.assets) for (const f of Assets.filesOf([{ type: e.type, params }], PREFABS)) if (!this.assets.has(f)) this.assets.load(f).then(() => { if (this.entities.get(e.id) === e) this.rebuild(e.def); });
     const texture = (f, onLoad) => this.assets?.texture(f, onLoad) || null;
-    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model, texture }, params);
+    e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model, texture, id: e.id }, params);
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;
   }
 

@@ -272,7 +272,8 @@
           "armL": 0.3,
           "legL": -0.6,
           "lean": 0.12,
-          "bend": -0.1
+          "bend": -0.1,
+          "alive": 1
         }
       },
       {
@@ -303,7 +304,8 @@
           "armL": 0.9,
           "armR": 0.25,
           "legR": 0.7,
-          "lean": -0.12
+          "lean": -0.12,
+          "alive": 1
         }
       },
       {
@@ -333,7 +335,8 @@
         "props": {
           "armR": 1,
           "armL": 1,
-          "legL": 0.45
+          "legL": 0.45,
+          "alive": 1
         }
       },
       {
@@ -364,7 +367,8 @@
           "armL": 0.6,
           "armR": -0.2,
           "bend": 0.6,
-          "legR": -0.5
+          "legR": -0.5,
+          "alive": 1
         }
       },
       {
@@ -395,7 +399,8 @@
           "armR": 0.95,
           "armL": -0.3,
           "legR": 0.9,
-          "lean": 0.2
+          "lean": 0.2,
+          "alive": 1
         }
       },
       {
@@ -538,7 +543,8 @@
         "props": {
           "armL": 0.55,
           "armR": 0.55,
-          "clipMix": 0.35
+          "clipMix": 0.35,
+          "alive": 0.6
         }
       },
       {
@@ -917,13 +923,25 @@
           "clipRoot": "inPlace",
           "rimColor": "#ffffff",
           "rimStrength": 0.3,
-          "scatter": 0.3
+          "scatter": 0.3,
+          "hold": "phone",
+          "holdTurn": [
+            90,
+            72.5,
+            -25.2
+          ],
+          "holdOffset": [
+            0.002,
+            0.04,
+            0.066
+          ]
         },
         "props": {
           "armL": -1,
           "armR": -1,
           "bend": 0.15,
-          "clipSpeed": 1.22
+          "clipSpeed": 1.22,
+          "alive": 0.35
         }
       },
       {
@@ -1912,7 +1930,8 @@
         },
         "props": {
           "clipSpeed": 0.6,
-          "clipOffset": -3.4
+          "clipOffset": -3.4,
+          "alive": 0.4
         }
       },
       {
@@ -1944,7 +1963,8 @@
         },
         "props": {
           "clipSpeed": 0.6,
-          "clipOffset": -3.4
+          "clipOffset": -3.4,
+          "alive": 0.4
         }
       },
       {
@@ -6908,6 +6928,10 @@
       "target": "dancerE.bend",
       "expr": "t >= 18 && t < 37.5 ? 0.06 * sin((t - 18) * 1.2 + 0.8) - 0.12 * smoothstep(36.5, 37.3, t) : 0",
       "smooth": 4
+    },
+    {
+      "target": "provMartyr.headPitch",
+      "expr": "0.38"
     }
   ],
   "rules": [
