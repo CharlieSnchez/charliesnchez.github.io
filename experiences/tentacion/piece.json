@@ -5299,13 +5299,15 @@
       "color": "#ffd23a",
       "params": {
         "count": 9,
-        "speed": 0.22,
-        "pushRate": 2.6,
+        "speed": 0.1,
+        "pushRate": 3.2,
         "back": 3.5,
         "scrape": 0.9,
         "gouge": 1.6,
         "heal": 0.2,
-        "limit": 1
+        "limit": 1,
+        "skip": 5,
+        "grace": 0.4
       },
       "vars": {
         "ph": 0,
@@ -5331,7 +5333,7 @@
         },
         {
           "set": "ph",
-          "expr": "pinned ? ph : ph + speed * dt"
+          "expr": "pinned ? ph : ph + speed * dt * (bit(carved, slab) ? skip : 1)"
         },
         {
           "set": "y",
@@ -5359,7 +5361,7 @@
         },
         {
           "set": "damage",
-          "expr": "broken ? damage : max(0, damage + ((held(1) && !pinned ? scrape : 0) + (bit(carved, slab) && t - tapT > 0.25 ? depth * gouge : 0) - heal) * dt)"
+          "expr": "broken ? damage : max(0, damage + ((held(1) && !pinned ? scrape : 0) + (bit(carved, slab) && t - tapT > grace ? depth * gouge : 0) - heal) * dt)"
         },
         {
           "set": "pressure",

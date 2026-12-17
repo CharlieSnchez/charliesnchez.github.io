@@ -463,14 +463,18 @@ Based on the pottery minigame of The Red Strings Club: a tool slides along the s
   - `chiselAt` (the slab a tool presses on, −1 none) and `chisel` (0..1): that slab gives way and trembles.
 - **Tentación, the `risk` sheet**:
   - **Rip (129.9–130.5)**: as the giant leaps with its arms up, the ◇ spins off the top of the HUD to the right edge of the picture.
-  - **Sweep**: the ◇ sweeps up and down the mould (`ph`, a triangle wave at `speed` 0.22 sweeps per second). `y` maps onto screen heights 0.632–0.155, where the 9 slabs of the mould fall in the `riskOrbit` shot, which keeps their height on screen as it turns.
+  - **Sweep**: the ◇ sweeps up and down the mould (`ph`, a triangle wave at `speed` 0.1 sweeps per second, `skip` ×5 faster across bands already carved). `y` maps onto screen heights 0.632–0.155, where the 9 slabs of the mould fall in the `riskOrbit` shot, which keeps their height on screen as it turns.
   - **Left — pin**: hold it to stop the ◇ where it is.
-  - **Right — push**: the ◇ moves in towards the mould (`depth`, `pushRate` 2.6) and the slab under it gives way. At full depth it comes off (`carved`). If the ◇ changes slab, the push starts over, so you must pin it to carve.
+  - **Right — push**: the ◇ moves in towards the mould (`depth`, `pushRate` 3.2) and the slab under it gives way. At full depth it comes off (`carved`). If the ◇ changes slab, the push starts over, so you must pin it to carve.
   - **The risk**:
-    - keep pushing into a band that is already open, after a 0.25 s grace, and you gouge the couple;
+    - keep pushing into a band that is already open, after a `grace` of 0.4 s, and you gouge the couple;
     - push while it slides and you scrape them.
     - Either adds `damage`, which heals slowly; above `limit` the sculpture breaks (`broken`, the same ending as before).
-  - **Outcome**: all 9 slabs off → `carved` (dawn, blue sky). The autoplay carves them all by about 139 s.
+  - **Outcome**: all 9 slabs off → `carved` (dawn, blue sky).
+  - **Pacing**, tuned with a simulated player who pins as soon as they see an uncarved slab, after a reaction time, then lets go just after it comes off:
+    - at first the sweep was 0.22, leaving 0.25 s per slab, shorter than a human reaction. A player reacting in 0.3 s finished none of 20 runs.
+    - now a player reacting in 0.3 s carves all 9 slabs by 138.5 s, and one reacting in 0.45 s by 139.6 s, both before the dawn at 140.5 s.
+    - the autoplay carves them by 137.1 s.
   - At 143.5–144.2 the ◇ flies back to the HUD.
   - The old 3D marker is hidden.
 
