@@ -5681,15 +5681,15 @@
         },
         {
           "set": "gx",
-          "expr": "t < B ? ax : (t < C ? cx + 2.2 + 1.7 * sin((t - B) * 2.3) : (caught ? hx + 0.3 : gx + (cx - 0.2 - gx) * min(1, 4 * dt)))"
+          "expr": "t < B ? ax : (t < C ? cx + 2.2 + 1.7 * sin((t - B) * 2.3) : (caught ? hx + 0.05 : gx + (cx - 0.2 - gx) * min(1, 4 * dt)))"
         },
         {
           "set": "gy",
-          "expr": "t < B ? 1 : (t < C ? 1 + 9.4 * (t - B) - 4.5 * (t - B) * (t - B) : (caught ? hy - 0.1 : max(climax.y + 1.25, gy - 7 * dt)))"
+          "expr": "t < B ? 1 : (t < C ? 1 + 9.4 * (t - B) - 4.5 * (t - B) * (t - B) : (caught ? hy + 0.62 : max(climax.y + 1.25, gy - 7 * dt)))"
         },
         {
           "set": "gz",
-          "expr": "t < B ? az : (t < C ? cz + 1.2 + 2.6 * smoothstep(B, C, t) : (caught ? hz + 0.25 : cz - 1.5))"
+          "expr": "t < B ? az : (t < C ? cz + 1.2 + 2.6 * smoothstep(B, C, t) : (caught ? hz + 0.3 : cz - 1.5))"
         },
         {
           "set": "landed",
@@ -6415,7 +6415,7 @@
     },
     {
       "target": "hero.z",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.hz)"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? ((t >= 185.77 && t < 189.09) ? 0.15 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) : (onfoot.hz)"
     },
     {
       "target": "hero.lift",
@@ -6428,6 +6428,14 @@
     {
       "target": "hero.lean",
       "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 2 ? onfoot.bal * 0.55 : 0)"
+    },
+    {
+      "target": "hero.bend",
+      "expr": "t >= 185.77 && t < 189.09 ? 0.55 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0"
+    },
+    {
+      "target": "thug.bend",
+      "expr": "t >= 185.77 && t < 189.09 ? 0.35 * (max(0, 1 - abs(t - 186.34) / 0.3) + max(0, 1 - abs(t - 187.49) / 0.3) + max(0, 1 - abs(t - 188.54) / 0.3)) - 0.5 * (onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.28, onfoot.punchT + 0.36, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.95, t)) : 0) : 0"
     },
     {
       "target": "hero.flip",
@@ -6459,7 +6467,7 @@
     },
     {
       "target": "girl.turn",
-      "expr": "t < 189.09 ? 0 : (t >= 190.69 && onfoot.caught ? 1 : 0)"
+      "expr": "t < 189.09 ? 0 : (t >= 190.69 && onfoot.caught ? 0.5 : 0)"
     },
     {
       "target": "thug.visible",
@@ -6731,19 +6739,19 @@
     },
     {
       "target": "hero.s7",
-      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 1 && onfoot.nOk > 0 ? max(0, 1 - abs(t - onfoot.punchT - 0.25) / 0.3) : 0"
+      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 1 ? smoothstep(onfoot.punchT, onfoot.punchT + 0.08, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.6 + 0.25, t)) : 0"
     },
     {
       "target": "hero.s7t",
-      "expr": "0.2 + 0.5 * clamp((t - onfoot.punchT) / 0.6, 0, 1)"
+      "expr": "clamp(0.55 + (t - onfoot.punchT - 0.3) * 0.7, 0, 1)"
     },
     {
       "target": "hero.s8",
-      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 0 && onfoot.nOk > 0 ? max(0, 1 - abs(t - onfoot.punchT - 0.25) / 0.3) : 0"
+      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 0 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT, onfoot.punchT + 0.08, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.6 + 0.25, t)) : 0"
     },
     {
       "target": "hero.s8t",
-      "expr": "0.1 + 0.6 * clamp((t - onfoot.punchT) / 0.6, 0, 1)"
+      "expr": "clamp(0.4 + (t - onfoot.punchT - 0.3), 0, 1)"
     },
     {
       "target": "girl.s1",
@@ -6779,27 +6787,27 @@
     },
     {
       "target": "thug.s1",
-      "expr": "max(0, 1 - abs(t - 186.3) / 0.45) + max(0, 1 - abs(t - 188.5) / 0.45)"
+      "expr": "smoothstep(185.94, 186.04, t) * (1 - smoothstep(186.59, 186.84, t)) + smoothstep(188.14, 188.24, t) * (1 - smoothstep(188.79, 189.04, t))"
     },
     {
       "target": "thug.s1t",
-      "expr": "t < 187.4 ? clamp((t - 185.95) / 0.8, 0, 1) : clamp((t - 188.15) / 0.8, 0, 1)"
+      "expr": "t < 187.4 ? clamp(0.4 + (t - 186.34), 0, 1) : clamp(0.4 + (t - 188.54), 0, 1)"
     },
     {
       "target": "thug.s2",
-      "expr": "max(0, 1 - abs(t - 187.45) / 0.5)"
+      "expr": "smoothstep(186.92, 187.02, t) * (1 - smoothstep(187.75, 188.0, t))"
     },
     {
       "target": "thug.s2t",
-      "expr": "clamp((t - 186.95) / 1.25, 0, 1)"
+      "expr": "clamp(0.55 + (t - 187.49) * 0.7, 0, 1)"
     },
     {
       "target": "thug.s3",
-      "expr": "t < 189.09 && onfoot.punchT > 185.7 && t - onfoot.punchT > 0.12 && t - onfoot.punchT < 0.6 ? 1 - (t - onfoot.punchT - 0.12) / 0.48 : 0"
+      "expr": "t < 189.09 && onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.26, onfoot.punchT + 0.32, t) * (1 - smoothstep(onfoot.punchT + 0.7, onfoot.punchT + 0.95, t)) : 0"
     },
     {
       "target": "thug.s3t",
-      "expr": "clamp((t - onfoot.punchT - 0.12) / 0.43, 0, 1)"
+      "expr": "clamp((t - onfoot.punchT - 0.3) / 0.43, 0, 1)"
     },
     {
       "target": "thug.s4",

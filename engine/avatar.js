@@ -293,7 +293,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
     // physics: spring bones (hair, cloth) — off freezes them in their rest shape
     props: {
-      x: 0, z: 0, lift: 0, turn: 0, lean: 0, scale: 1, riding: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
+      x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0,
     },
@@ -352,7 +352,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const full = acts.filter((a) => a.layer !== 'upper'), upper = acts.filter((a) => a.layer === 'upper');
       const clipTime = (a, t) => { const c = clips.get(a.clip), x = a.from + (t - a.t) * a.speed; return a.loop ? ((x % c.dur) + c.dur) % c.dur : Math.min(Math.max(0, x), c.dur - 1e-3); };
       const held = heldItem?.(p.hold); if (held) { bone('rightHand')?.add(held); held.position.set(...p.holdOffset); held.rotation.set(...p.holdTurn.map((k) => k * Math.PI)); }
-      const head = bone('head'), neck = bone('neck'), hipsN = bone('hips'), fx = vrm.meta?.metaVersion === '0' ? -1 : 1;
+      const head = bone('head'), neck = bone('neck'), hipsN = bone('hips'), spineN = bone('spine'), chestN = bone('chest'), fx = vrm.meta?.metaVersion === '0' ? -1 : 1;
+      const mods = [neck, head, spineN, chestN, hipsN].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
       let lastT = null;
       const pose = (t, props) => {
         for (const c of [...clips.values(), ...slots]) { c.lo.enabled = c.up.enabled = false; c.lo.weight = c.up.weight = 0; }
@@ -382,10 +383,17 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           if (sl.layer === 'full') { sl.lo.enabled = true; sl.lo.time = x; sl.lo.weight = w; }
         }
         for (const c of [...clips.values(), ...slots]) { c.lo.setEffectiveWeight(c.lo.weight); c.up.setEffectiveWeight(c.up.weight); }
-        H.resetNormalizedPose(); mixer.update(0);
+        // the mixer only writes a bone whose value changed since its last write: put back what it wrote (the bones the
+        // head turn / bend / tumble edit by hand afterwards) so it and the skeleton agree — never reset the pose
+        // (a repeated time would then leave the rest pose, a T-pose, on screen)
+        mods.forEach((b, i) => b.quaternion.copy(wrote[i])); hipsN?.position.copy(wroteHips);
+        mixer.update(0);
+        mods.forEach((b, i) => wrote[i].copy(b.quaternion)); if (hipsN) wroteHips.copy(hipsN.position);
       };
       const inst = {
         object: root, vrm,
+        /** What each clip contributes right now (debugging the layers). */
+        weights: () => [...[...clips].map(([n, c]) => [n, c]), ...slots.map((c) => ['s' + c.n, c])].map(([n, c]) => `${n} lo${c.lo.enabled ? c.lo.getEffectiveWeight().toFixed(2) : '-'} up${c.up.enabled ? c.up.getEffectiveWeight().toFixed(2) : '-'} @${c.up.time.toFixed(2)}`).join(' | '),
         place(props) {
           const rv = Math.round(props.riding ?? 1), car = rv > 0 && entities.get(rv === 2 ? p.ride2 : p.ride);
           if (car?.inst) {
@@ -401,17 +409,20 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           root.scale.setScalar(p.scale * (props.scale ?? 1));
         },
         step(props) { inst.place(props); },
-        update(props, dt, t) {
+        update(props, dt, t, song) {
           inst.place(props);
           if (!root.visible) return;
           t = t || 0;
           const jump = lastT == null || Math.abs(t - lastT) > 0.4; lastT = t;
-          pose(t, props);
+          // the acts and slots are written against the song (t is the entities' own clock, slowed in slow motion)
+          pose(song ?? t, props);
           // on top of the clip: head turn, whole-body spin / tumble about the hips
           // (a VRM 0.x humanoid faces -z in its own space: rotations round x are mirrored)
           const yaw = (props.headYaw || 0) * Math.PI * 0.5 + (props.look || 0) * 0.5, pitch = -(props.headPitch || 0) * Math.PI * 0.5 * fx;
           if (yaw || pitch) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ')); neck?.quaternion.multiply(q); head?.quaternion.multiply(q); }
           const tumble = ((props.tumble || 0) * Math.PI + (props.pitch || 0) * Math.PI / 2 + (props.flip || 0) * Math.PI * 2) * fx;
+          // bend: the spine and chest fold forward (a seated body throwing its weight into a punch); negative arches back
+          if (props.bend) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(props.bend * 0.45 * fx * -1, 0, 0)); spineN?.quaternion.multiply(q); chestN?.quaternion.multiply(q); }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
           // face
           const E = vrm.expressionManager;

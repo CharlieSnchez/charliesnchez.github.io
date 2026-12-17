@@ -1736,10 +1736,10 @@ export class SceneKit {
   get(target) { const dot = target.indexOf('.'); const e = this.entities.get(target.slice(0, dot)); return e?.props[target.slice(dot + 1)]; }
 
   step(dt) { for (const e of this.entities.values()) e.inst?.step?.(e.props, dt); }
-  update(dt, t) {
+  update(dt, t, song = t) {
     for (const e of this.entities.values()) {
       const o = e.inst?.object; if (o) o.visible = e.def.visible !== false && e.props.visible > 0.5;
-      e.inst?.update?.(e.props, dt, t);
+      e.inst?.update?.(e.props, dt, t, song);
     }
   }
   anchor(id, part) { return this.entities.get(id)?.inst?.anchor?.(part) || null; }

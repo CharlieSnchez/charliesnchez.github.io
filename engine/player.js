@@ -460,7 +460,7 @@ export async function createPlayer({ container = document.body, base = location.
     // frame.timeScale: slow motion for what entities animate on their own clock (fire, motes, clips…); a jump or a seek is not slowed
     const dT = t - fxLast; fxLast = t; const ts = Math.max(0, frame.timeScale ?? 1);
     fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
-    kit.update(moving ? dt * ts : 0, fxT);
+    kit.update(moving ? dt * ts : 0, fxT, t);   // fxT: the entities' own (slowed) clock; t: song time, for timelines written against the song
     applyCamera(t, moving ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
@@ -503,7 +503,7 @@ export async function createPlayer({ container = document.body, base = location.
     const t0 = performance.now(), before = renderer.info.programs?.length ?? 0, textures = new Set();
     simulating = true; resetSim();
     for (const t of times) {
-      step(t, 0); kit.update(0, t); applyCamera(t, 0);
+      step(t, 0); kit.update(0, t, t); applyCamera(t, 0);
       // only what is on screen at this cut: compile() would otherwise build every material for these lights
       const off = [];
       scene.traverse((c) => {
