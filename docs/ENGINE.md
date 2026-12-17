@@ -759,3 +759,8 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - gritos: el protagonista al golpear, saltar y atrapar; la chica del gorro durante la pelea; la pelirroja al caer;
   - un plano corto de la pelirroja gritando (`girlScream`) justo antes de la explosión;
   - la ciudad del fondo de la autopista reutiliza las texturas de Expressway: la obra pasa de 34 a 29 texturas en el tramo más cargado.
+- **Revisión completa (KIZAO):**
+  - postura sentada más baja de rodilla (0.35): las piernas van estiradas como en un coche bajo y los pies quedan dentro del habitáculo;
+  - el suelo del coche hueco ya no cuelga bajo los estribos;
+  - el encaje solo va en los respaldos delanteros (el de la banqueta trasera brillaba a través de la luna);
+  - portada e imagen para compartir nuevas, con el reparto en el cupé.

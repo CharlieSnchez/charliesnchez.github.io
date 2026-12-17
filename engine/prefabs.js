@@ -1027,18 +1027,17 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             for (const sx of [-1, 1]) ext(outline, wall, mBody, 0.02).position.x = sx * (W / 2 - wall / 2);
             ext(clipZ(outline, z1, 1), W, mBody, 0.05); ext(clipZ(outline, z0, -1), W, mBody, 0.05);
             const mIn = new THREE.MeshStandardMaterial({ color: p.interior, roughness: 0.85 }), mDark = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.6 });
-            box(W - wall * 2, 0.3, z1 - z0, mDark, 0, 0.23, (z0 + z1) / 2).castShadow = false;                      // floor pan (deep: feet rest in it)
+            const pan = cp ? 0.14 : 0.2; box(W - wall * 2, 0.38 - pan, z1 - z0, mDark, 0, (0.38 + pan) / 2, (z0 + z1) / 2).castShadow = false;   // floor pan: deep enough for the feet, shallow enough not to hang under the sills
             box(W - wall * 2, 0.22, 0.32, mDark, 0, belt - 0.06, z1 - 0.18);                                         // dashboard
             for (const sx of [-1, 1]) {                                                                            // front seats
               box(W * 0.36, 0.12, 0.5, mIn, sx * W * 0.22, 0.42, 0.12); box(W * 0.36, cp ? 0.44 : 0.62, 0.12, mIn, sx * W * 0.22, cp ? 0.66 : 0.75, -0.18).rotation.x = -0.18;   // a coupe's low bucket backs
             }
             const rz = cp ? -0.62 : -0.78;                                                                         // back bench
             box(W - wall * 2 - 0.04, 0.12, 0.48, mIn, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mIn, 0, 0.72, rz - 0.3).rotation.x = -0.22;
-            if (p.seatCover) {   // lace covers draped over the tops of the backs (one shared lace texture, cut out)
+            if (p.seatCover) {   // lace covers draped over the tops of the front backs (as in the video; the bench stays plain, it shows through the rear window) (one shared lace texture, cut out)
               const lace = new THREE.MeshStandardMaterial({ color: p.seatCover, map: laceTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), list = [];
               const cover = (w, hgt, x, y, z, rx) => { const gg = new THREE.BoxGeometry(w, hgt, 0.15); gg.rotateX(rx); gg.translate(x, y, z); list.push(gg); };
               for (const sx of [-1, 1]) cover(W * 0.38, cp ? 0.26 : 0.36, sx * W * 0.22, cp ? 0.78 : 0.93, -0.18 - 0.02, -0.18);
-              cover(W - wall * 2, 0.3, 0, 0.88, rz - 0.3 - 0.02, -0.22);
               const lm = new THREE.Mesh(mergeGeo(list), lace); lm.castShadow = false; body.add(lm);
             }
             const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);

@@ -181,7 +181,7 @@ export class Mannequin {
       if (spread) { side.shoulder.rotation.z += sg * spread * 1.35; side.elbow.rotation.x *= 1 - spread * 0.85; }
       if (pu) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - pu) - pu * 1.55; side.shoulder.rotation.z *= 1 - pu; side.elbow.rotation.x *= 1 - pu; }
       if (crouch) { side.thigh.rotation.x -= crouch * 1.15; side.knee.rotation.x += crouch * 2.0; }
-      if (sit) { side.thigh.rotation.x = side.thigh.rotation.x * (1 - sit) - sit * 1.5; side.knee.rotation.x = side.knee.rotation.x * (1 - sit) + sit * 0.6; }   // legs out forward, as in a low car
+      if (sit) { side.thigh.rotation.x = side.thigh.rotation.x * (1 - sit) - sit * 1.5; side.knee.rotation.x = side.knee.rotation.x * (1 - sit) + sit * 0.35; }   // legs out forward, as in a low car
       const g = guard * (1 - pu);   // guard: upper arm forward and in, forearm up, fist by the chin
       if (g) { side.shoulder.rotation.x = side.shoulder.rotation.x * (1 - g) - g * 1.25; side.shoulder.rotation.z = side.shoulder.rotation.z * (1 - g) - sg * g * 0.5; side.elbow.rotation.x = side.elbow.rotation.x * (1 - g) - g * 1.85; }
       const wd = side === this.L ? windL : windR;   // wind-up: elbow back and high, fist by the ear
