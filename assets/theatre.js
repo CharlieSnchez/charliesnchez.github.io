@@ -1,5 +1,5 @@
 // BEAST ARTS — Theatre player: plays an experience right where you are (the home slider's Play),
-// without leaving the page. It grows out of the slide, starts the piece at once (?autoplay),
+// without leaving the page. It grows out of the slide and opens the piece on its own menu,
 // goes fullscreen on phones and fills most of the screen on desktop (theatre mode).
 // The address bar shows /x/<slug>/ while it is open (shareable, reload = the experience page);
 // Back, Esc or × close it and the page is exactly as it was.
@@ -34,13 +34,18 @@ const CSS = `
 .theatre:fullscreen .th-bar { display: none; }
 .theatre:-webkit-full-screen .th-bar { display: none; }
 body.theatre-on { overflow: hidden; }
+/* the site's ring cursor can't follow the mouse into the piece (an iframe): while the theatre is open it goes away
+   and the normal pointer is back everywhere */
+body.theatre-on .cursor, body.theatre-on .cursor-dot { display: none !important; }
+body.theatre-on.ring-cursor .theatre, body.theatre-on.ring-cursor .theatre * { cursor: auto !important; }
+body.theatre-on.ring-cursor .theatre :is(a, button) { cursor: pointer !important; }
 `;
 
 const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
 
 /** Can this experience play in the theatre? (hosted & not password-protected, or a video) */
 export const theatreSrc = (x) => (x.kind === 'hosted' && !x.protected && x.entry && !/\.enc$/.test(x.entry)
-  ? `${asset(x.entry)}${x.entry.includes('?') ? '&' : '?'}autoplay`
+  ? asset(x.entry)   // the piece's own title / menu, as on its page (no ?autoplay)
   : x.kind === 'video' && x.youtube ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(x.youtube)}?autoplay=1&rel=0&modestbranding=1&playsinline=1` : null);
 
 let current = null;
