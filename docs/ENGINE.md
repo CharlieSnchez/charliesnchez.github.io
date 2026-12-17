@@ -453,6 +453,27 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - the martyr's fast run (0.187) was already at its best.
   - the Risk giant no longer slides towards the camera like a statue. It strides with the drunk run in slow motion (`clipSpeed` 0.33, in place, on the distance clock). When it rises (129.4–129.9) it blends into its arms-up pose, and from then on it breathes (`alive`).
 
+### Risk: the giant tears the ◇ off the HUD and you sculpt with it
+Based on the pottery minigame of The Red Strings Club: a tool slides along the side of the piece, you pin it at a height and push it in.
+- **Bindings `ui.iconX` / `ui.iconY`** (0..1 across the picture, inside the aspect bars; −1 = in its place on the HUD):
+  - they tear the phase icon off the HUD and move it over the picture as a game piece;
+  - `ui.iconRot` (degrees) and `ui.iconScale` turn and size it.
+- **slabTower props**:
+  - `carved`: a bitmask of slabs knocked off one at a time (bit 0 = the bottom one; a sheet var built with `setbit`). Each slab flies off when its bit turns on, and comes back if time runs backwards past that moment.
+  - `chiselAt` (the slab a tool presses on, −1 none) and `chisel` (0..1): that slab gives way and trembles.
+- **Tentación, the `risk` sheet**:
+  - **Rip (129.9–130.5)**: as the giant leaps with its arms up, the ◇ spins off the top of the HUD to the right edge of the picture.
+  - **Sweep**: the ◇ sweeps up and down the mould (`ph`, a triangle wave at `speed` 0.22 sweeps per second). `y` maps onto screen heights 0.632–0.155, where the 9 slabs of the mould fall in the `riskOrbit` shot, which keeps their height on screen as it turns.
+  - **Left — pin**: hold it to stop the ◇ where it is.
+  - **Right — push**: the ◇ moves in towards the mould (`depth`, `pushRate` 2.6) and the slab under it gives way. At full depth it comes off (`carved`). If the ◇ changes slab, the push starts over, so you must pin it to carve.
+  - **The risk**:
+    - keep pushing into a band that is already open, after a 0.25 s grace, and you gouge the couple;
+    - push while it slides and you scrape them.
+    - Either adds `damage`, which heals slowly; above `limit` the sculpture breaks (`broken`, the same ending as before).
+  - **Outcome**: all 9 slabs off → `carved` (dawn, blue sky). The autoplay carves them all by about 139 s.
+  - At 143.5–144.2 the ◇ flies back to the HUD.
+  - The old 3D marker is hidden.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

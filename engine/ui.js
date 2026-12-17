@@ -14,6 +14,8 @@
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
 //     (paths relative to the piece, like the song)
+//   ui.iconX / ui.iconY bindings (0..1 across the picture; −1 = in its place on the HUD): tear the phase icon off the HUD and move it
+//     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture
 //   ui.prompt binding: a ring closes on a side's chevron to cue a press (-1 none · 0 left · 1 right · 2 both), ui.promptK 0..1 how far it has
 //     closed (1 = press now: it lands on the chevron) · ui.balance binding: a needle on a gauge (-1..1; below -2 = hidden), e.g. a grind's balance
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
@@ -409,9 +411,10 @@ export class PieceUI {
       if (this.indOn) sides[i].style.opacity = (0.45 + 0.4 * inten + 0.5 * p).toFixed(2); else sides[i].style.opacity = '';
       edges[i].style.opacity = (fx.bad[i] ? 0.15 : 0.55) * fx.edge[i] * (this.indOn ? 1 : 0);
     }
-    const icon = this.q('.bx-icon'); icon.style.transform = `translateX(-50%) scale(${(1 + 0.14 * (u.pulse || 0)).toFixed(3)})`;
+    const icon = this.q('.bx-icon');
     const meter = this.q('.bx-icon .meter'); if (meter) meter.style.strokeDashoffset = (144.5 * (1 - inten)).toFixed(1);
-    if (this.trio) icon.style.opacity = this.indOn ? '' : '0';
+    const loose = (u.iconX ?? -1) >= 0 && (u.iconY ?? -1) >= 0;   // the phase icon torn off the HUD and moved around the picture
+    if (this.trio) icon.style.opacity = loose ? '1' : this.indOn ? '' : '0';
     this.q('.bx-flash').style.opacity = Math.max(0, Math.min(1, flash)).toFixed(3);
     const bar = this.q('.bx-bar-ui'); bar.style.opacity = u.bar >= 0 ? 1 : 0; bar.firstElementChild.style.width = `${Math.max(0, Math.min(1, u.bar || 0)) * 100}%`;
     const ch = this.q('.bx-choices'); ch.style.opacity = u.choice > -2 ? 1 : 0; ch.classList.toggle('decided', u.choice >= 0);
@@ -440,6 +443,14 @@ export class PieceUI {
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';
     this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px';
+    const isc = (u.iconScale ?? 1) * (1 + 0.14 * (u.pulse || 0));
+    if (loose) {   // ui.iconX / iconY: 0..1 across the picture (inside the aspect bars), the icon's centre · ui.iconRot degrees · ui.iconScale
+      icon.style.left = `${(side + u.iconX * (W - 2 * side)).toFixed(1)}px`; icon.style.top = `${(top + u.iconY * (H - 2 * top)).toFixed(1)}px`;
+      icon.style.transform = `translate(-50%, -50%) rotate(${(u.iconRot || 0).toFixed(1)}deg) scale(${isc.toFixed(3)})`;
+    } else {
+      if (icon.style.left) { icon.style.left = ''; icon.style.top = ''; }
+      icon.style.transform = `translateX(-50%) scale(${isc.toFixed(3)})`;
+    }
     const artK = Math.max(0, Math.min(1, u.barArt || 0)).toFixed(2); if (this._artK !== artK) { this._artK = artK; this.root.querySelectorAll('.bx-art').forEach((a) => { a.style.opacity = artK; }); }
     this.q('.bx-fade').style.opacity = Math.max(0, Math.min(1, fade)).toFixed(3);
     // hold-to-exit ring

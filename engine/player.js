@@ -32,7 +32,7 @@ const LANES = { AD: AD_LANES, FJ: undefined };
 //   warp: the picture flows like liquid (0 = off, 1 = strong; worlds melting into each other — needs post effects)
 const FRAME_DEFAULTS = { aspect: 0, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0, bend: 0, twist: 0, coil: 0, coilUp: 0, coilLen: 120, bendStart: 12, double: 1, timeScale: 1 };   // double: × the shot's doubleMix · timeScale: slow motion for what entities animate on their own (fire, motes, dancers…)   // bend…bendStart: the world curls ahead (bend.js)   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
-const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1, prompt: -1, promptK: 0, balance: -9 };
+const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1, prompt: -1, promptK: 0, balance: -9, iconX: -1, iconY: -1, iconRot: 0, iconScale: 1 };
 
 async function fetchJSON(url, fallback) {
   try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) { /* missing */ }

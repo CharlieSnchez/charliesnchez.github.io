@@ -1515,8 +1515,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { position: P.vec3([0, 0, 0]), count: P.num(16, 1, 200, 1), slab: P.vec3([6, 1.5, 6]), turnJitter: P.num(0.12, 0, 1, 0.01), offsetJitter: P.num(0.5, 0, 10, 0.05),
       color: P.color('#8d929a'), colorB: P.color('#3f434a'), roughness: P.num(0.7, 0, 1), seed: P.num(1, 0, 999, 1) },
     // peel 0..1: slabs blown off one by one (random order), flying outwards · collapse 0..1: the whole stack tumbles down
+    // carved: bitmask of slabs knocked off one at a time (bit 0 = the bottom slab; e.g. a sheet var built with setbit), each flies off when its bit turns on
+    // chiselAt: which slab a tool is pressing on (0 = bottom … count−1 = top; −1 = none) · chisel 0..1: how hard — that slab gives way and trembles
     // x/y/z offset · scale · glow (emissive, colour = colorB)
-    props: { peel: 0, collapse: 0, x: 0, y: 0, z: 0, scale: 1, glow: 0 },
+    props: { peel: 0, collapse: 0, carved: 0, chiselAt: -1, chisel: 0, x: 0, y: 0, z: 0, scale: 1, glow: 0 },
     create({ scene }, p) {
       const [sw, sh, sd] = p.slab, n = p.count | 0;
       const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.colorB, emissiveIntensity: 0 });
@@ -1533,13 +1535,24 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       }
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pp = new THREE.Vector3(), sc = new THREE.Vector3(), base = v3(p.position), H = n * sh;
       let key = '';
-      return { object: g, update(props) {
+      const cutT = new Array(n).fill(null);   // song time each carved slab came off (forgotten when time runs backwards past it)
+      return { object: g, update(props, dt, t = 0) {
         g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); g.scale.setScalar(Math.max(0.001, props.scale));
         mat.emissiveIntensity = Math.max(0, props.glow);
-        const pe = clamp01(props.peel), co = clamp01(props.collapse), k = `${pe.toFixed(3)}|${co.toFixed(3)}`; if (k === key) return; key = k;
+        const cv = Math.max(0, Math.floor(props.carved || 0)), at = Math.round(props.chiselAt ?? -1), ch = clamp01(props.chisel || 0);
+        let moving = ch > 0 && at >= 0;
+        for (let i = 0; i < n; i++) {
+          const on = Math.floor(cv / 2 ** i) % 2 === 1;
+          if (!on || (cutT[i] !== null && t < cutT[i])) cutT[i] = on ? t : null; else if (cutT[i] === null) cutT[i] = t;
+          if (cutT[i] !== null && t - cutT[i] < 1.6) moving = true;
+        }
+        const pe = clamp01(props.peel), co = clamp01(props.collapse), k = `${pe.toFixed(3)}|${co.toFixed(3)}|${cv}`; if (k === key && !moving) return; key = k;
         items.forEach((it, i) => {
-          const f = clamp01((pe - it.rank * 0.9) / 0.1);                       // this slab's own "blown off" progress
+          const fc = cutT[i] === null ? 0 : clamp01((t - cutT[i]) / 1.4);     // carved off: flies out over 1.4 s
+          const f = Math.max(clamp01((pe - it.rank * 0.9) / 0.1), fc);          // this slab's own "blown off" progress
+          const press = i === at && fc === 0 ? ch : 0;                           // under the chisel: pushed in and trembling
           pp.copy(it.pos).addScaledVector(it.out, f * f * 3 * H);
+          if (press) { pp.x -= it.scl.x * 0.12 * press; pp.y += Math.sin(t * 70 + i) * 0.03 * press * it.scl.y; pp.z += Math.cos(t * 83 + i) * 0.04 * press * it.scl.z; }
           pp.y -= co * co * it.pos.y; pp.addScaledVector(it.fall, co * H * 0.25 * (it.pos.y / H));
           e.set(it.tilt + it.spin.x * f + co * it.fall.x * 0.8, it.yaw + it.spin.y * f, it.spin.z * f + co * it.fall.z * 0.8); q.setFromEuler(e);
           sc.copy(it.scl).multiplyScalar(Math.max(0, 1 - f * 0.85));

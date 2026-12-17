@@ -5298,55 +5298,84 @@
       "teach": "holdTap",
       "color": "#ffd23a",
       "params": {
-        "need": 14,
-        "kickP": 0.24,
-        "cool": 0.55,
+        "count": 9,
+        "speed": 0.22,
+        "pushRate": 2.6,
+        "back": 3.5,
+        "scrape": 0.9,
+        "gouge": 1.6,
+        "heal": 0.2,
         "limit": 1
       },
       "vars": {
-        "progress": 0,
+        "ph": 0,
+        "y": 1,
+        "slab": 8,
+        "last": 8,
+        "pinned": false,
+        "depth": 0,
+        "carved": 0,
+        "damage": 0,
         "pressure": 0,
-        "taps": 0,
+        "progress": 0,
         "broken": false,
-        "tapT": -10,
         "brokeT": -10,
-        "good": false
+        "tapT": -10
       },
-      "onPress": [
-        {
-          "set": "good",
-          "expr": "held(1 - lane) && !broken"
-        },
-        {
-          "set": "taps",
-          "expr": "good ? taps + 1 : taps"
-        },
-        {
-          "set": "progress",
-          "expr": "good ? min(1, progress + 1 / need) : progress"
-        },
-        {
-          "set": "pressure",
-          "expr": "good && progress < 1 ? pressure + kickP : pressure"
-        },
-        {
-          "set": "tapT",
-          "expr": "good ? t : tapT"
-        }
-      ],
+      "onPress": [],
       "onRelease": [],
       "update": [
         {
+          "set": "pinned",
+          "expr": "held(0) && !broken"
+        },
+        {
+          "set": "ph",
+          "expr": "pinned ? ph : ph + speed * dt"
+        },
+        {
+          "set": "y",
+          "expr": "1 - abs(1 - 2 * fract(ph + 0.5))"
+        },
+        {
+          "set": "slab",
+          "expr": "min(count - 1, floor(y * count))"
+        },
+        {
+          "set": "depth",
+          "expr": "slab != last ? 0 : (held(1) && !broken ? min(1, depth + pushRate * dt) : max(0, depth - back * dt))"
+        },
+        {
+          "set": "last",
+          "expr": "slab"
+        },
+        {
+          "set": "tapT",
+          "expr": "depth >= 1 && !bit(carved, slab) ? t : tapT"
+        },
+        {
+          "set": "carved",
+          "expr": "depth >= 1 ? setbit(carved, slab) : carved"
+        },
+        {
+          "set": "damage",
+          "expr": "broken ? damage : max(0, damage + ((held(1) && !pinned ? scrape : 0) + (bit(carved, slab) && t - tapT > 0.25 ? depth * gouge : 0) - heal) * dt)"
+        },
+        {
           "set": "pressure",
-          "expr": "max(0, pressure - cool * dt)"
+          "expr": "damage"
         },
         {
           "set": "brokeT",
-          "expr": "!broken && pressure > limit ? t : brokeT"
+          "expr": "!broken && damage > limit ? t : brokeT"
         },
         {
           "set": "broken",
-          "expr": "broken || pressure > limit"
+          "expr": "broken || damage > limit"
+        },
+        {
+          "set": "progress",
+          "expr": "bits(carved) / count"
         }
       ],
       "outcomes": [
@@ -5361,8 +5390,8 @@
       ],
       "default": "unfinished",
       "auto": {
-        "left": "true",
-        "right": "fract(since * 1.6) < 0.3"
+        "left": "!bit(carved, slab) || depth > 0",
+        "right": "held(0) && !bit(carved, slab)"
       }
     },
     {
@@ -6314,7 +6343,7 @@
     },
     {
       "target": "riskMold.peel",
-      "expr": "risk.progress",
+      "expr": "0",
       "smooth": 3
     },
     {
@@ -6351,7 +6380,7 @@
     },
     {
       "target": "riskMarker.visible",
-      "expr": "t >= 130.5 && t < 143.5 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "riskMarker.rotY",
@@ -6967,6 +6996,34 @@
     {
       "target": "riskGiant.alive",
       "expr": "t >= 129.6 ? 1 : 0"
+    },
+    {
+      "target": "riskMold.carved",
+      "expr": "risk.carved"
+    },
+    {
+      "target": "riskMold.chiselAt",
+      "expr": "active.risk && !risk.broken ? risk.slab : -1"
+    },
+    {
+      "target": "riskMold.chisel",
+      "expr": "active.risk ? risk.depth : 0"
+    },
+    {
+      "target": "ui.iconX",
+      "expr": "t < 129.9 || t >= 144.2 ? -1 : (t < 130.5 ? lerp(0.5, 0.88, ease((t - 129.9) / 0.6)) : (t < 143.5 ? 0.88 - 0.27 * risk.depth : lerp(0.88 - 0.27 * risk.depth, 0.5, ease((t - 143.5) / 0.7))))"
+    },
+    {
+      "target": "ui.iconY",
+      "expr": "t < 129.9 || t >= 144.2 ? -1 : (t < 130.5 ? lerp(0.06, 0.155, ease((t - 129.9) / 0.6)) - 0.08 * sin(PI() * clamp((t - 129.9) / 0.6, 0, 1)) : (t < 143.5 ? 0.632 - 0.477 * risk.y : lerp(0.632 - 0.477 * risk.y, 0.06, ease((t - 143.5) / 0.7))))"
+    },
+    {
+      "target": "ui.iconRot",
+      "expr": "t >= 129.9 && t < 130.5 ? 360 * ease((t - 129.9) / 0.6) : (active.risk ? -8 * risk.depth : 0)"
+    },
+    {
+      "target": "ui.iconScale",
+      "expr": "t >= 129.9 && t < 144.2 ? 1 + 0.5 * smoothstep(129.9, 130.5, t) * (1 - smoothstep(143.5, 144.2, t)) + 0.25 * (active.risk ? risk.depth : 0) : 1"
     }
   ],
   "rules": [
