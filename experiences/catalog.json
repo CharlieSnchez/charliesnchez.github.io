@@ -23,7 +23,7 @@
       "cover": { "image": "experiences/kizao/cover.jpg", "share": "experiences/kizao/share.jpg" },
       "entry": "experiences/kizao/index.html",
       "preview": "visualizer",
-      "budget": { "tier": "mid", "maxMB": 8 },
+      "budget": { "tier": "mid", "maxMB": 32 },
       "links": [],
       "credits": "Playable adaptation: Beast Arts · Song and original video: MILLENNIUM PARADE feat. Rauw Alejandro, Tainy (used under fair use)",
       "featured": true
