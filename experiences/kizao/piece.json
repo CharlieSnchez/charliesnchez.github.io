@@ -1027,14 +1027,14 @@
             0,
             -20
           ],
-          "length": 1892,
+          "length": 2042,
           "width": 12,
           "sidewalk": 2.5,
           "amplitude": 0,
           "wavelength": 120,
           "calmFrom": 0,
           "calmLength": 0,
-          "profile": "0:0, 1850:0, 1892:7",
+          "profile": "0:0, 2000:0, 2042:7",
           "stairSlope": 0.22,
           "floors": [
             6,
@@ -1589,7 +1589,7 @@
           "position": [
             3000,
             -30,
-            1885
+            2035
           ],
           "length": 520,
           "width": 30,
@@ -1639,9 +1639,9 @@
           "position": [
             -3000,
             0,
-            -1600
+            -2400
           ],
-          "length": 1560,
+          "length": 2360,
           "width": 14,
           "amplitude": 0,
           "wavelength": 90,
@@ -1667,12 +1667,12 @@
           "size": [
             0.4,
             1.1,
-            1560
+            2360
           ],
           "position": [
             -2992.8,
             0.55,
-            -820
+            -1220
           ],
           "rotation": [
             0,
@@ -1697,12 +1697,12 @@
           "size": [
             0.4,
             1.1,
-            1560
+            2360
           ],
           "position": [
             -3007.2,
             0.55,
-            -820
+            -1220
           ],
           "rotation": [
             0,
@@ -1725,9 +1725,9 @@
           "position": [
             -3000,
             -26,
-            -1650
+            -2450
           ],
-          "length": 1620,
+          "length": 2420,
           "width": 40,
           "sidewalk": 3,
           "amplitude": 0,
@@ -1805,7 +1805,7 @@
         "params": {
           "nightColor": "#e6d6bd",
           "dawnColor": "#e6d6bd",
-          "nightDensity": 0.0018,
+          "nightDensity": 0.0005,
           "dawnDensity": 0.0018
         },
         "props": {
@@ -1872,7 +1872,7 @@
               "t": 185.77,
               "clip": "block",
               "layer": "upper",
-              "dur": 3.32,
+              "dur": 9.47,
               "loop": true,
               "fade": 0.2
             }
@@ -1925,6 +1925,14 @@
               "layer": "upper",
               "dur": 0.34,
               "fade": 0.08
+            },
+            {
+              "t": 189.09,
+              "clip": "dodge",
+              "layer": "upper",
+              "dur": 6.15,
+              "loop": true,
+              "fade": 0.25
             }
           ],
           "slots": "1=thrown:full:still, 2=fall:full:still, 3=carried:full:still, 4=landing:full:still",
@@ -2241,7 +2249,7 @@
               "fade": 0.2
             },
             {
-              "t": 189.09,
+              "t": 195.24,
               "clip": "yellb",
               "layer": "upper",
               "dur": 1.11,
@@ -2291,7 +2299,7 @@
               "t": 185.77,
               "clip": "yell",
               "layer": "upper",
-              "dur": 3.32,
+              "dur": 9.47,
               "loop": true,
               "fade": 0.2
             }
@@ -2300,6 +2308,641 @@
           "look": "HairBack=#1b1512, Tops=#1d1d22, Bottoms=#1d1d22, Tie=hide, SKIN=#e8c4a0, EyeIris=#3a2418",
           "hat": "trapper",
           "hatColor": "#e2b423"
+        }
+      },
+      {
+        "id": "skySaucerShaft",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            6,
+            70,
+            6
+          ],
+          "position": [
+            -3060,
+            -5,
+            -1560
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#97948f",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skySaucerDisc",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            26,
+            4,
+            26
+          ],
+          "position": [
+            -3060,
+            30,
+            -1560
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#303439",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skySaucerTop",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            8,
+            9,
+            8
+          ],
+          "position": [
+            -3060,
+            36,
+            -1560
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a5a199",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyLatticeL",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            2.5,
+            80,
+            2.5
+          ],
+          "position": [
+            -3051,
+            4,
+            -1600
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#878480",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyLatticeL2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            2.2,
+            70,
+            2.2
+          ],
+          "position": [
+            -3080,
+            0,
+            -1650
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#807e79",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyTowerR",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            6,
+            70,
+            6
+          ],
+          "position": [
+            -2941,
+            -2,
+            -1580
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a09d98",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyTowerRTop",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            14,
+            10,
+            14
+          ],
+          "position": [
+            -2941,
+            30,
+            -1580
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#909496",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skySpireBase",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            16,
+            30,
+            16
+          ],
+          "position": [
+            -2930,
+            0,
+            -1720
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#94908a",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skySpire",
+        "type": "primitive",
+        "params": {
+          "shape": "cone",
+          "model": "",
+          "size": [
+            12,
+            30,
+            12
+          ],
+          "position": [
+            -2930,
+            24,
+            -1720
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a09c94",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBlockL",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            20,
+            60,
+            20
+          ],
+          "position": [
+            -3040,
+            4,
+            -1750
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#828488",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBlockR",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            24,
+            56,
+            24
+          ],
+          "position": [
+            -2960,
+            2,
+            -1760
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#88847c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBlockC",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            16,
+            50,
+            16
+          ],
+          "position": [
+            -3022,
+            0,
+            -1720
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#918e88",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBlockC2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            18,
+            70,
+            18
+          ],
+          "position": [
+            -2940,
+            8,
+            -1830
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#838689",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBoard",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            5,
+            9,
+            0.6
+          ],
+          "position": [
+            -2978,
+            5,
+            -1420
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#bcb8ae",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "skyBoardInk",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            1.6,
+            6.5,
+            0.3
+          ],
+          "position": [
+            -2978,
+            5,
+            -1419.6
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c8201c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "gantryL",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.6,
+            7.6,
+            0.6
+          ],
+          "position": [
+            -3007.6,
+            3.8,
+            -1800
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8c9197",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "gantryR",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.6,
+            7.6,
+            0.6
+          ],
+          "position": [
+            -2992.4,
+            3.8,
+            -1800
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8c9197",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "gantryBeam",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            16,
+            1.4,
+            0.8
+          ],
+          "position": [
+            -3000,
+            7.4,
+            -1800
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#7f858b",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "gantrySignL",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            4.6,
+            2.2,
+            0.3
+          ],
+          "position": [
+            -3003.6,
+            6.0,
+            -1799.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#2f4f3e",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "gantrySignR",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            4.6,
+            2.2,
+            0.3
+          ],
+          "position": [
+            -2996.4,
+            6.0,
+            -1799.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#2f4f3e",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.85,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "lampPoles",
+        "type": "scatter",
+        "params": {
+          "shape": "pillar",
+          "count": 44,
+          "center": [
+            -3000,
+            0,
+            -1600
+          ],
+          "area": [
+            15.4,
+            0,
+            640
+          ],
+          "clear": 0,
+          "lane": 7.3,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.2,
+            9,
+            0.2
+          ],
+          "sizeJitter": 0,
+          "turnJitter": 0,
+          "tiltJitter": 0,
+          "color": "#9aa0a6",
+          "colorB": "#8a9096",
+          "roughness": 0.6,
+          "seed": 4,
+          "shadows": false
         }
       }
     ]
@@ -3329,34 +3972,33 @@
       "focus": 0
     },
     "sphereWide": {
-      "type": "chase",
-      "target": "car",
-      "part": "root",
-      "offset": [
-        0,
-        5,
-        -16
+      "type": "static",
+      "pos": [
+        -3001.6,
+        1.7,
+        -1366
       ],
-      "lookOffset": [
-        0,
-        9,
-        80
+      "look": [
+        -3002.2,
+        10.5,
+        -1700
       ],
-      "fov": 48,
+      "fov": 19,
       "roll": 0,
-      "toOffset": [
-        0,
-        3,
-        -10
+      "toPos": [
+        -3001.6,
+        1.7,
+        -1248
       ],
-      "toLookOffset": null,
+      "toLook": [
+        -3002.2,
+        10.2,
+        -1600
+      ],
       "toFov": null,
       "toRoll": null,
-      "align": "yaw",
-      "lag": 0.1,
-      "near": 0.1,
-      "duration": 5.4,
-      "easing": "inOut",
+      "duration": 7.51,
+      "easing": "linear",
       "hold": 0,
       "aperture": 0,
       "focus": 0
@@ -3538,26 +4180,26 @@
       "target": "car",
       "part": "root",
       "offset": [
-        -2.4,
-        2.7,
-        3.4
+        2.4,
+        2.4,
+        4.2
       ],
       "lookOffset": [
-        0.9,
-        1.3,
-        -0.3
+        0.4,
+        1.7,
+        -0.2
       ],
-      "fov": 52,
+      "fov": 56,
       "roll": 0,
       "toOffset": [
-        -2,
-        3,
-        2.2
+        2.8,
+        2.6,
+        3.0
       ],
       "toLookOffset": [
-        1.3,
-        1.35,
-        0
+        0.7,
+        2.2,
+        0.2
       ],
       "toFov": null,
       "toRoll": null,
@@ -4718,6 +5360,138 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "driverGrin": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        0.05,
+        1.22,
+        0.6
+      ],
+      "lookOffset": [
+        0,
+        1.13,
+        0
+      ],
+      "fov": 44,
+      "roll": 0,
+      "toOffset": [
+        0.05,
+        1.2,
+        0.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "thugOut": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        1.0,
+        2.4,
+        4.6
+      ],
+      "lookOffset": [
+        0.2,
+        1.3,
+        -0.3
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        1.4,
+        2.7,
+        3.6
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "beanieClose": {
+      "type": "chase",
+      "target": "beanie",
+      "part": "root",
+      "offset": [
+        0.12,
+        1.0,
+        0.5
+      ],
+      "lookOffset": [
+        0,
+        0.95,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.1,
+        0.99,
+        0.44
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.56,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "coupeSpeed": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        -2.2,
+        0.6,
+        5
+      ],
+      "lookOffset": [
+        0,
+        0.6,
+        0
+      ],
+      "fov": 62,
+      "roll": 0,
+      "toOffset": [
+        -2.4,
+        0.6,
+        1.0
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.18,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -5526,7 +6300,7 @@
         "speed": 24,
         "A1": 167.51,
         "A2": 181.15,
-        "drop": 192.39,
+        "drop": 198.63,
         "win": 0.22,
         "mashK": 0.025,
         "drain": 0.06,
@@ -5534,7 +6308,7 @@
         "slowB": 166.39,
         "H": 7,
         "grav": 9,
-        "R1": 1872
+        "R1": 2022
       },
       "vars": {
         "x": "shoot.x",
@@ -5567,7 +6341,7 @@
       "update": [
         {
           "set": "slow",
-          "expr": "t > 160.7 && t < 167.2 ? 1 - 0.78 * smoothstep(160.7, 161.6, t) * (1 - smoothstep(166.2, 167.2, t)) : (t > 194.06 ? 0.05 : 1)"
+          "expr": "t > 160.7 && t < 167.2 ? 1 - 0.78 * smoothstep(160.7, 161.6, t) * (1 - smoothstep(166.2, 167.2, t)) : (t > 200.16 ? 0.05 : 1)"
         },
         {
           "set": "boost",
@@ -5607,7 +6381,7 @@
         },
         {
           "set": "charge",
-          "expr": "t >= A2 && !released ? (t > 191.77 ? min(1, charge + dt * 1.6) : 0) : (released ? max(0, charge - dt) : charge)"
+          "expr": "t >= A2 && !released ? (t > 198.07 ? min(1, charge + dt * 1.6) : 0) : (released ? max(0, charge - dt) : charge)"
         },
         {
           "set": "rel",
@@ -5647,7 +6421,7 @@
         },
         {
           "set": "ft",
-          "expr": "air ? ft + dt * (t > 194.06 ? 0.05 : 1) : 0"
+          "expr": "air ? ft + dt * (t > 200.16 ? 0.05 : 1) : 0"
         },
         {
           "set": "y",
@@ -5872,9 +6646,9 @@
         "S1": 186.34,
         "S2": 187.49,
         "S3": 188.54,
-        "B": 189.09,
-        "C": 190.69,
-        "L": 191.77,
+        "B": 195.24,
+        "C": 196.96,
+        "L": 198.07,
         "win": 0.22,
         "RX": 4.6,
         "spd": 24
@@ -6117,7 +6891,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "active.onfoot && t < 191.8 ? (t > 189.09 && t < 189.5 ? 0.85 * (1 - (t - 189.09) / 0.41) : 0) : (t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 193.4 && t < 194.06 ? smoothstep(193.4, 194.06, t) : (t >= 194.06 && t < 195 ? 1 - smoothstep(194.06, 195, t) : 0))))))))))"
+      "expr": "active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.65 ? 0.85 * (1 - (t - 195.24) / 0.41) : 0) : (t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 199.54 && t < 200.16 ? smoothstep(199.54, 200.16, t) : (t >= 200.16 && t < 195 ? 1 - smoothstep(200.16, 195, t) : 0))))))))))"
     },
     {
       "target": "avenue.knocked",
@@ -6345,11 +7119,11 @@
     },
     {
       "target": "alien.heading",
-      "expr": "active.onfoot ? (t > 189.09 ? min(1.3, (t - 189.09) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))"
+      "expr": "active.onfoot ? (t > 195.24 ? min(1.3, (t - 195.24) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))"
     },
     {
       "target": "frame.shake",
-      "expr": "active.onfoot && t < 191.8 ? (t > 189.09 && t < 189.8 ? 0.8 * (1 - (t - 189.09) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 189.09 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0))))"
+      "expr": "active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.96 ? 0.8 * (1 - (t - 195.24) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 195.24 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0))))"
     },
     {
       "target": "sparks.time",
@@ -6437,7 +7211,7 @@
     },
     {
       "target": "petals.visible",
-      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.5 && t < 167.2) || (t > 194 && t < 203.4) ? 1 : 0"
+      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.5 && t < 167.2) || (t > 194 && t < 209.0) ? 1 : 0"
     },
     {
       "target": "rocket.x",
@@ -6569,15 +7343,15 @@
     },
     {
       "target": "alien.tilt",
-      "expr": "active.onfoot ? (t > 189.09 ? min(0.25, (t - 189.09) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))"
+      "expr": "active.onfoot ? (t > 195.24 ? min(0.25, (t - 195.24) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))"
     },
     {
       "target": "alienFire.visible",
-      "expr": "t >= 160.38 && t < 203.4 ? 1 : 0"
+      "expr": "t >= 160.38 && t < 209.0 ? 1 : 0"
     },
     {
       "target": "alienFire.scale",
-      "expr": "t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 189.09 ? 0.3 : 1))"
+      "expr": "t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 195.24 ? 0.3 : 1))"
     },
     {
       "target": "alienFire.glow",
@@ -6617,7 +7391,7 @@
     },
     {
       "target": "nitro.visible",
-      "expr": "active.onfoot ? (t >= 191.77 ? 1 : 0) : (active.climax && t >= 181.15 ? 1 : 0)"
+      "expr": "active.onfoot ? (t >= 198.07 ? 1 : 0) : (active.climax && t >= 181.15 ? 1 : 0)"
     },
     {
       "target": "nitro.scale",
@@ -6681,7 +7455,7 @@
     },
     {
       "target": "introSun.z",
-      "expr": "car.z + 750"
+      "expr": "t < 7.51 ? -2180 : car.z + 750"
     },
     {
       "target": "hwRoad.visible",
@@ -6713,11 +7487,11 @@
     },
     {
       "target": "ui.card",
-      "expr": "t >= 194.5 && t < 203.34 ? 0 : (t >= 203.34 && t < 209.3 ? 1 : (t >= 209.3 && t < 215.3 ? 2 : (t >= 215.3 && t < 220.4 ? 3 : -1)))"
+      "expr": "t >= 200.16 && t < 209.0 ? 0 : (t >= 209.0 && t < 211.5 ? 1 : (t >= 211.5 && t < 214.9 ? 2 : (t >= 214.9 && t < 217.8 ? 3 : (t >= 217.8 && t < 220.4 ? 4 : -1))))"
     },
     {
       "target": "frame.bend",
-      "expr": "0.6 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 194.06 && t < 203.4 ? -0.08 * smoothstep(194.06, 196, t) : 0)"
+      "expr": "0.6 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 200.16 && t < 209.0 ? -0.08 * smoothstep(200.16, 196, t) : 0)"
     },
     {
       "target": "frame.coil",
@@ -6737,35 +7511,35 @@
     },
     {
       "target": "hero.visible",
-      "expr": "t < 203.4 ? 1 : 0"
+      "expr": "t < 209.0 ? 1 : 0"
     },
     {
       "target": "hero.x",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.hx)"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx)"
     },
     {
       "target": "hero.z",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? ((t >= 185.77 && t < 189.09) ? 0.15 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) : (onfoot.hz)"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? ((t >= 185.77 && t < 195.24) ? 0.15 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) : (onfoot.hz)"
     },
     {
       "target": "hero.lift",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.hy)"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hy)"
     },
     {
       "target": "hero.turn",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 0 ? 0.5 * smoothstep(181.75, 182.25, t) : (onfoot.ph == 1 ? 0.5 - smoothstep(182.33, 182.78, t) : ((onfoot.ph == 2 || onfoot.ph == 3) ? -0.5 : 0)))"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.ph == 0 ? -0.5 * smoothstep(181.15, 181.35, t) + smoothstep(181.75, 182.25, t) : (onfoot.ph == 1 ? 0.5 - smoothstep(182.33, 182.78, t) : ((onfoot.ph == 2 || onfoot.ph == 3) ? -0.5 : 0)))"
     },
     {
       "target": "hero.lean",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 2 ? onfoot.bal * 0.55 : 0)"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.ph == 2 ? onfoot.bal * 0.55 : 0)"
     },
     {
       "target": "hero.bend",
-      "expr": "(t >= 185.77 && t < 189.09 ? 0.55 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) + (onfoot.caught ? 0.4 * max(0, 1 - abs(t - 191.92) / 0.3) : 0)"
+      "expr": "(t >= 185.77 && t < 195.24 ? 0.55 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) + (onfoot.caught ? 0.4 * max(0, 1 - abs(t - 198.21) / 0.3) : 0)"
     },
     {
       "target": "thug.bend",
-      "expr": "t >= 185.77 && t < 189.09 ? 0.35 * (max(0, 1 - abs(t - 186.34) / 0.3) + max(0, 1 - abs(t - 187.49) / 0.3) + max(0, 1 - abs(t - 188.54) / 0.3)) - 0.5 * (onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.28, onfoot.punchT + 0.36, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.95, t)) : 0) : 0"
+      "expr": "(t >= 185.77 && t < 191.77 ? 0.35 * (max(0, 1 - abs(t - 186.34) / 0.3) + max(0, 1 - abs(t - 187.49) / 0.3) + max(0, 1 - abs(t - 188.54) / 0.3)) - 0.5 * (onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.28, onfoot.punchT + 0.36, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.95, t)) : 0) : 0) - 0.5 * smoothstep(191.55, 191.65, t) * (1 - smoothstep(191.7, 191.77, t))"
     },
     {
       "target": "hero.flip",
@@ -6773,51 +7547,51 @@
     },
     {
       "target": "hero.pitch",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 189.09)) ? 0 : (onfoot.ph == 3 ? 0.9 * smoothstep(0.2, 0.65, onfoot.kj) : (onfoot.ph == 5 ? 0.75 * (1 - smoothstep(190.3, 190.69, t)) : 0))"
+      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.ph == 3 ? 0.9 * smoothstep(0.2, 0.65, onfoot.kj) : (onfoot.ph == 5 ? 0.75 * (1 - smoothstep(196.5, 196.96, t)) : 0))"
     },
     {
       "target": "girl.visible",
-      "expr": "t < 189.09 ? alien.visible : (t < 203.4 ? 1 : 0)"
+      "expr": "t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0)"
     },
     {
       "target": "girl.x",
-      "expr": "t < 189.09 ? 0 : (onfoot.gx)"
+      "expr": "t < 195.24 ? 0 : (onfoot.gx)"
     },
     {
       "target": "girl.z",
-      "expr": "t < 189.09 ? 0 : (onfoot.gz)"
+      "expr": "t < 195.24 ? 0 : (onfoot.gz)"
     },
     {
       "target": "girl.lift",
-      "expr": "t < 189.09 ? 0 : (onfoot.gy)"
+      "expr": "t < 195.24 ? 0 : (onfoot.gy)"
     },
     {
       "target": "girl.flip",
-      "expr": "t < 189.09 ? 0 : (t < 190.69 ? (t - 189.09) * 0.3 * (1 - smoothstep(190.2, 190.69, t)) : 0)"
+      "expr": "t < 195.24 ? 0 : (t < 196.96 ? (t - 195.24) * 0.3 * (1 - smoothstep(196.38, 196.96, t)) : 0)"
     },
     {
       "target": "girl.turn",
-      "expr": "t < 189.09 ? 0 : (t >= 190.69 && onfoot.caught ? 0.5 : 0)"
+      "expr": "t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.5 : 0)"
     },
     {
       "target": "thug.visible",
-      "expr": "t < 189.09 ? alien.visible : (t < 190 ? 1 : 0)"
+      "expr": "t < 191.77 ? alien.visible : (t < 190 ? 1 : 0)"
     },
     {
       "target": "thug.x",
-      "expr": "t < 189.09 ? 0 : (onfoot.ax)"
+      "expr": "t < 191.77 ? 0 : (onfoot.ax)"
     },
     {
       "target": "thug.z",
-      "expr": "t < 189.09 ? 0 : (onfoot.az + 0.4)"
+      "expr": "t < 191.77 ? 0 : (onfoot.az + 0.4)"
     },
     {
       "target": "thug.lift",
-      "expr": "t < 189.09 ? 0 : 0.4 + 6 * (t - 189.09) - 9 * (t - 189.09) * (t - 189.09)"
+      "expr": "t < 191.77 ? 0 : 0.4 + 6 * (t - 191.77) - 9 * (t - 191.77) * (t - 191.77)"
     },
     {
       "target": "thug.flip",
-      "expr": "t > 189.09 ? -(t - 189.09) * 0.9 : 0"
+      "expr": "t > 191.77 ? -(t - 191.77) * 0.9 : 0"
     },
     {
       "target": "thug.lean",
@@ -6841,7 +7615,7 @@
     },
     {
       "target": "coupeBoom.time",
-      "expr": "t - 189.09"
+      "expr": "t - 195.24"
     },
     {
       "target": "coupeBoom.x",
@@ -6949,7 +7723,7 @@
     },
     {
       "target": "hero.riding",
-      "expr": "t < 181.15 ? 1 : ((t >= 185.77 && t < 189.09) ? 2 : 0)"
+      "expr": "t < 181.15 ? 1 : ((t >= 185.77 && t < 195.24) ? 2 : 0)"
     },
     {
       "target": "hero.scale",
@@ -6957,15 +7731,15 @@
     },
     {
       "target": "girl.riding",
-      "expr": "t < 189.09 ? 1 : 0"
+      "expr": "t < 195.24 ? 1 : 0"
     },
     {
       "target": "thug.riding",
-      "expr": "t < 189.09 ? 1 : 0"
+      "expr": "t < 191.77 ? 1 : 0"
     },
     {
       "target": "thug.turn",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.85 : 0"
+      "expr": "(t >= 185.77 && t < 191.77) ? 0.85 : 0"
     },
     {
       "target": "driver.riding",
@@ -6977,7 +7751,7 @@
     },
     {
       "target": "driver.visible",
-      "expr": "t < 203.4 ? 1 : 0"
+      "expr": "t < 209.0 ? 1 : 0"
     },
     {
       "target": "driver.look",
@@ -6993,7 +7767,7 @@
     },
     {
       "target": "beanie.look",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.35 + 0.15 * sin(t * 6) : 0"
+      "expr": "(t >= 185.77 && t < 195.24) ? 0.35 + 0.15 * sin(t * 6) : 0"
     },
     {
       "target": "hero.look",
@@ -7001,23 +7775,23 @@
     },
     {
       "target": "girl.look",
-      "expr": "(t >= 185.77 && t < 189.09) ? 0.55 + 0.1 * sin(t * 5) : 0"
+      "expr": "(t >= 185.77 && t < 195.24) ? 0.55 + 0.1 * sin(t * 5) : 0"
     },
     {
       "target": "hero.shout",
-      "expr": "(onfoot.ph == 4 && t - onfoot.punchT > 0.05 && t - onfoot.punchT < 0.45 ? 0.9 : 0) + (onfoot.ph == 3 || onfoot.ph == 5 ? 0.6 : 0)"
+      "expr": "((onfoot.ph == 4 && t - onfoot.punchT > 0.05 && t - onfoot.punchT < 0.45 ? 0.9 : 0) + (onfoot.ph == 3 || onfoot.ph == 5 ? 0.6 : 0)) + 0.5 * smoothstep(192.39, 192.54, t) * (1 - smoothstep(193.35, 193.5, t))"
     },
     {
       "target": "girl.shout",
-      "expr": "(t > 188.75 && t < 190.6 ? 1 - 0.4 * smoothstep(190.2, 190.6, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
+      "expr": "(t > 188.75 && t < 196.85 ? 1 - 0.4 * smoothstep(196.38, 196.85, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
     },
     {
       "target": "beanie.shout",
-      "expr": "(t >= 185.77 && t < 189.09 ? 0.4 + 0.4 * max(0, sin(t * 3)) : 0) + 0.7 * smoothstep(145.22, 145.37, t) * (1 - smoothstep(146.09, 146.24, t))"
+      "expr": "(t >= 185.77 && t < 195.24 ? 0.4 + 0.4 * max(0, sin(t * 3)) : 0) + 0.7 * smoothstep(145.22, 145.37, t) * (1 - smoothstep(146.09, 146.24, t))"
     },
     {
       "target": "driver.shout",
-      "expr": "(t > 189.09 && t < 190.2 ? 0.8 : 0) + 0.6 * (smoothstep(57.85, 57.95, t) * (1 - smoothstep(58.65, 58.75, t)) + smoothstep(160.3, 160.4, t) * (1 - smoothstep(161.1, 161.2, t)))"
+      "expr": "((t > 195.24 && t < 196.38 ? 0.8 : 0) + 0.6 * (smoothstep(57.85, 57.95, t) * (1 - smoothstep(58.65, 58.75, t)) + smoothstep(160.3, 160.4, t) * (1 - smoothstep(161.1, 161.2, t)))) + 0.9 * smoothstep(199.15, 199.25, t) * (1 - smoothstep(199.53, 199.63, t))"
     },
     {
       "target": "hero.s1",
@@ -7065,15 +7839,15 @@
     },
     {
       "target": "hero.s6t",
-      "expr": "clamp((t - 191.77) / 2.5, 0, 1)"
+      "expr": "clamp((t - 198.07) / 2.5, 0, 1)"
     },
     {
       "target": "hero.s7",
-      "expr": "onfoot.ph == 4 && onfoot.nOk % 2 == 1 ? smoothstep(onfoot.punchT, onfoot.punchT + 0.08, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.6 + 0.25, t)) : 0"
+      "expr": "(onfoot.ph == 4 && onfoot.nOk % 2 == 1 ? smoothstep(onfoot.punchT, onfoot.punchT + 0.08, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.6 + 0.25, t)) : 0) + smoothstep(191.2, 191.3, t) * (1 - smoothstep(191.75, 192.0, t))"
     },
     {
       "target": "hero.s7t",
-      "expr": "clamp(0.55 + (t - onfoot.punchT - 0.3) * 0.7, 0, 1)"
+      "expr": "t > 191.2 && t < 192.0 ? clamp(0.55 + (t - 191.6) * 0.7, 0, 1) : clamp(0.55 + (t - onfoot.punchT - 0.3) * 0.7, 0, 1)"
     },
     {
       "target": "hero.s8",
@@ -7085,15 +7859,15 @@
     },
     {
       "target": "girl.s1",
-      "expr": "t > 189.09 && t < 190.1 ? 1 : 0"
+      "expr": "t > 195.24 && t < 196.28 ? 1 : 0"
     },
     {
       "target": "girl.s1t",
-      "expr": "clamp((t - 189.09) / 1.01, 0, 1) * 0.35"
+      "expr": "clamp((t - 195.24) / 1.01, 0, 1) * 0.35"
     },
     {
       "target": "girl.s2",
-      "expr": "t >= 190.1 && (t < 190.69 || (!onfoot.caught && t < 191.6)) ? 1 : 0"
+      "expr": "t >= 196.28 && (t < 196.96 || (!onfoot.caught && t < 197.9)) ? 1 : 0"
     },
     {
       "target": "girl.s2t",
@@ -7101,7 +7875,7 @@
     },
     {
       "target": "girl.s3",
-      "expr": "t >= 190.69 && onfoot.caught ? 1 : 0"
+      "expr": "t >= 196.96 && onfoot.caught ? 1 : 0"
     },
     {
       "target": "girl.s3t",
@@ -7109,19 +7883,19 @@
     },
     {
       "target": "girl.s4",
-      "expr": "t >= 191.6 && !onfoot.caught ? 1 : 0"
+      "expr": "t >= 197.9 && !onfoot.caught ? 1 : 0"
     },
     {
       "target": "girl.s4t",
-      "expr": "clamp((t - 191.6) / 2.5, 0, 1)"
+      "expr": "clamp((t - 197.9) / 2.5, 0, 1)"
     },
     {
       "target": "thug.s1",
-      "expr": "smoothstep(185.94, 186.04, t) * (1 - smoothstep(186.59, 186.84, t)) + smoothstep(188.14, 188.24, t) * (1 - smoothstep(188.79, 189.04, t))"
+      "expr": "smoothstep(185.94, 186.04, t) * (1 - smoothstep(186.59, 186.84, t)) + smoothstep(188.14, 188.24, t) * (1 - smoothstep(188.79, 189.04, t)) + smoothstep(189.78, 189.88, t) * (1 - smoothstep(190.43, 190.68, t))"
     },
     {
       "target": "thug.s1t",
-      "expr": "t < 187.4 ? clamp(0.4 + (t - 186.34), 0, 1) : clamp(0.4 + (t - 188.54), 0, 1)"
+      "expr": "t < 187.4 ? clamp(0.4 + (t - 186.34), 0, 1) : (t < 189.5 ? clamp(0.4 + (t - 188.54), 0, 1) : clamp(0.4 + (t - 190.18), 0, 1))"
     },
     {
       "target": "thug.s2",
@@ -7133,7 +7907,7 @@
     },
     {
       "target": "thug.s3",
-      "expr": "t < 189.09 && onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.26, onfoot.punchT + 0.32, t) * (1 - smoothstep(onfoot.punchT + 0.7, onfoot.punchT + 0.95, t)) : 0"
+      "expr": "t < 191.77 && onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.26, onfoot.punchT + 0.32, t) * (1 - smoothstep(onfoot.punchT + 0.7, onfoot.punchT + 0.95, t)) : 0"
     },
     {
       "target": "thug.s3t",
@@ -7141,19 +7915,19 @@
     },
     {
       "target": "thug.s4",
-      "expr": "t > 189.09 ? 1 : 0"
+      "expr": "t > 191.77 ? 1 : 0"
     },
     {
       "target": "thug.s4t",
-      "expr": "clamp((t - 189.09) / 0.91, 0, 1) * 0.3"
+      "expr": "clamp((t - 191.77) / 0.91, 0, 1) * 0.3"
     },
     {
       "target": "beanie.s1",
-      "expr": "t > 189.09 && t < 189.6 ? 1 - (t - 189.09) / 0.51 : 0"
+      "expr": "t > 195.24 && t < 195.75 ? 1 - (t - 195.24) / 0.51 : 0"
     },
     {
       "target": "beanie.s1t",
-      "expr": "clamp((t - 189.09) / 0.43, 0, 1)"
+      "expr": "clamp((t - 195.24) / 0.43, 0, 1)"
     },
     {
       "target": "hero.angry",
@@ -7178,6 +7952,114 @@
     {
       "target": "hero.surprised",
       "expr": "0.6 * smoothstep(65.2, 65.35000000000001, t) * (1 - smoothstep(66.19999999999999, 66.35, t))"
+    },
+    {
+      "target": "driver.angry",
+      "expr": "0.85 * smoothstep(189.66, 189.76, t) * (1 - smoothstep(190.08, 190.18, t))"
+    },
+    {
+      "target": "beanie.surprised",
+      "expr": "0.7 * smoothstep(193.5, 193.6, t) * (1 - smoothstep(193.96, 194.06, t))"
+    },
+    {
+      "target": "introSun.scale",
+      "expr": "t < 7.51 ? 0.72 : 1"
+    },
+    {
+      "target": "hwFog.dawn",
+      "expr": "t < 7.51 ? 0 : 1"
+    },
+    {
+      "target": "frame.aspect",
+      "expr": "t < 18.24 ? 2.39 : 0"
+    },
+    {
+      "target": "skySaucerShaft.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skySaucerDisc.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skySaucerTop.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyLatticeL.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyLatticeL2.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyTowerR.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyTowerRTop.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skySpireBase.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skySpire.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBlockL.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBlockR.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBlockC.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBlockC2.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBoard.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "skyBoardInk.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "gantryL.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "gantryR.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "gantryBeam.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "gantrySignL.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "gantrySignR.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "lampPoles.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "introSun.y",
+      "expr": "t < 7.51 ? 44 : 0"
     }
   ],
   "rules": [
@@ -7315,14 +8197,14 @@
       }
     },
     {
-      "when": "t > 189.15 && t < 191.15",
+      "when": "t > 195.3 && t < 197.44",
       "toast": {
         "es": "¡Atrápala! Ve hacia la mira",
         "en": "Catch her! Steer to the crosshair"
       }
     },
     {
-      "when": "t > 190.75 && t < 192.75",
+      "when": "t > 197.02 && t < 198.97",
       "toast": {
         "es": "¡Aterriza sobre tu coche!",
         "en": "Land on your car!"
@@ -7407,7 +8289,12 @@
           {
             "es": "Videoclip original — MILLENNIUM PARADE",
             "en": "Original music video — MILLENNIUM PARADE"
-          },
+          }
+        ]
+      },
+      {
+        "dark": true,
+        "lines": [
           {
             "es": "Adaptación jugable — Beast Arts",
             "en": "Playable adaptation — Beast Arts"

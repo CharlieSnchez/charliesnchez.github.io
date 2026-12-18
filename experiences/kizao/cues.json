@@ -440,7 +440,37 @@
     "shot": "girlScream"
   },
   {
-    "t": 189.09,
+    "t": 189.66,
+    "type": "shot",
+    "shot": "driverGrin"
+  },
+  {
+    "t": 190.18,
+    "type": "shot",
+    "shot": "coupeInside"
+  },
+  {
+    "t": 191.22,
+    "type": "shot",
+    "shot": "thugOut"
+  },
+  {
+    "t": 192.39,
+    "type": "shot",
+    "shot": "beanieDrive"
+  },
+  {
+    "t": 193.5,
+    "type": "shot",
+    "shot": "beanieClose"
+  },
+  {
+    "t": 194.06,
+    "type": "shot",
+    "shot": "coupeSpeed"
+  },
+  {
+    "t": 195.24,
     "type": "shot",
     "shot": "ejectCam",
     "transition": "whip",
@@ -448,32 +478,42 @@
     "dir": "up"
   },
   {
-    "t": 190.2,
+    "t": 196.38,
     "type": "shot",
     "shot": "catchCam"
   },
   {
-    "t": 190.95,
+    "t": 197.23,
     "type": "shot",
     "shot": "roofLand"
   },
   {
-    "t": 192.39,
+    "t": 198.63,
     "type": "shot",
     "shot": "launchCam"
   },
   {
-    "t": 194.06,
+    "t": 199.15,
+    "type": "shot",
+    "shot": "driverProfile"
+  },
+  {
+    "t": 199.63,
+    "type": "shot",
+    "shot": "launchCam"
+  },
+  {
+    "t": 200.16,
     "type": "shot",
     "shot": "titleOrbit"
   },
   {
-    "t": 203.34,
+    "t": 209.0,
     "type": "mechanic.end",
     "id": "climax"
   },
   {
-    "t": 203.34,
+    "t": 209.0,
     "type": "mechanic.end",
     "id": "onfoot"
   },

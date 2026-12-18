@@ -871,3 +871,27 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - `beanieDrive` (145,2 s): la del gorro grita al volante, con la chica detrás.
   - `girlBack` (148,3 s): la chica grita en el asiento de atrás durante el tiroteo.
   - Cada inserto vuelve después al plano que interrumpe.
+- **Final y apertura cuadrados con la referencia (KIZAO)**:
+  - **Final retemporizado por beats**: todo lo posterior a la pelea se ha movido 11 beats (`analysis.json`), y con eso cambian bindings, reglas, el `onfoot` (B, C, L), el `climax` (drop, congelado) y los cues.
+    - Expulsión: 195,24 s. Atrapada: 196,96 s. Aterrizaje: 198,07 s. Despegue: 198,63 s.
+    - Título: 200,16 s, sobre el corte del vídeo. Créditos: 209,0, 211,5 y 214,9 s. Logo: 217,8 s.
+    - `ui.cards` tiene ahora 5 tarjetas: título, dos de créditos, aviso y logo.
+    - La rampa del clímax (`R1` y la `expressway`) se alarga 150 m para que el coche despegue cuando toca.
+    - Los `acts` de los avatares (bloqueo, gritos) se alargan con la pelea.
+  - **Hueco de la pelea**, cortado como en el vídeo:
+    - 189,66 s: `driverGrin`, la sonrisa de la conductora.
+    - 190,18 s: `coupeInside`, con otro golpe del matón en el beat.
+    - 191,22 s: `thugOut`. El héroe lanza un cross y el matón sale despedido en 191,77 s (los bindings del matón van 5 beats, no 11).
+    - 192,39 s: `beanieDrive`.
+    - 193,5 s: `beanieClose`.
+    - 194,06 s: `coupeSpeed`.
+    - Al final, la conductora grita (`driverProfile`, 199,15 s) antes del vuelo.
+  - **Salida del coche**:
+    - `exitCam` va ahora por el lado del héroe; antes lo tapaba el propio coche.
+    - El héroe trepa de cara al coche (`turn` −0,5) y se gira hacia el quitamiedos ya en el techo.
+  - **Plano inicial** (`sphereWide`, como el 0:02 del vídeo):
+    - Cámara `static` con teleobjetivo (fov 19). Se aleja despacio mientras el coche viene de frente bajo la esfera roja.
+    - Durante el plano, `introSun` se pone detrás del coche, más pequeña y más alta, con niebla `hwFog` más ligera.
+    - Silueta de ciudad con `primitive`: torre platillo, torres de antenas, aguja, bloques, cartel y pórtico de señales. Farolas con `scatter`. Todo solo hasta 7,51 s.
+    - La autopista llega al horizonte.
+    - Franjas de cine (`frame.aspect` 2,39) en la intro, hasta que empieza el juego (18,24 s).
