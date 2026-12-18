@@ -895,3 +895,10 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
     - Silueta de ciudad con `primitive`: torre platillo, torres de antenas, aguja, bloques, cartel y pórtico de señales. Farolas con `scatter`. Todo solo hasta 7,51 s.
     - La autopista llega al horizonte.
     - Franjas de cine (`frame.aspect` 2,39) en la intro, hasta que empieza el juego (18,24 s).
+- **Más fidelidad (KIZAO)**:
+  - **Plano inicial**:
+    - Cúmulos de dibujo animado: grupos de esferas `primitive` achatadas que sombrea el toon.
+    - La valla de malla del lado izquierdo, en marcos: postes con `scatter` y dos barandillas.
+    - Un sol bajo a la derecha con resplandor cálido (`lightShaft` aditivo).
+    - Todo solo hasta 7,51 s.
+  - **Fondo del título** (`titleOrbit`): contrapicado desde delante y por debajo del coche. El héroe y el coche se ven contra el cielo entre rascacielos, como el plano del título del vídeo.

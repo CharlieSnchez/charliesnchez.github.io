@@ -2944,6 +2944,513 @@
           "seed": 4,
           "shadows": false
         }
+      },
+      {
+        "id": "cloudL0",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            120,
+            74.4,
+            96.0
+          ],
+          "position": [
+            -3270,
+            150,
+            -2600
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudL1",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            90,
+            55.8,
+            72.0
+          ],
+          "position": [
+            -3200,
+            140,
+            -2580
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudL2",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            85,
+            52.7,
+            68.0
+          ],
+          "position": [
+            -3345,
+            132,
+            -2590
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudL3",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            80,
+            49.6,
+            64.0
+          ],
+          "position": [
+            -3240,
+            185,
+            -2610
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudL4",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            70,
+            43.4,
+            56.0
+          ],
+          "position": [
+            -3300,
+            180,
+            -2585
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudR0",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            110,
+            68.2,
+            88.0
+          ],
+          "position": [
+            -2740,
+            125,
+            -2700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudR1",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            80,
+            49.6,
+            64.0
+          ],
+          "position": [
+            -2810,
+            113,
+            -2700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudR2",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            75,
+            46.5,
+            60.0
+          ],
+          "position": [
+            -2665,
+            109,
+            -2680
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudR3",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            70,
+            43.4,
+            56.0
+          ],
+          "position": [
+            -2725,
+            155,
+            -2700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudC0",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            120,
+            74.4,
+            96.0
+          ],
+          "position": [
+            -3060,
+            70,
+            -3100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudC1",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            90,
+            55.8,
+            72.0
+          ],
+          "position": [
+            -2970,
+            62,
+            -3100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "cloudC2",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            85,
+            52.7,
+            68.0
+          ],
+          "position": [
+            -3150,
+            64,
+            -3100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#f4f2ee",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "fenceRail",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.16,
+            0.16,
+            900
+          ],
+          "position": [
+            -3007.25,
+            3.7,
+            -1700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c9c8c3",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "fencePosts",
+        "type": "scatter",
+        "params": {
+          "shape": "box",
+          "count": 180,
+          "center": [
+            -3007.25,
+            0,
+            -1700
+          ],
+          "area": [
+            0.01,
+            0,
+            900
+          ],
+          "clear": 0,
+          "lane": 0,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.1,
+            3.7,
+            0.1
+          ],
+          "sizeJitter": 0,
+          "turnJitter": 0,
+          "tiltJitter": 0,
+          "color": "#c9c8c3",
+          "colorB": "#c9c8c3",
+          "roughness": 0.5,
+          "seed": 6,
+          "shadows": false
+        }
+      },
+      {
+        "id": "sunCore",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            22,
+            22,
+            22
+          ],
+          "position": [
+            -2850,
+            7,
+            -2100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ffffff",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": true,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "sunGlare",
+        "type": "lightShaft",
+        "params": {
+          "position": [
+            -2850,
+            7,
+            -2100
+          ],
+          "direction": [
+            -0.32,
+            -0.02,
+            1
+          ],
+          "length": 820,
+          "radius": 220,
+          "startRadius": 8,
+          "color": "#ffd9a0",
+          "intensity": 0.6,
+          "dust": 0
+        }
+      },
+      {
+        "id": "fenceRailMid",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.16,
+            0.16,
+            900
+          ],
+          "position": [
+            -3007.25,
+            2.4,
+            -1700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c9c8c3",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
       }
     ]
   },
@@ -4160,14 +4667,14 @@
       "type": "orbit",
       "target": "car",
       "part": "root",
-      "radius": 13,
-      "height": 2.5,
-      "lookHeight": 0.6,
-      "angle": 172,
-      "toAngle": 225,
-      "toRadius": 15,
-      "toHeight": 1.5,
-      "fov": 46,
+      "radius": 9,
+      "height": -2.4,
+      "lookHeight": 2.4,
+      "angle": -25,
+      "toAngle": 30,
+      "toRadius": 10.5,
+      "toHeight": -3.6,
+      "fov": 50,
       "roll": 0,
       "duration": 9.3,
       "easing": "inOut",
@@ -8060,6 +8567,74 @@
     {
       "target": "introSun.y",
       "expr": "t < 7.51 ? 44 : 0"
+    },
+    {
+      "target": "cloudL0.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudL1.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudL2.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudL3.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudL4.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudR0.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudR1.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudR2.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudR3.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudC0.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudC1.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "cloudC2.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "fenceRail.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "fencePosts.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "sunCore.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "sunGlare.visible",
+      "expr": "t < 7.51 ? 1 : 0"
+    },
+    {
+      "target": "fenceRailMid.visible",
+      "expr": "t < 7.51 ? 1 : 0"
     }
   ],
   "rules": [
