@@ -3700,6 +3700,76 @@
           "flicker": 0,
           "blend": "normal"
         }
+      },
+      {
+        "id": "flipCar",
+        "type": "vehicle",
+        "params": {
+          "kind": "sedan",
+          "color": "#d8d2c4",
+          "windowColor": "#1a2a36",
+          "trailColor": "#4f9dff",
+          "lightColor": "#ff6a2a",
+          "lightIntensity": 0,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "trailLength": 2,
+          "trailWidth": 0.09,
+          "ground": "",
+          "attach": "",
+          "attachPart": "head",
+          "model": "",
+          "bodyGlow": "",
+          "metalness": 0.5,
+          "roughness": 0.25
+        },
+        "props": {
+          "trail": 0
+        }
+      },
+      {
+        "id": "flipFire",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0.4,
+            0
+          ],
+          "attach": "flipCar",
+          "area": [
+            2.2,
+            0.5,
+            4.4
+          ],
+          "height": 3.4,
+          "count": 900,
+          "size": 1.2,
+          "rise": 6,
+          "sway": 0.8,
+          "core": "#fff2c4",
+          "body": "#ff8a1e",
+          "tip": "#b8261a",
+          "seed": 5
+        }
+      },
+      {
+        "id": "flipGlow",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ff8a3a",
+          "intensity": 80,
+          "distance": 30
+        }
       }
     ]
   },
@@ -6660,6 +6730,105 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "thugCoupe": {
+      "type": "chase",
+      "target": "thug",
+      "part": "root",
+      "offset": [
+        0.3,
+        1.18,
+        0.95
+      ],
+      "lookOffset": [
+        0,
+        0.92,
+        0
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toOffset": [
+        0.22,
+        1.15,
+        0.8
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "flipWide": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        1.45,
+        0.6,
+        -2.6
+      ],
+      "lookOffset": [
+        2.2,
+        1.4,
+        20
+      ],
+      "fov": 38,
+      "roll": 0,
+      "toOffset": [
+        1.5,
+        0.65,
+        -2.2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.7,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "gloveWheel": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        0.35,
+        0.98,
+        0.6
+      ],
+      "lookOffset": [
+        0,
+        0.82,
+        0.35
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.3,
+        0.96,
+        0.52
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.48,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -8051,7 +8220,7 @@
     },
     {
       "target": "look.aberration",
-      "expr": "(active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0) + 0.9 * smoothstep(9.3, 9.4, t) * (1 - smoothstep(9.6, 9.8, t))"
+      "expr": "((active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0) + 0.9 * smoothstep(9.3, 9.4, t) * (1 - smoothstep(9.6, 9.8, t))) + 0.6 * smoothstep(52.3, 52.4, t) * (1 - smoothstep(52.5, 52.8, t))"
     },
     {
       "target": "frame.exposure",
@@ -9352,6 +9521,58 @@
     {
       "target": "hero.happy",
       "expr": "0.9 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "flipCar.visible",
+      "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
+    },
+    {
+      "target": "flipFire.visible",
+      "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
+    },
+    {
+      "target": "flipGlow.visible",
+      "expr": "t >= 52.3 && t < 53.6 ? 1 : 0"
+    },
+    {
+      "target": "flipCar.x",
+      "expr": "-3000 + 5.0"
+    },
+    {
+      "target": "flipCar.z",
+      "expr": "car.z + 21 - 8 * (t - 51.4)"
+    },
+    {
+      "target": "flipCar.y",
+      "expr": "1.8 * sin(3.14159 * clamp((t - 51.7) / 0.8, 0, 1))"
+    },
+    {
+      "target": "flipCar.tilt",
+      "expr": "0.5 * smoothstep(51.7, 52.5, t)"
+    },
+    {
+      "target": "flipCar.heading",
+      "expr": "0.06 * smoothstep(51.7, 52.5, t)"
+    },
+    {
+      "target": "flipFire.scale",
+      "expr": "smoothstep(52.35, 52.55, t)"
+    },
+    {
+      "target": "flipGlow.x",
+      "expr": "flipCar.x"
+    },
+    {
+      "target": "flipGlow.y",
+      "expr": "2"
+    },
+    {
+      "target": "flipGlow.z",
+      "expr": "flipCar.z"
+    },
+    {
+      "target": "flipGlow.intensity",
+      "expr": "80 + 160 * (1 - smoothstep(52.4, 52.9, t))"
     }
   ],
   "rules": [

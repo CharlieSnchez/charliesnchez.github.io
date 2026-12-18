@@ -128,10 +128,15 @@
   {
     "t": 44.0,
     "type": "shot",
+    "shot": "thugCoupe"
+  },
+  {
+    "t": 45.0,
+    "type": "shot",
     "shot": "sedanInside"
   },
   {
-    "t": 46.0,
+    "t": 45.9,
     "type": "shot",
     "shot": "cruiseChase"
   },
@@ -141,9 +146,20 @@
     "shot": "coupeInside"
   },
   {
-    "t": 51.6,
+    "t": 51.5,
     "type": "shot",
-    "shot": "cruiseChase"
+    "shot": "flipWide"
+  },
+  {
+    "t": 53.2,
+    "type": "shot",
+    "shot": "cruiseChase",
+    "blend": 0.3
+  },
+  {
+    "t": 54.0,
+    "type": "shot",
+    "shot": "gloveWheel"
   },
   {
     "t": 55.48,

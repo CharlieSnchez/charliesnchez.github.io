@@ -934,3 +934,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **36,7 s**: primer plano de su matrícula «PUT ME ON».
   - **42 s**: el héroe sonriendo en primer plano, entre dos zarpazos.
   - No cae ningún coche ni zarpazo durante estos insertos.
+- **KIZAO, de 44 a 55 s**:
+  - **44 s**: el cíclope con la escopeta dentro del coupé.
+  - **51,5 s**: un sedán del carril contrario salta, vuelca y explota (un `vehicle` con `y`/`tilt`, más `fire` y `pointLight`).
+  - **54 s**: los guantes de la conductora al volante.
