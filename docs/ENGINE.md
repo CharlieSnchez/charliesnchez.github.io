@@ -938,3 +938,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **44 s**: el cíclope con la escopeta dentro del coupé.
   - **51,5 s**: un sedán del carril contrario salta, vuelca y explota (un `vehicle` con `y`/`tilt`, más `fire` y `pointLight`).
   - **54 s**: los guantes de la conductora al volante.
+- **KIZAO, de 82 a 92 s**:
+  - **82,6 s**: primer plano del héroe con el ceño fruncido antes de entrar en el sueño, con un fallo de aberración en el corte.
+  - **El sueño en ojo de pez** (`dreamLook`): frío y azulado como en el vídeo, sin la ventanilla quemada (`gate` 0) y con el brillo de los bordes en cian.

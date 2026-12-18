@@ -254,6 +254,11 @@
     "dir": "right"
   },
   {
+    "t": 82.6,
+    "type": "shot",
+    "shot": "heroEyes"
+  },
+  {
     "t": 84.27,
     "type": "mechanic.end",
     "id": "drive"
