@@ -854,3 +854,10 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **`bend`** (prop del avatar, como en `character`): pliega columna y pecho hacia delante (negativo = arquea hacia atrás) sin mover las piernas. Sirve para un cuerpo sentado que mete el peso en el puñetazo o recibe el golpe.
 - **`inst.weights()`**: depuración, lista lo que aporta cada clip y slot en este instante.
 - **Pelea en el cupé (KIZAO)**: coreografiada sobre los tres golpes del juego (186.34 / 187.49 / 188.54). El matón carga y su golpe llega en el tiempo (jab, cross, jab, con el clip medido para que el puño esté extendido justo en el beat). El héroe se cubre y contraataca 0.3 s después: el puño llega a su máximo en ese instante, se inclina (`bend`) y se adelanta 15 cm. El matón encaja el golpe (clip `hit`) y arquea la espalda. En la caída, la chica queda en brazos del héroe, a la altura del pecho y cruzada.
+- **Insertos de personajes (KIZAO)**: fuera de la pelea y del final, los personajes nunca se veían de cerca. Ahora hay cuatro cortes cortos, sin zooms de sincronía, solo un leve travelling:
+  - `sedanInside` (44–46 s): la conductora y el héroe vistos a través del parabrisas. El héroe mira atrás con rabia.
+  - `coupeInside` (49,6–51,6 s): el cupé con la del gorro enfadada, la chica asustada y el matón.
+  - `driverHonk` (57,85–58,75 s): la conductora pita y grita.
+  - `thugAim` (154–155,4 s): el cíclope cromado de frente en el tiroteo.
+  - La conductora grita también en el segundo pitido (160,4 s).
+  - Al aterrizar en el techo con la chica en brazos, el héroe flexiona el cuerpo (`bend`).

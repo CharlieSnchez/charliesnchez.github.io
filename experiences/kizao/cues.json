@@ -46,9 +46,34 @@
     "shot": "cruiseChase"
   },
   {
+    "t": 44.0,
+    "type": "shot",
+    "shot": "sedanInside"
+  },
+  {
+    "t": 46.0,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
+    "t": 49.6,
+    "type": "shot",
+    "shot": "coupeInside"
+  },
+  {
+    "t": 51.6,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
     "t": 55.48,
     "type": "shot",
     "shot": "driftOut"
+  },
+  {
+    "t": 57.85,
+    "type": "shot",
+    "shot": "driverHonk"
   },
   {
     "t": 57.9,
@@ -56,7 +81,7 @@
     "id": "cruise"
   },
   {
-    "t": 58,
+    "t": 58.75,
     "type": "shot",
     "shot": "tyre"
   },
@@ -286,6 +311,16 @@
   },
   {
     "t": 151.46,
+    "type": "shot",
+    "shot": "shootPOV"
+  },
+  {
+    "t": 154.0,
+    "type": "shot",
+    "shot": "thugAim"
+  },
+  {
+    "t": 155.4,
     "type": "shot",
     "shot": "shootPOV"
   },

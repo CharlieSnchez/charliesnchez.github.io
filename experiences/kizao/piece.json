@@ -4388,6 +4388,138 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "sedanInside": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0.1,
+        1.4,
+        1.75
+      ],
+      "lookOffset": [
+        0,
+        0.78,
+        0
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        0.25,
+        1.32,
+        1.45
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 2.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "coupeInside": {
+      "type": "chase",
+      "target": "alien",
+      "part": "root",
+      "offset": [
+        0.15,
+        1.4,
+        1.75
+      ],
+      "lookOffset": [
+        0.05,
+        0.76,
+        0
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        0.3,
+        1.32,
+        1.45
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 2.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "driverHonk": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        0.85,
+        1.05,
+        0.75
+      ],
+      "lookOffset": [
+        0,
+        0.82,
+        0.05
+      ],
+      "fov": 48,
+      "roll": 0,
+      "toOffset": [
+        0.78,
+        1.03,
+        0.66
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.9,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "thugAim": {
+      "type": "chase",
+      "target": "thug",
+      "part": "root",
+      "offset": [
+        -0.35,
+        1.12,
+        1.0
+      ],
+      "lookOffset": [
+        0.05,
+        0.8,
+        0
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        -0.3,
+        1.1,
+        0.86
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.4,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -6431,7 +6563,7 @@
     },
     {
       "target": "hero.bend",
-      "expr": "t >= 185.77 && t < 189.09 ? 0.55 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0"
+      "expr": "(t >= 185.77 && t < 189.09 ? 0.55 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) + (onfoot.caught ? 0.4 * max(0, 1 - abs(t - 191.92) / 0.3) : 0)"
     },
     {
       "target": "thug.bend",
@@ -6667,7 +6799,7 @@
     },
     {
       "target": "hero.look",
-      "expr": "t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))"
+      "expr": "(t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)"
     },
     {
       "target": "girl.look",
@@ -6687,7 +6819,7 @@
     },
     {
       "target": "driver.shout",
-      "expr": "t > 189.09 && t < 190.2 ? 0.8 : 0"
+      "expr": "(t > 189.09 && t < 190.2 ? 0.8 : 0) + 0.6 * (smoothstep(57.85, 57.95, t) * (1 - smoothstep(58.65, 58.75, t)) + smoothstep(160.3, 160.4, t) * (1 - smoothstep(161.1, 161.2, t)))"
     },
     {
       "target": "hero.s1",
@@ -6824,6 +6956,22 @@
     {
       "target": "beanie.s1t",
       "expr": "clamp((t - 189.09) / 0.43, 0, 1)"
+    },
+    {
+      "target": "hero.angry",
+      "expr": "0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))"
+    },
+    {
+      "target": "girl.sad",
+      "expr": "0.7 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
+    },
+    {
+      "target": "girl.surprised",
+      "expr": "0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
+    },
+    {
+      "target": "beanie.angry",
+      "expr": "0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
     }
   ],
   "rules": [
