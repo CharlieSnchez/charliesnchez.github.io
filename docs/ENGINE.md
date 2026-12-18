@@ -861,3 +861,11 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - `thugAim` (154–155,4 s): el cíclope cromado de frente en el tiroteo.
   - La conductora grita también en el segundo pitido (160,4 s).
   - Al aterrizar en el techo con la chica en brazos, el héroe flexiona el cuerpo (`bend`).
+- **Más insertos (KIZAO)**: seis cortes más, cuadrados con los beats de `analysis.json`, cada uno con la expresión de la escena:
+  - `heroProfile` (21,2 s): el héroe de perfil, con rabia.
+  - `driverProfile` (33,2 s): la conductora con sonrisa de suficiencia.
+  - `heroBrace` (65,2 s): el héroe sorprendido en los callejones.
+  - `girlWindow` (75,8 s): la chica asustada en la ventanilla del cupé, con el pelo al viento.
+  - `beanieDrive` (145,2 s): la del gorro grita al volante, con la chica detrás.
+  - `girlBack` (148,3 s): la chica grita en el asiento de atrás durante el tiroteo.
+  - Cada inserto vuelve después al plano que interrumpe.

@@ -4520,6 +4520,204 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "heroProfile": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0.8,
+        0.98,
+        0.45
+      ],
+      "lookOffset": [
+        0,
+        0.88,
+        0.05
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.75,
+        0.98,
+        0.3
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.7,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "driverProfile": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        -0.8,
+        1.12,
+        0.45
+      ],
+      "lookOffset": [
+        0,
+        1.0,
+        0.05
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        -0.75,
+        1.12,
+        0.3
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "heroBrace": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0.05,
+        1.05,
+        1.05
+      ],
+      "lookOffset": [
+        0,
+        0.82,
+        0
+      ],
+      "fov": 44,
+      "roll": 0,
+      "toOffset": [
+        0.1,
+        1.03,
+        0.9
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.15,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "girlWindow": {
+      "type": "chase",
+      "target": "girl",
+      "part": "root",
+      "offset": [
+        -0.85,
+        1.0,
+        0.3
+      ],
+      "lookOffset": [
+        0,
+        0.85,
+        0.05
+      ],
+      "fov": 42,
+      "roll": 0,
+      "toOffset": [
+        -0.8,
+        1.0,
+        0.2
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.15,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "beanieDrive": {
+      "type": "chase",
+      "target": "beanie",
+      "part": "root",
+      "offset": [
+        0.3,
+        1.28,
+        0.95
+      ],
+      "lookOffset": [
+        0,
+        0.88,
+        0
+      ],
+      "fov": 44,
+      "roll": 0,
+      "toOffset": [
+        0.26,
+        1.25,
+        0.82
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "girlBack": {
+      "type": "chase",
+      "target": "girl",
+      "part": "root",
+      "offset": [
+        0.35,
+        1.25,
+        0.85
+      ],
+      "lookOffset": [
+        0,
+        0.85,
+        0
+      ],
+      "fov": 44,
+      "roll": 0,
+      "toOffset": [
+        0.3,
+        1.22,
+        0.75
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.15,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -6811,11 +7009,11 @@
     },
     {
       "target": "girl.shout",
-      "expr": "t > 188.75 && t < 190.6 ? 1 - 0.4 * smoothstep(190.2, 190.6, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)"
+      "expr": "(t > 188.75 && t < 190.6 ? 1 - 0.4 * smoothstep(190.2, 190.6, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
     },
     {
       "target": "beanie.shout",
-      "expr": "t >= 185.77 && t < 189.09 ? 0.4 + 0.4 * max(0, sin(t * 3)) : 0"
+      "expr": "(t >= 185.77 && t < 189.09 ? 0.4 + 0.4 * max(0, sin(t * 3)) : 0) + 0.7 * smoothstep(145.22, 145.37, t) * (1 - smoothstep(146.09, 146.24, t))"
     },
     {
       "target": "driver.shout",
@@ -6959,19 +7157,27 @@
     },
     {
       "target": "hero.angry",
-      "expr": "0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))"
+      "expr": "(0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))) + 0.35 * smoothstep(21.22, 21.369999999999997, t) * (1 - smoothstep(22.76, 22.91, t))"
     },
     {
       "target": "girl.sad",
-      "expr": "0.7 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
+      "expr": "(0.7 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.6 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.5 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
     },
     {
       "target": "girl.surprised",
-      "expr": "0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
+      "expr": "(0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.3 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t))"
     },
     {
       "target": "beanie.angry",
       "expr": "0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))"
+    },
+    {
+      "target": "driver.happy",
+      "expr": "0.4 * smoothstep(33.2, 33.35, t) * (1 - smoothstep(34.050000000000004, 34.2, t))"
+    },
+    {
+      "target": "hero.surprised",
+      "expr": "0.6 * smoothstep(65.2, 65.35000000000001, t) * (1 - smoothstep(66.19999999999999, 66.35, t))"
     }
   ],
   "rules": [

@@ -26,12 +26,32 @@
     "blend": 0.5
   },
   {
+    "t": 21.22,
+    "type": "shot",
+    "shot": "heroProfile"
+  },
+  {
+    "t": 22.91,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
     "t": 27.36,
     "type": "shot",
     "shot": "toyCity"
   },
   {
     "t": 30.78,
+    "type": "shot",
+    "shot": "cruiseChase"
+  },
+  {
+    "t": 33.2,
+    "type": "shot",
+    "shot": "driverProfile"
+  },
+  {
+    "t": 34.2,
     "type": "shot",
     "shot": "cruiseChase"
   },
@@ -102,6 +122,16 @@
     "id": "drive"
   },
   {
+    "t": 65.2,
+    "type": "shot",
+    "shot": "heroBrace"
+  },
+  {
+    "t": 66.35,
+    "type": "shot",
+    "shot": "drive"
+  },
+  {
     "t": 69.77,
     "type": "shot",
     "shot": "stairsUp"
@@ -118,6 +148,16 @@
   },
   {
     "t": 74.62,
+    "type": "shot",
+    "shot": "drive"
+  },
+  {
+    "t": 75.75,
+    "type": "shot",
+    "shot": "girlWindow"
+  },
+  {
+    "t": 76.91,
     "type": "shot",
     "shot": "drive"
   },
@@ -306,6 +346,26 @@
   },
   {
     "t": 141.4,
+    "type": "shot",
+    "shot": "rearAlien"
+  },
+  {
+    "t": 145.22,
+    "type": "shot",
+    "shot": "beanieDrive"
+  },
+  {
+    "t": 146.24,
+    "type": "shot",
+    "shot": "rearAlien"
+  },
+  {
+    "t": 148.25,
+    "type": "shot",
+    "shot": "girlBack"
+  },
+  {
+    "t": 149.38,
     "type": "shot",
     "shot": "rearAlien"
   },
