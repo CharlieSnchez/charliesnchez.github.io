@@ -1,4 +1,4 @@
-// Beast Runtime — "debris" prefab: things floating in the air (cars, traffic cones, crates, panels) that tumble slowly.
+// Ludo — "debris" prefab: things floating in the air (cars, traffic cones, crates, panels) that tumble slowly.
 // Item i sits at
 //   z = position.z + start + i · gap
 //   x = position.x + side(i) · offset,   side(i) = fract(sin((i + 1) · 12.9898) · 43758.5453) < 0.5 ? -1 : 1   (same as street obstacles)

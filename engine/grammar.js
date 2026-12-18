@@ -1,4 +1,4 @@
-// Beast Runtime — Two-button grammar
+// Ludo — Two-button grammar
 //
 // The ludoclip speaks with two inputs, and *how* they are pressed carries meaning
 // (Tentación: alternating = discord, simultaneous = attraction, steady joint presses = breathing,

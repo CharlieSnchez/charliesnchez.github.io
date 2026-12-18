@@ -1,4 +1,4 @@
-// Beast Runtime — Logic sheets: mechanics and behaviours built from formulas, no code.
+// Ludo — Logic sheets: mechanics and behaviours built from formulas, no code.
 //
 // A sheet (piece.json → "sheets") is started/ended by cues ("sheet.start" / "sheet.end"):
 // {

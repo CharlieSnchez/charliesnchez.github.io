@@ -1,4 +1,4 @@
-// Beast Runtime — Shot library (camera grammar as data)
+// Ludo — Shot library (camera grammar as data)
 //
 // piece.json → "shots": { "pullout": { "type": "follow", "target": "martyr", "offset": [1.2,2.1,11], … } }
 // Cues select shots ({ "type": "shot", "shot": "pullout", "blend": 1.6 }). Every shot type is a

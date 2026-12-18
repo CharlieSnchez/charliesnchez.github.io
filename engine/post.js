@@ -1,4 +1,4 @@
-// Beast Runtime — Post-processing ("look"): bloom, colour grade, chromatic aberration.
+// Ludo — Post-processing ("look"): bloom, colour grade, chromatic aberration.
 //
 // A scene opts in with a "look" entity (prefabs.js); like fog, the visible one is the scene's look.
 // No look visible → the scene is drawn straight to the screen, as always (zero cost).

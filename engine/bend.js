@@ -1,4 +1,4 @@
-// Beast Runtime — World bend: the whole world curls, coils and twists ahead of the camera.
+// Ludo — World bend: the whole world curls, coils and twists ahead of the camera.
 //
 // Driven by frame.* bindings (all 0 = off, zero cost beyond one branch per vertex):
 //   frame.bend     the world curves up (+) or falls away (−) with distance, like a road climbing into the sky / a planet.

@@ -1,4 +1,4 @@
-# 03 · BEAST STUDIO (el editor)
+# 03 · Ludo Studio (el editor)
 
 El Studio carga la pieza real en modo `studio` y edita `piece.json`, `cues.json` y `timeline.json` en vivo, con el mismo motor que verá el público. Todo lo que hacen sus botones pasa por una única API de comandos, `window.studio`, que también se puede usar desde la consola.
 

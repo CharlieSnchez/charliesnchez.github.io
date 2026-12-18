@@ -1,4 +1,6 @@
-# Beast Runtime + Studio
+# Ludo + Ludo Studio
+
+**Ludo** es el nombre de nuestro motor (`engine/`) y **Ludo Studio** el de su editor sin código (`studio/`). Antes se llamaban "Beast Runtime" y "BEAST STUDIO"; usa siempre los nombres nuevos.
 
 Objetivo: que el equipo diseñe, ajuste y publique experiencias **sin depender de nadie externo** (ni de Claude).
 Todo son estándares web y archivos legibles en el repo: no hay build de JavaScript ni servicios de pago.
@@ -14,7 +16,7 @@ engine/offline.js   Render del audio a buffer (para el Studio) y exportación a 
 engine/perf.js      "Carga máxima": presupuesto por tier, medidor en vivo y resolución adaptativa
 ```
 
-Para ludoclips narrativos usa el **Studio** (sección "BEAST STUDIO"). Ludoclip Nº0 (`experiences/ludoclip-00/`) es el ejemplo de juego de ritmo, aún en código.
+Para ludoclips narrativos usa el **Studio** (sección "Ludo Studio"). Ludoclip Nº0 (`experiences/ludoclip-00/`) es el ejemplo de juego de ritmo, aún en código.
 
 ## Studio (el "Sequencer")
 
@@ -88,7 +90,7 @@ Cualquier campo se puede sobrescribir (`"drawCalls": 100`). Tres capas:
 Las cifras de los tiers son un punto de partida: **calibradlas midiendo en móviles reales** (un banco pequeño de
 dispositivos o BrowserStack) y ajustad `TIERS` en `engine/perf.js` y `TIER_MAX_MB` en `tools/build.py`.
 
-## BEAST STUDIO: ludoclips sin código
+## Ludo Studio: ludoclips sin código
 
 Un ludoclip **no es un juego de ritmo** (TFG *Devising the ludoclip*): encadena mecánicas cuyas reglas cambian con
 la canción, y el input transforma la puesta en escena. Todo eso se construye en el **Studio**, sin programar:

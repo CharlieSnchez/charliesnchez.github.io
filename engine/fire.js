@@ -1,4 +1,4 @@
-// Beast Runtime — "fire" prefab: flames licking up from a footprint (a burning car, a bonfire, a burning floor).
+// Ludo — "fire" prefab: flames licking up from a footprint (a burning car, a bonfire, a burning floor).
 // Hundreds of additive sprites animated on the GPU (one draw call): each rises from the footprint, narrows towards the tip and
 // cools from core (white-yellow) through body (orange) to tip (red) as it climbs. It can follow another entity (attach).
 

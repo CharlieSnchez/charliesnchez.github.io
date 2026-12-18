@@ -1,4 +1,4 @@
-// Beast Runtime — Beatmap editor (Studio panel)
+// Ludo — Beatmap editor (Studio panel)
 //
 // A piano-roll of note lanes over the song's waveform, locked to the Director's playhead
 // (the same one Theatre's sequencer uses), with a bar/beat grid and snapping.

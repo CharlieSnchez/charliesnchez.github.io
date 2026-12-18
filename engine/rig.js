@@ -1,4 +1,4 @@
-// Beast Runtime — Model rig: dresses a procedural Mannequin in a real skinned character (Mixamo skeleton)
+// Ludo — Model rig: dresses a procedural Mannequin in a real skinned character (Mixamo skeleton)
 //
 // The Mannequin keeps computing every pose (run cycle by distance, arms, legs, hug, caught…), hidden; each frame
 // its joints' rotations are copied onto the model's bones as rotations *from rest*, measured in world space, so

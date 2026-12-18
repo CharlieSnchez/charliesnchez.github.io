@@ -1,4 +1,4 @@
-// Beast Runtime — Cue editor (Studio panel): the rundown as an editable timeline.
+// Ludo — Cue editor (Studio panel): the rundown as an editable timeline.
 //
 // Rows:  SHOTS      blocks from each "shot" cue to the next, labelled with the shot name
 //        MECHANICS  coloured segments from "mechanic.start" to "mechanic.end" (rundown colour code)

@@ -1,4 +1,4 @@
-// Beast Runtime — Cel shading: the light on every lit surface is cut into flat bands, like an anime cel.
+// Ludo — Cel shading: the light on every lit surface is cut into flat bands, like an anime cel.
 //
 // Driven by the visible look's params (look entity):
 //   toon        0..1 how much of the cel look (0 = the usual smooth light; a binding can fade it in and out)

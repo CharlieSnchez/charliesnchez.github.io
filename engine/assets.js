@@ -1,4 +1,4 @@
-// Beast Runtime — 3D assets (glTF models referenced from piece.json params)
+// Ludo — 3D assets (glTF models referenced from piece.json params)
 //
 // A prefab param of type "model" holds a .glb path relative to the piece ("assets/models/martyr.glb").
 // The player preloads every model the scene uses before building it, so prefabs stay synchronous:

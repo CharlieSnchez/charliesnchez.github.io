@@ -1,6 +1,6 @@
-# 01 · Visión general: Beast Runtime + BEAST STUDIO
+# 01 · Visión general: Ludo + Ludo Studio
 
-Beast Runtime es el motor web propio con el que hacemos **ludoclips**: videoclips jugables que corren en el navegador. BEAST STUDIO es su editor sin código. Esta página explica qué es cada cosa, cómo encajan y qué pasa en cada fotograma.
+Ludo es el motor web propio con el que hacemos **ludoclips**: videoclips jugables que corren en el navegador. Ludo Studio es su editor sin código. Esta página explica qué es cada cosa, cómo encajan y qué pasa en cada fotograma.
 
 Ver también: `02-anatomia-de-una-pieza.md` · `03-studio.md` · `04-escena-y-prefabs.md` · `15-flujo-de-trabajo-y-pruebas.md` · `16-glosario.md`
 
@@ -10,8 +10,8 @@ Ver también: `02-anatomia-de-una-pieza.md` · `03-studio.md` · `04-escena-y-pr
 
 | Pieza | Dónde vive | Qué hace |
 | --- | --- | --- |
-| **Beast Runtime** | `engine/*.js` | Reproduce una pieza descrita solo con datos (JSON). Three.js r170 para 3D, Web Audio para el reloj, Theatre.js para keyframes. |
-| **BEAST STUDIO** | `studio/index.html` + `studio/studio.js` | Editor visual: carga la pieza en modo `studio`, la edita en vivo y guarda los JSON en el repo. |
+| **Ludo** | `engine/*.js` | Reproduce una pieza descrita solo con datos (JSON). Three.js r170 para 3D, Web Audio para el reloj, Theatre.js para keyframes. |
+| **Ludo Studio** | `studio/index.html` + `studio/studio.js` | Editor visual: carga la pieza en modo `studio`, la edita en vivo y guarda los JSON en el repo. |
 | **Web / catálogo** | `index.html`, `assets/*.js`, `experiences/catalog.json`, `tools/build.py` | La web beastarts.tv: home, archivo, páginas `/x/<slug>/`, previews en vivo. |
 | **Herramientas** | `tools/serve.py`, `tools/protect.html`, `tools/vrm-slim.js` | Servidor local con escritura en disco, cifrado de piezas privadas, aligerado de modelos VRM. |
 

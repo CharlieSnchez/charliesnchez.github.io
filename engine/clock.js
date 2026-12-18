@@ -1,4 +1,4 @@
-// Beast Runtime — AudioClock
+// Ludo — AudioClock
 // The audio hardware is the master clock. Everything (notes, camera, timeline, lyrics)
 // is a pure function of "song time as heard", never of frame count or video.currentTime.
 

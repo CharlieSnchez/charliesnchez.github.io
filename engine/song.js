@@ -1,4 +1,4 @@
-// Beast Runtime — Song (a real audio file as the master clock)
+// Ludo — Song (a real audio file as the master clock)
 //
 // Ludoclips are built on licensed songs, not synthesized ones. The song file is decoded once
 // and played with sample accuracy; the AudioClock is aligned so "song time" = position in the

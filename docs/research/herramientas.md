@@ -4,7 +4,7 @@
 
 ## Qué es esto y cómo leerlo
 
-Este documento recoge las herramientas externas que podrían ayudarnos a producir ludoclips (videoclips jugables de unos 3 minutos que se abren desde un enlace en móvil y PC) **más rápido y con más calidad**, **sin abandonar nuestro motor** (Beast Runtime + BEAST STUDIO sobre three.js).
+Este documento recoge las herramientas externas que podrían ayudarnos a producir ludoclips (videoclips jugables de unos 3 minutos que se abren desde un enlace en móvil y PC) **más rápido y con más calidad**, **sin abandonar nuestro motor** (Ludo + Ludo Studio sobre three.js).
 
 Cada recomendación parte de un problema concreto que tuvimos en **TENTACIÓN** (port del prototipo de Unity para C. Tangana) o en **KIZAO** (adaptación fan del videoclip anime de MILLENNIUM PARADE). En la columna "Cómo nos ayuda" se indica a qué problema responde.
 

@@ -1,4 +1,4 @@
-// Beast Runtime — Chart (beatmap) data
+// Ludo — Chart (beatmap) data
 //
 // experiences/<slug>/chart.json
 //   { "version": 1, "bpm": 104, "offset": 0, "lanes": 2,

@@ -15,8 +15,6 @@ Ver también: `00-indice.md` · `01-vision-general.md` · `02-anatomia-de-una-pi
 | **Aperture / focus** | Lente de un plano: profundidad de campo y distancia de foco. |
 | **Autoplay** (`auto`) | Fórmulas que dicen cuándo un jugador fantasma mantiene cada botón; usadas por el visualizer y `?sim=auto`. |
 | **Avatar** | Prefab de personaje anime VRM con clips de Mixamo, cara y físicas. |
-| **Beast Runtime** | El motor (`engine/*.js`) que reproduce una pieza en el navegador. |
-| **BEAST STUDIO** | El editor visual (`/studio/?piece=<slug>`) que escribe los JSON de la pieza. |
 | **Bend** (`frame.bend`…) | Mundo curvado: la geometría se dobla con la distancia (también `twist`, `coil`). |
 | **Binding** | Regla `destino ← fórmula` evaluada cada paso; conecta lógica y escena. |
 | **Blend** | Movimiento de cámara del plano anterior al nuevo durante N segundos (mismo mundo). |
@@ -45,7 +43,8 @@ Ver también: `00-indice.md` · `01-vision-general.md` · `02-anatomia-de-una-pi
 | **Lane** | Uno de los dos "botones" lógicos: 0 izquierda, 1 derecha. |
 | **Live** (transición) | El plano saliente sigue moviéndose durante la transición. |
 | **Look** | Entidad de acabado visual: bloom, gradación, película, toon, contorno. |
-| **Ludoclip** | Videoclip jugable: la canción marca el tiempo y el jugador interpreta cada sección con dos botones. |
+| **Ludo** | El nombre de nuestro motor (`engine/*.js`): reproduce una pieza en el navegador. Antes se llamaba "Beast Runtime". |
+| **Ludo Studio** | El editor visual de Ludo (`/studio/?piece=<slug>`) que escribe los JSON de la pieza. Antes "BEAST STUDIO". |
 | **Maniquí** (`mannequin.js`) | Figura procedural del prefab `character`, con poses por props. |
 | **Mecánica** | Hoja con input activa durante una sección. |
 | **Param** | Valor fijo de una entidad o plano (no animable); se edita en el Studio. |

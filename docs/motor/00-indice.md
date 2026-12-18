@@ -1,6 +1,6 @@
-# Beast Runtime + BEAST STUDIO · Documentación
+# Ludo + Ludo Studio · Documentación
 
-Documentación de referencia del motor web propio (Beast Runtime) y su editor sin código (BEAST STUDIO), pensada para un diseñador técnico que llega nuevo. Cada página es una página de Notion; el número indica su lugar en el árbol. Los nombres y valores por defecto están tomados del código (`engine/*.js`, `studio/studio.js`); `docs/ENGINE.md` es el diario cronológico de cambios del que parte.
+Documentación de referencia del motor web propio (Ludo) y su editor sin código (Ludo Studio), pensada para un diseñador técnico que llega nuevo. Cada página es una página de Notion; el número indica su lugar en el árbol. Los nombres y valores por defecto están tomados del código (`engine/*.js`, `studio/studio.js`); `docs/ENGINE.md` es el diario cronológico de cambios del que parte.
 
 Ver también: `01-vision-general.md` · `16-glosario.md`
 
@@ -11,7 +11,7 @@ Ver también: `01-vision-general.md` · `16-glosario.md`
 - **00 · Índice** (`00-indice.md`): este árbol.
 - **01 · Visión general** (`01-vision-general.md`): qué son el motor y el Studio, arquitectura, arranque y orden exacto de cada fotograma.
 - **02 · Anatomía de una pieza** (`02-anatomia-de-una-pieza.md`): archivos de `experiences/<slug>/` y esquema de `piece.json` sección a sección.
-- **03 · BEAST STUDIO** (`03-studio.md`): pestañas, panel de cues, guardado y la API de consola `window.studio`.
+- **03 · Ludo Studio** (`03-studio.md`): pestañas, panel de cues, guardado y la API de consola `window.studio`.
 - **04 · Escena y prefabs** (`04-escena-y-prefabs.md`): entidades, params frente a props, valores de reposo, unidades y el mapa de familias.
   - **04a · Entorno y luces** (`04a-prefabs-entorno-y-luces.md`): sky, sea, fog, look, terrain, hemiLight, moonLight, spotLight, pointLight, lightShaft.
   - **04b · Arquitectura y movimiento** (`04b-prefabs-arquitectura-y-movimiento.md`): steppedTower, causeway, pagoda, slabTower, road, street, path, con sus fórmulas.

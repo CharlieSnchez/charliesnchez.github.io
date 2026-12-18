@@ -1,4 +1,4 @@
-// Beast Runtime — Formula language (for designers; no JavaScript involved)
+// Ludo — Formula language (for designers; no JavaScript involved)
 //
 // Spreadsheet-like expressions used by logic sheets, bindings and rules:
 //   clamp(altRate(0.8) / targetRate, 0, 1.15) * (0.4 + 0.6 * alternation(1.2))

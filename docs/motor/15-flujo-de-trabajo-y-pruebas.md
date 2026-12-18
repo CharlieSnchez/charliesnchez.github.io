@@ -30,7 +30,7 @@ python tools/serve.py 8791        # o la configuración "site" de .claude/launch
 | `&muted` | (visualizer) Sin audio, reloj de pared. |
 | `&hold` | (visualizer) Espera quieta en el primer fotograma a `postMessage({bx:'preview', cmd:'play'})`; responde a `cmd:'poster'`. |
 | `?nofx` | Sin posproceso (comparar o medir). |
-| `?studio` | Abre Theatre.js sobre la pieza (keyframes); **no** son los paneles de BEAST STUDIO, que viven en `/studio/`. |
+| `?studio` | Abre Theatre.js sobre la pieza (keyframes); **no** son los paneles de Ludo Studio, que viven en `/studio/`. |
 
 Se combinan: `?from=84&sim=auto&debug`.
 

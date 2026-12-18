@@ -1,4 +1,4 @@
-// Beast Runtime — Mannequin (procedural humanoid placeholder)
+// Ludo — Mannequin (procedural humanoid placeholder)
 //
 // An articulated capsule figure (hips, spine, head, arms, legs) with procedural poses, used until
 // real rigged characters (glTF + skeletal animation) are dropped in. The run cycle is driven by

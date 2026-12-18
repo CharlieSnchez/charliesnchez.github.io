@@ -1,4 +1,4 @@
-// Beast Runtime — Offline audio
+// Ludo — Offline audio
 // Renders a procedurally scheduled soundtrack to an AudioBuffer (faster than real time).
 // Used by Studio mode (the sequencer needs a buffer to scrub) and to export a WAV for
 // trailers / social clips.

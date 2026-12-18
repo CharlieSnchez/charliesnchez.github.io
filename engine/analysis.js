@@ -1,4 +1,4 @@
-// Beast Runtime — Song analysis (synaesthesia)
+// Ludo — Song analysis (synaesthesia)
 //
 // The thesis extracted the song's bass and treble with Adobe Audition to drive animation by hand.
 // Here the Studio does it in the browser and saves experiences/<slug>/analysis.json:

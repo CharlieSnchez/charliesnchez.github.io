@@ -1,4 +1,4 @@
-// Beast Runtime — Performance budget ("carga máxima")
+// Ludo — Performance budget ("carga máxima")
 //
 // Each experience declares a target device tier in experiences/catalog.json:
 //   "budget": { "tier": "mid", "maxMB": 8, "drawCalls": 120 }      (any field overrides the tier preset)

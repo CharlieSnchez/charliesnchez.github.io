@@ -1,4 +1,4 @@
-// BEAST STUDIO — build ludoclips without code.
+// Ludo Studio — build ludoclips without code.
 // Everything here edits piece.json / cues.json / timeline.json through one command API (`api`):
 // the UI buttons call it, and so can anyone scripting or teaching the tool.
 

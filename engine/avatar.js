@@ -1,4 +1,4 @@
-// Beast Runtime — avatar: an anime character from a VRM file (VRoid Studio…), animated by motion-capture clips.
+// Ludo — avatar: an anime character from a VRM file (VRoid Studio…), animated by motion-capture clips.
 //
 // What it brings over `character` (the mannequin + rigged model):
 //   · the model's own face: expressions (joy, anger, sorrow, fun, surprise), the five mouth vowels, blinking, eyes that look at things

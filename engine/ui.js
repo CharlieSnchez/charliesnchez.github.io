@@ -1,4 +1,4 @@
-// Beast Runtime — Piece UI (configured from piece.json → "ui"; no code per piece)
+// Ludo — Piece UI (configured from piece.json → "ui"; no code per piece)
 //
 //   ui.start   { kicker, title, subtitle, hint, button }
 //   ui.phaseIcon   "diamond" | "heart" | "none"  — or ui.phaseIconSvg: "<svg …>" (paste your own)

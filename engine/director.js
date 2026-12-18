@@ -1,4 +1,4 @@
-// Beast Runtime — Director (sequencer timeline, powered by Theatre.js)
+// Ludo — Director (sequencer timeline, powered by Theatre.js)
 //
 // Play mode   (normal visitors): loads @theatre/core only (~100 KB) and the experience's
 //             timeline.json; the AudioClock drives the sequence position every frame.

@@ -1,4 +1,4 @@
-// Beast Runtime — "street" prefab: a Japanese back street generated from a seed.
+// Ludo — "street" prefab: a Japanese back street generated from a seed.
 // Low buildings with shopfronts, vertical signs, balconies and AC units, utility poles with sagging wires,
 // stairs where the ground climbs steeply, and obstacles on the road that a logic sheet can hit.
 //

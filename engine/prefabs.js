@@ -1,4 +1,4 @@
-// Beast Runtime — Prefab library (what a designer can place in a scene)
+// Ludo — Prefab library (what a designer can place in a scene)
 //
 // Each prefab declares:
 //   params  editable in the Studio inspector (changing one rebuilds the entity)

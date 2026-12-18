@@ -1,4 +1,4 @@
-// Beast Runtime — World state & secrets
+// Ludo — World state & secrets
 //
 // vars: what this run has done (outcomes, health, dawn…) — drives branches and visuals.
 // secrets: collectibles found across runs, persisted on the device (the original's "Secrets" screen).

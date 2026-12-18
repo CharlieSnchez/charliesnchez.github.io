@@ -1,4 +1,4 @@
-// Beast Runtime — Input
+// Ludo — Input
 // Maps keyboard, touch/mouse (screen zones) and gamepads to abstract "lanes" (actions).
 // Every press/release carries a performance.now()-domain timestamp so the clock can judge it
 // precisely, independent of frame rate. Releases matter for holds, chords and "breathing" inputs.

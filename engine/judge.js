@@ -1,4 +1,4 @@
-// Beast Runtime — Judge
+// Ludo — Judge
 // Hit/miss judgement for a rhythm chart, scoring, combo and latency calibration.
 
 export const DEFAULT_WINDOWS = { PERFECT: 0.05, GREAT: 0.1, GOOD: 0.15 };

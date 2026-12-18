@@ -1,4 +1,4 @@
-// Beast Runtime — Cue track (the "Global Sequencer" events of the original Unreal ludoclip)
+// Ludo — Cue track (the "Global Sequencer" events of the original Unreal ludoclip)
 //
 // experiences/<slug>/cues.json:  [ { "t": 82, "type": "shot", "shot": "pullout" },
 //                                  { "t": 74.5, "type": "mechanic.start", "id": "escape" }, … ]
