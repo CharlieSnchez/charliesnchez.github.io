@@ -902,3 +902,19 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
     - Un sol bajo a la derecha con resplandor cálido (`lightShaft` aditivo).
     - Todo solo hasta 7,51 s.
   - **Fondo del título** (`titleOrbit`): contrapicado desde delante y por debajo del coche. El héroe y el coche se ven contra el cielo entre rascacielos, como el plano del título del vídeo.
+- **Etalonaje (motor)**: el `look` tiene tres controles más, que se aplican a todo, incluidas las transiciones:
+  - `lift`: el nivel y el tono del negro. Un teal oscuro da los negros lechosos del celuloide.
+  - `gamma`: los medios tonos.
+  - `temperature`: el balance de blancos, de −1 (frío) a +1 (cálido).
+  - Con los valores por defecto (negro, 1, 0) la imagen no cambia.
+- **Avatares**: el prop `armed` (0/1) guarda o saca el objeto de la mano (`hold`).
+- **Créditos de cabecera**: con `ui.captionStyle: "credit"`, `ui.caption` muestra nombres grandes en negrita y mayúsculas; un salto de línea dentro del texto parte el nombre. El binding `ui.captionAt` los coloca: 0 abajo al centro, 1 abajo a la derecha, 2 arriba a la izquierda, 3 en el centro.
+- **KIZAO, inicio y color como el vídeo**:
+  - **Etalonaje**: sin la ventanilla quemada (`gate` 0) ni el tono naranja. Lleva `temperature` −0,1, negros lechosos teal, sombras teal, altas luces blanco cálido, más contraste y halación, y cielo azul saturado.
+  - **Cortes del vídeo**:
+    - 0–6,9 s: la autopista.
+    - 6,9 s: el cíclope recostado en el asiento de atrás del sedán (`ride2`), con la escopeta guardada y un fallo de aberración a 9,5 s.
+    - 10 s: la jeringuilla verde colgando sobre el maletín en el asiento de encaje (`primitive` pegadas al coche).
+    - 16 s: la bailarina de cromo ardiendo contra el cielo.
+    - 18,24 s: empieza el juego.
+  - **Créditos sobre los primeros planos**: "Rauw Alejandro" (20,6 s, héroe), "Tainy" (22,9 s, conductora) y "Millennium Parade" (27,9 s).

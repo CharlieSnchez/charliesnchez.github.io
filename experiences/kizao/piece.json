@@ -26,8 +26,8 @@
         "id": "sky",
         "type": "sky",
         "params": {
-          "dawnTop": "#4f86d6",
-          "dawnHorizon": "#e9ddc8",
+          "dawnTop": "#3a7bd8",
+          "dawnHorizon": "#e6e4dc",
           "sunColor": "#fff0d2",
           "sunDirection": [
             -0.5,
@@ -213,19 +213,19 @@
         "id": "look",
         "type": "look",
         "params": {
-          "bloomStrength": 0.45,
+          "bloomStrength": 0.5,
           "bloomThreshold": 0.8,
           "bloomRadius": 0.7,
-          "saturation": 0.92,
-          "contrast": 1.25,
-          "shadows": "#9fd0c8",
-          "highlights": "#ffe0b0",
-          "grain": 0.28,
-          "vignette": 0.4,
+          "saturation": 1.08,
+          "contrast": 1.2,
+          "shadows": "#93c8cf",
+          "highlights": "#fff3e0",
+          "grain": 0.32,
+          "vignette": 0.22,
           "motionBlur": 0.8,
-          "halation": 0.55,
+          "halation": 0.7,
           "weave": 0.35,
-          "gate": 0.7,
+          "gate": 0,
           "toon": 1,
           "toonSteps": 1,
           "toonShadow": 0.78,
@@ -237,7 +237,10 @@
           "outlineTint": 0.85,
           "outlineDepth": 0.05,
           "toonShadeColor": "#b4aedb",
-          "toonRimColor": "#ffd2a4"
+          "toonRimColor": "#ffd2a4",
+          "lift": "#0d1519",
+          "gamma": 1.0,
+          "temperature": -0.1
         }
       },
       {
@@ -1790,7 +1793,7 @@
             0,
             0
           ],
-          "color": "#b3233a",
+          "color": "#a8262c",
           "glowColor": "#ff2a3a",
           "roughness": 0.8,
           "unlit": true,
@@ -1803,8 +1806,8 @@
         "id": "hwFog",
         "type": "fog",
         "params": {
-          "nightColor": "#e6d6bd",
-          "dawnColor": "#e6d6bd",
+          "nightColor": "#dfe0dc",
+          "dawnColor": "#dfe0dc",
           "nightDensity": 0.0005,
           "dawnDensity": 0.0018
         },
@@ -1968,10 +1971,10 @@
               "fade": 0
             },
             {
-              "t": 0,
+              "t": 18.24,
               "clip": "gun",
               "layer": "upper",
-              "dur": 185.77,
+              "dur": 167.53,
               "loop": true,
               "fade": 0.3
             }
@@ -1981,7 +1984,13 @@
           "look": "FaceBrow=hide, FaceEyelash=hide, FaceEyeline=hide, EyeHighlight=hide, EyeIris=hide, HairBack=hide",
           "eye": "cyclops",
           "eyeSize": 0.75,
-          "outline": false
+          "outline": false,
+          "ride2": "car",
+          "seat2": [
+            0.36,
+            -0.16,
+            -0.5
+          ]
         }
       },
       {
@@ -3451,6 +3460,182 @@
           "attach": "",
           "bevel": 0
         }
+      },
+      {
+        "id": "briefcase",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.46,
+            0.11,
+            0.34
+          ],
+          "position": [
+            -0.32,
+            0.58,
+            -0.52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#18191c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.35,
+          "unlit": false,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "briefcaseLock",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.18,
+            0.025,
+            0.03
+          ],
+          "position": [
+            -0.32,
+            0.6,
+            -0.34
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#b8a46a",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.2,
+          "unlit": false,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "syringe",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            0.034,
+            0.2,
+            0.034
+          ],
+          "position": [
+            -0.12,
+            0.9,
+            -0.47
+          ],
+          "rotation": [
+            0,
+            0,
+            -0.35
+          ],
+          "color": "#d8f0e6",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.1,
+          "unlit": false,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "syringeFluid",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            0.038,
+            0.11,
+            0.038
+          ],
+          "position": [
+            -0.125,
+            0.875,
+            -0.47
+          ],
+          "rotation": [
+            0,
+            0,
+            -0.35
+          ],
+          "color": "#20ff60",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.5,
+          "unlit": true,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "syringeNeedle",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            0.006,
+            0.12,
+            0.006
+          ],
+          "position": [
+            -0.15,
+            0.79,
+            -0.47
+          ],
+          "rotation": [
+            0,
+            0,
+            -0.35
+          ],
+          "color": "#e8eef0",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.1,
+          "unlit": false,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "dancerBurn",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "attach": "fireDancer",
+          "area": [
+            1.4,
+            0.3,
+            1.4
+          ],
+          "height": 2.8,
+          "count": 500,
+          "size": 0.7,
+          "rise": 4,
+          "sway": 0.5,
+          "core": "#fff2c4",
+          "body": "#ff8a1e",
+          "tip": "#b8261a",
+          "seed": 9
+        }
       }
     ]
   },
@@ -4504,7 +4689,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 7.51,
+      "duration": 6.9,
       "easing": "linear",
       "hold": 0,
       "aperture": 0,
@@ -5697,7 +5882,7 @@
       "align": "yaw",
       "lag": 0.05,
       "near": 0.1,
-      "duration": 1.7,
+      "duration": 2.3,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -5995,6 +6180,113 @@
       "lag": 0.05,
       "near": 0.1,
       "duration": 1.18,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "thugBack": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        -0.34,
+        1.0,
+        -0.36
+      ],
+      "lookOffset": [
+        0.36,
+        0.84,
+        -0.55
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toOffset": [
+        -0.28,
+        0.98,
+        -0.44
+      ],
+      "toLookOffset": [
+        0.36,
+        0.86,
+        -0.55
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 3.1,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "syringeCU": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0.42,
+        0.98,
+        -0.42
+      ],
+      "lookOffset": [
+        -0.12,
+        0.86,
+        -0.47
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.3,
+        0.9,
+        -0.45
+      ],
+      "toLookOffset": [
+        -0.3,
+        0.6,
+        -0.55
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 6.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "fireDancerCU": {
+      "type": "chase",
+      "target": "fireDancer",
+      "part": "root",
+      "offset": [
+        0.6,
+        -0.4,
+        4.4
+      ],
+      "lookOffset": [
+        0,
+        1.1,
+        0
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        0.4,
+        -0.2,
+        3.8
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 2.3,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -7390,7 +7682,7 @@
     },
     {
       "target": "look.aberration",
-      "expr": "active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0"
+      "expr": "(active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0) + 0.9 * smoothstep(9.3, 9.4, t) * (1 - smoothstep(9.6, 9.8, t))"
     },
     {
       "target": "frame.exposure",
@@ -7674,7 +7966,7 @@
     },
     {
       "target": "carFire.scale",
-      "expr": "smoothstep(120.58, 121.4, t)"
+      "expr": "t >= 16 && t < 18.3 ? 1 : (smoothstep(120.58, 121.4, t))"
     },
     {
       "target": "carFire.glow",
@@ -7694,19 +7986,19 @@
     },
     {
       "target": "fireCar.visible",
-      "expr": "t >= 120.4 && t < 139.31 ? 1 : 0"
+      "expr": "t >= 16 && t < 18.3 ? 1 : (t >= 120.4 && t < 139.31 ? 1 : 0)"
     },
     {
       "target": "fireDancer.visible",
-      "expr": "t >= 120.4 && t < 139.31 ? 1 : 0"
+      "expr": "t >= 16 && t < 18.3 ? 1 : (t >= 120.4 && t < 139.31 ? 1 : 0)"
     },
     {
       "target": "carFire.visible",
-      "expr": "t >= 120.4 && t < 139.31 ? 1 : 0"
+      "expr": "t >= 16 && t < 18.3 ? 1 : (t >= 120.4 && t < 139.31 ? 1 : 0)"
     },
     {
       "target": "fireGlow.visible",
-      "expr": "t >= 120.4 && t < 139.31 ? 1 : 0"
+      "expr": "t >= 16 && t < 18.3 ? 1 : (t >= 120.4 && t < 139.31 ? 1 : 0)"
     },
     {
       "target": "bazooka.visible",
@@ -7962,7 +8254,7 @@
     },
     {
       "target": "introSun.z",
-      "expr": "t < 7.51 ? -2180 : car.z + 750"
+      "expr": "t < 6.9 ? -2180 : car.z + 750"
     },
     {
       "target": "hwRoad.visible",
@@ -8082,7 +8374,7 @@
     },
     {
       "target": "thug.visible",
-      "expr": "t < 191.77 ? alien.visible : (t < 190 ? 1 : 0)"
+      "expr": "t < 10 ? 1 : (t < 191.77 ? alien.visible : (t < 190 ? 1 : 0))"
     },
     {
       "target": "thug.x",
@@ -8242,11 +8534,11 @@
     },
     {
       "target": "thug.riding",
-      "expr": "t < 191.77 ? 1 : 0"
+      "expr": "t < 10 ? 2 : (t < 191.77 ? 1 : 0)"
     },
     {
       "target": "thug.turn",
-      "expr": "(t >= 185.77 && t < 191.77) ? 0.85 : 0"
+      "expr": "t < 10 ? 1 : ((t >= 185.77 && t < 191.77) ? 0.85 : 0)"
     },
     {
       "target": "driver.riding",
@@ -8438,7 +8730,7 @@
     },
     {
       "target": "hero.angry",
-      "expr": "(0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))) + 0.35 * smoothstep(21.22, 21.369999999999997, t) * (1 - smoothstep(22.76, 22.91, t))"
+      "expr": "(0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))) + 0.35 * smoothstep(20.6, 20.75, t) * (1 - smoothstep(22.76, 22.91, t))"
     },
     {
       "target": "girl.sad",
@@ -8454,7 +8746,7 @@
     },
     {
       "target": "driver.happy",
-      "expr": "0.4 * smoothstep(33.2, 33.35, t) * (1 - smoothstep(34.050000000000004, 34.2, t))"
+      "expr": "0.4 * smoothstep(33.2, 33.35, t) * (1 - smoothstep(34.050000000000004, 34.2, t)) + 0.35 * smoothstep(22.9, 23.0, t) * (1 - smoothstep(25.1, 25.2, t))"
     },
     {
       "target": "hero.surprised",
@@ -8470,11 +8762,11 @@
     },
     {
       "target": "introSun.scale",
-      "expr": "t < 7.51 ? 0.72 : 1"
+      "expr": "t < 6.9 ? 0.72 : 1"
     },
     {
       "target": "hwFog.dawn",
-      "expr": "t < 7.51 ? 0 : 1"
+      "expr": "t < 6.9 ? 0 : 1"
     },
     {
       "target": "frame.aspect",
@@ -8482,159 +8774,207 @@
     },
     {
       "target": "skySaucerShaft.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skySaucerDisc.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skySaucerTop.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyLatticeL.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyLatticeL2.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyTowerR.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyTowerRTop.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skySpireBase.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skySpire.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBlockL.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBlockR.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBlockC.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBlockC2.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBoard.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "skyBoardInk.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "gantryL.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "gantryR.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "gantryBeam.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "gantrySignL.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "gantrySignR.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "lampPoles.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "introSun.y",
-      "expr": "t < 7.51 ? 44 : 0"
+      "expr": "t < 6.9 ? 44 : 0"
     },
     {
       "target": "cloudL0.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudL1.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudL2.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudL3.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudL4.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudR0.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudR1.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudR2.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudR3.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudC0.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudC1.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "cloudC2.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "fenceRail.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "fencePosts.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "sunCore.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "sunGlare.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
     },
     {
       "target": "fenceRailMid.visible",
-      "expr": "t < 7.51 ? 1 : 0"
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "thug.pitch",
+      "expr": "t < 10 ? -0.3 : 0"
+    },
+    {
+      "target": "thug.armed",
+      "expr": "t < 18.24 ? 0 : 1"
+    },
+    {
+      "target": "thug.look",
+      "expr": "t > 8.6 && t < 10 ? 0.6 * smoothstep(8.6, 9.0, t) : 0"
+    },
+    {
+      "target": "briefcase.visible",
+      "expr": "t >= 10 && t < 16 ? 1 : 0"
+    },
+    {
+      "target": "briefcaseLock.visible",
+      "expr": "t >= 10 && t < 16 ? 1 : 0"
+    },
+    {
+      "target": "syringe.visible",
+      "expr": "t >= 10 && t < 16 ? 1 : 0"
+    },
+    {
+      "target": "syringeFluid.visible",
+      "expr": "t >= 10 && t < 16 ? 1 : 0"
+    },
+    {
+      "target": "syringeNeedle.visible",
+      "expr": "t >= 10 && t < 16 ? 1 : 0"
+    },
+    {
+      "target": "syringeFluid.glow",
+      "expr": "0.8"
+    },
+    {
+      "target": "ui.caption",
+      "expr": "t >= 20.6 && t < 22.9 ? \"Rauw\nAlejandro\" : (t >= 22.9 && t < 25.2 ? \"Tainy\" : (t >= 27.9 && t < 28.9 ? \"Millennium Parade\" : \"\"))"
+    },
+    {
+      "target": "ui.captionAt",
+      "expr": "t < 22.9 ? 1 : (t < 25.2 ? 2 : 3)"
+    },
+    {
+      "target": "dancerBurn.visible",
+      "expr": "t >= 16 && t < 18.3 ? 1 : 0"
     }
   ],
   "rules": [
@@ -8908,7 +9248,8 @@
     "visualizer": {
       "from": 18.24,
       "to": 37.4
-    }
+    },
+    "captionStyle": "credit"
   },
   "chapters": [
     {

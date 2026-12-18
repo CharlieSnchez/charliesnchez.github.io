@@ -515,8 +515,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // Post-processing for a place. Like fog, several can exist (one per place): the visible one is the scene's look.
     // bloomThreshold: how bright a pixel on screen must be to glow (0..1; 0.8 ≈ near white) · bloomRadius: how wide the glow spreads
     // shadows / highlights: colour the dark / bright parts (white = neutral)
+    // lift: the black level and its hue (black = none; a dark teal gives milky film blacks) · gamma: mid-tones (>1 brighter) · temperature: white balance (−1 cool … +1 warm)
     params: { bloomStrength: P.num(0.6, 0, 3), bloomThreshold: P.num(0.8, 0, 1), bloomRadius: P.num(0.8, 0, 1.5),
       saturation: P.num(1, 0, 2), contrast: P.num(1, 0.5, 1.6), shadows: P.color('#ffffff'), highlights: P.color('#ffffff'),
+      lift: P.color('#000000'), gamma: P.num(1, 0.5, 2, 0.01), temperature: P.num(0, -1, 1, 0.01),
       grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05),
       halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01),
       toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01), toonShadeColor: P.color('#ffffff'), toonGradient: P.num(0, 0, 1, 0.01), toonRim: P.num(0, 0, 2, 0.01), toonRimColor: P.color('#ffffff'), toonSpecular: P.num(0, 0, 1, 0.01),

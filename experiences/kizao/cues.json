@@ -10,14 +10,19 @@
     "id": "cruise"
   },
   {
-    "t": 7.51,
+    "t": 6.9,
     "type": "shot",
-    "shot": "sideTrack"
+    "shot": "thugBack"
   },
   {
-    "t": 13.12,
+    "t": 10.0,
     "type": "shot",
-    "shot": "hoodSphere"
+    "shot": "syringeCU"
+  },
+  {
+    "t": 16.0,
+    "type": "shot",
+    "shot": "fireDancerCU"
   },
   {
     "t": 18.24,
@@ -26,12 +31,17 @@
     "blend": 0.5
   },
   {
-    "t": 21.22,
+    "t": 20.6,
     "type": "shot",
     "shot": "heroProfile"
   },
   {
-    "t": 22.91,
+    "t": 22.9,
+    "type": "shot",
+    "shot": "driverGrin"
+  },
+  {
+    "t": 25.2,
     "type": "shot",
     "shot": "cruiseChase"
   },

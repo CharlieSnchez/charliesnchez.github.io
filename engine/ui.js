@@ -8,6 +8,7 @@
 //   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓) · ui.choices { left, right, leftImage, rightImage } (pictures instead of text)
 //   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
 //   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
+//   ui.captionStyle "subtitle" | "credit" (big bold uppercase names, as a video's opening credits; \n breaks lines), placed by the ui.captionAt binding
 //   ui.cards [ { title, outline, lines: ["…"], dark } ]: full-screen title / credit cards shown by the ui.card binding (index, −1 = none):
 //     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
@@ -121,6 +122,10 @@ const CSS = `
 .bx-bal i { position: absolute; top: -9px; width: 14px; height: 28px; margin-left: -7px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px var(--accent-hi); }
 .bx-bal.warn i { background: var(--accent-hi); }
 .bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
+.bx-caption.credit { font-weight: 900; font-size: clamp(26px, 4.6vw, 72px); letter-spacing: -.01em; line-height: .9; text-transform: uppercase; text-shadow: 0 2px 18px #0009; white-space: pre-line; transition: opacity .12s; }
+.bx-caption.credit[data-at="1"] { left: auto; right: 7%; bottom: 14%; text-align: right; }
+.bx-caption.credit[data-at="2"] { right: auto; left: 7%; top: 14%; bottom: auto; text-align: left; }
+.bx-caption.credit[data-at="3"] { top: 50%; bottom: auto; transform: translateY(-50%); }
 .bx-pause { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 21; width: 40px; height: 40px; padding: 9px; border: 1.6px solid color-mix(in srgb, var(--accent) 70%, transparent);
   background: rgba(0,0,0,.25); color: var(--accent-hi); cursor: pointer; opacity: .55; transition: opacity .2s; }
 .bx-pause:hover { opacity: 1; } .bx-pause svg { width: 100%; height: 100%; display: block; }
@@ -439,6 +444,7 @@ export class PieceUI {
     const bal = this.q('.bx-bal'), bv = u.balance ?? -9; bal.style.opacity = bv >= -2 ? 1 : 0;
     if (bv >= -2) { const c = Math.max(-1, Math.min(1, bv)); bal.firstElementChild.style.left = `${(50 + 50 * c).toFixed(1)}%`; bal.classList.toggle('warn', Math.abs(c) > 0.76); }
     const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
+    cap.classList.toggle('credit', this.cfg?.captionStyle === 'credit'); cap.dataset.at = String(Math.round(u.captionAt ?? 0));   // ui.captionAt: 0 bottom centre · 1 bottom right · 2 top left · 3 centre
     const W = innerWidth, H = innerHeight;
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';

@@ -78,12 +78,15 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
   uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint; uniform vec3 outlineColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
-  uniform vec3 shadows, highlights; varying vec2 vUv;
+  uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
   float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-  vec3 grade(vec3 c) { float l = lum(c); c = mix(vec3(l), c, saturation); c = (c - 0.5) * contrast + 0.5; return c * mix(shadows, highlights, smoothstep(0.0, 1.0, l)); }
+  // grade: saturation · contrast · shadow / highlight tints · white balance (temperature: − cool, + warm) · gamma (mid-tones) · lift (the black level and its hue: milky, tinted blacks)
+  vec3 grade(vec3 c) { float l = lum(c); c = mix(vec3(l), c, saturation); c = (c - 0.5) * contrast + 0.5; c *= mix(shadows, highlights, smoothstep(0.0, 1.0, l));
+    c *= vec3(1.0 + 0.14 * temperature, 1.0 + 0.02 * temperature, 1.0 - 0.14 * temperature);
+    c = pow(max(c, 0.0), vec3(1.0 / gamma)); return lift + c * (1.0 - lift); }
   vec3 old(vec2 p) { vec3 o = texture2D(tPrev, clamp(p, 0.0, 1.0)).rgb; return prevGraded > 0.5 ? o : grade(o); }
   vec3 addBloom(vec3 c, vec2 p) { return useBloom > 0.5 ? 1.0 - (1.0 - c) * (1.0 - min(texture2D(tBloom, p).rgb * bloom, 1.0)) : c; }
   vec3 smear(sampler2D t, vec2 uv, vec2 d) { vec3 s = vec3(0.0); for (int i = 0; i < 8; i++) s += texture2D(t, clamp(uv + d * (float(i) / 7.0 - 0.5), 0.0, 1.0)).rgb; return s / 8.0; }
@@ -200,7 +203,7 @@ export class PostFX {
       grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineColor: { value: new THREE.Color() }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
-      saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) },
+      saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
     };
     this.mComp = mat(COMPOSITE, this.u);
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
@@ -347,6 +350,7 @@ export class PostFX {
     u.saturation.value = p.saturation; u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
+    u.lift.value.set(p.lift || '#000000').convertLinearToSRGB(); u.gamma.value = p.gamma || 1; u.temperature.value = p.temperature || 0;
     if (out) u.vignette.value = 0, u.grain.value = 0, u.gate.value = 0, u.leak.value = 0, u.weave.value = 0;   // the old frame of a transition: the new frame adds them once
     this._pass(this.mComp, out);
   }

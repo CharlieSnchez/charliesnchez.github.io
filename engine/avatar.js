@@ -289,11 +289,11 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // slots: clips driven by props — "1=cross:upper, 2=jump:full:still": slot 1 plays clip cross on the torso with weight s1 at
     //   progress s1t (0..1; -1 = looping), slot 2 the whole body with s2 / s2t; up to 8 (bind them to what the player does).
     //   A third field holds the clip's own travel: still (the hips keep their first position) · inplace (only their height moves)
-    // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist
+    // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist · the prop armed (0/1) hides / shows it
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
     // physics: spring bones (hair, cloth) — off freezes them in their rest shape
     props: {
-      x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
+      x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0,
     },
@@ -395,6 +395,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         /** What each clip contributes right now (debugging the layers). */
         weights: () => [...[...clips].map(([n, c]) => [n, c]), ...slots.map((c) => ['s' + c.n, c])].map(([n, c]) => `${n} lo${c.lo.enabled ? c.lo.getEffectiveWeight().toFixed(2) : '-'} up${c.up.enabled ? c.up.getEffectiveWeight().toFixed(2) : '-'} @${c.up.time.toFixed(2)}`).join(' | '),
         place(props) {
+          if (held) held.visible = (props.armed ?? 1) > 0.5;   // armed 0: the held prop is put away
           const rv = Math.round(props.riding ?? 1), car = rv > 0 && entities.get(rv === 2 ? p.ride2 : p.ride);
           if (car?.inst) {
             car.inst.place?.(car.props); car.inst.object.updateMatrixWorld(true);
