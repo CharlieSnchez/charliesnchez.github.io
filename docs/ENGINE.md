@@ -923,3 +923,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **La jeringuilla**: ahora el líquido verde se ve.
   - **27,9 s**: cuatro destellos de caras del reparto bajo «Millennium Parade», como el collage del vídeo.
   - **Tráfico**: empieza al terminar los créditos de cabecera (`T0` 25,2).
+- **KIZAO, de 25 a 35 s como el vídeo**:
+  - **25,2 s**: plano frontal del coche, desde delante del capó y mirando al parabrisas.
+  - **26,8 s**: el sedán de lado.
+  - **27,36 s**: la ciudad vista desde arriba, igual que antes.
+  - **Primeros coches**: llegan a los 30,9, 33,2 y 35,5 s, ya terminados los insertos; antes uno caía en plena vista cenital.
+  - **Perfil de la conductora**: pasa a 33,6 s, entre dos coches.

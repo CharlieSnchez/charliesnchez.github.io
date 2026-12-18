@@ -1822,7 +1822,7 @@
           "position": [
             -3000,
             0,
-            -866.7
+            -826.8
           ],
           "count": 8,
           "start": 0,
@@ -4764,21 +4764,21 @@
       "target": "car",
       "part": "root",
       "offset": [
-        6,
-        1.2,
-        1
+        5.5,
+        0.9,
+        1.5
       ],
       "lookOffset": [
         0,
         1,
         0
       ],
-      "fov": 42,
+      "fov": 40,
       "roll": 0,
       "toOffset": [
-        6,
-        1.4,
-        -2
+        5.5,
+        1.0,
+        -0.5
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -4786,7 +4786,7 @@
       "align": "yaw",
       "lag": 0.05,
       "near": 0.1,
-      "duration": 5.6,
+      "duration": 0.56,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -6524,6 +6524,39 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "hoodFront": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0.15,
+        1.15,
+        3.1
+      ],
+      "lookOffset": [
+        0.1,
+        1.15,
+        0
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        0.1,
+        1.12,
+        2.6
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.02,
+      "near": 0.1,
+      "duration": 1.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -7488,7 +7521,7 @@
         "wall": 5.6,
         "side": 6,
         "T0": 25.2,
-        "D0": -866.7,
+        "D0": -826.8,
         "G": 27.6,
         "V": 12,
         "N": 8,

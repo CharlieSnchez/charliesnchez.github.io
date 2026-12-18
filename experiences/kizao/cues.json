@@ -42,7 +42,12 @@
   {
     "t": 25.2,
     "type": "shot",
-    "shot": "cruiseChase"
+    "shot": "hoodFront"
+  },
+  {
+    "t": 26.8,
+    "type": "shot",
+    "shot": "sideTrack"
   },
   {
     "t": 27.36,
@@ -80,12 +85,12 @@
     "shot": "cruiseChase"
   },
   {
-    "t": 33.2,
+    "t": 33.6,
     "type": "shot",
     "shot": "driverProfile"
   },
   {
-    "t": 34.2,
+    "t": 34.6,
     "type": "shot",
     "shot": "cruiseChase"
   },
