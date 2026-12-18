@@ -95,6 +95,16 @@
     "shot": "cruiseChase"
   },
   {
+    "t": 35.8,
+    "type": "shot",
+    "shot": "rearPlate"
+  },
+  {
+    "t": 36.7,
+    "type": "shot",
+    "shot": "putMeOn"
+  },
+  {
     "t": 37.48,
     "type": "shot",
     "shot": "alienArrive"
@@ -103,6 +113,17 @@
     "t": 39.2,
     "type": "shot",
     "shot": "cruiseChase"
+  },
+  {
+    "t": 42.0,
+    "type": "shot",
+    "shot": "heroCU"
+  },
+  {
+    "t": 42.9,
+    "type": "shot",
+    "shot": "cruiseChase",
+    "blend": 0.3
   },
   {
     "t": 44.0,

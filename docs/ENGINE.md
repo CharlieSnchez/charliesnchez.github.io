@@ -929,3 +929,8 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **27,36 s**: la ciudad vista desde arriba, igual que antes.
   - **Primeros coches**: llegan a los 30,9, 33,2 y 35,5 s, ya terminados los insertos; antes uno caía en plena vista cenital.
   - **Perfil de la conductora**: pasa a 33,6 s, entre dos coches.
+- **KIZAO, de 36 a 43 s**:
+  - **35,8 s**: la trasera del sedán.
+  - **36,7 s**: primer plano de su matrícula «PUT ME ON».
+  - **42 s**: el héroe sonriendo en primer plano, entre dos zarpazos.
+  - No cae ningún coche ni zarpazo durante estos insertos.
