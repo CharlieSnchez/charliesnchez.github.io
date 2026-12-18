@@ -27,8 +27,7 @@
   {
     "t": 18.24,
     "type": "shot",
-    "shot": "cruiseChase",
-    "blend": 0.5
+    "shot": "phonePOV"
   },
   {
     "t": 20.6,
@@ -47,6 +46,31 @@
   },
   {
     "t": 27.36,
+    "type": "shot",
+    "shot": "toyCity"
+  },
+  {
+    "t": 27.9,
+    "type": "shot",
+    "shot": "flashBeanie"
+  },
+  {
+    "t": 28.15,
+    "type": "shot",
+    "shot": "flashHero"
+  },
+  {
+    "t": 28.4,
+    "type": "shot",
+    "shot": "flashThug"
+  },
+  {
+    "t": 28.65,
+    "type": "shot",
+    "shot": "flashDriver"
+  },
+  {
+    "t": 28.9,
     "type": "shot",
     "shot": "toyCity"
   },

@@ -918,3 +918,8 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
     - 16 s: la bailarina de cromo ardiendo contra el cielo.
     - 18,24 s: empieza el juego.
   - **Créditos sobre los primeros planos**: "Rauw Alejandro" (20,6 s, héroe), "Tainy" (22,9 s, conductora) y "Millennium Parade" (27,9 s).
+- **KIZAO, más insertos del vídeo**:
+  - **18,24 s**: el móvil de la lista de búsqueda «ALIVE». Es un `hologram` con `blend: "normal"` y la imagen `assets/ui/alive.webp`, encima de una `primitive` pegada al coche.
+  - **La jeringuilla**: ahora el líquido verde se ve.
+  - **27,9 s**: cuatro destellos de caras del reparto bajo «Millennium Parade», como el collage del vídeo.
+  - **Tráfico**: empieza al terminar los créditos de cabecera (`T0` 25,2).

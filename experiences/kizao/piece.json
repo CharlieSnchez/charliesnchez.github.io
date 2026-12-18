@@ -1822,7 +1822,7 @@
           "position": [
             -3000,
             0,
-            -1033.7
+            -866.7
           ],
           "count": 8,
           "start": 0,
@@ -3528,13 +3528,13 @@
           "shape": "cylinder",
           "model": "",
           "size": [
-            0.034,
-            0.2,
-            0.034
+            0.024,
+            0.07,
+            0.024
           ],
           "position": [
-            -0.12,
-            0.9,
+            -0.105,
+            0.975,
             -0.47
           ],
           "rotation": [
@@ -3558,13 +3558,13 @@
           "shape": "cylinder",
           "model": "",
           "size": [
-            0.038,
-            0.11,
-            0.038
+            0.036,
+            0.13,
+            0.036
           ],
           "position": [
             -0.125,
-            0.875,
+            0.885,
             -0.47
           ],
           "rotation": [
@@ -3573,7 +3573,7 @@
             -0.35
           ],
           "color": "#20ff60",
-          "glowColor": "#ff2a3a",
+          "glowColor": "#20ff60",
           "roughness": 0.5,
           "unlit": true,
           "shadows": false,
@@ -3588,9 +3588,9 @@
           "shape": "cylinder",
           "model": "",
           "size": [
-            0.006,
-            0.12,
-            0.006
+            0.005,
+            0.1,
+            0.005
           ],
           "position": [
             -0.15,
@@ -3635,6 +3635,70 @@
           "body": "#ff8a1e",
           "tip": "#b8261a",
           "seed": 9
+        }
+      },
+      {
+        "id": "phone",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.085,
+            0.172,
+            0.01
+          ],
+          "position": [
+            0.38,
+            1.0,
+            0.506
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#121316",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.3,
+          "unlit": false,
+          "shadows": false,
+          "attach": "car",
+          "bevel": 0.006
+        }
+      },
+      {
+        "id": "phoneScreen",
+        "type": "hologram",
+        "params": {
+          "image": "assets/ui/alive.webp",
+          "size": [
+            0.075,
+            0.154,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "color": "#ffffff",
+          "billboard": false,
+          "attach": "car",
+          "part": "root",
+          "offset": [
+            0.38,
+            1.0,
+            0.5
+          ],
+          "scanlines": 0,
+          "flicker": 0,
+          "blend": "normal"
         }
       }
     ]
@@ -6291,6 +6355,175 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "phonePOV": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        0.64,
+        1.16,
+        0.12
+      ],
+      "lookOffset": [
+        0.38,
+        0.99,
+        0.5
+      ],
+      "fov": 30,
+      "roll": 0,
+      "toOffset": [
+        0.6,
+        1.14,
+        0.2
+      ],
+      "toLookOffset": [
+        0.38,
+        1.0,
+        0.5
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 2.36,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "flashBeanie": {
+      "type": "chase",
+      "target": "beanie",
+      "part": "root",
+      "offset": [
+        0.1,
+        1.0,
+        0.5
+      ],
+      "lookOffset": [
+        0,
+        0.95,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.1,
+        0.99,
+        0.46
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.25,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "flashHero": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0.05,
+        1.05,
+        0.62
+      ],
+      "lookOffset": [
+        0,
+        0.95,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.05,
+        1.04,
+        0.58
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.25,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "flashThug": {
+      "type": "chase",
+      "target": "thug",
+      "part": "root",
+      "offset": [
+        -0.05,
+        1.16,
+        0.62
+      ],
+      "lookOffset": [
+        0,
+        1.06,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        -0.05,
+        1.15,
+        0.58
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.25,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "flashDriver": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        0.05,
+        1.2,
+        0.6
+      ],
+      "lookOffset": [
+        0,
+        1.12,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.05,
+        1.19,
+        0.56
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.25,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -7254,8 +7487,8 @@
         "Z0": -1500,
         "wall": 5.6,
         "side": 6,
-        "T0": 18.24,
-        "D0": -1033.7,
+        "T0": 25.2,
+        "D0": -866.7,
         "G": 27.6,
         "V": 12,
         "N": 8,
@@ -7646,7 +7879,7 @@
     },
     {
       "target": "alien.visible",
-      "expr": "(t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0"
+      "expr": "t >= 27.9 && t < 28.9 ? 1 : ((t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0)"
     },
     {
       "target": "street.knocked",
@@ -8238,7 +8471,7 @@
     },
     {
       "target": "traffic.z",
-      "expr": "12 * (t - 18.24)"
+      "expr": "12 * (t - 25.2)"
     },
     {
       "target": "traffic.knocked",
@@ -8250,7 +8483,7 @@
     },
     {
       "target": "traffic.visible",
-      "expr": "t > 16 && t < 38 ? 1 : 0"
+      "expr": "t > 23 && t < 38 ? 1 : 0"
     },
     {
       "target": "introSun.z",
@@ -8961,10 +9194,6 @@
       "expr": "t >= 10 && t < 16 ? 1 : 0"
     },
     {
-      "target": "syringeFluid.glow",
-      "expr": "0.8"
-    },
-    {
       "target": "ui.caption",
       "expr": "t >= 20.6 && t < 22.9 ? \"Rauw\nAlejandro\" : (t >= 22.9 && t < 25.2 ? \"Tainy\" : (t >= 27.9 && t < 28.9 ? \"Millennium Parade\" : \"\"))"
     },
@@ -8975,6 +9204,14 @@
     {
       "target": "dancerBurn.visible",
       "expr": "t >= 16 && t < 18.3 ? 1 : 0"
+    },
+    {
+      "target": "phone.visible",
+      "expr": "t >= 18.24 && t < 20.6 ? 1 : 0"
+    },
+    {
+      "target": "phoneScreen.visible",
+      "expr": "t >= 18.24 && t < 20.6 ? 1 : 0"
     }
   ],
   "rules": [
