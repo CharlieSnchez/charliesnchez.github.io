@@ -1,0 +1,232 @@
+# 04d · Prefabs: props y efectos
+
+Referencia de **Props** (`primitive`, `blockGrid`, `scatter`, `chat`, `crt`, `debris`) y **Effects** (`motes`, `streaks`, `trail`, `burst`, `fire`, `hologram`, `marker`). Casi todos son instanciados o animados en la GPU: un draw call por entidad (o por material).
+
+Ver también: `04-escena-y-prefabs.md` · `10-look-y-postproceso.md` · `14-recetas.md`
+
+---
+
+## Props
+
+### primitive — Forma (caja, esfera, cilindro…)
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `shape` | select | `box` | box · sphere · cylinder · cone · torus · plane · heart · model | `model`: las mallas del .glb se funden en una forma ajustada a `size`. |
+| `model` | model | `''` | | Para `shape: model`. |
+| `size` | vec3 | `[1,1,1]` | | Tamaño (m). |
+| `position` | vec3 | `[0,1,0]` | | Posición (o desplazamiento si `attach`). |
+| `rotation` | vec3 | `[0,0,0]` | | Grados. |
+| `color` | color | `#2a2a2e` | | |
+| `glowColor` | color | `#ff2a3a` | | Emisivo (intensidad = prop `glow`). |
+| `roughness` | número | 0.8 | 0–1 | |
+| `unlit` | bool | false | | Sin iluminación (p. ej. la esfera roja gigante de KIZAO). |
+| `shadows` | bool | true | | |
+| `attach` | entidad | `''` | | Sigue el `root` de otra entidad (p. ej. un bazooka sobre el cupé). |
+| `bevel` | número | 0 | 0–2 | Redondea las aristas de una caja (m). |
+
+**Props:** `x/y/z`, `rotY` (vueltas), `scale`, `scaleY`, `glow` (0..), `hue` (desplaza el color de brillo en vueltas: arcoíris si lo animas).
+
+### blockGrid — Rejilla de bloques (ladrillos, ventanas, baldosas)
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position`, `rotation` | vec3 | `[0,1,0]`, `[0,0,0]` | | Rotación en grados. |
+| `rows` / `cols` | número | 5 / 8 | 1–60 | |
+| `cell` | vec3 | `[0.5, 0.2, 0.1]` | | Tamaño de bloque. |
+| `gap` | número | 0.04 | 0–2 | Separación. |
+| `color` / `colorB` | color | `#ff2a3a` / `#7e1020` | | |
+| `unlit` | bool | true | | |
+| `order` | select | `top` | top · random · center | Orden en que desaparecen. |
+
+**Props:** `fill` (0..1 cuántos visibles), `glow`, `x/y/z`.
+
+### scatter — Dispersión (lápidas, rocas, cajas, pilares, teles, papeles)
+
+Un draw instanciado por parte.
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `shape` | select | `tombstone` | tombstone · rock · box · pillar · tv · paper | `rock` grande sirve de duna. |
+| `count` | número | 40 | 1–2000 | |
+| `center` / `area` | vec3 | `[0,0,0]` / `[60, 0, 60]` | | Extensión x/z (y = variación de altura). |
+| `clear` | número | 0 | 0–200 | Círculo vacío alrededor del centro. |
+| `lane` | número | 0 | 0–200 | Franja vacía a lo largo de z (`|x| < lane`), p. ej. una carretera. |
+| `facing` | select | `random` | random · lane | `lane`: cada uno mira hacia la franja (pantallas hacia la carretera). |
+| `screenColor` | color | `#8ff8ff` | | Pantallas de `tv`. |
+| `size` | vec3 | `[0.7, 1, 0.25]` | | |
+| `sizeJitter`, `turnJitter`, `tiltJitter` | número | 0.3, 0.08, 0.05 | 0–1 | Variedad. |
+| `color` / `colorB` | color | `#2f8f84` / `#256f68` | | |
+| `roughness` | número | 0.85 | 0–1 | |
+| `seed` | número | 1 | 0–999 | |
+| `shadows` | bool | true | | |
+
+**Props:** `fill`, `glow` (emisivo; en `tv` el brillo de pantallas), `x/y/z`.
+
+### chat — Pantalla de chat (burbujas que se apilan)
+
+| Param | Tipo | Defecto | Rango | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position`, `rotation` | vec3 | `[0,1,0]`, `[0,0,0]` | | Rotación en grados. |
+| `size` | vec3 | `[0.9, 1.3, 0]` | | Ancho × alto de pantalla (m). |
+| `width` | número | 0.86 | 0.1–1 | Ancho de burbuja (fracción de pantalla). |
+| `gap` | número | 0.03 | 0–0.5 | Separación. |
+| `align` | texto | `LLLLLLLL` | | Una letra por mensaje: L / R / C. |
+| `image0` … `image7` | image | `''` | | Imágenes de burbuja. |
+
+**Props:** `m0…m7` (mensaje i en pantalla mientras > 0: `"t >= 43.6"`, `"outcome.provocation == \"wave\" && t >= 49.2"`), `glow`, `x/y/z`. Los nuevos entran abajo con un "pop"; los antiguos suben y se recortan.
+
+### crt — Tele antigua con pantalla arcade (breakout)
+
+La hoja manda todo el estado del juego en unidades de pantalla (x −1 izquierda … 1 derecha, y 0 abajo … 1 arriba).
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position`, `rotation` | vec3 | `[0,1,0]`, `[0,0,0]` | | Rotación en grados. |
+| `size` | número | 1.6 | 0.2–50 | |
+| `caseColor` | color | `#3b3936` | | Carcasa. |
+| `screen` | select | `breakout` | breakout · glow | |
+| `rows` / `cols` | número | 3 / 7 | 1–8 / 1–16 | Ladrillos. |
+| `bricksBottom` | número | 0.66 | 0–1 | Altura de la fila más baja. |
+| `rowHeight` | número | 0.05 | 0.01–0.2 | |
+| `paddleY` | número | 0.1 | 0–0.5 | Altura de la pala. |
+| `bg` / `fg` | color | `#4a3418` / `#ffb040` | | Paleta A (ámbar). |
+| `bgB` / `fgB` | color | `#120303` / `#ff3418` | | Paleta B (roja). |
+| `intruderColor` | color | `#f4efe8` | | La limusina intrusa. |
+
+**Props:** `ballX`, `ballY` (0.3), `paddleX`, `paddleW` (0.16, semiancho), `bricks` (bits, bit r·cols + c, fila 0 = la más baja; filas impares desplazadas medio ladrillo; −1 = todos), `heart` (1/0), `intruderX` (extremo izquierdo de la limusina a la altura de la pala; ≥ 1 oculta), `tint` (0..1 paleta A → B), `glow`, `x/y/z`, `rotY`, `tilt` (vueltas). **Anchor:** la pantalla.
+
+### debris — Restos flotantes (coches, conos, cajas, paneles)
+
+**Fórmulas:** objeto i en `z = position.z + start + i·gap`, `x = position.x + side(i)·offset` (mismo `side(i)` que los obstáculos de `street`), `y = position.y + (fract(sin((i+1)·78.233)·43758.5453) − 0.5)·ySpread`.
+
+| Param | Tipo | Defecto | Rango | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position` | vec3 | `[0, 10, 0]` | | |
+| `count` | número | 8 | 1–60 | |
+| `start` / `gap` | número | 40 / 25 | | Primer objeto y separación en z. |
+| `offset` | número | 2 | 0–50 | Desplazamiento lateral. |
+| `ySpread` | número | 1.5 | 0–50 | Variación de altura. |
+| `kinds` | texto | `car,cone,crate,cone,car,panel` | | Ciclo de formas. |
+| `colors` | texto | `#e9e4da,#d8261e,#f2a01e,#5f8fb8,#c9c6c0` | | Colores en ciclo (los conos siempre naranja con banda blanca). |
+| `size` | número | 1 | 0.1–10 | |
+| `tumble` / `wobble` | número | 0.25 / 0.4 | 0–3 / 0–5 | Vueltas/s de giro y balanceo (m). |
+| `upright` | bool | false | | Sin giro ni balanceo, todos mirando a +z: tráfico (mueve el grupo con `z = speed · t`). |
+| `seed` | número | 1 | 0–999 | |
+
+**Props:** `knocked` (bit i = objeto i golpeado: el último sale girando, los anteriores desaparecen), `kickTime` (s desde ese golpe), `x/y/z`.
+
+---
+
+## Effects
+
+### motes — Motas (polvo, ceniza, chispas, burbujas, pétalos)
+
+Cientos de puntos animados en la GPU (un draw, sin coste de CPU).
+
+| Param | Tipo | Defecto | Rango | Qué hace |
+| --- | --- | --- | --- | --- |
+| `center` / `area` | vec3 | `[0,2,0]` / `[20,4,20]` | | Caja. |
+| `count` | número | 300 | 1–4000 | |
+| `size` | número | 0.05 | 0.005–1 | |
+| `color` / `colorB` | color | `#ffd9a0` / vacío | | |
+| `rise` | número | 0.1 | −3–3 | m/s hacia arriba (chispas/ceniza 0.3–1, polvo 0.02, burbujas 1–2; negativo = cae, p. ej. pétalos). |
+| `drift` | número | 0.3 | 0–5 | Vaivén lateral (m). |
+| `twinkle` | número | 0.5 | 0–1 | Parpadeo. |
+| `seed` | número | 1 | 1–999 | |
+
+**Props:** `glow`, `x/y/z` (mueven la caja: pétalos que acompañan a un coche, `petals.z = car.z − 693`).
+
+### streaks — Rayas de velocidad
+
+En el marco del objetivo (giran con él).
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `target` | entidad | `''` | | |
+| `count` | número | 140 | 1–2000 | |
+| `area` | vec3 | `[16, 7, 90]` | | Ancho × alto × fondo (desde detrás hasta delante). |
+| `length` / `width` | número | 4 / 0.04 | | |
+| `color` | color | `#bfefff` | | |
+| `clear` | número | 2.5 | 0–50 | Pasillo vacío alrededor del objetivo. |
+| `seed` | número | 1 | 0–999 | |
+| `blend` | select | `add` | add · normal | add = luz (mundos oscuros); normal = pintura (mundos claros). |
+
+**Props:** `speed` (20 m/s; p. ej. `spd·1.6`), `glow` (0 = apagado), `stretch`.
+
+### trail — Estela (cinta luminosa tras una entidad)
+
+| Param | Tipo | Defecto | Rango |
+| --- | --- | --- | --- |
+| `target` | entidad | `''` | |
+| `color` / `colorB` | color | `#ff4fd8` / `#ffd23a` | |
+| `width` | número | 0.25 | 0.01–10 |
+| `length` | número | 40 | 2–400 (puntos) |
+| `offset` | vec3 | `[0,0,0]` | |
+
+**Props:** `opacity`. Se oculta con su objetivo; si el objetivo se teletransporta (salto), se reinicia.
+
+### burst — Explosión (esquirlas, estrellas, paneles, papeles)
+
+Sin estado: `time` = segundos desde que estalló, así que saltar en el tiempo funciona.
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `shape` | select | `shard` | shard · star · panel · paper | |
+| `count` | número | 60 | 1–1000 | |
+| `color` / `colorB` | color | `#ff3fd0` / `#ffffff` | | |
+| `size`, `speed`, `life`, `gravity` | número | 0.4, 8, 1.6, −4 | | |
+| `direction` | vec3 | `[0,0,0]` | | 0 = en todas direcciones; si no, hacia ahí… |
+| `spread` | número | 1 | 0–2 | …con esta apertura. |
+| `position` | vec3 | `[0,0,0]` | | |
+| `unlit` | bool | true | | |
+| `seed` | número | 1 | 0–999 | |
+
+**Props:** `time` (≤ 0 oculto; p. ej. `t - pursuit.hitT`), `x/y/z`, `glow` (opacidad).
+
+### fire — Fuego (llamas desde una superficie; puede ir sobre un coche o personaje)
+
+Cientos de sprites aditivos en la GPU (un draw); se enfrían de `core` → `body` → `tip`.
+
+| Param | Tipo | Defecto | Rango | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position` | vec3 | `[0,0,0]` | | Posición (o desplazamiento desde la entidad adjunta). |
+| `attach` | entidad | `''` | | Sigue a otra entidad. |
+| `area` | vec3 | `[2, 0.2, 4]` | | Huella de la que salen las llamas. |
+| `height` | número | 2.5 | 0.1–100 | |
+| `count` | número | 500 | 1–6000 | |
+| `size` | número | 0.7 | 0.01–20 | |
+| `rise` / `sway` | número | 3 / 0.35 | | Subida (m/s) y vaivén (m). |
+| `core` / `body` / `tip` | color | `#fff2c4` / `#ff8a1e` / `#b8261a` | | |
+| `seed` | número | 1 | 1–999 | |
+
+**Props:** `glow` (0 = apagado), `scale` (0 → 1 = ignición), `x/y/z`.
+
+### hologram — Holograma (imagen brillante con scanlines, parpadeo, glitch)
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `image` | image | `''` | | Imagen con transparencia. |
+| `size` | vec3 | `[1,1,0]` | | |
+| `position`, `rotation` | vec3 | `[0,1,0]`, `[0,0,0]` | | Rotación en grados. |
+| `color` | color | `#ff2a2a` | | Tinte. |
+| `billboard` | bool | true | | Mira siempre a cámara. |
+| `attach` / `part` / `offset` | entidad / select / vec3 | `''` / `head` / `[0,0,0]` | root · chest · head | Sobre un personaje. |
+| `scanlines` | número | 0.4 | 0–1 | |
+| `flicker` | número | 0.25 | 0–1 | |
+| `blend` | select | `add` | add · normal | |
+
+**Props:** `glow`, `glitch` (0..1 desgarro horizontal, para entradas), `scale`, `x/y/z`.
+Truco: con `blend: normal`, `scanlines` 0, `flicker` 0 y sin `billboard` es una **placa con imagen** (epitafios, carteles).
+
+### marker — Indicador (el ◇→ del HUD o una mira, en el mundo)
+
+| Param | Tipo | Defecto | Rango / opciones |
+| --- | --- | --- | --- |
+| `shape` | select | `diamond` | diamond · crosshair |
+| `color` | color | `#ff2a3a` | |
+| `size` | número | 1 | 0.05–50 |
+| `thickness` | número | 0.06 | 0.005–2 |
+| `position` | vec3 | `[0,1,0]` | |
+
+**Props:** `x/y/z`, `rotY`, `tilt` (vueltas; `tilt` 0.25 = tumbado en el suelo), `scale`, `glow`.
