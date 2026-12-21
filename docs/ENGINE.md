@@ -1067,3 +1067,5 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - El viñeteado, la ventanilla de película y los bordes suaves se ajustan al cuadro mientras se abren.
   - Las expresiones disponen además de `interactive` (1 mientras el jugador tiene el control).
 - **KIZAO**: `playBars` 0 en todos sus looks. Ahora llevan bandas las escenas entre mecánicas (57,9–62,34 s y desde los 209 s); el resto, que es jugable, va a pantalla completa.
+- **`controlFrom` en las hojas (motor)**: momento de la canción (en segundos) en que el jugador toma el control de una hoja con `input`. Antes de ese momento la hoja funciona sola, por ejemplo para mover el coche en una intro que solo se mira: `held()` y los ritmos de pulsación no registran nada, las pulsaciones se ignoran, el jugador automático del visualizador espera y no aparecen las bandas abiertas ni los controles. Se añaden `sheets.controls(id, t)` y `sheets.playable(t)`.
+- **KIZAO**: la hoja `cruise` lleva `controlFrom` 16. La intro (0–16 s: toma inicial, cíclope y jeringuilla) se ve con bandas y el control empieza con la bailarina de fuego.

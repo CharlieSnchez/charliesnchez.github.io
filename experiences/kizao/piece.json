@@ -8117,7 +8117,8 @@
       "auto": {
         "left": "atx - x > 0.3",
         "right": "atx - x < -0.3"
-      }
+      },
+      "controlFrom": 16
     },
     {
       "id": "onfoot",

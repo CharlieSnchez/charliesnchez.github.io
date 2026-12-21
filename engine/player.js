@@ -94,7 +94,7 @@ export async function createPlayer({ container = document.body, base = location.
   const frame = { ...FRAME_DEFAULTS, ...(doc.frame || {}) };
   const uiProps = { ...UI_DEFAULTS };
   const live = { t: FROM(), dt: 0, shot: null, events: {}, keys: {} };
-  const playable = () => [...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input);   // the player has control (an input sheet runs)
+  const playable = () => sheets.playable(live.t);   // the player has control (an input sheet runs, past its controlFrom)
   const audio = new AudioFeatures(analysisData, () => live.t);
   const audioFns = audio.fns();
   let sheets;
@@ -184,8 +184,7 @@ export async function createPlayer({ container = document.body, base = location.
     }
     const p = (doc.simulate || []).find((s) => s.id === simPreset);
     if (!p || !p.rate || p.pattern === 'none') return;
-    const inputActive = [...sheets.active.keys()].some((id) => sheets.defs.get(id).input);
-    if (!inputActive) { bot.next = 0; return; }
+    if (!sheets.playable(t)) { bot.next = 0; return; }
     if (bot.next === 0) bot.next = t;
     while (bot.next <= t) {
       const lanes = p.pattern === 'together' ? [0, 1] : p.pattern === 'single' ? [0] : [bot.lane];

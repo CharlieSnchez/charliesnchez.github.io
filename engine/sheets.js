@@ -11,6 +11,8 @@
 //   "outcomes": [ { "id": "caught", "when": "caught" } ],   first true wins at the end…
 //   "default": "escaped",                                    …otherwise this one
 //   "auto": { "left": "floor(t * 14) % 2 == 0", "right": "..." }  visualizer: when the ghost player holds each button
+//   "controlFrom": 16                                      song time the player takes control (input sheets): before it the sheet
+//                                                           runs on its own (a watch-only intro), held()/rates read nothing, no presses
 // }
 // Inside a sheet: its params/vars by bare name, plus t, dt, since (time since start), lane (in
 // onPress/onRelease) and the input grammar: altRate(w) rate(w) alternation(w) held(l) heldFor(l)
@@ -64,8 +66,8 @@ export class SheetRunner {
 
   _env(id, extra) {
     const d = this.defs.get(id), s = this.state.get(id);
-    const g = this.grammar;
-    const fns = {
+    const g = this.grammar, off = d.input && !this.controls(id, extra.t);   // not yet the player's: the buttons read as untouched
+    const fns = off ? { ...this.extraFns, altRate: () => 0, rate: () => 0, alternation: () => 0, held: () => false, heldFor: () => 0, chord: () => false, idle: () => 1e9, holdAndTap: () => 0 } : {
       ...this.extraFns,
       altRate: (w = 1) => g.alternateRate(extra.t, w), rate: (w = 1) => g.rate(extra.t, w), alternation: (w = 1.5) => g.alternation(extra.t, w),
       held: (l) => g.isHeld(l), heldFor: (l) => g.heldFor(l, extra.t), chord: () => g.chord(), idle: () => g.idleFor(extra.t),
@@ -103,11 +105,11 @@ export class SheetRunner {
 
   press(lane, t) {
     this.grammar.press(lane, t);   // always tracked, so a sheet that starts while it is held sees it
-    for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onPress, { t, dt: 0, since: t - t0, lane });
+    for (const [id, t0] of this.active) if (this.controls(id, t)) this._run(id, this.compiled.get(id).onPress, { t, dt: 0, since: t - t0, lane });
   }
   release(lane, t) {
     this.grammar.release(lane, t);
-    for (const [id, t0] of this.active) if (this.defs.get(id).input) this._run(id, this.compiled.get(id).onRelease, { t, dt: 0, since: t - t0, lane });
+    for (const [id, t0] of this.active) if (this.controls(id, t)) this._run(id, this.compiled.get(id).onRelease, { t, dt: 0, since: t - t0, lane });
   }
 
   update(t, dt) {
@@ -130,7 +132,7 @@ export class SheetRunner {
   autoLanes(t) {
     const out = [false, false];
     for (const [id, t0] of this.active) {
-      const c = this.compiled.get(id); if (!c.auto || !this.defs.get(id).input) continue;
+      const c = this.compiled.get(id); if (!c.auto || !this.controls(id, t)) continue;
       const env = this._env(id, { t, dt: 0, since: t - t0 });
       c.auto.forEach((fn, l) => { try { if (fn(env)) out[l] = true; } catch (e) { /* formula error already listed */ } });
     }
@@ -138,6 +140,10 @@ export class SheetRunner {
   }
 
   isActive(id) { return this.active.has(id); }
+  /** Whether the player steers this sheet at time t (an input sheet, past its controlFrom). */
+  controls(id, t) { const d = this.defs.get(id); return !!d?.input && !(t < d.controlFrom); }
+  /** Whether the player has control now (some active sheet takes input). */
+  playable(t) { for (const id of this.active.keys()) if (this.controls(id, t)) return true; return false; }
   value(id, name) { const s = this.state.get(id); return s && name in s ? s[name] : this.defs.get(id)?.params?.[name]; }   // vars, else params
   values(id) { return { ...(this.defs.get(id)?.params || {}), ...(this.state.get(id) || {}) }; }
 }
