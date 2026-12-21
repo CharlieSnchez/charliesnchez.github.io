@@ -1013,3 +1013,13 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Las cajas y cilindros sueltos del plano inicial se han sustituido por un `skyline`: 4 filas a ambos lados de los 2,5 km de autopista, sobre la ciudad baja.
   - 7 monumentos donde estaban las piezas del vídeo: mirador con disco y dos torres de celosía a la izquierda; torre de control, aguja, grúa y el cartel 解体工事 a la derecha.
   - Visibles hasta los 57,9 s, como el resto de la ciudad. La neblina de la autopista sube a 0,0026.
+- **`skyline`, más detalle (motor)**:
+  - Dos fachadas nuevas:
+    - `apartments`: balcones con barandilla maciza o de barrotes, puertas correderas, cortinas, ropa tendida y aparatos de aire acondicionado;
+    - `concrete`: aletas verticales de hormigón con franjas de ventana, y marcas del encofrado.
+  - Todas las fachadas propias llevan suciedad: chorretones bajo las ventanas y manchas.
+  - Formas nuevas:
+    - `wings`: un ala más baja al lado del bloque principal;
+    - `crowns`: remate escalonado de una o dos plantas más estrechas.
+  - 5 llamadas de dibujo en total.
+- **KIZAO**: la aguja con estrella se ha movido a la izquierda del cartel 解体工事 para que se vea en el plano inicial, junto al sol rojo.
