@@ -290,7 +290,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), hatColor: P.color('#e2b423'),
       glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
-      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
+      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
     //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it). VRoid names its
@@ -308,8 +308,9 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     props: {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
-      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0,
+      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1,
     },
+    // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
     // headYaw / headPitch (half-turns): turn the head on top of the clip · spin / tumble (half-turns): the whole body around its
     // up / side axis (falls, flips) · happy … oh: the face (0..1), on top of the automatic blinking
     // pitch / flip / look / shout: the same as a character's (tip forward, somersault turns, head left / right, yell)
@@ -337,6 +338,19 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       for (const o of gone) o.parent?.remove(o);
       if (p.finish === 'toon') atlasVRM(vrm);
       if (!slimmed.has(vrm)) { slimVRM(vrm); slimmed.add(vrm); }
+      // shade: how much the MToon light models the shapes. VRoid's shades sit close to the lit colour, so a face looks flat
+      // whatever the light does: this darkens the shade (a little cooler) and lets more of the shape fall into it
+      const toonMats = []; vrm.scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && m.shadeColorFactor && !toonMats.some((e) => e.m === m)) toonMats.push({ m, shade: m.shadeColorFactor.clone(), shift: m.shadingShiftFactor ?? 0, gi: m.giEqualizationFactor ?? 0.9 }); });
+      const coolShade = new THREE.Color('#3b3150'); let shadeK = -1;
+      const setShade = (k) => {
+        k = Math.max(0, Math.min(1, k)); if (Math.abs(k - shadeK) < 0.01) return; shadeK = k;
+        for (const e of toonMats) {
+          e.m.shadeColorFactor.copy(e.shade).multiplyScalar(1 - 0.5 * k).lerp(coolShade, 0.18 * k);
+          if ('shadingShiftFactor' in e.m) e.m.shadingShiftFactor = e.shift - 0.3 * k;
+          if ('giEqualizationFactor' in e.m) e.m.giEqualizationFactor = e.gi * (1 - 0.6 * k);   // the ambient follows the shape too
+        }
+      };
+      setShade(p.shade);
       // shadows from the big shapes only (body, clothes, hair mass): the eyes, brows and strands add draw calls, not shadow
       vrm.scene.traverse((o) => { if (o.isMesh) { o.castShadow = p.castShadow && /Body|Tops|Bottoms|Shoes|HairBack/.test([].concat(o.material)[0].name || ''); o.frustumCulled = false; } });
       const H = vrm.humanoid, bone = (n) => H.getNormalizedBoneNode(n);
@@ -426,6 +440,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         update(props, dt, t, song) {
           inst.place(props);
           if (!root.visible) return;
+          setShade(props.shade >= 0 ? props.shade : p.shade);
           t = t || 0;
           const jump = lastT == null || Math.abs(t - lastT) > 0.4; lastT = t;
           // the acts and slots are written against the song (t is the entities' own clock, slowed in slow motion)
