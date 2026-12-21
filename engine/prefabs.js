@@ -417,9 +417,19 @@ function accessories(p) {
     setShout(0); grp.userData.mouth = mouth; grp.userData.setShout = setShout;
   }
   if (p.eye === 'cyclops') {   // one big eye on the face (the chrome creature)
-    const k = p.eyeSize || 1;
-    add(new THREE.SphereGeometry(r * 0.58 * k, 20, 14), std('#f4f4f2', { roughness: 0.15 }), 0, r * 0.18, r * (0.62 + 0.3 * k));
-    add(new THREE.SphereGeometry(r * 0.2 * k, 12, 10), std('#0c0c10', { roughness: 0.1 }), 0, r * 0.2, r * (0.62 + 0.3 * k) + r * 0.5 * k);
+    const k = p.eyeSize || 1, er = r * 0.58 * k, lid = Math.max(0, Math.min(1, p.lid || 0));
+    const ez = r * (0.62 + 0.3 * k) - (lid > 0 ? er * 0.3 : 0), ey = r * 0.18;   // a lidded eye sits deeper in the face
+    add(new THREE.SphereGeometry(er, 24, 16), std('#f4f4f2', { roughness: 0.15 }), 0, ey, ez);
+    if (p.eyeIris) {   // a coloured iris round the pupil (a flattened disc on the eyeball's front)
+      const iris = add(new THREE.SphereGeometry(er * 0.5, 20, 12), std(p.eyeIris, { roughness: 0.2 }), 0, ey, ez + er * 0.87); iris.scale.z = 0.35;
+      const pup = add(new THREE.SphereGeometry(er * 0.22, 14, 10), std('#0c0c10', { roughness: 0.1 }), 0, ey, ez + er * 0.95); pup.scale.z = 0.35;
+    } else add(new THREE.SphereGeometry(r * 0.2 * k, 12, 10), std('#0c0c10', { roughness: 0.1 }), 0, r * 0.2, r * (0.62 + 0.3 * k) + r * 0.5 * k - (lid > 0 ? er * 0.3 : 0));
+    if (lid > 0) {   // the upper lid: a shell over the top of the eyeball down to `lid` (1 = shut), its edge drawn as a dark line, drooping forward
+      const th = Math.acos(Math.max(-0.95, Math.min(0.95, 1 - 2 * lid))), lidR = er * 1.05;
+      const shell = add(new THREE.SphereGeometry(lidR, 28, 12, 0, Math.PI * 2, 0, th), std(p.lidColor || '#8ccfdc', { roughness: 0.15 }), 0, ey, ez);
+      const line = add(new THREE.SphereGeometry(lidR * 1.01, 28, 2, 0, Math.PI * 2, th - 0.06, 0.08), std('#101418', { roughness: 0.5 }), 0, ey, ez);
+      shell.rotation.x = line.rotation.x = 0.15;   // tipped forward: the lid comes down over the front, not the top
+    }
   }
   if (!grp.children.length) return null;
   // one mesh per material: a full head of hair, a face and a hat cost a few draw calls, not dozens

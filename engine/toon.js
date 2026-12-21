@@ -48,7 +48,7 @@ export class ToonShade {
   }
 
   patch(m) {
-    if (!m || this.done.has(m) || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
+    if (!m || this.done.has(m) || m.userData.noToon || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;   // noToon: a material with its own look (glass)
     this.done.add(m);
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.u;
     m.onBeforeCompile = function (sh, r) {

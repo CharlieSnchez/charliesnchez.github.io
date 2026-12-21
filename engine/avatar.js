@@ -114,9 +114,22 @@ function grayTexture(tex) {
   const t = tex.clone(); t.image = c; t.source = new THREE.Source(c); t.needsUpdate = true; grayCache.set(tex, t); return t;
 }
 
+/** Glass / gel skin: clear coat, a sheen and a fresnel edge that goes pale and bright, the middle deeper and tinted (the cyclops's look). */
+function glassMaterial(color) {
+  const c = new THREE.Color(color), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+    sheen: 0.7, sheenColor: new THREE.Color('#e6ffff'), sheenRoughness: 0.35, emissive: c.clone().multiplyScalar(0.12), envMapIntensity: 1.6, specularIntensity: 1 });
+  m.userData.noToon = true;
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb * vec3(0.8, 0.95, 1.0), vec3(0.88, 1.0, 1.0), fr * 0.5); }`);
+  };
+  return m;
+}
+
 /** Restyles a VRM: per material-name fragment a colour (tints the part), 'hide', or 'chrome'; and the outline on / off. */
 function applyLook(vrm, p) {
-  const look = parseLook(p.look), chromeM = p.finish === 'chrome' ? new THREE.MeshStandardMaterial({ color: p.chromeColor, metalness: 1, roughness: 0.12 }) : null;
+  const look = parseLook(p.look), chromeM = p.finish === 'chrome' ? new THREE.MeshStandardMaterial({ color: p.chromeColor, metalness: 1, roughness: 0.12 }) : p.finish === 'glass' ? glassMaterial(p.chromeColor) : null;
   vrm.scene.traverse((o) => {
     if (!o.isMesh || o.userData.wear) return;   // the extra pieces keep their own materials
     const mats = [].concat(o.material), main = mats[0], name = main.name || '';
@@ -274,15 +287,15 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
       gaze: P.entity(''), autoBlink: P.bool(true), physics: P.bool(true), slots: P.text(''),
-      look: P.text(''), finish: P.select('toon', ['toon', 'chrome']), chromeColor: P.color('#e8eef4'), outline: P.bool(true),
+      look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), hatColor: P.color('#e2b423'),
       glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
-      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
+      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
     //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it). VRoid names its
     //   materials Hair / HairBack / Tops / Bottoms / Shoes / Body…SKIN / Face…SKIN / EyeIris / EyeWhite / FaceBrow / FaceMouth / Accessory
-    // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · outline: the anime ink line
+    // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · glass: a clear gel skin in chromeColor (pale, bright edges) · outline: the anime ink line
     // hair … eye: extra pieces on the head (the same as a character's: braids, trapper beanie, sunglasses, chain…), fitted to
     //   the model's head; wearFit (m) / wearScale nudge them
     // acts: [{ t, clip, speed, from, fade, layer: 'full' | 'upper', dur, loop }] — see the top of engine/avatar.js
@@ -311,7 +324,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         root.updateMatrixWorld(true);
         const none = { glasses: 'none', earrings: false, chain: false, eye: 'normal', hair: 'none', hat: 'none', hood: false, face: 'none' };
         for (const [w, at] of [[accessories({ ...p, ...none, hair: p.hair, hat: p.hat, hood: p.hood }), hf.center],
-          [accessories({ ...p, ...none, glasses: p.glasses, earrings: p.earrings, chain: p.chain, eye: p.eye }), hf.face]]) {
+          [accessories({ ...p, ...none, glasses: p.glasses, earrings: p.earrings, chain: p.chain, eye: p.eye, eyeSize: p.eyeSize, eyeIris: p.eyeIris, lid: p.lid, lidColor: p.lidColor }), hf.face]]) {
           if (!w) continue;
           w.position.copy(at).add(new THREE.Vector3(...p.wearFit)); w.scale.setScalar((hf.radius / 0.104) * p.wearScale);
           root.getWorldQuaternion(w.quaternion); scene.add(w); rawHead.attach(w);   // the character's front (+z), not the VRM node's (turned round for VRM 0.x)
@@ -322,7 +335,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       // parts the look hides leave the scene: no draw call, and their textures never reach the GPU
       const gone = []; vrm.scene.traverse((o) => { if (o.isMesh && !o.visible && !o.userData.wear) gone.push(o); });
       for (const o of gone) o.parent?.remove(o);
-      if (p.finish !== 'chrome') atlasVRM(vrm);
+      if (p.finish === 'toon') atlasVRM(vrm);
       if (!slimmed.has(vrm)) { slimVRM(vrm); slimmed.add(vrm); }
       // shadows from the big shapes only (body, clothes, hair mass): the eyes, brows and strands add draw calls, not shadow
       vrm.scene.traverse((o) => { if (o.isMesh) { o.castShadow = p.castShadow && /Body|Tops|Bottoms|Shoes|HairBack/.test([].concat(o.material)[0].name || ''); o.frustumCulled = false; } });

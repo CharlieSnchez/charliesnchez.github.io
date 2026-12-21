@@ -2008,7 +2008,7 @@
             }
           ],
           "slots": "1=jab:upper, 2=cross:upper, 3=hit:upper, 4=thrown:full:still",
-          "finish": "chrome",
+          "finish": "glass",
           "look": "FaceBrow=hide, FaceEyelash=hide, FaceEyeline=hide, EyeHighlight=hide, EyeIris=hide, HairBack=hide",
           "eye": "cyclops",
           "eyeSize": 0.75,
@@ -2017,8 +2017,12 @@
           "seat2": [
             0.36,
             -0.16,
-            -0.5
-          ]
+            -0.82
+          ],
+          "chromeColor": "#5fb2c6",
+          "lid": 0.34,
+          "lidColor": "#5fb2c6",
+          "eyeIris": "#8d9aa4"
         }
       },
       {
@@ -6161,26 +6165,26 @@
       "target": "car",
       "part": "root",
       "offset": [
-        -0.34,
-        1.0,
-        -0.36
+        0.22,
+        1.1,
+        -0.42
       ],
       "lookOffset": [
         0.36,
-        0.84,
-        -0.55
+        0.9,
+        -0.96
       ],
-      "fov": 52,
+      "fov": 46,
       "roll": 0,
       "toOffset": [
-        -0.28,
-        0.98,
-        -0.44
+        0.25,
+        1.08,
+        -0.5
       ],
       "toLookOffset": [
         0.36,
-        0.86,
-        -0.55
+        0.9,
+        -0.96
       ],
       "toFov": null,
       "toRoll": null,
@@ -6191,7 +6195,7 @@
       "easing": "inOut",
       "hold": 0,
       "aperture": 1.0,
-      "focus": 0.7
+      "focus": 0.55
     },
     "syringeCU": {
       "type": "chase",
@@ -9025,7 +9029,7 @@
     },
     {
       "target": "thug.lift",
-      "expr": "t < 191.77 ? 0 : 0.4 + 6 * (t - 191.77) - 9 * (t - 191.77) * (t - 191.77)"
+      "expr": "t < 10 ? -0.08 : (t < 191.77 ? 0 : 0.4 + 6 * (t - 191.77) - 9 * (t - 191.77) * (t - 191.77))"
     },
     {
       "target": "thug.flip",
@@ -9177,7 +9181,7 @@
     },
     {
       "target": "thug.turn",
-      "expr": "t < 10 ? 1 : ((t >= 185.77 && t < 191.77) ? 0.85 : 0)"
+      "expr": "(t >= 185.77 && t < 191.77) ? 0.85 : 0"
     },
     {
       "target": "driver.riding",

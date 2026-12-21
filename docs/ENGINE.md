@@ -1031,3 +1031,12 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - `sunHazeHeight`: cuánto adelgaza hacia arriba (~10 la pega al horizonte, así lo alto del cielo y los objetos elevados conservan su color).
   - Necesita el buffer de profundidad.
 - **KIZAO**: neblina dorada (`#ffdcaa`, 0,75, `spread` 18, `height` 10, profundidad 420 m) hacia el sol bajo de la derecha del plano inicial. El sol rojo conserva su color.
+- **`avatar.finish: glass` (motor)**: piel de gel o cristal en `chromeColor`: capa transparente, brillo satinado y bordes que se aclaran según el ángulo (fresnel), con el centro más hondo. El sombreado cel no la toca: los materiales con `userData.noToon` quedan fuera.
+- **Ojo de cíclope (motor)**:
+  - `lid` (0–1) añade un párpado superior del color `lidColor`, con su borde como línea oscura; el ojo se hunde en la cara.
+  - `eyeIris` añade un iris de color alrededor de la pupila.
+  - Disponible en `avatar`; en `character` funciona igual cuando se le pasan los mismos campos.
+- **KIZAO, el cíclope en el taxi (6,9–10 s)**:
+  - Ya no va girado 180° contra los asientos delanteros: va sentado de cara a la marcha en el banco trasero (`seat2` z −0,82), algo hundido (`lift` −0,08).
+  - El plano `thugBack` lo mira de frente desde entre los asientos delanteros, con el banco tapizado detrás, como en el vídeo.
+  - Acabado `glass` en `#5fb2c6`, párpado a 0,34 e iris gris (mirada aburrida).
