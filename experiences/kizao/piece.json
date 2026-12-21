@@ -7138,6 +7138,39 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "cyclopsLaugh": {
+      "type": "chase",
+      "target": "thug",
+      "part": "root",
+      "offset": [
+        -0.55,
+        1.25,
+        1.3
+      ],
+      "lookOffset": [
+        0.1,
+        1.1,
+        0
+      ],
+      "fov": 46,
+      "roll": 0.08,
+      "toOffset": [
+        -0.45,
+        1.22,
+        1.05
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0.08,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -8849,7 +8882,7 @@
     },
     {
       "target": "bazooka.visible",
-      "expr": "t >= 137.65 && t < 157.63 ? 1 : 0"
+      "expr": "(t >= 137.65 && t < 157.63) || (t >= 170.0 && t < 171.6) ? 1 : 0"
     },
     {
       "target": "sparks.visible",

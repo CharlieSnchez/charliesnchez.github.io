@@ -963,3 +963,4 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **177 s**: la conductora.
   - **179,3 s** (`heroHang`): el héroe boca abajo, con roll π.
   - **Entre ellos** (`climaxSide`): los dos coches de lado, para que se vea el forcejeo del clímax.
+- **KIZAO, 170 s** (`cyclopsLaugh`): el plano del cíclope riéndose ahora va pegado a él dentro del coupé. Antes era un plano frontal de los coches en el que no se le veía. El bazuca vuelve a estar visible de 170 a 171,6 s.
