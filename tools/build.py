@@ -60,7 +60,8 @@ def paragraphs(text):
 
 def card(x):
     img = f'<img src="{e(asset(x["cover"]["image"]))}" alt="" loading="lazy">' if x.get("cover", {}).get("image") else ""
-    vid = f'<video muted loop playsinline preload="none" data-src="{e(asset(x["cover"]["video"]))}"></video>' if x.get("cover", {}).get("video") else ""
+    clip = x.get("cover", {}).get("loop") or x.get("cover", {}).get("video")
+    vid = f'<video muted loop playsinline preload="none" data-src="{e(asset(clip))}"></video>' if clip else ""
     lock = '<span class="badge lock" title="Password protected">🔒</span>' if x.get("protected") else ""
     return f'''<a class="card" href="/x/{e(x["slug"])}/" style="--accent:{e(x.get("accent", "#ff2a2a"))}">
   <div class="thumb"><div class="poster-fallback" aria-hidden="true">{e(x["title"][:1])}</div>{img}{vid}
@@ -108,7 +109,7 @@ def validate(cat):
                                 "Compress assets (KTX2/Basis, Draco/Meshopt, AAC/Opus) or raise budget.maxMB consciously.")
         if x.get("kind") == "video" and not x.get("youtube"):
             errs.append(f"{where}: kind 'video' needs a 'youtube' id")
-        for key in ("image", "video", "share"):
+        for key in ("image", "video", "share", "loop", "poster"):
             p = x.get("cover", {}).get(key)
             if p and not re.match(r"^https?://", p) and not (ROOT / p).is_file():
                 errs.append(f"{where}: cover.{key} not found: {p!r}")

@@ -207,6 +207,15 @@ Con vídeo (`cover.video`) es igual: `cover.image` debe ser su primer fotograma
 (`ffmpeg -i videos/x.mp4 -frames:v 1 -vf "scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc" -q:v 2 experiences/x/cover.jpg`:
 sin la matriz bt709 los colores no casan con los del navegador); al salir, el vídeo vuelve al inicio.
 
+**Bucle grabado (`cover.loop`), lo recomendado para piezas pesadas.** La pieza en vivo descarga todo (KIZAO: ~21 MB,
+avatares y canción incluidos) y, al ir en un iframe del mismo origen, congela la página mientras carga (bloqueos de
+~2 s medidos en la home). Con `cover.loop` + `cover.poster` en el catálogo, el banner de la home y las fichas del
+Archive reproducen ese vídeo (1–2 MB) en lugar de la pieza. Se graba sin código desde `tools/loop.html` (con
+`python tools/serve.py` y ffmpeg): eliges la pieza, segundos y tamaño, y pulsas *Record*. Graba fotograma a fotograma
+desde `ui.visualizer.from` con un reloj fijo (sin saltos aunque la máquina vaya lenta), codifica `loop.mp4` (H.264,
+bt709) y `loop.jpg` (su primer fotograma) en `experiences/<slug>/` y apunta el catálogo a ellos. Vuelve a grabarlo si
+cambia el inicio de la pieza.
+
 ## Portar un prototipo fielmente (Tentación, parte 1)
 
 Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herramientas.

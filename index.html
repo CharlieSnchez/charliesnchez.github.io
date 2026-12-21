@@ -157,9 +157,12 @@
     const newest = experiences[0]?.slug;
     const slidesEl = document.getElementById('slides');
     // the same live preview as the Archive card: an engine piece plays itself (visualizer), starting from its poster frame
-    const visSrc = (x) => (x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry ? visualizerSrc(x) : null);
+    // (a recorded loop, cover.loop, replaces it: a few MB of video instead of the whole piece running on the home page)
+    const visSrc = (x) => (!x.cover?.loop && x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry ? visualizerSrc(x) : null);
     slidesEl.innerHTML = hero.map((x, i) => {
-      const bg = visSrc(x)
+      const bg = x.cover?.loop
+        ? `<video class="bg" muted loop playsinline preload="${i === 0 ? 'auto' : 'none'}" poster="${esc(asset(x.cover.poster || x.cover.image))}" data-src="${esc(asset(x.cover.loop))}"></video>`
+        : visSrc(x)
         ? `<div class="live"><img src="${esc(asset(x.cover?.image))}" alt="" draggable="false" ${i ? 'loading="lazy"' : ''} /></div>`
         : x.cover?.video
         ? `<video class="bg" muted loop playsinline preload="${i === 0 ? 'auto' : 'none'}" poster="${esc(asset(x.cover.image))}" data-src="${esc(asset(x.cover.video))}"></video>`

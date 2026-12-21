@@ -38,9 +38,11 @@ export const ICONS = {
 export function cardHTML(x) {
   const img = x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="" loading="lazy" onerror="this.remove()">` : '';
   // Live preview: an engine piece in visualizer mode (plays itself, muted) instead of a video.
-  const vis = x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry
+  // A recorded loop (cover.loop, a few MB) wins over both: the live piece weighs tens of MB and runs on the page's own thread.
+  const clip = x.cover?.loop || x.cover?.video;
+  const vis = !x.cover?.loop && x.preview === 'visualizer' && x.kind === 'hosted' && !x.protected && x.entry
     ? ` data-vis="${esc(visualizerSrc(x))}"` : '';
-  const vid = !vis && x.cover?.video ? `<video muted loop playsinline preload="none" data-src="${esc(asset(x.cover.video))}"></video>` : '';
+  const vid = !vis && clip ? `<video muted loop playsinline preload="none" data-src="${esc(asset(clip))}"></video>` : '';
   return `<a class="card" href="${pageUrl(x)}" style="--accent:${esc(x.accent || '#ff2a2a')}" data-cursor="Play">
     <div class="thumb"${vis}>
       <div class="poster-fallback" aria-hidden="true">${esc(x.title.slice(0, 1))}</div>

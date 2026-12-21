@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Record a preview loop — BEAST ARTS tools</title>
+<link rel="stylesheet" href="/assets/site.css" />
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  h1 { font-family: var(--display); font-weight: normal; font-size: clamp(44px, 8vw, 72px); line-height: .9; margin-bottom: 12px; }
+  p, li { color: var(--muted); font-size: 15px; }
+  ol { margin: 12px 0 24px 20px; }
+  form { display: grid; gap: 16px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  label { display: grid; gap: 6px; font-family: var(--ui); text-transform: uppercase; font-size: 20px; line-height: 1; }
+  select, input { font: 16px var(--text); color: var(--fg); background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row label { flex: 1; min-width: 140px; }
+  pre { white-space: pre-wrap; background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--fg); margin-top: 16px; min-height: 3em; }
+  code { font-family: ui-monospace, Consolas, monospace; color: var(--fg); }
+  video { width: 100%; margin-top: 16px; border-radius: 8px; background: #000; }
+  /* the piece renders at exactly the recorded size, behind everything: it must stay in a visible tab while it loads */
+  #stage { position: fixed; left: 0; top: 0; border: 0; z-index: -1; opacity: .02; pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Record a<br>preview loop</h1>
+  <p>Records a few seconds of a hosted piece in visualizer mode (from <code>ui.visualizer.from</code>, the frame its poster shows) into
+    <code>experiences/&lt;slug&gt;/loop.mp4</code> and <code>loop.jpg</code>, and points the catalog's <code>cover.loop</code> /
+    <code>cover.poster</code> at them. The home banner and the Archive card then play that video instead of running the whole
+    piece live — a couple of MB instead of tens, and no freezes while it loads.</p>
+  <ol>
+    <li>Run the dev server (<code>python tools/serve.py</code>) — this page needs it, and ffmpeg on the PATH.</li>
+    <li>Pick the piece, press Record and keep this tab in front until it says it is recording (the piece has to load).</li>
+    <li>Recording is frame by frame on a fixed clock: no dropped frames, whatever the machine.</li>
+    <li>Record again whenever the piece's opening changes. Commit <code>loop.mp4</code>, <code>loop.jpg</code> and <code>catalog.json</code>.</li>
+  </ol>
+  <form id="f">
+    <label>Piece <select id="slug"></select></label>
+    <div class="row">
+      <label>Seconds <input id="secs" type="number" min="2" max="20" step="1" value="8" /></label>
+      <label>Frames / s <input id="fps" type="number" min="24" max="60" step="1" value="30" /></label>
+      <label>Size <select id="size"><option value="1280x720" selected>1280 × 720</option><option value="1920x1080">1920 × 1080</option><option value="960x540">960 × 540</option></select></label>
+    </div>
+    <div><button class="btn primary" id="go" type="submit">Record</button></div>
+  </form>
+  <pre id="log"></pre>
+  <video id="out" muted loop playsinline controls hidden></video>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const log = (s) => { $('log').textContent += s + '\n'; };
+  const { experiences } = await (await fetch('/experiences/catalog.json', { cache: 'no-store' })).json();
+  for (const x of experiences.filter((x) => x.kind === 'hosted' && x.entry && !x.protected)) {
+    $('slug').append(new Option(`${x.title} (${x.slug})${x.cover?.loop ? ' · has a loop' : ''}`, x.slug));
+  }
+
+  $('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('go').disabled = true; $('log').textContent = ''; $('out').hidden = true;
+    try {
+      const slug = $('slug').value, fps = +$('fps').value, N = Math.round(+$('secs').value * fps);
+      const [W, H] = $('size').value.split('x').map(Number);
+      const x = experiences.find((e) => e.slug === slug);
+      document.getElementById('stage')?.remove();
+      const f = Object.assign(document.createElement('iframe'), { id: 'stage', src: `/${x.entry.replace(/index\.html$/, '')}?visualizer&muted&hold` });
+      f.style.width = W + 'px'; f.style.height = H + 'px';   // the canvas is at least W × H pixels (more on a hi-dpi screen: scaled down)
+      log(`Loading ${slug}… keep this tab in front.`);
+      const ready = new Promise((res) => addEventListener('message', function h(e) {
+        if (e.source === f.contentWindow && e.data?.bx === 'preview' && e.data.ev === 'ready') { removeEventListener('message', h); res(e.data.t); }
+      }));
+      document.body.append(f);
+      const t0 = await ready;
+      // take over the piece's clock: its frames now run only when we say, 1/fps apart
+      const w = f.contentWindow, canvas = w.document.querySelector('canvas');
+      let queue = [];
+      w.requestAnimationFrame = (cb) => queue.push(cb);
+      await new Promise((r) => setTimeout(r, 300));   // the last real frame hands its callback to us
+      let now = w.performance.now(); w.performance.now = () => now;
+      w.postMessage({ bx: 'preview', cmd: 'play' }, '*');
+      await new Promise((r) => setTimeout(r, 50));
+      const out = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = out.getContext('2d');
+      log(`Recording ${N} frames from ${t0.toFixed(2)} s…`);
+      for (let i = 0; i < N; i++) {
+        now += 1000 / fps;
+        const q = queue; queue = []; q.forEach((cb) => cb(now));
+        g.drawImage(canvas, 0, 0, W, H);   // copy now: the WebGL buffer is gone after this task
+        const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95));
+        const res = await fetch(`/__dev/write?path=experiences/${slug}/_rec/${String(i).padStart(4, '0')}.jpg`, { method: 'PUT', body: blob });
+        if (!res.ok) throw new Error(`write failed (${res.status}) — is this page served by tools/serve.py?`);
+        if (i % fps === fps - 1) $('log').textContent = $('log').textContent.replace(/\n[^\n]*frames…?\n?$/, '\n') + `  ${i + 1} / ${N} frames…\n`;
+      }
+      f.remove();
+      log('Encoding…');
+      const r = await (await fetch(`/__dev/loop?slug=${slug}&fps=${fps}`, { method: 'POST' })).json();
+      if (!r.ok) throw new Error(r.error);
+      log(`✓ loop.mp4 ${r.mp4KB} KB (${r.seconds} s) · loop.jpg ${r.posterKB} KB · catalog ${r.catalog}`);
+      Object.assign($('out'), { src: `/experiences/${slug}/loop.mp4?${Date.now()}`, hidden: false }).play().catch(() => {});
+    } catch (ex) { log('✗ ' + ex.message); }
+    $('go').disabled = false;
+  });
+</script>
+</body>
+</html>
