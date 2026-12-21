@@ -364,3 +364,4 @@ export function streetPrefab(P) {
     },
   };
 }
+export { builder, rng, canvas, tex, sharedTextures, facadeTextures, signTexture };   // shared with skyline.js

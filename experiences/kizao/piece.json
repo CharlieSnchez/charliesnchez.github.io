@@ -1825,7 +1825,7 @@
           "nightColor": "#dfe0dc",
           "dawnColor": "#dfe0dc",
           "nightDensity": 0.0005,
-          "dawnDensity": 0.0018
+          "dawnDensity": 0.0026
         },
         "props": {
           "dawn": 1
@@ -2340,453 +2340,185 @@
         }
       },
       {
-        "id": "skySaucerShaft",
-        "type": "primitive",
+        "id": "hwSkyline",
+        "type": "skyline",
         "params": {
-          "shape": "cylinder",
-          "model": "",
-          "size": [
-            6,
-            70,
-            6
-          ],
           "position": [
-            -3060,
-            -5,
+            -3000,
+            -26,
+            -2500
+          ],
+          "turn": 0,
+          "length": 2500,
+          "side": "both",
+          "near": 58,
+          "far": 240,
+          "rows": 4,
+          "gap": 14,
+          "widthMin": 14,
+          "widthMax": 32,
+          "heightMin": 30,
+          "heightMax": 80,
+          "growth": 1.0,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 0.75,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#dcd6ca,#b4b8b8,#8e9499,#cfc2ab,#e6e2d8,#a39b8e,#7d8186",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 3,
+          "texSeed": 0,
+          "keepClear": "-62:940:22;-48:885:14;-98:810:14;59:920:20;74:780:20;107:840:16"
+        }
+      },
+      {
+        "id": "lmSaucer",
+        "type": "landmark",
+        "params": {
+          "kind": "saucer",
+          "position": [
+            -3062,
+            -26,
             -1560
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#97948f",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "turn": 0,
+          "height": 70,
+          "width": 30,
+          "color": "#bdb9b1",
+          "colorB": "#dcd8cf",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
         }
       },
       {
-        "id": "skySaucerDisc",
-        "type": "primitive",
+        "id": "lmLatticeL",
+        "type": "landmark",
         "params": {
-          "shape": "cylinder",
-          "model": "",
-          "size": [
-            26,
-            4,
-            26
-          ],
+          "kind": "lattice",
           "position": [
-            -3060,
-            30,
-            -1560
+            -3048,
+            -26,
+            -1615
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#303439",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "turn": 0,
+          "height": 125,
+          "width": 15,
+          "color": "#c9c5bd",
+          "colorB": "",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": true
         }
       },
       {
-        "id": "skySaucerTop",
-        "type": "primitive",
+        "id": "lmLatticeL2",
+        "type": "landmark",
         "params": {
-          "shape": "cylinder",
-          "model": "",
-          "size": [
-            8,
-            9,
-            8
-          ],
+          "kind": "lattice",
           "position": [
-            -3060,
-            36,
-            -1560
+            -3098,
+            -26,
+            -1690
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#a5a199",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "turn": 0,
+          "height": 105,
+          "width": 13,
+          "color": "#bcb8b0",
+          "colorB": "",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": true
         }
       },
       {
-        "id": "skyLatticeL",
-        "type": "primitive",
+        "id": "lmControl",
+        "type": "landmark",
         "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            2.5,
-            80,
-            2.5
-          ],
-          "position": [
-            -3051,
-            4,
-            -1600
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#878480",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyLatticeL2",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            2.2,
-            70,
-            2.2
-          ],
-          "position": [
-            -3080,
-            0,
-            -1650
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#807e79",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyTowerR",
-        "type": "primitive",
-        "params": {
-          "shape": "cylinder",
-          "model": "",
-          "size": [
-            6,
-            70,
-            6
-          ],
+          "kind": "control",
           "position": [
             -2941,
+            -26,
+            -1580
+          ],
+          "turn": 0,
+          "height": 92,
+          "width": 18,
+          "color": "#aeaaa3",
+          "colorB": "#8f959b",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
+        }
+      },
+      {
+        "id": "lmSpire",
+        "type": "landmark",
+        "params": {
+          "kind": "spire",
+          "position": [
+            -2926,
+            -26,
+            -1720
+          ],
+          "turn": 0,
+          "height": 100,
+          "width": 18,
+          "color": "#a9a59d",
+          "colorB": "#c4c0b8",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
+        }
+      },
+      {
+        "id": "lmBoard",
+        "type": "landmark",
+        "params": {
+          "kind": "billboard",
+          "position": [
+            -2977,
             -2,
-            -1580
+            -1425
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#a09d98",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "turn": 0,
+          "height": 14,
+          "width": 6,
+          "color": "#9a9790",
+          "colorB": "#ece8de",
+          "text": "解体工事",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
         }
       },
       {
-        "id": "skyTowerRTop",
-        "type": "primitive",
+        "id": "lmCrane",
+        "type": "landmark",
         "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            14,
-            10,
-            14
-          ],
+          "kind": "crane",
           "position": [
-            -2941,
-            30,
-            -1580
+            -2893,
+            -26,
+            -1660
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#909496",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skySpireBase",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            16,
-            30,
-            16
-          ],
-          "position": [
-            -2930,
-            0,
-            -1720
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#94908a",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skySpire",
-        "type": "primitive",
-        "params": {
-          "shape": "cone",
-          "model": "",
-          "size": [
-            12,
-            30,
-            12
-          ],
-          "position": [
-            -2930,
-            24,
-            -1720
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#a09c94",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBlockL",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            20,
-            60,
-            20
-          ],
-          "position": [
-            -3040,
-            4,
-            -1750
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#828488",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBlockR",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            24,
-            56,
-            24
-          ],
-          "position": [
-            -2960,
-            2,
-            -1760
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#88847c",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBlockC",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            16,
-            50,
-            16
-          ],
-          "position": [
-            -3022,
-            0,
-            -1720
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#918e88",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBlockC2",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            18,
-            70,
-            18
-          ],
-          "position": [
-            -2940,
-            8,
-            -1830
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#838689",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBoard",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            5,
-            9,
-            0.6
-          ],
-          "position": [
-            -2978,
-            5,
-            -1420
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#bcb8ae",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "skyBoardInk",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            1.6,
-            6.5,
-            0.3
-          ],
-          "position": [
-            -2978,
-            5,
-            -1419.6
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#c8201c",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.85,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "turn": 0,
+          "height": 95,
+          "width": 44,
+          "color": "#b6b2a8",
+          "colorB": "#9a9da2",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
         }
       },
       {
@@ -9670,66 +9402,6 @@
       "expr": "t < 18.24 ? 2.39 : 0"
     },
     {
-      "target": "skySaucerShaft.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skySaucerDisc.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skySaucerTop.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyLatticeL.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyLatticeL2.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyTowerR.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyTowerRTop.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skySpireBase.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skySpire.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBlockL.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBlockR.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBlockC.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBlockC2.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBoard.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
-      "target": "skyBoardInk.visible",
-      "expr": "t < 6.9 ? 1 : 0"
-    },
-    {
       "target": "gantryL.visible",
       "expr": "t < 6.9 ? 1 : 0"
     },
@@ -9964,6 +9636,38 @@
     {
       "target": "thug.happy",
       "expr": "0.9 * smoothstep(170.0, 170.2, t) * (1 - smoothstep(171.4, 171.6, t))"
+    },
+    {
+      "target": "hwSkyline.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmSaucer.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmLatticeL.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmLatticeL2.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmControl.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmSpire.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmBoard.visible",
+      "expr": "t < 57.9 ? 1 : 0"
+    },
+    {
+      "target": "lmCrane.visible",
+      "expr": "t < 57.9 ? 1 : 0"
     }
   ],
   "rules": [

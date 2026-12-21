@@ -995,3 +995,21 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **`vehicle.rearSeat` (motor)**: color propio del asiento trasero, tapizado en bandas cosidas (vacío = el color de `interior`, liso).
 - **KIZAO, imagen**: `letterbox` 2,39, grano 1,8 px con color, `diffusion` 0,22, `softEdges` 0,45 y `gate` 0,18 en los dos looks. Sol bajo a la derecha del plano inicial con halo contenido. Asiento trasero del sedán beige tapizado, como en el vídeo.
 - **KIZAO, profundidad de campo**: todos los planos tienen apertura según la distancia al sujeto (primeros planos 1, medios 0,6, persecuciones 0,2, generales 0). En los primeros planos el foco se fija en la distancia al punto al que mira la cámara (el `focus 0` enfoca la raíz del sujeto, sus pies o el centro del coche).
+- **Prefab `skyline` (motor, `engine/skyline.js`)**: filas de edificios de ciudad a ambos lados de un corredor (su eje +z local, `length` metros; `turn` lo gira).
+  - Filas: de `near` a `far` del eje, `rows` filas; las del fondo crecen según `growth`.
+  - Edificios: torres o bloques con ventanas (fachadas de la calle o de oficina con bandas de vidrio, según `office`), a veces con la parte alta más estrecha (`setbacks`).
+  - Detalle: pretil; en el tejado, casetas y depósitos sobre patas (`clutter`) y mástiles de antena (`masts`); rótulos verticales hacia la carretera o carteles sobre el tejado (`signs`, `signColors`).
+  - `keepClear` deja suelo libre alrededor de los monumentos: círculos `x:z:radio` en los ejes del skyline, separados por `;`.
+  - Todo va fusionado: una llamada de dibujo por material (3 en total).
+- **Prefab `landmark` (motor)**: un monumento. `kind` puede ser:
+  - `lattice`: torre de celosía, de dos colores alternos si hay `colorB`;
+  - `saucer`: mirador con disco;
+  - `spire`: torre con aguja y estrella;
+  - `billboard`: cartel sobre patas con texto real (`text`, `ink`, `vertical`);
+  - `crane`: grúa torre;
+  - `control`: columna con cabina escalonada.
+  - `lights` añade luz roja de aviso en la cima.
+- **KIZAO, ciudad de la autopista**:
+  - Las cajas y cilindros sueltos del plano inicial se han sustituido por un `skyline`: 4 filas a ambos lados de los 2,5 km de autopista, sobre la ciudad baja.
+  - 7 monumentos donde estaban las piezas del vídeo: mirador con disco y dos torres de celosía a la izquierda; torre de control, aguja, grúa y el cartel 解体工事 a la derecha.
+  - Visibles hasta los 57,9 s, como el resto de la ciudad. La neblina de la autopista sube a 0,0026.
