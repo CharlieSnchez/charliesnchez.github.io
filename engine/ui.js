@@ -4,6 +4,9 @@
 //   ui.phaseIcon   "diamond" | "heart" | "none"  — or ui.phaseIconSvg: "<svg …>" (paste your own)
 //   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t } }
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
+//   ui.cue, ui.cueHi: colour of the input cues (HUD icon, side buttons, prompt rings, press glow, bars, gauge); default accent / accentHi.
+//     Pick one that reads against the piece's dominant colour (e.g. cyan on a red sky) and keep accent for titles and branding
+//   ui.cueIcons true: the trio HUD's picture icons (ui.icons) are drawn as silhouettes in the cue colour, so red art reads on a red sky
 //   ui.hud "classic" (side chevrons) | "trio" (top-centre ◇ icon ◇; the icon is the current chapter's "icon")
 //   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓) · ui.choices { left, right, leftImage, rightImage } (pictures instead of text)
 //   ui.barStyle "center" | "life" (ui.bar as a thin life line at the top left, with a diamond)
@@ -53,30 +56,31 @@ const SPEAKER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 17 H16 
 const CUBE = '<svg viewBox="0 0 44 44" aria-hidden="true" class="cube"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 4 L38 13 V31 L22 40 L6 31 V13 Z M22 22 L6 13 M22 22 V40 M22 22 L33 16"/></g></svg>';
 
 const ICONS = {
-  diamond: '<path d="M22 6 L36 22 L22 38 L8 22 Z" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M22 14 C26 18 26 22 22 30 C18 22 18 18 22 14 Z" fill="var(--accent)"/>',
-  heart: '<path d="M22 36 C10 27 6 20 9 14 C12 8 19 9 22 15 C25 9 32 8 35 14 C38 20 34 27 22 36 Z" fill="none" stroke="var(--accent)" stroke-width="2.4"/>',
+  diamond: '<path d="M22 6 L36 22 L22 38 L8 22 Z" fill="none" stroke="var(--cue)" stroke-width="2.4"/><path d="M22 14 C26 18 26 22 22 30 C18 22 18 18 22 14 Z" fill="var(--cue)"/>',
+  heart: '<path d="M22 36 C10 27 6 20 9 14 C12 8 19 9 22 15 C25 9 32 8 35 14 C38 20 34 27 22 36 Z" fill="none" stroke="var(--cue)" stroke-width="2.4"/>',
   none: '',
 };
-const CHEVRON = '<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 6 L12 23 L30 40 L30 30 L22 23 L30 16 Z" fill="var(--accent)"/></svg>';
+const CHEVRON = '<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 6 L12 23 L30 40 L30 30 L22 23 L30 16 Z" fill="var(--cue)"/></svg>';
 const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const CSS = `
 .bx-ui { --accent: #c8102e; --accent-hi: #ff3048; --fg: #f2ece6; --muted: rgba(242,236,230,.6); font-family: var(--bx-font, "teko", sans-serif); color: var(--fg); }
+.bx-hud, .bx-edge, .bx-bar-ui { --cue: var(--bx-cue, var(--accent)); --cue-hi: var(--bx-cue-hi, var(--bx-cue, var(--accent-hi)));  }   /* input cues (ui.cue / ui.cueHi), accent by default */
 .bx-bar { position: fixed; background: #000; z-index: 5; pointer-events: none; overflow: hidden; }
 .bx-art { position: absolute; inset: 0; opacity: 0; background-repeat: repeat; background-position: center; background-size: 96px 96px; }
-.bar-life .bx-bar-ui { left: max(22px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); transform: none; width: min(30vw, 300px); height: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.bar-life .bx-bar-ui::before { content: ''; position: absolute; left: -14px; top: -5px; width: 8px; height: 8px; border: 1.6px solid var(--accent-hi); transform: rotate(45deg); }
+.bar-life .bx-bar-ui { left: max(22px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); transform: none; width: min(30vw, 300px); height: 2px; background: color-mix(in srgb, var(--cue) 22%, transparent); }
+.bar-life .bx-bar-ui::before { content: ''; position: absolute; left: -14px; top: -5px; width: 8px; height: 8px; border: 1.6px solid var(--cue-hi); transform: rotate(45deg); }
 .bx-fade { position: fixed; inset: 0; z-index: 8; background: #000; pointer-events: none; }
 .bx-grain { position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; background-size: 128px 128px; }
 .bx-vignette { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
 .bx-hud { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
 .bx-icon { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 44px; height: 44px; pointer-events: auto; cursor: pointer; }
 .bx-icon svg { width: 100%; height: 100%; overflow: visible; }
-.bx-icon .ring { fill: none; stroke: var(--accent-hi); stroke-width: 3; stroke-dasharray: 126; stroke-dashoffset: 126; transform: rotate(-90deg); transform-origin: 22px 22px; }
+.bx-icon .ring { fill: none; stroke: var(--cue-hi); stroke-width: 3; stroke-dasharray: 126; stroke-dashoffset: 126; transform: rotate(-90deg); transform-origin: 22px 22px; }
 .bx-side { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; opacity: 0; transition: opacity .4s; }
 .bx-side svg { width: 100%; height: 100%; }
 .bx-side.l { left: max(18px, env(safe-area-inset-left)); } .bx-side.r { right: max(18px, env(safe-area-inset-right)); transform: scaleX(-1); }
-.bx-side.on { opacity: .85; } .bx-side.hit svg path { fill: var(--accent-hi); }
+.bx-side.on { opacity: .85; } .bx-side.hit svg path { fill: var(--cue-hi); }
 .bx-side.t-alternate { animation: bxPulse .5s infinite; } .bx-side.r.t-alternate { animation-delay: .25s; }
 .bx-side.t-together, .bx-side.t-breathe { animation: bxPulse 1.2s infinite; }
 .bx-side.t-single.l { animation: bxPulse .6s infinite; }
@@ -113,24 +117,24 @@ const CSS = `
 .bx-toast.show { opacity: 1; }
 .bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
 .bx-edge { position: fixed; top: 0; bottom: 0; width: 38vw; z-index: 6; pointer-events: none; opacity: 0; }
-.bx-edge.l { left: 0; background: radial-gradient(ellipse at left center, color-mix(in srgb, var(--accent-hi) 55%, transparent), transparent 65%); }
-.bx-edge.r { right: 0; background: radial-gradient(ellipse at right center, color-mix(in srgb, var(--accent-hi) 55%, transparent), transparent 65%); }
+.bx-edge.l { left: 0; background: radial-gradient(ellipse at left center, color-mix(in srgb, var(--cue-hi) 55%, transparent), transparent 65%); }
+.bx-edge.r { right: 0; background: radial-gradient(ellipse at right center, color-mix(in srgb, var(--cue-hi) 55%, transparent), transparent 65%); }
 .bx-flash { position: fixed; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
-.bx-icon .meter { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 144.5; stroke-dashoffset: 144.5; transform: rotate(-90deg); transform-origin: 22px 22px; opacity: .8; }
+.bx-icon .meter { fill: none; stroke: var(--cue); stroke-width: 2; stroke-dasharray: 144.5; stroke-dashoffset: 144.5; transform: rotate(-90deg); transform-origin: 22px 22px; opacity: .8; }
 .bx-bar-ui { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 54px); left: 50%; width: min(46vw, 420px); height: 4px; transform: translateX(-50%); background: rgba(255,255,255,.14); opacity: 0; transition: opacity .4s; }
-.bx-bar-ui i { position: absolute; inset: 0; right: auto; width: 0; background: var(--accent-hi); box-shadow: 0 0 10px var(--accent-hi); }
+.bx-bar-ui i { position: absolute; inset: 0; right: auto; width: 0; background: var(--cue-hi); box-shadow: 0 0 10px var(--cue-hi); }
 .bx-choices { position: absolute; left: 0; right: 0; bottom: 18%; display: flex; justify-content: space-between; padding: 0 8vw; gap: 4vw; opacity: 0; transition: opacity .3s; }
 .bx-choices div { max-width: 34vw; font-size: clamp(18px, 2.4vw, 30px); letter-spacing: .04em; padding: 10px 16px 6px; border: 1px solid rgba(242,236,230,.35); background: rgba(0,0,0,.45); transition: transform .15s, background .15s, color .15s, opacity .3s; }
-.bx-choices div.sel { background: var(--accent-hi); color: #fff; transform: scale(1.08); border-color: var(--accent-hi); }
+.bx-choices div.sel { background: var(--cue-hi); color: #fff; transform: scale(1.08); border-color: var(--cue-hi); }
 .bx-choices.decided div:not(.sel) { opacity: .15; }
-.bx-ring { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 3px solid var(--accent-hi); opacity: 0; pointer-events: none; box-shadow: 0 0 18px var(--accent-hi); }
+.bx-ring { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 3px solid var(--cue-hi); opacity: 0; pointer-events: none; box-shadow: 0 0 18px var(--cue-hi); }
 .bx-ring.l { left: max(18px, env(safe-area-inset-left)); } .bx-ring.r { right: max(18px, env(safe-area-inset-right)); }
-.bx-ring.now { background: color-mix(in srgb, var(--accent-hi) 35%, transparent); }
+.bx-ring.now { background: color-mix(in srgb, var(--cue-hi) 35%, transparent); }
 .bx-bal { position: absolute; left: 50%; bottom: 15%; width: min(42vw, 360px); height: 10px; margin-left: min(-21vw, -180px); border-radius: 6px; opacity: 0; transition: opacity .25s;
-  background: linear-gradient(90deg, var(--accent) 0 12%, rgba(255,255,255,.18) 12% 88%, var(--accent) 88%); box-shadow: 0 0 12px #0008; }
+  background: linear-gradient(90deg, var(--cue) 0 12%, rgba(255,255,255,.18) 12% 88%, var(--cue) 88%); box-shadow: 0 0 12px #0008; }
 .bx-bal::after { content: ''; position: absolute; left: 50%; top: -5px; width: 2px; height: 20px; background: rgba(255,255,255,.5); }
-.bx-bal i { position: absolute; top: -9px; width: 14px; height: 28px; margin-left: -7px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px var(--accent-hi); }
-.bx-bal.warn i { background: var(--accent-hi); }
+.bx-bal i { position: absolute; top: -9px; width: 14px; height: 28px; margin-left: -7px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px var(--cue-hi); }
+.bx-bal.warn i { background: var(--cue-hi); }
 .bx-caption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: .06em; text-shadow: 0 1px 12px #000; opacity: 0; transition: opacity .3s; padding: 0 16px; }
 .bx-caption.credit { font-weight: 900; font-size: clamp(26px, 4.6vw, 72px); letter-spacing: -.01em; line-height: .9; text-transform: uppercase; text-shadow: 0 2px 18px #0009; white-space: pre-line; transition: opacity .12s; }
 .bx-caption.credit[data-at="1"] { left: auto; right: 7%; bottom: 14%; text-align: right; }
@@ -152,14 +156,15 @@ const CSS = `
 .bx-chapters .tip { position: absolute; bottom: 22px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: rgba(0,0,0,.8); padding: 6px 10px 4px; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .bx-chapters:hover .tip { opacity: 1; }
 /* trio HUD: ◇ icon ◇ at the top centre */
-.hud-trio .bx-icon { width: 34px; height: 34px; color: color-mix(in srgb, var(--accent) 70%, #fff 30%); opacity: 0; transition: opacity .4s; }
+.hud-trio .bx-icon { width: 34px; height: 34px; color: color-mix(in srgb, var(--cue) 70%, #fff 30%); opacity: 0; transition: opacity .4s; }
 .hud-trio .bx-icon.on { opacity: .9; }
 .hud-trio .bx-icon .ic { position: absolute; inset: 0; }
+.bx-icon .ic.tint { display: block; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 .hud-trio .bx-side { top: max(16px, env(safe-area-inset-top)); margin-top: 6px; width: 22px; height: 22px; }
 .hud-trio .bx-side.l { left: calc(50% - 50px); } .hud-trio .bx-side.r { right: calc(50% - 50px); }
-.hud-trio .bx-side .dm { fill: none; stroke: var(--accent); stroke-width: 4; transition: fill .08s; }
-.hud-trio .bx-side .tk { fill: none; stroke: var(--accent); stroke-width: 3.4; }
-.hud-trio .bx-side.down .dm, .hud-trio .bx-side.hit .dm { fill: var(--accent); }
+.hud-trio .bx-side .dm { fill: none; stroke: var(--cue); stroke-width: 4; transition: fill .08s; }
+.hud-trio .bx-side .tk { fill: none; stroke: var(--cue); stroke-width: 3.4; }
+.hud-trio .bx-side.down .dm, .hud-trio .bx-side.hit .dm { fill: var(--cue); }
 .hud-trio .bx-side.bad .dm { stroke: #6d6a6a; fill: none; }
 .hud-trio .bx-bar-ui { top: calc(max(16px, env(safe-area-inset-top)) + 46px); width: min(24vw, 220px); height: 3px; }
 /* chat bubbles */
@@ -242,6 +247,7 @@ export class PieceUI {
     const imgUrl = (f) => (f ? url(f) : '');
     if (ui.accent) this.root.style.setProperty('--accent', ui.accent);
     if (ui.accentHi) this.root.style.setProperty('--accent-hi', ui.accentHi);
+    for (const [k, v] of [['--bx-cue', ui.cue], ['--bx-cue-hi', ui.cueHi]]) { if (v) this.root.style.setProperty(k, v); else this.root.style.removeProperty(k); }
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);
     if (ui.fontsUrl && !document.querySelector(`link[data-bx-font="${ui.fontsUrl}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ui.fontsUrl; l.dataset.bxFont = ui.fontsUrl; document.head.append(l); }
@@ -307,7 +313,8 @@ export class PieceUI {
   setIcon(name) {
     if (name === this.curIcon && this.q('.bx-icon').innerHTML) return; this.curIcon = name;
     const ui = this.cfg || {};
-    const inner = this.trio ? (icon44(name || ui.phaseIcon) || '') : (ui.phaseIconSvg || ICONS[ui.phaseIcon || 'diamond'] || '');
+    const pic = this.trio && ui.cueIcons && iconImg(name || ui.phaseIcon);   // ui.cueIcons: the picture's silhouette, painted in the cue colour
+    const inner = pic ? `<span class="ic tint" style="--ic:url('${esc(pic)}')"></span>` : this.trio ? (icon44(name || ui.phaseIcon) || '') : (ui.phaseIconSvg || ICONS[ui.phaseIcon || 'diamond'] || '');
     const rings = '<svg viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/></svg>';
     this.q('.bx-icon').innerHTML = this.trio ? rings + inner : inner ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${inner}</svg>` : '';
   }
@@ -429,7 +436,7 @@ export class PieceUI {
       const jx = fx.shake[i] * Math.sin(performance.now() / 18) * 7;
       sides[i].style.transform = `translateX(${jx.toFixed(1)}px) ${i ? 'scaleX(-1) ' : ''}scale(${s.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
       const glow = fx.bad[i] && p > 0.05 ? 0 : 4 + 18 * inten + 26 * p;
-      sides[i].style.filter = `drop-shadow(0 0 ${glow.toFixed(0)}px var(--accent-hi))`;
+      sides[i].style.filter = `drop-shadow(0 0 ${glow.toFixed(0)}px var(--cue-hi))`;
       sides[i].classList.toggle('bad', fx.bad[i] && p > 0.05);
       if (this.indOn) sides[i].style.opacity = (0.45 + 0.4 * inten + 0.5 * p).toFixed(2); else sides[i].style.opacity = '';
       edges[i].style.opacity = (fx.bad[i] ? 0.15 : 0.55) * fx.edge[i] * (this.indOn ? 1 : 0);

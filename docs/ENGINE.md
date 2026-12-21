@@ -489,6 +489,12 @@ Based on the pottery minigame of The Red Strings Club: a tool slides along the s
   - At 143.5–144.2 the ◇ flies back to the HUD.
   - The old 3D marker is hidden.
 
+### Cue colour (a press cue that reads on a red sky)
+
+Tentación's sky is red for most of the song, and its press cues were the same red: the HUD ◇, the side buttons, the glow on a press and the chapter pictures (the Risk skull) disappeared against it. `ui.cue` / `ui.cueHi` give the input cues their own colour (HUD icon, side buttons, prompt rings, press glow, progress bar, balance gauge); without them the cues stay in `ui.accent` / `ui.accentHi`, so other pieces are unchanged. `ui.cueIcons: true` draws the trio HUD's picture icons (`ui.icons`) as silhouettes in the cue colour, so red artwork can be reused as is. In Ludo Studio: UI panel → *Cue colour*, *Cue colour (bright)*, *Paint HUD pictures in the cue colour*.
+
+Tentación uses cyan `#6ff4ff` / `#c8fbff` (the rim light and the CRT screens of the moodboard) and keeps red for titles, posters and branding; the hidden `riskMarker` is cyan too.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

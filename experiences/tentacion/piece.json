@@ -2106,7 +2106,7 @@
         "id": "riskMarker",
         "type": "marker",
         "params": {
-          "color": "#ff2a3a",
+          "color": "#6ff4ff",
           "size": 1.5,
           "thickness": 0.09,
           "position": [
@@ -7286,7 +7286,10 @@
         "full": "assets/ui/figure-full.webp",
         "empty": "assets/ui/figure-empty.webp"
       }
-    }
+    },
+    "cue": "#6ff4ff",
+    "cueHi": "#c8fbff",
+    "cueIcons": true
   },
   "chapters": [
     {
