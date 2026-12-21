@@ -13,6 +13,7 @@ import { streetPrefab } from './street.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
+import { propPrefab } from './props.js';
 import { firePrefab } from './fire.js';
 
 const P = {
@@ -1606,6 +1607,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   debris: debrisPrefab(P),
   skyline: skylinePrefab(P),
   landmark: landmarkPrefab(P),
+  prop: propPrefab(P),
   fire: firePrefab(P),
 
   terrain: {

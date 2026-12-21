@@ -249,6 +249,21 @@ export async function createPlayer({ container = document.body, base = location.
   }
   let camObj = null, keysObj = null, lensShot = null;
   const look = new THREE.Vector3();
+  // The entity a chase / orbit shot rides with, when the camera is inside its bounds (in a car): motion blur is then measured in its frame
+  const _cab = { box: new THREE.Box3(), v: new THREE.Vector3(), inv: new THREE.Matrix4(), m: new THREE.Matrix4() };
+  function cabinOf(shot) {
+    const def = shot && doc.shots[shot.name], id = def?.target; if (!id) return null;
+    const o = kit.entities.get(id)?.inst?.object; if (!o) return null;
+    let lb = o.userData._localBox;
+    if (!lb) {   // its bounds in its own axes, once
+      o.updateMatrixWorld(true); _cab.inv.copy(o.matrixWorld).invert(); lb = new THREE.Box3();
+      o.traverse((m) => { if (!m.geometry || !m.visible) return; m.geometry.boundingBox || m.geometry.computeBoundingBox(); lb.union(_cab.box.copy(m.geometry.boundingBox).applyMatrix4(_cab.m.multiplyMatrices(_cab.inv, m.matrixWorld))); });
+      o.userData._localBox = lb;
+    }
+    if (lb.isEmpty()) return null;
+    o.updateMatrixWorld(); _cab.inv.copy(o.matrixWorld).invert();
+    return lb.containsPoint(_cab.v.copy(camera.position).applyMatrix4(_cab.inv)) ? o : null;
+  }
   function applyCamera(t, dt = 0) {
     if (!live.shot) return;
     ctx.dt = dt;
@@ -498,6 +513,7 @@ export async function createPlayer({ container = document.body, base = location.
     toon.update(scene.userData.look);
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
+    if (post) post.motionFrame = cabinOf(live.shot);   // a camera inside a car: motion blur in the car's frame
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched
     transition(t, dt);

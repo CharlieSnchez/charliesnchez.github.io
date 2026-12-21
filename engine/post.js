@@ -316,8 +316,12 @@ export class PostFX {
   get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length : 0; }
 
   _keepCam(camera) {
+    // motionFrame: an object the camera rides inside (a car's cabin). The blur then follows the camera's movement in its frame, not
+    // the world's: what rides along stays sharp (the road through the windows smears less too)
+    const f = this.motionFrame; this.prevFrame = f || null;
+    if (f) { f.updateMatrixWorld(); this.prevLocal = (this.prevLocal || new THREE.Matrix4()).copy(f.matrixWorld).invert().multiply(camera.matrixWorld); }
     this.prevVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    this.prevCam = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+    this.prevCam = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, proj: camera.projectionMatrix.clone() };
   }
 
   _compose(camera, look, tr, out, { lens, motion }) {
@@ -354,6 +358,10 @@ export class PostFX {
     if (motion && depth && full && p.motionBlur > 0 && this.prevCam) {
       const jump = this.prevCam.pos.distanceTo(camera.position) > 6 || this.prevCam.q.angleTo(camera.quaternion) > 0.6 || Math.abs(this.prevCam.fov - camera.fov) > 8;
       if (!jump) mb = p.motionBlur * Math.min(2, Math.max(0.25, (1 / 60) / Math.max(1e-3, this.dt)));
+      if (mb > 0 && this.motionFrame && this.prevFrame === this.motionFrame) {   // last frame's camera, put back where its frame is now
+        const w = this._mfW || (this._mfW = new THREE.Matrix4()); w.copy(this.motionFrame.matrixWorld).multiply(this.prevLocal).invert();
+        this.prevVP.multiplyMatrices(this.prevCam.proj || camera.projectionMatrix, w);
+      }
     }
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineAlpha.value = p.outlineAlpha ?? 1; u.outlineColor.value.set(p.outlineColor || '#16121a');

@@ -20,6 +20,12 @@
     "shot": "syringeCU"
   },
   {
+    "t": 11.8,
+    "type": "shot",
+    "shot": "syringeRack",
+    "blend": 0.9
+  },
+  {
     "t": 16.0,
     "type": "shot",
     "shot": "fireDancerCU"
