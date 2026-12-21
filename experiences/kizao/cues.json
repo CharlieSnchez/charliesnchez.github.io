@@ -386,7 +386,12 @@
     "shot": "ants"
   },
   {
-    "t": 127.47,
+    "t": 126.3,
+    "type": "shot",
+    "shot": "fireDancerCU"
+  },
+  {
+    "t": 127.15,
     "type": "shot",
     "shot": "duelChase"
   },
@@ -401,9 +406,25 @@
     "shot": "wheelMacro"
   },
   {
-    "t": 133.05,
+    "t": 133.1,
+    "type": "shot",
+    "shot": "fireDancerFeet"
+  },
+  {
+    "t": 133.95,
     "type": "shot",
     "shot": "duelChase"
+  },
+  {
+    "t": 135.35,
+    "type": "shot",
+    "shot": "fireDancerWide"
+  },
+  {
+    "t": 136.2,
+    "type": "shot",
+    "shot": "duelChase",
+    "blend": 0.3
   },
   {
     "t": 137.65,

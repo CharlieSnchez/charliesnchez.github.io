@@ -6940,6 +6940,72 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "fireDancerFeet": {
+      "type": "chase",
+      "target": "fireDancer",
+      "part": "root",
+      "offset": [
+        0.5,
+        0.55,
+        2.4
+      ],
+      "lookOffset": [
+        0,
+        0.4,
+        0
+      ],
+      "fov": 46,
+      "roll": 0,
+      "toOffset": [
+        0.35,
+        0.5,
+        2.0
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.85,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "fireDancerWide": {
+      "type": "chase",
+      "target": "fireDancer",
+      "part": "root",
+      "offset": [
+        1.6,
+        0.2,
+        7.5
+      ],
+      "lookOffset": [
+        0,
+        1.5,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        1.2,
+        0.3,
+        6.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.85,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -9619,7 +9685,7 @@
     },
     {
       "target": "dancerBurn.visible",
-      "expr": "t >= 16 && t < 18.3 ? 1 : 0"
+      "expr": "(t >= 16 && t < 18.3) || (t >= 120.4 && t < 139.31) ? 1 : 0"
     },
     {
       "target": "phone.visible",

@@ -946,3 +946,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **La vista aérea de la ciudad** (110,18–116,38 s) lleva su propia niebla, clara y ligera (`aerialFog`).
   - **Suelo urbano gris** (`aerialGround`): una `primitive` que sigue al coche, para que entre los edificios no se vea el beige del cielo.
   - **Manzanas de relleno** (`aerialBlocks`, un `scatter` de cajas fuera de la calle): la vista aérea se ve como una ciudad densa y no como una tira de edificios sobre un suelo vacío.
+- **KIZAO, de 120 a 137 s**: la bailarina de cromo ardiendo, como en el vídeo.
+  - Tres planos entre embestidas del duelo, nunca durante el aviso ni el golpe: primer plano a 126,3 s, los pies a 133,1 s y entera a 135,35 s.
+  - El fuego propio de la bailarina (`dancerBurn`) también arde en este tramo.
