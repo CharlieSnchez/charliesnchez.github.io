@@ -955,3 +955,4 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Usa el buffer de profundidad y se aplica después de las líneas de tinta, así que las siluetas se conservan.
   - Con `void` 0 no cambia nada.
 - **KIZAO, de 145 a 160 s**: los primeros planos del tiroteo (`voidAt` 1,25) y el plano de la bala (`voidAt` 3,5) van sobre fondo blanco, como en el vídeo. Sustituye a la niebla blanca anterior.
+- **KIZAO, 161,85 s**: medio segundo a negro (`frame.fade`) tras la explosión del cohete, como el corte a negro del vídeo antes de la toma larga.

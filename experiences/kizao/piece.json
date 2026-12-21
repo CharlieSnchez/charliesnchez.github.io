@@ -8997,7 +8997,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "t < 2.07 ? 1 - smoothstep(0.6, 2.07, t) : 0"
+      "expr": "max((t >= 161.85 && t < 162.35 ? 1 : 0), t < 2.07 ? 1 - smoothstep(0.6, 2.07, t) : 0)"
     },
     {
       "target": "ui.card",
