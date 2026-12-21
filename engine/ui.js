@@ -14,10 +14,10 @@
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
-//   ui.start.backdrop { t, blend, loop, fade }: the title screen sits over the piece itself, at song time t (default: where play
-//     starts): held still with the world's own clock running (fire, motes, dancers…), or with loop (s) played silently from t to
-//     t + loop and dissolved back to t over fade s (default 1.2) — keep input out of that stretch. Play dissolves the title away
-//     over blend s (default 1.4) and the piece carries on from t (mid-loop: dissolving from the frame on screen). Bindings read fromTitle (1 for a run that began on it) to skip a fade-in.
+//   ui.start.backdrop { t, blend, sway }: the title screen sits over the piece itself, held at song time t (default: where play
+//     starts) with the world's own clock running (fire, motes, dancers…). sway { x, y, z (m), yaw, pitch, roll (°), period (s) }:
+//     the camera floats on a closed path, a seamless loop. Play dissolves the title away over blend s (default 1.4) while the
+//     camera eases back onto the shot, and the piece carries on from t. Bindings read fromTitle (1 for a run that began on it) to skip a fade-in.
 //     (paths relative to the piece, like the song)
 //   ui.iconX / ui.iconY bindings (0..1 across the picture; −1 = in its place on the HUD): tear the phase icon off the HUD and move it
 //     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture

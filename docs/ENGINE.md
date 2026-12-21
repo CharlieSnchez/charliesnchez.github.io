@@ -977,3 +977,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Fondo del título en bucle (motor)**: `ui.start.backdrop.loop` (en segundos) hace que la pieza se reproduzca sola y en silencio de `t` a `t + loop`. Al llegar al final vuelve a `t` con un fundido encadenado de `fade` segundos (1,2 por defecto). En ese tramo no puede haber entrada del jugador, y las reglas no se disparan.
   - Si se pulsa Jugar a mitad del bucle, el fotograma que está en pantalla se funde con el de `t` mientras el título se disuelve, y la canción arranca desde `t`.
 - **KIZAO, título**: el fondo es un bucle de 6,4 s del avance de cámara hacia el sol rojo, con un fundido de 1,4 s al volver al inicio.
+- **Bucle seamless del título (motor), sustituye a `loop` / `fade`**: el bucle ya no avanza la pieza ni hace fundidos de imagen.
+  - `ui.start.backdrop.sway { x, y, z (m), yaw, pitch, roll (°), period (s) }`: la canción se queda parada en `t` y la cámara del plano flota sobre un recorrido cerrado. Como vuelve exactamente al mismo punto cada `period`, el bucle no tiene costura.
+  - Al pulsar Jugar, el balanceo se suaviza hasta cero durante `blend` segundos y la cámara vuelve a su plano sin corte.
+- **KIZAO, título**:
+  - Balanceo de 9 s sobre el plano del sol rojo.
+  - El coche empieza a unos 190 m y, al pulsar Jugar, se acerca a ritmo constante hasta quedar a unos 10 m en el primer corte (6,9 s). Esto sale de `car.z`, que suma `-56 + 19.2·t` antes de los 6,9 s y solo afecta a lo que se ve: la mecánica sigue usando `cruise.z`.

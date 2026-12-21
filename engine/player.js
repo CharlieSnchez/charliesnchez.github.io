@@ -310,11 +310,6 @@ export async function createPlayer({ container = document.body, base = location.
   /** Before rendering: the transition in progress for this frame (post.js mixes it in). */
   function transitionState(t) {
     if (!post) return;
-    if (menuFx) {   // the title backdrop's loop wrapping round, or Play: a dissolve from the grabbed frame
-      const k = (performance.now() - menuFx.p0) / 1000 / menuFx.dur;
-      if (k < 1) { post.trans = { type: 'dissolve', k: easeInOut(Math.max(0, k)) }; return; }
-      menuFx = null;
-    }
     const playing = running || STUDIO, sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
     post.trans = playing && c && c === veilCue && t - sh.t0 < fade
       ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge, amount: c.amount } : null;
@@ -361,7 +356,6 @@ export async function createPlayer({ container = document.body, base = location.
     free = null;
     const fromBackdrop = BACKDROP && ui.startShown && Math.abs(from - backdropT()) < 1e-3;   // the title's frame comes alive
     live.fromTitle = !!fromBackdrop; live.menu = false;
-    if (fromBackdrop && post && Math.abs(lastT - from) > 1e-3) { post.grab(); menuFx = { p0: performance.now(), dur: BACKDROP.blend ?? 1.4 }; }   // mid-loop: dissolve back into the start
     await actx.resume();
     song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
@@ -448,7 +442,19 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- loop ---------- */
   let last = performance.now(), lastT = FROM();
-  let menuFx = null, menuWrap = false;   // ui.start.backdrop.loop: a dissolve in progress { p0, dur } · wrap after this frame
+  // ui.start.backdrop.sway: the title's camera floats on a closed path (seamless), and eases back onto the shot after Play
+  let swayW = 0, swayOff = 0; const swayP0 = performance.now(), swayKeep = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
+  function sway(now, idle) {
+    const sw = BACKDROP?.sway; if (!sw) return false;
+    if (idle) { swayW = 1; swayOff = 0; }
+    else if (swayW > 0) { if (!swayOff) swayOff = now; const k = Math.min(1, (now - swayOff) / 1000 / (BACKDROP.blend ?? 1.4)); swayW = 1 - k * k * (3 - 2 * k); }
+    if (swayW <= 0) return false;
+    swayKeep.p.copy(camera.position); swayKeep.q.copy(camera.quaternion);
+    const ph = (2 * Math.PI * (now - swayP0)) / 1000 / (sw.period || 8), w = swayW, D = Math.PI / 180;
+    camera.translateX(w * (sw.x || 0) * Math.sin(ph)); camera.translateY(w * (sw.y || 0) * Math.sin(2 * ph)); camera.translateZ(w * (sw.z || 0) * Math.cos(ph));
+    camera.rotateY(w * (sw.yaw || 0) * D * Math.sin(ph + 0.9)); camera.rotateX(w * (sw.pitch || 0) * D * Math.sin(2 * ph + 0.4)); camera.rotateZ(w * (sw.roll || 0) * D * Math.cos(ph));
+    camera.updateMatrixWorld(); return true;
+  }
   let primed = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
   let fxT = FROM(), fxLast = FROM();   // the entities' own clock (frame.timeScale)
   const listeners = new Set();
@@ -463,13 +469,6 @@ export async function createPlayer({ container = document.body, base = location.
       if (t < lastT - 1e-4 || t - lastT > 0.25) simulateTo(t);
       else if (t > lastT) step(t, t - lastT);
     } else if (cd) countdownStep(now);
-    else if (BACKDROP?.loop > 0 && primed && !running && !paused && ui.startShown) {
-      // the title's backdrop plays on its own, silent, from t to t + loop, then dissolves back to t
-      live.menu = true;
-      const end = backdropT() + BACKDROP.loop; t = Math.min(end, lastT + dt);
-      for (let s = lastT, n = 0; s < t && n < 10; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
-      if (t >= end && !menuWrap && !menuFx) menuWrap = true;
-    }
     else if (running) {
       // never backwards: during the song's short lead-in the clock reads a bit before where play resumes
       t = holding ? lastT : Math.max(lastT, Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now))));
@@ -485,9 +484,10 @@ export async function createPlayer({ container = document.body, base = location.
     // frame.timeScale: slow motion for what entities animate on their own clock (fire, motes, clips…); a jump or a seek is not slowed
     const dT = t - fxLast; fxLast = t; const ts = Math.max(0, frame.timeScale ?? 1);
     fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
-    if (idle && !(BACKDROP.loop > 0)) fxT += dt * ts;
+    if (idle) fxT += dt * ts;
     kit.update(moving ? dt * ts : 0, fxT, t);   // fxT: the entities' own (slowed) clock; t: song time, for timelines written against the song
     applyCamera(t, moving ? dt : 0);
+    const swayed = sway(now, idle);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
@@ -499,11 +499,8 @@ export async function createPlayer({ container = document.body, base = location.
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
+    if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched
     transition(t, dt);
-    if (menuWrap) {   // grab the loop's last frame, go back to its start, dissolve (transitionState)
-      menuWrap = false; if (post) { post.grab(); menuFx = { p0: performance.now(), dur: BACKDROP.fade ?? 1.2 }; }
-      simulateTo(backdropT()); t = backdropT(); lastT = t; fxLast = t;
-    }
     perf.sample(dt);
     listeners.forEach((f) => f(t));
     if (HOLD && running) {
