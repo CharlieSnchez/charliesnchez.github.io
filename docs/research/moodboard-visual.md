@@ -1,6 +1,6 @@
 # Moodboard visual para ludoclips
 
-Referencias visuales sacadas del benchmarking (`benchmark-videoclips.md`, `benchmark-juegos.md`), con el vídeo oficial de cada una y cómo llevarla a **Ludo**. En Notion está con los vídeos embebidos y las paletas en imagen: *[Ludoclips] Benchmarking y R&D → Moodboard visual*.
+Referencias visuales sacadas del benchmarking (`benchmark-videoclips.md`, `benchmark-juegos.md`), con el vídeo oficial de cada una y cómo llevarla a **Ludo**. En Notion está con los vídeos embebidos, una hoja de capturas por vídeo (portada y fotogramas al 25 / 50 / 75 %, de las miniaturas de YouTube) y las paletas en imagen: *[Ludoclips] Benchmarking y R&D → Moodboard visual*.
 
 Las paletas de KIZAO y TENTACIÓN son los colores reales de `piece.json` de cada pieza.
 
