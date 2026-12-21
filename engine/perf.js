@@ -34,8 +34,9 @@ export class PerfMeter {
    * @param {object} budget  from resolveBudget()
    * @param {{adaptive?:boolean, minDpr?:number}} [opts]
    */
-  constructor(renderer, budget, { adaptive = true, minDpr = 0.75 } = {}) {
-    this.r = renderer; this.b = budget; this.adaptive = adaptive; this.minDpr = minDpr;
+  constructor(renderer, budget, { adaptive = true, minDpr = 1 } = {}) {
+    // minDpr: never below one render pixel per CSS pixel (or the screen's own density, if lower): under that the frame turns visibly pixelated
+    this.r = renderer; this.b = budget; this.adaptive = adaptive; this.minDpr = Math.min(minDpr, window.devicePixelRatio || 1);
     const touch = !!window.matchMedia?.('(pointer: coarse)').matches;
     this.cap = touch ? Math.min(budget.dprMax, budget.dprTouch ?? budget.dprMax) : budget.dprMax;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.cap);

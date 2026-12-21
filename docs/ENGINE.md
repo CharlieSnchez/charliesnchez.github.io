@@ -983,3 +983,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, título**:
   - Balanceo de 9 s sobre el plano del sol rojo.
   - El coche empieza a unos 190 m y, al pulsar Jugar, se acerca a ritmo constante hasta quedar a unos 10 m en el primer corte (6,9 s). Esto sale de `car.z`, que suma `-56 + 19.2·t` antes de los 6,9 s y solo afecta a lo que se ve: la mecánica sigue usando `cruise.z`.
+- **Resolución adaptativa (motor)**: ahora nunca baja de un píxel de render por píxel CSS (o de la densidad de la pantalla, si es menor). Antes podía bajar a 0,75 y la imagen se veía pixelada, con las líneas de tinta 1,7 veces más gruesas. Cuando falta rendimiento, primero se quitan efectos y después se baja la resolución, hasta ese mínimo.
+- **`look.outlineAlpha` (motor)**: controla con cuánta fuerza se pintan las líneas de tinta, de 0 a 1 (por defecto 1).
+- **KIZAO, contorno**: líneas del `look` con `outline` 0,8, `outlineTint` 1 (un tono más oscuro del color que hay debajo, no tinta negra) y `outlineAlpha` 0,45. Además, los avatares ya no usan el contorno negro de MToon, más cerca del CG del vídeo.

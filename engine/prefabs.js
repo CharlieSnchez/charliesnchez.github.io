@@ -522,13 +522,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05),
       halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01),
       toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01), toonShadeColor: P.color('#ffffff'), toonGradient: P.num(0, 0, 1, 0.01), toonRim: P.num(0, 0, 2, 0.01), toonRimColor: P.color('#ffffff'), toonSpecular: P.num(0, 0, 1, 0.01),
-      outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
+      outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
       voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1) },
     // voidColor / voidDepth: with the void prop, everything further than voidDepth (m) from the camera — sky included — becomes flat voidColor
     //   (a character on a white page; needs the depth buffer)
     // toon: cel shading (0..1) — the light cut into toonSteps flat bands, the darkest at toonShadow of the colour, toonSoft: band edges
     // toonShadeColor: the shadows' hue · toonGradient: real gradient kept in the bands · toonRim / toonRimColor: rim light · toonSpecular: hard highlights
-    // outlineTint: 0 = lines in outlineColor (ink), 1 = a darker shade of what they outline (modern CG lines)
+    // outlineTint: 0 = lines in outlineColor (ink), 1 = a darker shade of what they outline (modern CG lines) · outlineAlpha: how strongly the lines are drawn (0..1)
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
