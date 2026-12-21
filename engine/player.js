@@ -94,10 +94,11 @@ export async function createPlayer({ container = document.body, base = location.
   const frame = { ...FRAME_DEFAULTS, ...(doc.frame || {}) };
   const uiProps = { ...UI_DEFAULTS };
   const live = { t: FROM(), dt: 0, shot: null, events: {}, keys: {} };
+  const playable = () => [...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input);   // the player has control (an input sheet runs)
   const audio = new AudioFeatures(analysisData, () => live.t);
   const audioFns = audio.fns();
   let sheets;
-  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), keys: live.keys, event: live.events } })(name);
+  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), keys: live.keys, event: live.events } })(name);
   const scope = (name) => {
     const v = baseScope(name); if (v !== undefined) return v;
     const dot = name.indexOf('.'); if (dot < 0) return undefined;
@@ -506,14 +507,14 @@ export async function createPlayer({ container = document.body, base = location.
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
-    ui.indicators([...sheets.active.keys()].some((id) => sheets.defs.get(id)?.input));
+    ui.indicators(playable());
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;
     bender.update(frame, camera);
     toon.update(scene.userData.look);
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
-    if (post) post.motionFrame = cabinOf(live.shot);   // a camera inside a car: motion blur in the car's frame
+    if (post) { post.motionFrame = cabinOf(live.shot); post.interactive = playable(); }   // a camera inside a car: motion blur in the car's frame
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched
     transition(t, dt);

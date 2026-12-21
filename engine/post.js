@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -106,8 +106,8 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
       uv = clamp(uv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
     }
     // the picture's own frame (inside the letterbox bars): gate, vignette and the lens edges fit it
-    float asp = texel.y / texel.x, bar = letterbox > asp ? 0.5 * (1.0 - asp / letterbox) : 0.0;
-    vec2 pUv = vec2(vUv.x, (vUv.y - bar) / (1.0 - 2.0 * bar)); vec2 pd = (pUv - 0.5) * vec2(1.0, 1.0 / max(letterbox > asp ? letterbox : asp, 0.01));
+    float asp = texel.y / texel.x, bar = (letterbox > asp ? 0.5 * (1.0 - asp / letterbox) : 0.0) * bars;   // bars: how far they are closed (0 = open)
+    vec2 pUv = vec2(vUv.x, (vUv.y - bar) / (1.0 - 2.0 * bar)); vec2 pd = (pUv - 0.5) * vec2(1.0, 1.0 / max(asp / (1.0 - 2.0 * bar), 0.01));
     float edge2 = dot(pd, pd) * 3.5;   // 0 at the centre, ~1 in the corners
     vec3 c = texture2D(tScene, uv).rgb;
     if (diffusion > 0.0 || softEdges > 0.0) {   // mist filter + soft lens edges: one wide spiral gather of the frame
@@ -224,7 +224,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
@@ -371,7 +371,8 @@ export class PostFX {
     u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || sh > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
-    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; u.grainSize.value = p.grainSize || 1; u.grainColor.value = p.grainColor || 0; u.diffusion.value = full ? p.diffusion || 0 : 0; u.softEdges.value = full ? p.softEdges || 0 : 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
+    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control
+      this.barK = this.barK == null || d > 0.25 ? want : this.barK + (want - this.barK) * Math.min(1, d * 3); u.bars.value = this.barK; } u.grainSize.value = p.grainSize || 1; u.grainColor.value = p.grainColor || 0; u.diffusion.value = full ? p.diffusion || 0 : 0; u.softEdges.value = full ? p.softEdges || 0 : 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
     u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
     const dk = !out && this.double?.k > 0 && this.dbl ? this.double.k : 0;

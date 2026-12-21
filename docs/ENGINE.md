@@ -1061,3 +1061,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Contraluz como en el vídeo: la luz principal sigue al sol (`sun.sunFollow`), la luz ambiente baja a 0,3 y el look propio `openLook` lleva sombras más hondas y azuladas (`toonShadow` 0,62, `toonShadeColor` `#8c9cc6`) y un borde de luz cálido. Las fachadas que miran a cámara quedan en sombra azul grisácea.
   - El sol se ha movido a `[0.092, 0.062, -1]`, justo donde se pierde la autopista, con un resplandor cálido más ancho (`sunHaze` 0,85, `spread` 10).
   - La esfera de la toma inicial es ahora `openSun`, un objeto con luz, de rojo carmesí y con un filo cálido por detrás. Del resto se encarga `introSun`, plana y sin niebla: a los 36 s salía casi blanca por la niebla de la autopista.
+- **Bandas negras como señal de juego (motor)**:
+  - Nuevo parámetro del look `playBars` (0–1): cuánto se cierran las bandas del `letterbox` mientras el jugador tiene el control (alguna hoja con `input` activa).
+  - Con 0, las bandas se abren en menos de un segundo al empezar una mecánica y se cierran al acabar, así que marcan qué partes solo se miran y en cuáles se juega. Con 1 (por defecto) no cambia nada.
+  - El viñeteado, la ventanilla de película y los bordes suaves se ajustan al cuadro mientras se abren.
+  - Las expresiones disponen además de `interactive` (1 mientras el jugador tiene el control).
+- **KIZAO**: `playBars` 0 en todos sus looks. Ahora llevan bandas las escenas entre mecánicas (57,9–62,34 s y desde los 209 s); el resto, que es jugable, va a pantalla completa.

@@ -547,11 +547,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01), toonShadeColor: P.color('#ffffff'), toonGradient: P.num(0, 0, 1, 0.01), toonRim: P.num(0, 0, 2, 0.01), toonRimColor: P.color('#ffffff'), toonSpecular: P.num(0, 0, 1, 0.01),
       outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
       voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1),
-      letterbox: P.num(0, 0, 3, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01),
+      letterbox: P.num(0, 0, 3, 0.01), playBars: P.num(1, 0, 1, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01),
       sunHaze: P.num(0, 0, 1, 0.01), sunHazeColor: P.color('#ffe2b0'), sunHazeDir: P.vec3([0, 0.05, -1]), sunHazeDepth: P.num(300, 1, 5000, 1), sunHazeSpread: P.num(6, 0.5, 64, 0.5), sunHazeHeight: P.num(0, 0, 60, 0.5) },
     // sunHaze: the air glowing towards the sun (needs depth) — sunHazeDir: where the sun is (match sky.sunDirection) · sunHazeDepth: distance (m) at which
     //   the haze is ~63% thick · sunHazeSpread: how tight it gathers round the sun (higher = tighter) · sunHazeHeight: how fast it thins upwards (0 = not at all; ~10 = it hugs the horizon) · sunHazeColor: its colour
     // letterbox: the picture's aspect ratio (2.39 = scope; 0 = the whole screen) — black bars, and gate / vignette / soft edges fit the picture
+    // playBars: how closed the bars stay while the player has control (an input sheet is active): 0 = they open (bars mark the watch-only parts), 1 = always
     // grainSize: grain clumps (px; film ≈ 1.6–2.2) · grainColor: grain per colour layer (0 = mono) · diffusion: a mist filter — highlights and
     //   light parts haze softly over their surroundings · softEdges: the lens goes soft and smeared towards the corners
     // voidColor / voidDepth: with the void prop, everything further than voidDepth (m) from the camera — sky included — becomes flat voidColor

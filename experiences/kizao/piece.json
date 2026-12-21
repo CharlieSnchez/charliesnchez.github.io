@@ -259,7 +259,8 @@
           ],
           "sunHazeDepth": 420,
           "sunHazeSpread": 18,
-          "sunHazeHeight": 10
+          "sunHazeHeight": 10,
+          "playBars": 0
         }
       },
       {
@@ -309,7 +310,8 @@
           ],
           "sunHazeDepth": 420,
           "sunHazeSpread": 10,
-          "sunHazeHeight": 12
+          "sunHazeHeight": 12,
+          "playBars": 0
         }
       },
       {
@@ -604,7 +606,8 @@
           "grainSize": 1.8,
           "grainColor": 0.5,
           "diffusion": 0.22,
-          "softEdges": 0.45
+          "softEdges": 0.45,
+          "playBars": 0
         }
       },
       {
