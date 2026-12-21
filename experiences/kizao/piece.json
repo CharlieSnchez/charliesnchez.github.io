@@ -247,7 +247,17 @@
           "grainSize": 1.8,
           "grainColor": 0.5,
           "diffusion": 0.22,
-          "softEdges": 0.45
+          "softEdges": 0.45,
+          "sunHaze": 0.75,
+          "sunHazeColor": "#ffdcaa",
+          "sunHazeDir": [
+            0.2,
+            0.035,
+            -1
+          ],
+          "sunHazeDepth": 420,
+          "sunHazeSpread": 18,
+          "sunHazeHeight": 10
         }
       },
       {

@@ -1023,3 +1023,11 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
     - `crowns`: remate escalonado de una o dos plantas más estrechas.
   - 5 llamadas de dibujo en total.
 - **KIZAO**: la aguja con estrella se ha movido a la izquierda del cartel 解体工事 para que se vea en el plano inicial, junto al sol rojo.
+- **`look.sunHaze` (motor)**: neblina iluminada por el sol. El aire brilla más cuanto más lejos está y cuanto más cerca de la dirección del sol, con lo que los edificios lejanos se funden en luz.
+  - `sunHazeDir`: dónde está el sol; conviene que coincida con `sky.sunDirection`.
+  - `sunHazeColor`: color de la neblina.
+  - `sunHazeDepth`: distancia en metros a la que llega a ~63 % de espesor.
+  - `sunHazeSpread`: cuánto se concentra alrededor del sol.
+  - `sunHazeHeight`: cuánto adelgaza hacia arriba (~10 la pega al horizonte, así lo alto del cielo y los objetos elevados conservan su color).
+  - Necesita el buffer de profundidad.
+- **KIZAO**: neblina dorada (`#ffdcaa`, 0,75, `spread` 18, `height` 10, profundidad 420 m) hacia el sol bajo de la derecha del plano inicial. El sol rojo conserva su color.
