@@ -950,3 +950,8 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Tres planos entre embestidas del duelo, nunca durante el aviso ni el golpe: primer plano a 126,3 s, los pies a 133,1 s y entera a 135,35 s.
   - El fuego propio de la bailarina (`dancerBurn`) también arde en este tramo.
 - **KIZAO, de 145 a 160 s**: niebla blanca densa (`voidFog`) durante los primeros planos del tiroteo y el plano de la bala, como el fondo blanco del vídeo. Se nota sobre todo en el plano de la bala (157,9 s); dentro de la cabina apenas cambia, porque las paredes están muy cerca.
+- **Fondo liso (motor)**: el `look` tiene la prop `void` (0..1), y todo lo que está más lejos de la cámara que `voidDepth` metros, cielo incluido, se vuelve `voidColor` liso. Sirve para dejar un personaje sobre una página en blanco.
+  - `voidAt` (prop) cambia esa distancia plano a plano.
+  - Usa el buffer de profundidad y se aplica después de las líneas de tinta, así que las siluetas se conservan.
+  - Con `void` 0 no cambia nada.
+- **KIZAO, de 145 a 160 s**: los primeros planos del tiroteo (`voidAt` 1,25) y el plano de la bala (`voidAt` 3,5) van sobre fondo blanco, como en el vídeo. Sustituye a la niebla blanca anterior.
