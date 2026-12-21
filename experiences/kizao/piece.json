@@ -1015,7 +1015,7 @@
             0,
             0
           ],
-          "color": "#c41c3e",
+          "color": "#a8122e",
           "glowColor": "#ff2a3a",
           "roughness": 0.8,
           "unlit": true,
@@ -3772,6 +3772,46 @@
           "color": "#ff8a3a",
           "intensity": 80,
           "distance": 30
+        }
+      },
+      {
+        "id": "aerialFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#c9d6e6",
+          "dawnColor": "#c9d6e6",
+          "nightDensity": 0.0012,
+          "dawnDensity": 0.0012
+        }
+      },
+      {
+        "id": "aerialGround",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            1600,
+            0.2,
+            1600
+          ],
+          "position": [
+            0,
+            -0.4,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#56606a",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
         }
       }
     ]
@@ -8484,7 +8524,7 @@
     },
     {
       "target": "fog.visible",
-      "expr": "(t >= 57.9 && t < 99) || t >= 110.18 ? 1 : 0"
+      "expr": "((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0"
     },
     {
       "target": "dreamFog.visible",
@@ -9609,6 +9649,22 @@
     {
       "target": "flipGlow.intensity",
       "expr": "80 + 160 * (1 - smoothstep(52.4, 52.9, t))"
+    },
+    {
+      "target": "aerialFog.visible",
+      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
+    },
+    {
+      "target": "aerialGround.visible",
+      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
+    },
+    {
+      "target": "aerialGround.x",
+      "expr": "car.x"
+    },
+    {
+      "target": "aerialGround.z",
+      "expr": "car.z"
     }
   ],
   "rules": [

@@ -941,3 +941,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, de 82 a 92 s**:
   - **82,6 s**: primer plano del héroe con el ceño fruncido antes de entrar en el sueño, con un fallo de aberración en el corte.
   - **El sueño en ojo de pez** (`dreamLook`): frío y azulado como en el vídeo, sin la ventanilla quemada (`gate` 0) y con el brillo de los bordes en cian.
+- **KIZAO, de 108 a 116 s**:
+  - **La esfera roja** sobre las nubes es de un rojo más profundo (`#a8122e`), como en el vídeo.
+  - **La vista aérea de la ciudad** (110,18–116,38 s) lleva su propia niebla, clara y ligera (`aerialFog`).
+  - **Suelo urbano gris** (`aerialGround`): una `primitive` que sigue al coche, para que entre los edificios no se vea el beige del cielo.
