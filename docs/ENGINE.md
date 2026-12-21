@@ -949,3 +949,4 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, de 120 a 137 s**: la bailarina de cromo ardiendo, como en el vídeo.
   - Tres planos entre embestidas del duelo, nunca durante el aviso ni el golpe: primer plano a 126,3 s, los pies a 133,1 s y entera a 135,35 s.
   - El fuego propio de la bailarina (`dancerBurn`) también arde en este tramo.
+- **KIZAO, de 145 a 160 s**: niebla blanca densa (`voidFog`) durante los primeros planos del tiroteo y el plano de la bala, como el fondo blanco del vídeo. Se nota sobre todo en el plano de la bala (157,9 s); dentro de la cabina apenas cambia, porque las paredes están muy cerca.

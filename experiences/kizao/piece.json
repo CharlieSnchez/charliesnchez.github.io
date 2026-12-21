@@ -3848,6 +3848,16 @@
           "seed": 11,
           "shadows": false
         }
+      },
+      {
+        "id": "voidFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#f6f2f4",
+          "dawnColor": "#f6f2f4",
+          "nightDensity": 0.12,
+          "dawnDensity": 0.12
+        }
       }
     ]
   },
@@ -8625,7 +8635,7 @@
     },
     {
       "target": "fog.visible",
-      "expr": "((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0"
+      "expr": "(((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0) && !((t >= 145.22 && t < 146.24) || (t >= 148.25 && t < 149.38) || (t >= 154.0 && t < 155.4) || (t >= 157.9 && t < 160.38)) ? 1 : 0"
     },
     {
       "target": "dreamFog.visible",
@@ -9770,6 +9780,10 @@
     {
       "target": "aerialBlocks.visible",
       "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
+    },
+    {
+      "target": "voidFog.visible",
+      "expr": "(t >= 145.22 && t < 146.24) || (t >= 148.25 && t < 149.38) || (t >= 154.0 && t < 155.4) || (t >= 157.9 && t < 160.38) ? 1 : 0"
     }
   ],
   "rules": [
