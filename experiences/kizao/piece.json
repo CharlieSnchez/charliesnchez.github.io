@@ -10120,6 +10120,8 @@
       },
       "backdrop": {
         "t": 0,
+        "loop": 6.4,
+        "fade": 1.4,
         "blend": 1.6
       },
       "button": {

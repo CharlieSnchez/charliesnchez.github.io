@@ -974,3 +974,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Va sobre el plano gran angular del sol rojo (`sphereWide`, t 0), con `blend` de 1,6 s.
   - Tipografía: Dela Gothic One para el título y las tarjetas, y Zen Kaku Gothic New para los textos, ambas de Google Fonts.
   - El fundido desde negro del inicio solo se aplica si no se viene del título.
+- **Fondo del título en bucle (motor)**: `ui.start.backdrop.loop` (en segundos) hace que la pieza se reproduzca sola y en silencio de `t` a `t + loop`. Al llegar al final vuelve a `t` con un fundido encadenado de `fade` segundos (1,2 por defecto). En ese tramo no puede haber entrada del jugador, y las reglas no se disparan.
+  - Si se pulsa Jugar a mitad del bucle, el fotograma que está en pantalla se funde con el de `t` mientras el título se disuelve, y la canción arranca desde `t`.
+- **KIZAO, título**: el fondo es un bucle de 6,4 s del avance de cámara hacia el sol rojo, con un fundido de 1,4 s al volver al inicio.
