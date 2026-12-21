@@ -14,6 +14,9 @@
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
+//   ui.start.backdrop { t, blend }: the title screen sits over the piece itself, held live at song time t (default: where play
+//     starts) with the world's own clock running (fire, motes, dancers…); Play dissolves the title away over blend s (default 1.4)
+//     and the piece carries on from that very frame. Bindings read fromTitle (1 for a run that began on it) to skip a fade-in.
 //     (paths relative to the piece, like the song)
 //   ui.iconX / ui.iconY bindings (0..1 across the picture; −1 = in its place on the HUD): tear the phase icon off the HUD and move it
 //     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture
@@ -81,6 +84,12 @@ const CSS = `
 .bx-side:not(.on) { animation: none !important; }
 .bx-screen { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; background: rgba(0,0,0,.82); }
 .bx-hidden { display: none !important; }
+/* title screen over the live piece (ui.start.backdrop) */
+.bx-screen.backdrop { background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.18) 46%, rgba(0,0,0,0) 70%), radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,.35) 100%); justify-content: flex-end; padding-bottom: max(9vh, env(safe-area-inset-bottom)); transition: opacity var(--bx-blend, 1.4s) ease-in-out; }
+.bx-screen.backdrop .bx-title { text-shadow: 0 4px 40px rgba(0,0,0,.35); }
+.bx-screen.backdrop .bx-kicker, .bx-screen.backdrop .bx-hint { color: var(--fg); text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 1px 16px rgba(0,0,0,.7); }
+.bx-screen.leaving { opacity: 0; pointer-events: none; }
+.bx-screen.leaving .bx-title { transform: translateY(-2vh) scale(1.04); filter: blur(6px); transition: transform var(--bx-blend, 1.4s) ease-in, filter var(--bx-blend, 1.4s) ease-in; }
 .bx-title { font-family: var(--bx-title-font, Georgia, "Times New Roman", serif); font-size: clamp(54px, 11vw, 120px); color: var(--accent); line-height: 1; }
 .bx-kicker { font-size: 20px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
 .bx-btn { font: inherit; font-size: 26px; letter-spacing: .12em; text-transform: uppercase; color: #000; background: var(--fg); border: 0; padding: 12px 34px 8px; cursor: pointer; }
@@ -254,6 +263,8 @@ export class PieceUI {
     this.q('.bx-pause').title = tr({ en: 'Pause (Esc)', es: 'Pausa (Esc)' });
     const s = ui.start || {}, scr = this.q('[data-s=start]');
     scr.classList.toggle('poster', s.layout === 'poster');
+    scr.classList.toggle('backdrop', !!s.backdrop);
+    if (s.backdrop) scr.style.setProperty('--bx-blend', `${s.backdrop.blend ?? 1.4}s`);
     if (s.layout === 'poster') {
       scr.innerHTML = `<div class="p-top"><button class="p-btn" data-a="secrets" title="${esc(tr({ en: 'Collectibles', es: 'Coleccionables' }))}">${icon44('figure').replace('class="ic"', '')}</button>
         <div class="p-brand">${s.brandImage ? `<img class="p-brand-img" src="${esc(imgUrl(s.brandImage))}" alt="${esc(tr(s.brand) || '')}">` : s.brand ? `<span>${esc(tr(s.brand))}</span>` : ''}${s.brandImage ? '' : `${s.brand && s.beastMark !== false ? '<span class="x">×</span>' : ''}${s.beastMark !== false ? CUBE : ''}`}</div>
@@ -299,8 +310,14 @@ export class PieceUI {
     const rings = '<svg viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/></svg>';
     this.q('.bx-icon').innerHTML = this.trio ? rings + inner : inner ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${inner}</svg>` : '';
   }
-  showStart(on) { this.q('[data-s=start]').classList.toggle('bx-hidden', !on); }
-  get startShown() { const s = this.q('[data-s=start]'); return !s.classList.contains('bx-hidden') && !s.querySelector('.p-panel'); }
+  showStart(on) { const s = this.q('[data-s=start]'); clearTimeout(this.leaveT); s.classList.remove('leaving'); s.classList.toggle('bx-hidden', !on); }
+  /** Dissolve the title screen away (ui.start.backdrop) instead of hiding it at once. */
+  leaveStart(sec) {
+    const s = this.q('[data-s=start]'); if (s.classList.contains('bx-hidden')) return;
+    s.classList.add('leaving'); clearTimeout(this.leaveT);
+    this.leaveT = setTimeout(() => { s.classList.add('bx-hidden'); s.classList.remove('leaving'); }, sec * 1000 + 50);
+  }
+  get startShown() { const s = this.q('[data-s=start]'); return !s.classList.contains('bx-hidden') && !s.classList.contains('leaving') && !s.querySelector('.p-panel'); }
 
   showEnd(outcome, { onReplay, onReplayFrom }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };

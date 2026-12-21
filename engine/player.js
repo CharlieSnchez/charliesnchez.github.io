@@ -97,7 +97,7 @@ export async function createPlayer({ container = document.body, base = location.
   const audio = new AudioFeatures(analysisData, () => live.t);
   const audioFns = audio.fns();
   let sheets;
-  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, keys: live.keys, event: live.events } })(name);
+  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), keys: live.keys, event: live.events } })(name);
   const scope = (name) => {
     const v = baseScope(name); if (v !== undefined) return v;
     const dot = name.indexOf('.'); if (dot < 0) return undefined;
@@ -123,7 +123,14 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- UI ---------- */
   const ui = new PieceUI(document.body);
   if (VIS) ui.root.classList.add('preview');   // previews show the piece, never its game interface
-  ui.onExit = () => { running = false; paused = false; cd = null; song?.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true); };
+  // ui.start.backdrop: the title screen over the piece itself, held live at song time BACKDROP.t (see ui.js)
+  const BACKDROP = !STUDIO && !VIS && doc.ui?.start?.backdrop ? doc.ui.start.backdrop : null;
+  const backdropT = () => BACKDROP?.t ?? FROM();
+  live.fromTitle = !!BACKDROP && !params.has('autoplay') && !params.has('from');
+  ui.onExit = () => {
+    running = false; paused = false; cd = null; song?.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true);
+    if (BACKDROP) { live.fromTitle = true; simulateTo(backdropT()); lastT = backdropT(); }   // back on the title's live frame
+  };
   ui.onPause = () => pause();
   ui.onVolume = (v) => { if (song) song.volume = v; };
 
@@ -347,13 +354,16 @@ export async function createPlayer({ container = document.body, base = location.
       running = true; lastT = from; ui.showStart(false); ui.hideEnd(); return;
     }
     free = null;
+    const fromBackdrop = BACKDROP && ui.startShown && Math.abs(from - backdropT()) < 1e-3;   // the title's frame comes alive
+    live.fromTitle = !!fromBackdrop;
     await actx.resume();
     song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
     simulateTo(from);
     song.play(clock, from);
     running = true; lastT = from; paused = false; cd = null;
-    ui.showStart(false); ui.hideEnd(); ui.showPause(null); ui.countdown(null); ui.setPlaying(!VIS);
+    if (fromBackdrop) ui.leaveStart(BACKDROP.blend ?? 1.4); else ui.showStart(false);
+    ui.hideEnd(); ui.showPause(null); ui.countdown(null); ui.setPlaying(!VIS);
   }
 
   /* ---------- pause · countdown (control comes back after 3 · 2 · 1, on the song's beat) ---------- */
@@ -453,13 +463,15 @@ export async function createPlayer({ container = document.body, base = location.
       director?.seek(t);
       if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
     }
-    if (!primed) { primed = true; if (!running && !cd) simulateTo(t); }
+    if (!primed) { primed = true; if (!running && !cd) { if (BACKDROP && ui.startShown) t = backdropT(); simulateTo(t); } }
     lastT = t;
-    const moving = (running && !holding) || STUDIO;   // a held preview stays on its first frame
+    const idle = BACKDROP && !running && !cd && !paused && ui.startShown;   // the title's live frame: song time held, the world's own clock runs
+    const moving = (running && !holding) || STUDIO || idle;   // a held preview stays on its first frame
     scene.userData.look = null;   // the visible look entity claims it in kit.update
     // frame.timeScale: slow motion for what entities animate on their own clock (fire, motes, clips…); a jump or a seek is not slowed
     const dT = t - fxLast; fxLast = t; const ts = Math.max(0, frame.timeScale ?? 1);
     fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
+    if (idle) fxT += dt * ts;
     kit.update(moving ? dt * ts : 0, fxT, t);   // fxT: the entities' own (slowed) clock; t: song time, for timelines written against the song
     applyCamera(t, moving ? dt : 0);
     renderer.toneMappingExposure = frame.exposure;

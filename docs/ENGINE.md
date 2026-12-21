@@ -964,3 +964,13 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **179,3 s** (`heroHang`): el héroe boca abajo, con roll π.
   - **Entre ellos** (`climaxSide`): los dos coches de lado, para que se vea el forcejeo del clímax.
 - **KIZAO, 170 s** (`cyclopsLaugh`): el plano del cíclope riéndose ahora va pegado a él dentro del coupé. Antes era un plano frontal de los coches en el que no se le veía. El bazuca vuelve a estar visible de 170 a 171,6 s.
+- **Pantalla de título sobre la pieza (motor)**: con `ui.start.backdrop { t, blend }`, el título se muestra encima de la propia pieza en vez de sobre negro.
+  - La escena queda parada en el segundo `t`, que por defecto es donde empieza la partida. El reloj propio de las entidades sigue corriendo, así que el fuego, las motas y los bailarines se mueven.
+  - Al pulsar Jugar, el título se disuelve durante `blend` segundos (1,4 por defecto) y la pieza arranca desde ese mismo fotograma.
+  - Las bindings pueden leer `fromTitle`, que vale 1 en una partida que empezó desde ese plano. Sirve para saltarse un fundido de entrada.
+  - Con `?autoplay` (el teatro de la web), con `?from` y en el visualizador no hay plano de fondo, así que el fundido se mantiene.
+  - Al volver al menú, la escena regresa a ese plano.
+- **KIZAO, título**:
+  - Va sobre el plano gran angular del sol rojo (`sphereWide`, t 0), con `blend` de 1,6 s.
+  - Tipografía: Dela Gothic One para el título y las tarjetas, y Zen Kaku Gothic New para los textos, ambas de Google Fonts.
+  - El fundido desde negro del inicio solo se aplica si no se viene del título.

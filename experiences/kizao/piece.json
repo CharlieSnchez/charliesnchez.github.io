@@ -9162,7 +9162,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max((t >= 161.85 && t < 162.35 ? 1 : 0), t < 2.07 ? 1 - smoothstep(0.6, 2.07, t) : 0)"
+      "expr": "max((t >= 161.85 && t < 162.35 ? 1 : 0), t < 2.07 && !fromTitle ? 1 - smoothstep(0.6, 2.07, t) : 0)"
     },
     {
       "target": "ui.card",
@@ -10117,6 +10117,14 @@
       "hint": {
         "es": "Mantén A / D (o toca cada lado) para girar",
         "en": "Hold A / D (or each side) to steer"
+      },
+      "backdrop": {
+        "t": 0,
+        "blend": 1.6
+      },
+      "button": {
+        "es": "Jugar",
+        "en": "Play"
       }
     },
     "phaseIcon": "diamond",
@@ -10221,7 +10229,10 @@
       "from": 18.24,
       "to": 37.4
     },
-    "captionStyle": "credit"
+    "captionStyle": "credit",
+    "titleFont": "\"Dela Gothic One\", \"Arial Black\", sans-serif",
+    "font": "\"Zen Kaku Gothic New\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
   },
   "chapters": [
     {
