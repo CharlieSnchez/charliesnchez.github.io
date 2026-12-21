@@ -219,6 +219,17 @@ function mergeByMaterial(group) {
 
 const PLATES = new Map();
 let LACE = null;
+/** Pleated upholstery (padded bands with dark stitched seams), white so the material's colour tints it — shared by every car. */
+let PLEAT = null;
+function pleatTexture() {
+  if (PLEAT) return PLEAT;
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 128; const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, 32); g.addColorStop(0, '#9a9a9a'); g.addColorStop(0.18, '#f4f4f4'); g.addColorStop(0.55, '#ffffff'); g.addColorStop(0.9, '#c8c8c8'); g.addColorStop(1, '#7a7a7a');
+  c.fillStyle = g; for (let y = 0; y < 128; y += 32) { c.save(); c.translate(0, y); c.fillRect(0, 0, 16, 32); c.restore(); }
+  c.fillStyle = '#5a5a5a'; for (let y = 0; y < 128; y += 32) c.fillRect(0, y, 16, 2);
+  PLEAT = new THREE.CanvasTexture(cv); PLEAT.colorSpace = THREE.SRGBColorSpace; PLEAT.wrapS = PLEAT.wrapT = THREE.RepeatWrapping; return PLEAT;
+}
+
 /** A white lace pattern (rosettes, scallops and holes) on transparency, tiled — shared by every car. */
 function laceTexture() {
   if (LACE) return LACE;
@@ -523,7 +534,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01),
       toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01), toonShadeColor: P.color('#ffffff'), toonGradient: P.num(0, 0, 1, 0.01), toonRim: P.num(0, 0, 2, 0.01), toonRimColor: P.color('#ffffff'), toonSpecular: P.num(0, 0, 1, 0.01),
       outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
-      voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1) },
+      voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1),
+      letterbox: P.num(0, 0, 3, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01) },
+    // letterbox: the picture's aspect ratio (2.39 = scope; 0 = the whole screen) — black bars, and gate / vignette / soft edges fit the picture
+    // grainSize: grain clumps (px; film ≈ 1.6–2.2) · grainColor: grain per colour layer (0 = mono) · diffusion: a mist filter — highlights and
+    //   light parts haze softly over their surroundings · softEdges: the lens goes soft and smeared towards the corners
     // voidColor / voidDepth: with the void prop, everything further than voidDepth (m) from the camera — sky included — becomes flat voidColor
     //   (a character on a white page; needs the depth buffer)
     // toon: cel shading (0..1) — the light cut into toonSteps flat bands, the darkest at toonShadow of the colour, toonSoft: band edges
@@ -1032,7 +1047,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color('') },   // seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color('') },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
@@ -1084,7 +1099,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
               box(W * 0.36, 0.12, 0.5, mIn, sx * W * 0.22, 0.42, 0.12); box(W * 0.36, cp ? 0.44 : 0.62, 0.12, mIn, sx * W * 0.22, cp ? 0.66 : 0.75, -0.18).rotation.x = -0.18;   // a coupe's low bucket backs
             }
             const rz = cp ? -0.62 : -0.78;                                                                         // back bench
-            box(W - wall * 2 - 0.04, 0.12, 0.48, mIn, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mIn, 0, 0.72, rz - 0.3).rotation.x = -0.22;
+            let mRear = mIn; if (p.rearSeat) { const tx = pleatTexture().clone(); tx.needsUpdate = true; tx.repeat.set(1, 1.6); mRear = new THREE.MeshStandardMaterial({ color: p.rearSeat, map: tx, roughness: 0.78 }); }
+            box(W - wall * 2 - 0.04, 0.12, 0.48, mRear, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mRear, 0, 0.72, rz - 0.3).rotation.x = -0.22;
             if (p.seatCover) {   // lace covers draped over the tops of the front backs (as in the video; the bench stays plain, it shows through the rear window) (one shared lace texture, cut out)
               const lace = new THREE.MeshStandardMaterial({ color: p.seatCover, map: laceTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), list = [];
               const cover = (w, hgt, x, y, z, rx) => { const gg = new THREE.BoxGeometry(w, hgt, 0.15); gg.rotateX(rx); gg.translate(x, y, z); list.push(gg); };

@@ -986,3 +986,12 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Resolución adaptativa (motor)**: ahora nunca baja de un píxel de render por píxel CSS (o de la densidad de la pantalla, si es menor). Antes podía bajar a 0,75 y la imagen se veía pixelada, con las líneas de tinta 1,7 veces más gruesas. Cuando falta rendimiento, primero se quitan efectos y después se baja la resolución, hasta ese mínimo.
 - **`look.outlineAlpha` (motor)**: controla con cuánta fuerza se pintan las líneas de tinta, de 0 a 1 (por defecto 1).
 - **KIZAO, contorno**: líneas del `look` con `outline` 0,8, `outlineTint` 1 (un tono más oscuro del color que hay debajo, no tinta negra) y `outlineAlpha` 0,45. Además, los avatares ya no usan el contorno negro de MToon, más cerca del CG del vídeo.
+- **Look de película (motor)**: nuevos parámetros del `look`, todos a 0 / 1 por defecto (sin cambio en otras obras):
+  - `letterbox`: relación de aspecto de la imagen (2,39 = scope). Pone bandas negras, y el `gate`, la viñeta y los bordes blandos se ajustan a la imagen, no a la pantalla.
+  - `grainSize` / `grainColor`: grano en grumos de N píxeles y con cada capa de color por separado, como en película. Con 1 / 0 es el grano de antes.
+  - `diffusion`: filtro de niebla (Pro-Mist): las zonas claras se difuminan suavemente sobre lo que las rodea.
+  - `softEdges`: la lente se ablanda y emborrona hacia las esquinas.
+  - `diffusion` y `softEdges` caen con el resto de efectos caros cuando falta rendimiento.
+- **`vehicle.rearSeat` (motor)**: color propio del asiento trasero, tapizado en bandas cosidas (vacío = el color de `interior`, liso).
+- **KIZAO, imagen**: `letterbox` 2,39, grano 1,8 px con color, `diffusion` 0,22, `softEdges` 0,45 y `gate` 0,18 en los dos looks. Sol bajo a la derecha del plano inicial con halo contenido. Asiento trasero del sedán beige tapizado, como en el vídeo.
+- **KIZAO, profundidad de campo**: todos los planos tienen apertura según la distancia al sujeto (primeros planos 1, medios 0,6, persecuciones 0,2, generales 0). En los primeros planos el foco se fija en la distancia al punto al que mira la cámara (el `focus 0` enfoca la raíz del sujeto, sus pies o el centro del coche).

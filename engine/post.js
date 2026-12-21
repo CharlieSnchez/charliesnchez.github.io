@@ -76,7 +76,7 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth; uniform vec3 outlineColor, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, grainSize, grainColor, diffusion, softEdges; uniform vec3 outlineColor, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -105,7 +105,19 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
       w += (vec2(noise(q * 2.7 + 8.0), noise(q * 2.7 + 2.0)) - 0.5) * 0.5;
       uv = clamp(uv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
     }
+    // the picture's own frame (inside the letterbox bars): gate, vignette and the lens edges fit it
+    float asp = texel.y / texel.x, bar = letterbox > asp ? 0.5 * (1.0 - asp / letterbox) : 0.0;
+    vec2 pUv = vec2(vUv.x, (vUv.y - bar) / (1.0 - 2.0 * bar)); vec2 pd = (pUv - 0.5) * vec2(1.0, 1.0 / max(letterbox > asp ? letterbox : asp, 0.01));
+    float edge2 = dot(pd, pd) * 3.5;   // 0 at the centre, ~1 in the corners
     vec3 c = texture2D(tScene, uv).rgb;
+    if (diffusion > 0.0 || softEdges > 0.0) {   // mist filter + soft lens edges: one wide spiral gather of the frame
+      float rad = 0.006 + 0.01 * diffusion + 0.012 * softEdges * edge2; vec3 sb = vec3(0.0), sh = vec3(0.0);
+      for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 12.0);
+        vec3 s = texture2D(tScene, clamp(uv + vec2(cos(a), sin(a)) * r * rad * vec2(1.0, asp), 0.0, 1.0)).rgb; sb += s; sh += s * s; }
+      sb /= 12.0; sh /= 12.0;
+      c = mix(c, sb, clamp(softEdges * edge2 * 1.3, 0.0, 0.85));
+      c = 1.0 - (1.0 - c) * (1.0 - sh * diffusion * 0.9);
+    }
     float ab = aberration + flow * 1.5;
     if (ab > 0.0) { vec2 d = (uv - 0.5) * ab * 0.012; c.r = texture2D(tScene, uv - d).r; c.b = texture2D(tScene, uv + d).b; }
     if (useDepth > 0.5 && (mblur > 0.0 || aperture > 0.0)) {
@@ -175,10 +187,16 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
       lm += 0.5 * (1.0 - smoothstep(0.0, 0.7, length((vUv - vec2(-0.1, 0.9 - 0.3 * sin(time * 0.17))) * vec2(1.2, 1.6))));
       c = 1.0 - (1.0 - c) * (1.0 - clamp(vec3(1.0, 0.42, 0.16) * lm * leak, 0.0, 1.0)); }
     if (gate > 0.0) {   // film gate: the frame's rounded, slightly burnt edges, as on a projected print
-      vec2 q = abs(vUv - 0.5) * 2.0; float e = pow(pow(q.x, 10.0) + pow(q.y, 10.0), 0.1);
+      vec2 q = abs(pUv - 0.5) * 2.0; float e = pow(pow(q.x, 10.0) + pow(q.y, 10.0), 0.1);
       c = mix(c, c * vec3(1.0, 0.75, 0.55), gate * smoothstep(0.8, 0.97, e)); c *= 1.0 - gate * smoothstep(0.95, 1.0, e); }
-    if (vignette > 0.0) { vec2 v = (vUv - 0.5) * vec2(1.0, texel.x / texel.y); c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(v, v) * 2.2); }
-    if (grain > 0.0) c += (hash(vUv * vec2(1931.0, 1777.0) + fract(time * 7.13)) - 0.5) * grain * 0.09 * (1.0 - lum(c) * 0.6);
+    if (vignette > 0.0) c *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(pd, pd) * 2.2);
+    if (grain > 0.0) {   // film grain: per pixel, or clumps grainSize px wide with each colour layer its own (grainColor)
+      vec3 g;
+      if (grainSize <= 1.0 && grainColor <= 0.0) g = vec3(hash(vUv * vec2(1931.0, 1777.0) + fract(time * 7.13)) - 0.5);
+      else { vec2 gp = vUv / texel / max(grainSize, 1.0) + floor(fract(time * 7.13) * 97.0) * vec2(13.7, 7.1);
+        g = vec3(noise(gp) - 0.5); g = mix(g, vec3(noise(gp + 37.1), noise(gp + 71.7), noise(gp + 13.3)) - 0.5, grainColor) * 1.8; }
+      c += g * grain * 0.09 * (1.0 - lum(c) * 0.6); }
+    if (bar > 0.0) c *= smoothstep(-0.0015, 0.0015, min(vUv.y - bar, 1.0 - bar - vUv.y));   // letterbox bars
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
@@ -201,7 +219,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
@@ -277,7 +295,7 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    const fx = look && (look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.props.leak > 0);
+    const fx = look && (look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
     if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -338,7 +356,7 @@ export class PostFX {
     u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
-    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
+    u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; u.grainSize.value = p.grainSize || 1; u.grainColor.value = p.grainColor || 0; u.diffusion.value = full ? p.diffusion || 0 : 0; u.softEdges.value = full ? p.softEdges || 0 : 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
     u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
     const dk = !out && this.double?.k > 0 && this.dbl ? this.double.k : 0;
