@@ -3813,6 +3813,41 @@
           "attach": "",
           "bevel": 0
         }
+      },
+      {
+        "id": "aerialBlocks",
+        "type": "scatter",
+        "params": {
+          "shape": "box",
+          "count": 900,
+          "center": [
+            3000,
+            0,
+            40
+          ],
+          "area": [
+            520,
+            0,
+            760
+          ],
+          "clear": 0,
+          "lane": 24,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            16,
+            22,
+            16
+          ],
+          "sizeJitter": 0.6,
+          "turnJitter": 0,
+          "tiltJitter": 0,
+          "color": "#d4cdbd",
+          "colorB": "#9ba5ae",
+          "roughness": 0.85,
+          "seed": 11,
+          "shadows": false
+        }
       }
     ]
   },
@@ -9665,6 +9700,10 @@
     {
       "target": "aerialGround.z",
       "expr": "car.z"
+    },
+    {
+      "target": "aerialBlocks.visible",
+      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
     }
   ],
   "rules": [

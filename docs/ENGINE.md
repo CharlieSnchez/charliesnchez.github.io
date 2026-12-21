@@ -945,3 +945,4 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **La esfera roja** sobre las nubes es de un rojo más profundo (`#a8122e`), como en el vídeo.
   - **La vista aérea de la ciudad** (110,18–116,38 s) lleva su propia niebla, clara y ligera (`aerialFog`).
   - **Suelo urbano gris** (`aerialGround`): una `primitive` que sigue al coche, para que entre los edificios no se vea el beige del cielo.
+  - **Manzanas de relleno** (`aerialBlocks`, un `scatter` de cajas fuera de la calle): la vista aérea se ve como una ciudad densa y no como una tira de edificios sobre un suelo vacío.
