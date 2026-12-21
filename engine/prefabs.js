@@ -468,7 +468,7 @@ export const PREFABS = {
       // reflections: the same sky rendered into an environment map (again only when dawn moves noticeably)
       let pmrem = null, env = null, envDawn = -1; const envScene = new THREE.Scene();
       if (p.reflections > 0 && renderer) { pmrem = new THREE.PMREMGenerator(renderer); envScene.add(new THREE.Mesh(mesh.geometry, mesh.material)); }
-      return { object: mesh,
+      return { object: mesh, sunDir: () => u.sunDir.value,   // where the sun is (a key light can follow it)
         update(props) {
           u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
           if (pmrem && props.visible > 0.5) {
@@ -859,8 +859,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   moonLight: {
     label: 'Key light (follows a target, night ↔ dawn)', category: 'Lights',
     params: { target: P.entity('', 'character'), nightColor: P.color('#9cc3d6'), dawnColor: P.color('#ffa070'), nightIntensity: P.num(1.6, 0, 20), dawnIntensity: P.num(2.6, 0, 20),
-      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true) },
-    props: { dawn: 0 },
+      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01) },
+    // sky + prop sunFollow (0..1): the light comes from that sky's sun instead of the offsets (backlight when the camera faces the sun);
+    // sunLift: the least height it comes from (a sun on the horizon would only graze the ground)
+    props: { dawn: 0, sunFollow: 0 },
     create({ scene, entities }, p) {
       const l = new THREE.DirectionalLight(p.nightColor, p.nightIntensity);
       if (p.shadows) {
@@ -872,7 +874,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       return { object: l, update(props) {
         const tgt = entities.get(p.target)?.inst?.anchor?.('root') || new THREE.Vector3();
         l.color.copy(a).lerp(b, props.dawn); l.intensity = lerp(p.nightIntensity, p.dawnIntensity, props.dawn);
-        l.position.copy(tgt).add(on.clone().lerp(od, props.dawn)); l.target.position.copy(tgt);
+        const off = on.clone().lerp(od, props.dawn), sd = props.sunFollow > 0 && entities.get(p.sky)?.inst?.sunDir?.();
+        if (sd) { const d = sd.clone(); d.y = Math.max(d.y, p.sunLift); off.lerp(d.normalize().multiplyScalar(off.length()), Math.min(1, props.sunFollow)); }
+        l.position.copy(tgt).add(off); l.target.position.copy(tgt);
       } };
     },
   },
@@ -905,7 +909,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
     params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01) },   // bevel: rounds a box's edges (m)
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), fog: P.bool(true) },   // bevel: rounds a box's edges (m) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities, model }, p) {
@@ -917,6 +921,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         model: () => modelGeometry(p.model && model?.(p.model)?.scene, w, h, d) || new THREE.BoxGeometry(w, h, d) }[p.shape]();
       const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
         : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
+      if (p.fog === false) mat.fog = false;
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
       const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color), hueC = new THREE.Color();
       const place = (props) => {

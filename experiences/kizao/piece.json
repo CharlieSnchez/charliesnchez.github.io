@@ -30,13 +30,13 @@
           "dawnHorizon": "#e6e4dc",
           "sunColor": "#fff2da",
           "sunDirection": [
-            0.2,
-            0.035,
+            0.092,
+            0.062,
             -1
           ],
           "sunRise": 0,
-          "sunSize": 1.1,
-          "sunHalo": 0.3,
+          "sunSize": 1.6,
+          "sunHalo": 0.5,
           "reflections": 0.35
         },
         "props": {
@@ -204,7 +204,9 @@
             30,
             18
           ],
-          "shadows": true
+          "shadows": true,
+          "sky": "sky",
+          "sunLift": 0.25
         },
         "props": {
           "dawn": 1
@@ -258,6 +260,56 @@
           "sunHazeDepth": 420,
           "sunHazeSpread": 18,
           "sunHazeHeight": 10
+        }
+      },
+      {
+        "id": "openLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.5,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 0.7,
+          "saturation": 1.08,
+          "contrast": 1.25,
+          "shadows": "#7fa6c4",
+          "highlights": "#fff3e0",
+          "grain": 0.32,
+          "vignette": 0.22,
+          "motionBlur": 0.8,
+          "halation": 0.7,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.62,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.35,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#8c9cc6",
+          "toonRimColor": "#ffc890",
+          "lift": "#0a1218",
+          "gamma": 1.0,
+          "temperature": -0.1,
+          "outlineAlpha": 0.45,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.22,
+          "softEdges": 0.45,
+          "sunHaze": 0.85,
+          "sunHazeColor": "#ffdcaa",
+          "sunHazeDir": [
+            0.092,
+            0.062,
+            -1
+          ],
+          "sunHazeDepth": 420,
+          "sunHazeSpread": 10,
+          "sunHazeHeight": 12
         }
       },
       {
@@ -1823,6 +1875,37 @@
           "glowColor": "#ff2a3a",
           "roughness": 0.8,
           "unlit": true,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "fog": false
+        }
+      },
+      {
+        "id": "openSun",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            230.4,
+            230.4,
+            230.4
+          ],
+          "position": [
+            -3000,
+            154,
+            -2180
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ff4650",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.6,
+          "unlit": false,
           "shadows": false,
           "attach": "",
           "bevel": 0
@@ -8316,7 +8399,7 @@
     },
     {
       "target": "look.visible",
-      "expr": "t < 84.27 || t >= 110.18 ? 1 : 0"
+      "expr": "t >= 6.9 && (t < 84.27 || t >= 110.18) ? 1 : 0"
     },
     {
       "target": "dreamLook.visible",
@@ -8876,7 +8959,7 @@
     },
     {
       "target": "introSun.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t >= 6.9 && t < 57.9 ? 1 : 0"
     },
     {
       "target": "hwFog.visible",
@@ -9641,6 +9724,22 @@
     {
       "target": "syringe.swing",
       "expr": "0.04 * sin(t * 1.1 + 0.8)"
+    },
+    {
+      "target": "sun.sunFollow",
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "openLook.visible",
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "ambient.intensity",
+      "expr": "t < 6.9 ? 0.3 : -1"
+    },
+    {
+      "target": "openSun.visible",
+      "expr": "t < 6.9 ? 1 : 0"
     }
   ],
   "rules": [
