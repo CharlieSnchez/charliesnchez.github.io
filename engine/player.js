@@ -98,7 +98,7 @@ export async function createPlayer({ container = document.body, base = location.
   const audio = new AudioFeatures(analysisData, () => live.t);
   const audioFns = audio.fns();
   let sheets;
-  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), keys: live.keys, event: live.events } })(name);
+  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, event: live.events } })(name);
   const scope = (name) => {
     const v = baseScope(name); if (v !== undefined) return v;
     const dot = name.indexOf('.'); if (dot < 0) return undefined;
@@ -250,16 +250,33 @@ export async function createPlayer({ container = document.body, base = location.
   let camObj = null, keysObj = null, lensShot = null;
   const look = new THREE.Vector3();
   // The entity a chase / orbit shot rides with, when the camera is inside its bounds (in a car): motion blur is then measured in its frame
-  const _cab = { box: new THREE.Box3(), v: new THREE.Vector3(), inv: new THREE.Matrix4(), m: new THREE.Matrix4() };
-  function cabinOf(shot) {
-    const def = shot && doc.shots[shot.name], id = def?.target; if (!id) return null;
-    const o = kit.entities.get(id)?.inst?.object; if (!o) return null;
+  const _cab = { box: new THREE.Box3(), v: new THREE.Vector3(), w: new THREE.Vector3(), inv: new THREE.Matrix4(), m: new THREE.Matrix4() };
+  function localBox(o) {   // an object's bounds in its own axes (once)
     let lb = o.userData._localBox;
-    if (!lb) {   // its bounds in its own axes, once
+    if (!lb) {
       o.updateMatrixWorld(true); _cab.inv.copy(o.matrixWorld).invert(); lb = new THREE.Box3();
       o.traverse((m) => { if (!m.geometry || !m.visible) return; m.geometry.boundingBox || m.geometry.computeBoundingBox(); lb.union(_cab.box.copy(m.geometry.boundingBox).applyMatrix4(_cab.m.multiplyMatrices(_cab.inv, m.matrixWorld))); });
       o.userData._localBox = lb;
     }
+    return lb;
+  }
+  // a chase shot whose camera sits inside its target (a car's cabin): read by expressions as `cabin` (lights, exposure),
+  // from the shot itself so the light is right on the cut's very first frame
+  function shotInCabin(shot) {
+    const def = shot && doc.shots[shot.name]; if (def?.type !== 'chase' || !def.target || !def.offset) return false;
+    const o = kit.entities.get(def.target)?.inst?.object; if (!o) return false;
+    o.updateMatrixWorld(); const w = o.localToWorld(_cab.w.fromArray(def.offset));   // the camera, roughly (a rider's frame works too)
+    for (const e of kit.entities.values()) {
+      const v = e.type === 'vehicle' && e.props?.visible !== 0 && e.inst?.object; if (!v) continue;
+      const lb = localBox(v); if (lb.isEmpty()) continue;
+      v.updateMatrixWorld(); if (lb.containsPoint(_cab.v.copy(w).applyMatrix4(_cab.inv.copy(v.matrixWorld).invert()))) return true;
+    }
+    return false;
+  }
+  function cabinOf(shot) {
+    const def = shot && doc.shots[shot.name], id = def?.target; if (!id) return null;
+    const o = kit.entities.get(id)?.inst?.object; if (!o) return null;
+    const lb = localBox(o);
     if (lb.isEmpty()) return null;
     o.updateMatrixWorld(); _cab.inv.copy(o.matrixWorld).invert();
     return lb.containsPoint(_cab.v.copy(camera.position).applyMatrix4(_cab.inv)) ? o : null;

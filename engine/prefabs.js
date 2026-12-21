@@ -563,7 +563,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0 },   // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
+    props: { bloom: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, shadow: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
+    // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
       const look = { p, props: null };
       return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };
@@ -860,10 +861,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   moonLight: {
     label: 'Key light (follows a target, night ↔ dawn)', category: 'Lights',
     params: { target: P.entity('', 'character'), nightColor: P.color('#9cc3d6'), dawnColor: P.color('#ffa070'), nightIntensity: P.num(1.6, 0, 20), dawnIntensity: P.num(2.6, 0, 20),
-      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01) },
+      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01), altOffset: P.vec3([-20, 8, 4]) },
+    // altOffset + prop alt (0..1): a second place it can come from (e.g. low through the side windows while the camera is in a car)
     // sky + prop sunFollow (0..1): the light comes from that sky's sun instead of the offsets (backlight when the camera faces the sun);
     // sunLift: the least height it comes from (a sun on the horizon would only graze the ground)
-    props: { dawn: 0, sunFollow: 0 },
+    props: { dawn: 0, sunFollow: 0, alt: 0 },
     create({ scene, entities }, p) {
       const l = new THREE.DirectionalLight(p.nightColor, p.nightIntensity);
       if (p.shadows) {
@@ -875,7 +877,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       return { object: l, update(props) {
         const tgt = entities.get(p.target)?.inst?.anchor?.('root') || new THREE.Vector3();
         l.color.copy(a).lerp(b, props.dawn); l.intensity = lerp(p.nightIntensity, p.dawnIntensity, props.dawn);
-        const off = on.clone().lerp(od, props.dawn), sd = props.sunFollow > 0 && entities.get(p.sky)?.inst?.sunDir?.();
+        const off = on.clone().lerp(od, props.dawn); if (props.alt > 0) off.lerp(v3(p.altOffset), Math.min(1, props.alt));
+        const sd = props.sunFollow > 0 && entities.get(p.sky)?.inst?.sunDir?.();
         if (sd) { const d = sd.clone(); d.y = Math.max(d.y, p.sunLift); off.lerp(d.normalize().multiplyScalar(off.length()), Math.min(1, props.sunFollow)); }
         l.position.copy(tgt).add(off); l.target.position.copy(tgt);
       } };

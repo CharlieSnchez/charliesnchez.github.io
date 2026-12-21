@@ -74,7 +74,7 @@ export class ToonShade {
     if (!(k > 0)) return;
     if (!this.active || ++this.n % 30 === 0) { this.patchAll(); this.active = true; }   // entities built later (rebuilds, the Studio)
     this.u.uToonSteps.value = Math.max(1, Math.round(p.toonSteps || 2));
-    this.u.uToonShadow.value = p.toonShadow ?? 0.45;
+    this.u.uToonShadow.value = (p.toonShadow ?? 0.45) * Math.max(0, look.props?.shadow ?? 1);   // props.shadow: × the shadow band (a dim cabin)
     this.u.uToonSoft.value = Math.max(0.001, Math.min(0.5, p.toonSoft ?? 0.04));
     this.u.uToonGrad.value = p.toonGradient || 0; this.u.uToonRim.value = p.toonRim || 0; this.u.uToonSpec.value = p.toonSpecular || 0;
     this.u.uToonShadeColor.value.set(p.toonShadeColor || '#ffffff'); this.u.uToonRimColor.value.set(p.toonRimColor || '#ffffff');
