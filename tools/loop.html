@@ -92,7 +92,8 @@
       }
       f.remove();
       log('Encoding…');
-      const r = await (await fetch(`/__dev/loop?slug=${slug}&fps=${fps}`, { method: 'POST' })).json();
+      const r = await (await fetch(`/__dev/loop?slug=${slug}&fps=${fps}`, { method: 'POST' })).json()
+        .catch(() => { throw new Error('the dev server has no encoder: it was started before tools/serve.py learned it — restart it and record again'); });
       if (!r.ok) throw new Error(r.error);
       log(`✓ loop.mp4 ${r.mp4KB} KB (${r.seconds} s) · loop.jpg ${r.posterKB} KB · catalog ${r.catalog}`);
       Object.assign($('out'), { src: `/experiences/${slug}/loop.mp4?${Date.now()}`, hidden: false }).play().catch(() => {});
