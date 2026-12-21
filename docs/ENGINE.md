@@ -956,3 +956,10 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Con `void` 0 no cambia nada.
 - **KIZAO, de 145 a 160 s**: los primeros planos del tiroteo (`voidAt` 1,25) y el plano de la bala (`voidAt` 3,5) van sobre fondo blanco, como en el vídeo. Sustituye a la niebla blanca anterior.
 - **KIZAO, 161,85 s**: medio segundo a negro (`frame.fade`) tras la explosión del cohete, como el corte a negro del vídeo antes de la toma larga.
+- **KIZAO, 160–181 s cortado como el vídeo**: la toma larga (`longTake`) dura ahora solo hasta 162,35 s.
+  - **162,35 s** (`girlFall`): la chica a cámara lenta entre pétalos, ladeada y sorprendida.
+  - **170 s**: el cíclope con el bazuca, riéndose (`thug.happy`).
+  - **172,4 s** (`beanieGrab`): la chica del gorro, furiosa, al volante.
+  - **177 s**: la conductora.
+  - **179,3 s** (`heroHang`): el héroe boca abajo, con roll π.
+  - **Entre ellos** (`climaxSide`): los dos coches de lado, para que se vea el forcejeo del clímax.

@@ -507,6 +507,51 @@
     "shot": "longTake"
   },
   {
+    "t": 162.35,
+    "type": "shot",
+    "shot": "girlFall"
+  },
+  {
+    "t": 167.51,
+    "type": "shot",
+    "shot": "climaxSide"
+  },
+  {
+    "t": 170.0,
+    "type": "shot",
+    "shot": "bazookaFront"
+  },
+  {
+    "t": 171.6,
+    "type": "shot",
+    "shot": "climaxSide"
+  },
+  {
+    "t": 172.4,
+    "type": "shot",
+    "shot": "beanieGrab"
+  },
+  {
+    "t": 176.0,
+    "type": "shot",
+    "shot": "climaxSide"
+  },
+  {
+    "t": 177.0,
+    "type": "shot",
+    "shot": "driverGrin"
+  },
+  {
+    "t": 178.6,
+    "type": "shot",
+    "shot": "climaxSide"
+  },
+  {
+    "t": 179.3,
+    "type": "shot",
+    "shot": "heroHang"
+  },
+  {
     "t": 181.15,
     "type": "shot",
     "shot": "exitCam"
