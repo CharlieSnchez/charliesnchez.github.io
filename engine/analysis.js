@@ -168,7 +168,7 @@ export class AudioFeatures {
   /** The first hit at or after song time t: a drum hit within `within` seconds, else the first beat, else t itself. */
   hitAfter(t, within = 1.2) {
     const next = (list) => list?.find((x) => x >= t - 1e-3 && x <= t + within);
-    return next(this.onsets) ?? next(this.beats) ?? t;
+    return next(this.onsets) ?? (this.data?.grid === 'grid' ? this.gridAfter(t) : next(this.beats) ?? t);
   }
   /** The first beat (parts 1), half beat (2), quarter (4)… at or after song time t. */
   gridAfter(t, parts = 1) {
@@ -179,6 +179,8 @@ export class AudioFeatures {
     const next = Math.ceil(ph * parts - 1e-6) / parts;
     return t + (next - ph) * len;
   }
+  /** The beat nearest to song time t. */
+  beatNear(t) { const b = this.gridAfter(t), a = this.gridAfter(Math.max(0, b - this.beatLen * 1.01)); return Math.abs(a - t) < Math.abs(b - t) ? a : b; }
   /** Functions exposed to formulas. */
   fns() {
     const T = () => this.getT();

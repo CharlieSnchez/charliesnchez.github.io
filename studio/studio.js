@@ -10,6 +10,7 @@ import { ICON_LIBRARY } from '/engine/ui.js';
 import { SHOT_TYPES, shotDefaults } from '/engine/shots.js';
 import { tryCompile, FUNCTION_NAMES } from '/engine/expr.js';
 import { analyzeSong, AUDIO_FUNCTION_NAMES } from '/engine/analysis.js';
+import { retimePiece, cutsToBeats } from '/engine/retime.js';
 import { SCALES, VOICES, SNAPS, SOUND_DEFAULTS } from '/engine/sounds.js';
 
 const $ = (id) => document.getElementById(id);
@@ -218,6 +219,15 @@ async function boot(slug) {
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
     setCues(list, fromPanel = false) { player.setCues(list); if (!fromPanel) api.cueEditor?.setCues(list); markDirty('cues'); },
+    /** Move moments of the song, and every cue, formula, sound, chapter and shot length that depends on them.
+     *  pairs: [[old time, new time], …]. Returns { formulas, cues, left } (left = formulas to check by eye). */
+    retime(pairs) {
+      const list = player.cues.cues.map((c) => ({ ...c })), r = retimePiece(doc, list, pairs);
+      api.setCues(list); for (const w of ['sheets', 'bindings', 'rules', 'shots', 'sounds', 'ui']) touch(w);
+      return r;
+    },
+    /** Pairs for retime() that put every hard cut on its nearest beat (needs the rhythm analysis). */
+    cutsToBeats(opts) { return cutsToBeats(player.cues.cues, (t) => player.audio.beatNear(t), opts); },
     // rhythm analysis (saved immediately: it is derived data, not an edit)
     async analyze() {
       if (!player.song?.buffer) throw new Error('No song loaded');
@@ -419,6 +429,13 @@ async function boot(slug) {
       player.audio.data ? row('Beats per bar', input({ type: 'number', step: 1 }, player.audio.data.beatsPerBar, (v) => api.setRhythm({ beatsPerBar: v }))) : '',
       player.audio.data ? row('Click on beats', input({ type: 'bool' }, clickTrack.on, (v) => { clickTrack.on = v; })) : '',
       player.audio.data ? row('Live', h('span', {}, 'beat ', watch(() => +player.audio.fns().beat().toFixed(2)), '  bar ', watch(() => ((player.audio.fns().beatIndex() % 4) + 4) % 4 + 1), '  kick ', watch(() => +player.audio.fns().kick().toFixed(2)), '  low ', watch(() => +player.audio.fns().low().toFixed(2)))) : '',
+      h('h3', {}, 'Move moments'),
+      h('p', { class: 'hint' }, 'One "old time > new time" per line, in song seconds. Cuts, sheets, formulas, sounds, chapters and shot lengths move along; what lies between two lines moves in proportion.'),
+      ...(() => {
+        const box = h('textarea', { rows: 6, spellcheck: 'false', style: 'width:100%;font:12px monospace', placeholder: '58 > 57.74' });
+        const run = () => { try { const pairs = box.value.split('\n').filter((l) => l.trim()).map((l) => l.split('>').map(Number)); if (!pairs.length) return; const r = api.retime(pairs); render(); status(`✓ Moved ${r.cues} cues and ${r.formulas} formulas` + (r.left.length ? ` · check ${r.left.length} (console)` : '')); if (r.left.length) console.info('Formulas to check:\n' + r.left.join('\n')); } catch (err) { status('✗ ' + err.message); } };
+        return [box, row('', player.audio.data ? h('button', { onclick: () => { box.value = api.cutsToBeats().map((p) => p.join(' > ')).join('\n'); } }, 'Fill: hard cuts to the beat') : '', h('button', { onclick: run }, 'Move'))];
+      })(),
       h('h3', {}, 'Input & device'),
       row('Two buttons', input({ type: 'select', options: ['AD', 'FJ'] }, doc.input?.scheme, (v) => api.setProject('input.scheme', v))),
       row('Device tier', input({ type: 'select', options: ['low', 'mid', 'high'] }, doc.budget?.tier, (v) => api.setProject('budget.tier', v))),

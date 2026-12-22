@@ -3683,7 +3683,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 5.2,
+      "duration": 5.82,
       "easing": "inOut"
     },
     "introB": {
@@ -3712,7 +3712,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 9.6,
+      "duration": 9.23,
       "easing": "inOut",
       "aperture": 0.3
     },
@@ -3738,7 +3738,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2.5,
+      "duration": 2.36,
       "easing": "inOut"
     },
     "introCrash": {
@@ -3763,7 +3763,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 0.8,
+      "duration": 0.61,
       "easing": "inOut"
     },
     "elusA": {
@@ -3788,7 +3788,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 7,
+      "duration": 7.5,
       "easing": "inOut"
     },
     "elusB": {
@@ -3813,7 +3813,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 6,
+      "duration": 5.77,
       "easing": "inOut"
     },
     "elusC": {
@@ -3838,7 +3838,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 6.5,
+      "duration": 6.32,
       "easing": "inOut"
     },
     "provTilt": {
@@ -3865,7 +3865,7 @@
       ],
       "toFov": 40,
       "toRoll": 0,
-      "duration": 1.5,
+      "duration": 1.47,
       "easing": "inOut",
       "hold": 0.2
     },
@@ -3893,7 +3893,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 4.2,
+      "duration": 4.11,
       "easing": "inOut",
       "aperture": 0.3
     },
@@ -3919,7 +3919,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 12,
+      "duration": 12.48,
       "easing": "inOut",
       "aperture": 0.3
     },
@@ -3949,7 +3949,7 @@
       ],
       "toFov": 22,
       "toRoll": null,
-      "duration": 3,
+      "duration": 2.31,
       "easing": "inOut"
     },
     "longWide": {
@@ -3978,7 +3978,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 3,
+      "duration": 3.46,
       "easing": "inOut"
     },
     "longClimb": {
@@ -4005,7 +4005,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": -0.08,
-      "duration": 7,
+      "duration": 6.93,
       "easing": "inOut"
     },
     "longClose": {
@@ -4032,7 +4032,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": -0.3,
-      "duration": 4,
+      "duration": 3.46,
       "easing": "inOut",
       "aperture": 0.25
     },
@@ -4058,7 +4058,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": 0.5,
-      "duration": 4,
+      "duration": 4.25,
       "easing": "in"
     },
     "escHigh": {
@@ -4085,7 +4085,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2.2,
+      "duration": 1.73,
       "easing": "inOut"
     },
     "escChase": {
@@ -4135,7 +4135,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 7,
+      "duration": 6.93,
       "easing": "inOut"
     },
     "fallA": {
@@ -4298,7 +4298,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 1.1,
+      "duration": 1.16,
       "easing": "linear"
     },
     "pursFace": {
@@ -4323,7 +4323,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 3.2,
+      "duration": 2.97,
       "easing": "inOut",
       "aperture": 0.35
     },
@@ -4378,7 +4378,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 1.9,
+      "duration": 1.94,
       "easing": "inOut"
     },
     "crtFloat": {
@@ -4405,7 +4405,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": 0.17,
-      "duration": 5,
+      "duration": 5.09,
       "easing": "inOut",
       "aperture": 0.4
     },
@@ -4435,7 +4435,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 4,
+      "duration": 3.46,
       "easing": "linear"
     },
     "riskDunes": {
@@ -4460,7 +4460,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 5,
+      "duration": 5.09,
       "easing": "linear"
     },
     "riskLeap": {
@@ -4487,7 +4487,7 @@
       "toLookOffset": null,
       "toFov": 50,
       "toRoll": null,
-      "duration": 1,
+      "duration": 1.15,
       "easing": "out",
       "aperture": 0.3
     },
@@ -4504,7 +4504,7 @@
       "toHeight": null,
       "fov": 46,
       "roll": 0,
-      "duration": 10,
+      "duration": 10.49,
       "easing": "linear"
     },
     "dawnOrbit": {
@@ -4520,7 +4520,7 @@
       "toHeight": null,
       "fov": 44,
       "roll": 0,
-      "duration": 5.8,
+      "duration": 5.77,
       "easing": "inOut"
     },
     "nadir": {
@@ -4545,7 +4545,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 1.6,
+      "duration": 1.61,
       "easing": "in"
     },
     "outIn": {
@@ -4574,7 +4574,7 @@
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 2.6,
+      "duration": 2.3,
       "easing": "out"
     },
     "outChase": {
@@ -4629,7 +4629,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 3.8,
+      "duration": 4.04,
       "easing": "in"
     },
     "beachWide": {
@@ -4654,7 +4654,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 3,
+      "duration": 2.88,
       "easing": "linear"
     },
     "martyrLow": {
@@ -4681,7 +4681,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2,
+      "duration": 1.71,
       "easing": "inOut",
       "aperture": 0.35
     },
@@ -4707,7 +4707,7 @@
       "toLook": null,
       "toFov": 36,
       "toRoll": null,
-      "duration": 2,
+      "duration": 2.3,
       "easing": "inOut"
     },
     "legs": {
@@ -4734,7 +4734,7 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2,
+      "duration": 1.85,
       "easing": "inOut",
       "aperture": 0.35
     },
@@ -4760,7 +4760,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2,
+      "duration": 1.54,
       "easing": "linear"
     },
     "dance": {
@@ -4785,7 +4785,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 9,
+      "duration": 9.44,
       "easing": "linear",
       "aperture": 0.3,
       "focus": 3.4
@@ -4852,7 +4852,7 @@
       "toFov": 46,
       "toRoll": 0,
       "near": 0.1,
-      "duration": 1.4,
+      "duration": 1.6,
       "easing": "inOut",
       "hold": 0
     },
@@ -4979,7 +4979,7 @@
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2.2,
+      "duration": 2.31,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -6336,16 +6336,16 @@
   "bindings": [
     {
       "target": "martyr.speed",
-      "expr": "active.escape ? escape.runnerSpeed : (t >= 75.8 && t < 76.2 ? 4.1 : (t >= 89 && t < 91 ? escape.runnerSpeed * (1 - smoothstep(89, 90.6, t)) : 0))"
+      "expr": "active.escape ? escape.runnerSpeed : (t >= 75.63 && t < 75.94 ? 4.1 : (t >= 88.9 && t < 91.07 ? escape.runnerSpeed * (1 - smoothstep(88.9, 90.67, t)) : 0))"
     },
     {
       "target": "executioner.offset",
-      "expr": "-(active.escape ? escape.gap : (t < 75.9 ? 30 : 2.6))",
+      "expr": "-(active.escape ? escape.gap : (t < 75.71 ? 30 : 2.6))",
       "smooth": 6
     },
     {
       "target": "executioner.visible",
-      "expr": "t >= 75.8 && t < 91.8 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 91.87 ? 1 : 0"
     },
     {
       "target": "martyr.caught",
@@ -6359,11 +6359,11 @@
     },
     {
       "target": "martyr.turn",
-      "expr": "t >= 89 && t < 96.2 ? smoothstep(90.3, 91.5, t) : 0"
+      "expr": "t >= 88.9 && t < 96.27 ? smoothstep(90.37, 91.57, t) : 0"
     },
     {
       "target": "sky.dawn",
-      "expr": "t < 82 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0)",
+      "expr": "t < 81.97 ? 0 : (active.escape ? pow(escape.progress, 1.4) : 0)",
       "smooth": 0.5
     },
     {
@@ -6380,7 +6380,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t < 18 ? 0.04 : (t < 37.5 ? 0.2 : (t < 61 ? lerp(0.3, 1.25, (1 - smoothstep(45.5, 53, t))) : lerp(0.9, 1.4, sky.dawn)))"
+      "expr": "t < 17.93 ? 0.04 : (t < 37.55 ? 0.2 : (t < 61.2 ? lerp(0.3, 1.25, (1 - smoothstep(45.45, 52.99, t))) : lerp(0.9, 1.4, sky.dawn)))"
     },
     {
       "target": "towerLight.intensity",
@@ -6392,7 +6392,7 @@
     },
     {
       "target": "causeway.glow",
-      "expr": "0.05 * kick(8) + 0.1 * smoothstep(79, 82, t) * (t < 89 ? 1 : 0)"
+      "expr": "0.05 * kick(8) + 0.1 * smoothstep(78.51, 81.97, t) * (t < 88.9 ? 1 : 0)"
     },
     {
       "target": "sea.veinGlow",
@@ -6405,7 +6405,7 @@
     },
     {
       "target": "frame.aspect",
-      "expr": "(t >= 89 && t < 130.5) || (t >= 148.6 && t < 180.3) ? 1.33 : (t >= 58 && t < 75.8 ? 1.33 : (t < 75.8 || t >= 93.6 ? 1.78 : (escape.caught == true || (t >= 89 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
+      "expr": "(t >= 88.9 && t < 130.35) || (t >= 148.9 && t < 180.3) ? 1.33 : (t >= 57.74 && t < 75.63 ? 1.33 : (t < 75.63 || t >= 93.67 ? 1.78 : (escape.caught == true || (t >= 88.9 && outcome.escape != \"escaped\") ? 1 : lerp(1.33, 2.2, pow(escape.progress, 0.8)))))",
       "smooth": 2.2
     },
     {
@@ -6414,7 +6414,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), max(clamp((t - 204.9) / 0.75, 0, 1), verdict.score < 6 && t > 200 ? 1 - clamp(abs(t - 202.75) / 0.55, 0, 1) : 0))"
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), max(clamp((t - 204.9) / 0.75, 0, 1), verdict.score < 6 && t > 199.66 ? 1 - clamp(abs(t - 202.55) / 0.55, 0, 1) : 0))"
     },
     {
       "target": "ui.intensity",
@@ -6431,7 +6431,7 @@
     },
     {
       "target": "ui.bar",
-      "expr": "t >= 93.6 && t < 108.3 ? (active.pursuit ? pursuit.health : 1) : (t >= 149.5 && t < 180 ? (active.limo ? limo.health : 1) : -1)"
+      "expr": "t >= 93.67 && t < 108.51 ? (active.pursuit ? pursuit.health : 1) : (t >= 149.61 && t < 180 ? (active.limo ? limo.health : 1) : -1)"
     },
     {
       "target": "ui.choice",
@@ -6443,179 +6443,179 @@
     },
     {
       "target": "sky.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "sea.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "tower.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "causeway.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "towerLight.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "martyr.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "moon.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "rim.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "introFog.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introFloor.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "d1.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introKey.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "d2.visible",
-      "expr": "t >= 5.6 && t < 18 ? 1 : 0"
+      "expr": "t >= 6.2 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d3.visible",
-      "expr": "t >= 7.6 && t < 18 ? 1 : 0"
+      "expr": "t >= 8.13 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d4.visible",
-      "expr": "t >= 9.6 && t < 18 ? 1 : 0"
+      "expr": "t >= 10.05 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d5.visible",
-      "expr": "t >= 11.6 && t < 18 ? 1 : 0"
+      "expr": "t >= 11.97 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "curtain.visible",
-      "expr": "t >= 14.8 && t < 18.2 ? 1 : 0"
+      "expr": "t >= 15.05 && t < 18.14 ? 1 : 0"
     },
     {
       "target": "introRed.visible",
-      "expr": "(t >= 0 && t < 7) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 7.55) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introRed.intensity",
-      "expr": "(t < 18 ? 6 * clamp(1 - t / 7, 0, 1) : 6 * smoothstep(203, 204.6, t)) * (0.8 + 0.4 * kick(5))"
+      "expr": "(t < 17.93 ? 6 * clamp(1 - t / 7, 0, 1) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
-      "expr": "t < 18 ? 60 * smoothstep(0.3, 4.5, t) : 45 * smoothstep(202.7, 203.5, t) * (1 - smoothstep(203.7, 205.2, t))"
+      "expr": "t < 17.93 ? 60 * smoothstep(0.34, 5.04, t) : 45 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
     },
     {
       "target": "elusFog.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "terrain.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "dancerE.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "debris.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "elusLight.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "provSky.visible",
-      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "provFog.visible",
-      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "sand.visible",
-      "expr": "(t >= 37.5 && t < 75.8) || (t >= 120.5 && t < 148.6) ? 1 : 0"
+      "expr": "(t >= 37.55 && t < 75.63) || (t >= 120.63 && t < 148.9) ? 1 : 0"
     },
     {
       "target": "dunes.visible",
-      "expr": "(t >= 37.5 && t < 75.8) || (t >= 120.5 && t < 148.6) ? 1 : 0"
+      "expr": "(t >= 37.55 && t < 75.63) || (t >= 120.63 && t < 148.9) ? 1 : 0"
     },
     {
       "target": "tombs.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneBase.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneBody.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneTop.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneScreen.visible",
-      "expr": "t >= 37.5 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneText.visible",
-      "expr": "t >= 37.5 && t < 55.6 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 55.89 ? 1 : 0"
     },
     {
       "target": "sun.visible",
-      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "redSky.visible",
-      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "redFog.visible",
-      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "provMartyr.visible",
-      "expr": "t >= 37.5 && t < 42.8 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 42.74 ? 1 : 0"
     },
     {
       "target": "d2.lean",
-      "expr": "t < 17.35 ? -0.12 : lerp(-0.12, -1.75, clamp((t - 17.35) / 0.35, 0, 1))"
+      "expr": "t < 17.44 ? -0.12 : lerp(-0.12, -1.75, clamp((t - 17.44) / 0.35, 0, 1))"
     },
     {
       "target": "d3.lean",
-      "expr": "t < 17.4 ? 0 : lerp(0, 1.75, clamp((t - 17.4) / 0.35, 0, 1))"
+      "expr": "t < 17.47 ? 0 : lerp(0, 1.75, clamp((t - 17.47) / 0.35, 0, 1))"
     },
     {
       "target": "d4.lean",
-      "expr": "t < 17.25 ? 0 : lerp(0, -1.75, clamp((t - 17.25) / 0.3, 0, 1))"
+      "expr": "t < 17.36 ? 0 : lerp(0, -1.75, clamp((t - 17.36) / 0.3, 0, 1))"
     },
     {
       "target": "d5.lean",
-      "expr": "t < 17.45 ? 0.2 : lerp(0.2, 1.75, clamp((t - 17.45) / 0.4, 0, 1))"
+      "expr": "t < 17.51 ? 0.2 : lerp(0.2, 1.75, clamp((t - 17.51) / 0.4, 0, 1))"
     },
     {
       "target": "d1.armR",
@@ -6623,27 +6623,27 @@
     },
     {
       "target": "curtain.y",
-      "expr": "t < 17.3 || t > 18.5 ? 0 : -pow(t - 17.3, 2) * 30"
+      "expr": "t < 17.4 || t > 18.47 ? 0 : -pow(t - 17.4, 2) * 30"
     },
     {
       "target": "limoCar.visible",
-      "expr": "t >= 17.1 && t < 38.5 ? 1 : 0"
+      "expr": "t >= 17.22 && t < 38.53 ? 1 : 0"
     },
     {
       "target": "limoCar.x",
-      "expr": "t < 18 ? -3000 + 16 - 34 * clamp((t - 17.1) / 0.75, 0, 1) : (t < 36.3 ? 3000 + 4.6 * sin((t - 18) * 0.8) : lerp(3000 + 4.6 * sin(14.64), 3004.5, pow(clamp((t - 36.3) / 1.3, 0, 1.7), 2)))"
+      "expr": "t < 17.93 ? -3000 + 16 - 34 * clamp((t - 17.22) / 0.75, 0, 1) : (t < 36.35 ? 3000 + 4.6 * sin((t - 17.93) * 0.8) : lerp(3000 + 4.6 * sin(14.736), 3004.5, pow(clamp((t - 36.35) / 1.3, 0, 1.7), 2)))"
     },
     {
       "target": "limoCar.z",
-      "expr": "t < 18 ? -0.4 : (t < 36.3 ? 4.6 * cos((t - 18) * 0.8) : lerp(4.6 * cos(14.64), -6, pow(clamp((t - 36.3) / 1.3, 0, 1.7), 2)))"
+      "expr": "t < 17.93 ? -0.4 : (t < 36.35 ? 4.6 * cos((t - 17.93) * 0.8) : lerp(4.6 * cos(14.736), -6, pow(clamp((t - 36.35) / 1.3, 0, 1.7), 2)))"
     },
     {
       "target": "limoCar.y",
-      "expr": "t < 36.3 ? 0 : lerp(0, 12, pow(clamp((t - 36.3) / 1.3, 0, 1.7), 2))"
+      "expr": "t < 36.35 ? 0 : lerp(0, 12, pow(clamp((t - 36.35) / 1.3, 0, 1.7), 2))"
     },
     {
       "target": "limoCar.heading",
-      "expr": "t < 18 ? -0.25 : (t < 36.3 ? (t - 18) * 0.8 / (2 * PI()) + 0.25 : atan2(3004.5 - (3000 + 4.6 * sin(14.64)), -6 - 4.6 * cos(14.64)) / (2 * PI()))"
+      "expr": "t < 17.93 ? -0.25 : (t < 36.35 ? (t - 17.93) * 0.8 / (2 * PI()) + 0.25 : atan2(3004.5 - (3000 + 4.6 * sin(14.736)), -6 - 4.6 * cos(14.736)) / (2 * PI()))"
     },
     {
       "target": "limoCar.glow",
@@ -6655,31 +6655,31 @@
     },
     {
       "target": "dancerE.lean",
-      "expr": "active.elusion || t >= 36 ? (elusion.fallen ? sign(elusion.lean) * 1.75 : elusion.lean * 0.42) : 0",
+      "expr": "active.elusion || t >= 36.06 ? (elusion.fallen ? sign(elusion.lean) * 1.75 : elusion.lean * 0.42) : 0",
       "smooth": 6
     },
     {
       "target": "dancerE.x",
-      "expr": "active.elusion || t >= 36 ? elusion.lean * 0.6 : 0",
+      "expr": "active.elusion || t >= 36.06 ? elusion.lean * 0.6 : 0",
       "smooth": 5
     },
     {
       "target": "dancerE.armL",
-      "expr": "(active.elusion ? 0.55 + max(0, elusion.lean) * 0.35 : 0.55) + 0.07 * sin(t * 2.4) + 0.4 * smoothstep(36.4, 37.2, t) * (t < 37.5 ? 1 : 0)",
+      "expr": "(active.elusion ? 0.55 + max(0, elusion.lean) * 0.35 : 0.55) + 0.07 * sin(t * 2.4) + 0.4 * smoothstep(36.45, 37.25, t) * (t < 37.55 ? 1 : 0)",
       "smooth": 6
     },
     {
       "target": "dancerE.armR",
-      "expr": "(active.elusion ? 0.55 + max(0, -elusion.lean) * 0.35 : 0.55) + 0.07 * sin(t * 2.4 + 1.6) + 0.4 * smoothstep(36.5, 37.3, t) * (t < 37.5 ? 1 : 0)",
+      "expr": "(active.elusion ? 0.55 + max(0, -elusion.lean) * 0.35 : 0.55) + 0.07 * sin(t * 2.4 + 1.6) + 0.4 * smoothstep(36.55, 37.35, t) * (t < 37.55 ? 1 : 0)",
       "smooth": 6
     },
     {
       "target": "provMartyr.speed",
-      "expr": "t >= 37.5 && t < 42.8 ? 0.85 : 0"
+      "expr": "t >= 37.55 && t < 42.74 ? 0.85 : 0"
     },
     {
       "target": "provSky.dawn",
-      "expr": "1 - smoothstep(45.5, 53, t)"
+      "expr": "1 - smoothstep(45.45, 52.99, t)"
     },
     {
       "target": "provFog.dawn",
@@ -6691,35 +6691,35 @@
     },
     {
       "target": "stoneText.fill",
-      "expr": "clamp((t - 42.6) / 3.5, 0.25, 1)"
+      "expr": "clamp((t - 42.54) / 3.5, 0.25, 1)"
     },
     {
       "target": "stoneScreen.glow",
-      "expr": "smoothstep(54.1, 54.6, t)"
+      "expr": "smoothstep(54.1, 54.78, t)"
     },
     {
       "target": "stoneBody.glow",
-      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
     },
     {
       "target": "stoneTop.glow",
-      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
     },
     {
       "target": "stoneBase.glow",
-      "expr": "smoothstep(54.1, 54.6, t) * 0.9"
+      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
     },
     {
       "target": "stoneText.glow",
-      "expr": "1 - smoothstep(54.1, 54.5, t) * 0.7"
+      "expr": "1 - smoothstep(54.1, 54.62, t) * 0.7"
     },
     {
       "target": "redAmbient.intensity",
-      "expr": "t >= 54.2 && t < 75.8 ? lerp(0.05, 1.1, smoothstep(56, 57.6, t)) * (t < 71.5 ? 1 : lerp(1, 0.75, smoothstep(71.5, 72.5, t))) : 0"
+      "expr": "t >= 54.2 && t < 75.63 ? lerp(0.05, 1.1, smoothstep(56.2, 57.43, t)) * (t < 71.16 ? 1 : lerp(1, 0.75, smoothstep(71.16, 72.12, t))) : 0"
     },
     {
       "target": "frame.flash",
-      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + 0.55 * pow(t < 37.55 ? clamp((t - 37.25) / 0.3, 0, 1) : clamp(1 - (t - 37.55) / 0.9, 0, 1), 1.5) + clamp((t - 147.6) / 0.9, 0, 1) * clamp((149.4 - t) / 0.9, 0, 1) + 0.14 * (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
+      "expr": "clamp(1 - abs(t - 17.59) / 0.2, 0, 1) * 0.25 + 0.55 * pow(t < 37.6 ? clamp((t - 37.3) / 0.3, 0, 1) : clamp(1 - (t - 37.6) / 0.9, 0, 1), 1.5) + clamp((t - 147.9) / 0.9, 0, 1) * clamp((149.53 - t) / 0.9, 0, 1) + 0.14 * (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
     },
     {
       "target": "pagoda.litMask",
@@ -6743,27 +6743,27 @@
     },
     {
       "target": "pagoda.y",
-      "expr": "t < 55 ? -110 : lerp(-110, 0, ease((t - 55) / 4.5))"
+      "expr": "t < 55.43 ? -110 : lerp(-110, 0, ease((t - 55.43) / 4.5))"
     },
     {
       "target": "pagoda.glow",
-      "expr": "(t < 71.5 ? 1 : lerp(1, 0.55, smoothstep(71.5, 72.5, t))) * (active.longing ? 1 + 0.35 * exp(-3 * (t - longing.ansT)) + 0.12 * exp(-4 * (t - longing.callT)) : 1)"
+      "expr": "(t < 71.16 ? 1 : lerp(1, 0.55, smoothstep(71.16, 72.12, t))) * (active.longing ? 1 + 0.35 * exp(-3 * (t - longing.ansT)) + 0.12 * exp(-4 * (t - longing.callT)) : 1)"
     },
     {
       "target": "pagoda.visible",
-      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "sea.veins",
-      "expr": "1 + 1.3 * smoothstep(79, 82.5, t) * (t < 93.6 ? 1 : 0)"
+      "expr": "1 + 1.3 * smoothstep(78.51, 82.47, t) * (t < 93.67 ? 1 : 0)"
     },
     {
       "target": "fallMartyr.lift",
-      "expr": "-(clamp(t, 89, 93.2) - 89) * 0.35"
+      "expr": "-(clamp(t, 88.9, 93.27) - 88.9) * 0.3364"
     },
     {
       "target": "fallPapers.y",
-      "expr": "(t - 89) * 0.25"
+      "expr": "(t - 88.9) * 0.25"
     },
     {
       "target": "fallFog.visible",
@@ -6795,7 +6795,7 @@
     },
     {
       "target": "pursStatue1.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursStatue2.shatter",
@@ -6803,7 +6803,7 @@
     },
     {
       "target": "pursStatue2.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursStatue3.shatter",
@@ -6811,7 +6811,7 @@
     },
     {
       "target": "pursStatue3.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursStatue4.shatter",
@@ -6819,7 +6819,7 @@
     },
     {
       "target": "pursStatue4.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursStatue5.shatter",
@@ -6827,7 +6827,7 @@
     },
     {
       "target": "pursStatue5.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursStatue6.shatter",
@@ -6835,75 +6835,75 @@
     },
     {
       "target": "pursStatue6.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursExecRed.intensity",
-      "expr": "smoothstep(109.1, 109.6, t) * 160"
+      "expr": "smoothstep(109.35, 109.86, t) * 160"
     },
     {
       "target": "pursShards.time",
-      "expr": "t - 111.2"
+      "expr": "t - 111.34"
     },
     {
       "target": "pursSky.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursFog.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursCeiling.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursAmb.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursRed.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursCyanA.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursCyanB.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursRoad.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursCar.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursTVs.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursExec.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursExecRed.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursShards.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursHeartTrail.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursHeartBurst.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursCar.x",
@@ -6943,7 +6943,7 @@
     },
     {
       "target": "pursHeart.visible",
-      "expr": "t >= 94.6 && t < 108.3 && !(t - pursuit.hitT < 0.7) ? 1 : 0"
+      "expr": "t >= 94.67 && t < 108.51 && !(t - pursuit.hitT < 0.7) ? 1 : 0"
     },
     {
       "target": "pursHeartBurst.time",
@@ -6959,35 +6959,35 @@
     },
     {
       "target": "crtSky.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crtFog.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crtOcean.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crtAmb.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crtSun.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crt.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crtGlow.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "crt.tint",
-      "expr": "smoothstep(113.6, 114.6, t) * (1 - 0.75 * smoothstep(115.2, 118.3, t))"
+      "expr": "smoothstep(113.6, 114.62, t) * (1 - 0.75 * smoothstep(115.23, 118.39, t))"
     },
     {
       "target": "crt.y",
@@ -7040,19 +7040,19 @@
     },
     {
       "target": "riskTower.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskAmb.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskKey.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskSky.visible",
-      "expr": "t >= 120.5 && t < 148.6 && !(t >= 140.5 && risk.progress >= 1 && !risk.broken) ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 && !(t >= 140.82 && risk.progress >= 1 && !risk.broken) ? 1 : 0"
     },
     {
       "target": "riskFog.visible",
@@ -7060,7 +7060,7 @@
     },
     {
       "target": "blueSky.visible",
-      "expr": "t >= 140.5 && t < 148.6 && risk.progress >= 1 && !risk.broken ? 1 : 0"
+      "expr": "t >= 140.82 && t < 148.9 && risk.progress >= 1 && !risk.broken ? 1 : 0"
     },
     {
       "target": "blueFog.visible",
@@ -7068,7 +7068,7 @@
     },
     {
       "target": "riskAmbDawn.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskSky.dawn",
@@ -7093,35 +7093,35 @@
     },
     {
       "target": "riskGiant.visible",
-      "expr": "t >= 124.5 && t < 131 ? 1 : 0"
+      "expr": "t >= 124.09 && t < 130.85 ? 1 : 0"
     },
     {
       "target": "riskGiant.speed",
-      "expr": "t < 129.6 ? 1.6 : 0"
+      "expr": "t < 129.28 ? 1.6 : 0"
     },
     {
       "target": "riskGiant.z",
-      "expr": "t < 129.6 ? (t - 124.5) * 30 : 153 + (t - 129.6) * 20"
+      "expr": "t < 129.28 ? (t - 124.09) * 30 : 155.7 + (t - 129.28) * 20"
     },
     {
       "target": "riskGiant.lift",
-      "expr": "t < 129.6 ? 0 : 60 * (t - 129.6) - 30 * pow(t - 129.6, 2)"
+      "expr": "t < 129.28 ? 0 : 60 * (t - 129.28) - 30 * pow(t - 129.28, 2)"
     },
     {
       "target": "riskGiant.armL",
-      "expr": "t < 129.6 ? 0 : 1"
+      "expr": "t < 129.28 ? 0 : 1"
     },
     {
       "target": "riskGiant.armR",
-      "expr": "t < 129.6 ? 0 : 1"
+      "expr": "t < 129.28 ? 0 : 1"
     },
     {
       "target": "riskGiant.legL",
-      "expr": "t < 129.6 ? 0 : 0.6"
+      "expr": "t < 129.28 ? 0 : 0.6"
     },
     {
       "target": "riskGiant.legR",
-      "expr": "t < 129.6 ? 0 : -0.7"
+      "expr": "t < 129.28 ? 0 : -0.7"
     },
     {
       "target": "riskGiant.scale",
@@ -7129,7 +7129,7 @@
     },
     {
       "target": "coupleA.visible",
-      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "coupleA.scale",
@@ -7145,7 +7145,7 @@
     },
     {
       "target": "coupleB.visible",
-      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "coupleB.scale",
@@ -7161,7 +7161,7 @@
     },
     {
       "target": "riskMold.visible",
-      "expr": "t >= 129.6 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskMold.peel",
@@ -7174,7 +7174,7 @@
     },
     {
       "target": "riskHeart.visible",
-      "expr": "t >= 129.6 && t < 148.6 && !(risk.broken && t - risk.brokeT > 0.6) ? 1 : 0"
+      "expr": "t >= 129.28 && t < 148.9 && !(risk.broken && t - risk.brokeT > 0.6) ? 1 : 0"
     },
     {
       "target": "riskHeart.glow",
@@ -7186,7 +7186,7 @@
     },
     {
       "target": "riskDebris.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskDebris.time",
@@ -7194,7 +7194,7 @@
     },
     {
       "target": "riskBreak.visible",
-      "expr": "t >= 120.5 && t < 148.6 ? 1 : 0"
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
     },
     {
       "target": "riskBreak.time",
@@ -7218,27 +7218,27 @@
     },
     {
       "target": "bodyTerrain.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outSky.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outFog.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outAmb.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outCar.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outKey.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outCar.x",
@@ -7263,31 +7263,31 @@
     },
     {
       "target": "beachSand.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSea.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSky.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachFog.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachAmb.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSun.visible",
-      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 180.63 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSky.dawn",
-      "expr": "1 - smoothstep(201, 202.75, t) * (verdict.score >= 6 ? 0 : 1)"
+      "expr": "1 - smoothstep(200.71, 202.55, t) * (verdict.score >= 6 ? 0 : 1)"
     },
     {
       "target": "beachFog.dawn",
@@ -7307,23 +7307,23 @@
     },
     {
       "target": "beachCar.visible",
-      "expr": "t >= 180.5 && t < 184.3 ? 1 : 0"
+      "expr": "t >= 180.63 && t < 184.67 ? 1 : 0"
     },
     {
       "target": "beachCar.y",
-      "expr": "max(0, 60 - 16 * (t - 180.5))"
+      "expr": "max(0, 60 - 15 * (t - 180.63))"
     },
     {
       "target": "beachCar.heading",
-      "expr": "(t - 180.5) * 0.12"
+      "expr": "(t - 180.63) * 0.12"
     },
     {
       "target": "beachCar.tilt",
-      "expr": "(t - 180.5) * 0.07"
+      "expr": "(t - 180.63) * 0.07"
     },
     {
       "target": "skyCoupleA.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "skyCoupleA.scale",
@@ -7339,7 +7339,7 @@
     },
     {
       "target": "skyCoupleB.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "skyCoupleB.scale",
@@ -7355,19 +7355,19 @@
     },
     {
       "target": "beachTombs.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "beachEmbers.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "beachEmbers.glow",
-      "expr": "(2.2 + 0.8 * sin(t * 7) * 0.5 + 0.4 * kick(4)) * (1 - 0.85 * smoothstep(198, 200.5, t))"
+      "expr": "(2.2 + 0.8 * sin(t * 7) * 0.5 + 0.4 * kick(4)) * (1 - 0.85 * smoothstep(197.57, 200.19, t))"
     },
     {
       "target": "beachLimo.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "beachLimo.glow",
@@ -7387,7 +7387,7 @@
     },
     {
       "target": "beachFire.visible",
-      "expr": "t >= 184.3 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "beachFire.time",
@@ -7395,62 +7395,62 @@
     },
     {
       "target": "beachMartyr.visible",
-      "expr": "t >= 187.3 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 187.55 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachMartyr.z",
-      "expr": "t < 192.5 ? 3.6 : (t < 194.8 ? 3.6 - (t - 192.5) * 1.55 : 0)"
+      "expr": "t < 192.74 ? 3.6 : (t < 195.04 ? 3.6 - (t - 192.74) * 1.55 : 0)"
     },
     {
       "target": "beachMartyr.speed",
-      "expr": "t >= 192.5 && t < 194.8 ? 1.55 : 0"
+      "expr": "t >= 192.74 && t < 195.04 ? 1.55 : 0"
     },
     {
       "target": "beachMartyr.armL",
-      "expr": "t < 189.3 ? 1 : (t < 195.4 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2), 0.3, smoothstep(200.1, 202, t)))",
+      "expr": "t < 189.26 ? 1 : (t < 195.36 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2), 0.3, smoothstep(199.77, 201.76, t)))",
       "smooth": 4
     },
     {
       "target": "beachMartyr.armR",
-      "expr": "t < 189.3 ? 0.9 : (t < 195.4 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2 + PI()), 0.87, smoothstep(200.1, 202, t)))",
+      "expr": "t < 189.26 ? 0.9 : (t < 195.36 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2 + PI()), 0.87, smoothstep(199.77, 201.76, t)))",
       "smooth": 4
     },
     {
       "target": "beachMartyr.lean",
-      "expr": "t >= 195.4 ? lerp(0.14 * sin(t * 1.1), 0.12, smoothstep(200.1, 202, t)) : 0",
+      "expr": "t >= 195.36 ? lerp(0.14 * sin(t * 1.1), 0.12, smoothstep(199.77, 201.76, t)) : 0",
       "smooth": 3
     },
     {
       "target": "beachMartyr.legL",
-      "expr": "t >= 195.4 ? lerp(0.25 * max(0, sin(t * 2.2)), -0.1, smoothstep(200.1, 202, t)) : 0",
+      "expr": "t >= 195.36 ? lerp(0.25 * max(0, sin(t * 2.2)), -0.1, smoothstep(199.77, 201.76, t)) : 0",
       "smooth": 4
     },
     {
       "target": "beachMartyr.legR",
-      "expr": "t >= 195.4 ? 0.25 * max(0, -sin(t * 2.2)) * (1 - smoothstep(200.1, 202, t)) : 0",
+      "expr": "t >= 195.36 ? 0.25 * max(0, -sin(t * 2.2)) * (1 - smoothstep(199.77, 201.76, t)) : 0",
       "smooth": 4
     },
     {
       "target": "beachMartyr.bend",
-      "expr": "t < 189.3 ? -0.25 : -0.1 * smoothstep(200.1, 202, t)",
+      "expr": "t < 189.26 ? -0.25 : -0.1 * smoothstep(199.77, 201.76, t)",
       "smooth": 4
     },
     {
       "target": "beachMartyr.turn",
-      "expr": "t >= 195.4 ? lerp(0.08 * sin(t * 0.55), 0.144, smoothstep(200.1, 202, t)) : 0",
+      "expr": "t >= 195.36 ? lerp(0.08 * sin(t * 0.55), 0.144, smoothstep(199.77, 201.76, t)) : 0",
       "smooth": 3
     },
     {
       "target": "fallCar.x",
-      "expr": "0.1135 * sin((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
+      "expr": "0.1135 * sin((1.15 - 0.55 * (t - 91.07) - 1.11 * pow(clamp((t - 93.27) / 1.4, 0, 2.2), 2)))"
     },
     {
       "target": "fallCar.z",
-      "expr": "0.1245 * cos((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))"
+      "expr": "0.1245 * cos((1.15 - 0.55 * (t - 91.07) - 1.11 * pow(clamp((t - 93.27) / 1.4, 0, 2.2), 2)))"
     },
     {
       "target": "fallCar.heading",
-      "expr": "atan2(-0.1135 * cos((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2))), 0.1245 * sin((1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)))) / (2 * PI())"
+      "expr": "atan2(-0.1135 * cos((1.15 - 0.55 * (t - 91.07) - 1.11 * pow(clamp((t - 93.27) / 1.4, 0, 2.2), 2))), 0.1245 * sin((1.15 - 0.55 * (t - 91.07) - 1.11 * pow(clamp((t - 93.27) / 1.4, 0, 2.2), 2)))) / (2 * PI())"
     },
     {
       "target": "fallCar.tilt",
@@ -7458,7 +7458,7 @@
     },
     {
       "target": "fallCar.visible",
-      "expr": "t >= 91.4 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 91.47 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "pursStreaks.visible",
@@ -7484,11 +7484,11 @@
     },
     {
       "target": "stoneChat.visible",
-      "expr": "t >= 37.5 && t < 55.6 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 55.89 ? 1 : 0"
     },
     {
       "target": "stoneChat.m0",
-      "expr": "t >= 43.6 ? 1 : 0"
+      "expr": "t >= 43.54 ? 1 : 0"
     },
     {
       "target": "stoneChat.m1",
@@ -7500,47 +7500,47 @@
     },
     {
       "target": "stoneChat.m3",
-      "expr": "outcome.provocation == \"wave\" && t >= 49.2 ? 1 : 0"
+      "expr": "outcome.provocation == \"wave\" && t >= 49.17 ? 1 : 0"
     },
     {
       "target": "stoneChat.m4",
-      "expr": "outcome.provocation == \"finger\" && t >= 49.2 ? 1 : 0"
+      "expr": "outcome.provocation == \"finger\" && t >= 49.17 ? 1 : 0"
     },
     {
       "target": "stoneChat.m5",
-      "expr": "outcome.provocation == \"silent\" && t >= 49.2 ? 1 : 0"
+      "expr": "outcome.provocation == \"silent\" && t >= 49.17 ? 1 : 0"
     },
     {
       "target": "stoneChat.m6",
-      "expr": "t >= 50.8 ? 1 : 0"
+      "expr": "t >= 50.78 ? 1 : 0"
     },
     {
       "target": "stoneChat.m7",
-      "expr": "t >= 52.4 ? 1 : 0"
+      "expr": "t >= 52.39 ? 1 : 0"
     },
     {
       "target": "stoneChat.glow",
-      "expr": "1 - smoothstep(54.1, 54.5, t) * 0.85"
+      "expr": "1 - smoothstep(54.1, 54.62, t) * 0.85"
     },
     {
       "target": "pursOni.visible",
-      "expr": "t >= 108.3 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 108.51 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "pursOni.glow",
-      "expr": "smoothstep(108.3, 109.2, t) * 3.2 * (0.9 + 0.1 * sin(t * 9))"
+      "expr": "smoothstep(108.51, 109.46, t) * 3.2 * (0.9 + 0.1 * sin(t * 9))"
     },
     {
       "target": "pursOni.glitch",
-      "expr": "1 - smoothstep(108.5, 109.6, t)"
+      "expr": "1 - smoothstep(108.72, 109.86, t)"
     },
     {
       "target": "stoneDate.visible",
-      "expr": "t >= 55.7 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 55.97 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "stoneDate.glow",
-      "expr": "smoothstep(55.7, 57, t) * 1.2"
+      "expr": "smoothstep(55.97, 56.97, t) * 1.2"
     },
     {
       "target": "stoneDate.glitch",
@@ -7548,11 +7548,11 @@
     },
     {
       "target": "beachMartyr.clipMix",
-      "expr": "smoothstep(195.1, 195.9, t) * (1 - smoothstep(200, 201.6, t))"
+      "expr": "smoothstep(195.13, 195.74, t) * (1 - smoothstep(199.66, 201.34, t))"
     },
     {
       "target": "martyr.clipMix",
-      "expr": "active.escape && escape.caught == true ? 0 : (t >= 89.6 && t < 96.2 ? 1 - smoothstep(89.6, 90.5, t) : 1)"
+      "expr": "active.escape && escape.caught == true ? 0 : (t >= 89.67 && t < 96.27 ? 1 - smoothstep(89.67, 90.57, t) : 1)"
     },
     {
       "target": "executioner.clipMix",
@@ -7564,31 +7564,31 @@
     },
     {
       "target": "redSky.dawn",
-      "expr": "smoothstep(56, 57.6, t)"
+      "expr": "smoothstep(56.2, 57.43, t)"
     },
     {
       "target": "redFog.dawn",
-      "expr": "smoothstep(56, 57.6, t)"
+      "expr": "smoothstep(56.2, 57.43, t)"
     },
     {
       "target": "introLook.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "elusLook.visible",
-      "expr": "t >= 18 && t < 37.5 ? 1 : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 1 : 0"
     },
     {
       "target": "provLook.visible",
-      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "redLook.visible",
-      "expr": "t >= 54.3 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 54.3 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "escLook.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "fallLook.visible",
@@ -7596,11 +7596,11 @@
     },
     {
       "target": "pursLook.visible",
-      "expr": "t >= 94.6 && t < 112.5 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
     },
     {
       "target": "crtLook.visible",
-      "expr": "t >= 112.5 && t < 120.5 ? 1 : 0"
+      "expr": "t >= 112.55 && t < 120.63 ? 1 : 0"
     },
     {
       "target": "riskLook.visible",
@@ -7612,27 +7612,27 @@
     },
     {
       "target": "outLook.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "beachLook.visible",
-      "expr": "t >= 180.5 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 180.63 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "escShaft.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "escSpray.visible",
-      "expr": "t >= 75.8 && t < 94.6 ? 1 : 0"
+      "expr": "t >= 75.63 && t < 94.67 ? 1 : 0"
     },
     {
       "target": "beachSparks.visible",
-      "expr": "t >= 180.5 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 180.63 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "beachAsh.visible",
-      "expr": "t >= 180.5 && t < 200.55 ? 1 : 0"
+      "expr": "t >= 180.63 && t < 200.24 ? 1 : 0"
     },
     {
       "target": "fallBubbles.visible",
@@ -7640,23 +7640,23 @@
     },
     {
       "target": "fallMartyr.turn",
-      "expr": "smoothstep(89.4, 91.4, t)"
+      "expr": "smoothstep(89.47, 91.47, t)"
     },
     {
       "target": "fallMartyr.clipMix",
-      "expr": "smoothstep(90.4, 91.8, t)"
+      "expr": "smoothstep(90.47, 91.87, t)"
     },
     {
       "target": "executioner.shatter",
-      "expr": "t >= 89 && t < 91.8 ? t - 89 : 0"
+      "expr": "t >= 88.9 && t < 91.87 ? t - 88.9 : 0"
     },
     {
       "target": "martyr.bandGlow",
-      "expr": "t >= 89 && t < 96.2 ? 1 + 3 * smoothstep(91.4, 93.4, t) * (1 - 0.85 * smoothstep(93.6, 94.5, t)) : 1"
+      "expr": "t >= 88.9 && t < 96.27 ? 1 + 3 * smoothstep(91.47, 93.47, t) * (1 - 0.85 * smoothstep(93.67, 94.57, t)) : 1"
     },
     {
       "target": "escLook.bloom",
-      "expr": "t >= 89 && t < 96.2 ? 1 + 0.5 * smoothstep(92, 93.4, t) * (1 - smoothstep(93.8, 94.5, t)) : 1"
+      "expr": "t >= 88.9 && t < 96.27 ? 1 + 0.5 * smoothstep(92.07, 93.47, t) * (1 - smoothstep(93.87, 94.57, t)) : 1"
     },
     {
       "target": "frame.warp",
@@ -7664,23 +7664,23 @@
     },
     {
       "target": "martyr.shade",
-      "expr": "t >= 93.4 && t < 96.2 ? 1 - 0.9 * smoothstep(93.4, 94.6, t) : 1"
+      "expr": "t >= 93.47 && t < 96.27 ? 1 - 0.9 * smoothstep(93.47, 94.67, t) : 1"
     },
     {
       "target": "pursCar.trail",
-      "expr": "t < 97.4 ? smoothstep(96.2, 97.4, t) : 1"
+      "expr": "t < 97.47 ? smoothstep(96.27, 97.47, t) : 1"
     },
     {
       "target": "pursHeartTrail.opacity",
-      "expr": "t < 97.4 ? smoothstep(96.2, 97.4, t) : 1"
+      "expr": "t < 97.47 ? smoothstep(96.27, 97.47, t) : 1"
     },
     {
       "target": "longUplight.visible",
-      "expr": "t >= 72 && t < 75.8 ? 1 : 0"
+      "expr": "t >= 71.59 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "longUplight.intensity",
-      "expr": "150 * smoothstep(72, 73, t) * (0.85 + 0.15 * kick(4))"
+      "expr": "150 * smoothstep(71.59, 72.65, t) * (0.85 + 0.15 * kick(4))"
     },
     {
       "target": "riskDust.visible",
@@ -7688,11 +7688,11 @@
     },
     {
       "target": "provDust.visible",
-      "expr": "t >= 37.5 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "introDust.visible",
-      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "(t >= 0 && t < 17.93) || (t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "pursRoad.glow",
@@ -7716,15 +7716,15 @@
     },
     {
       "target": "martyr.bandPivot",
-      "expr": "t >= 91 && t < 96.2 ? (1.15 - 0.55 * (t - 91) - 1.11 * pow(clamp((t - 93.2) / 1.4, 0, 2.2), 2)) : 0"
+      "expr": "t >= 91.07 && t < 96.27 ? (1.15 - 0.55 * (t - 91.07) - 1.11 * pow(clamp((t - 93.27) / 1.4, 0, 2.2), 2)) : 0"
     },
     {
       "target": "martyr.bandUnroll",
-      "expr": "t >= 92.6 && t < 96.2 ? smoothstep(92.6, 94.3, t) : 0"
+      "expr": "t >= 92.67 && t < 96.27 ? smoothstep(92.67, 94.37, t) : 0"
     },
     {
       "target": "martyr.bandStretch",
-      "expr": "t >= 92.6 && t < 96.2 ? 1 + 14 * pow(smoothstep(93.2, 94.6, t), 2) : 1"
+      "expr": "t >= 92.67 && t < 96.27 ? 1 + 14 * pow(smoothstep(93.27, 94.67, t), 2) : 1"
     },
     {
       "target": "martyr.bandShift",
@@ -7732,16 +7732,16 @@
     },
     {
       "target": "dancerE.turn",
-      "expr": "t >= 18 && t < 37.5 ? 0.035 * (t - 18) + 0.05 * sin((t - 18) * 1.2) : 0"
+      "expr": "t >= 17.93 && t < 37.55 ? 0.035 * (t - 17.93) + 0.05 * sin((t - 17.93) * 1.2) : 0"
     },
     {
       "target": "dancerE.legL",
-      "expr": "t >= 18 && t < 37.5 && !elusion.fallen ? 0.14 + 0.12 * sin((t - 18) * 1.2) : 0",
+      "expr": "t >= 17.93 && t < 37.55 && !elusion.fallen ? 0.14 + 0.12 * sin((t - 17.93) * 1.2) : 0",
       "smooth": 4
     },
     {
       "target": "dancerE.bend",
-      "expr": "t >= 18 && t < 37.5 ? 0.06 * sin((t - 18) * 1.2 + 0.8) - 0.12 * smoothstep(36.5, 37.3, t) : 0",
+      "expr": "t >= 17.93 && t < 37.55 ? 0.06 * sin((t - 17.93) * 1.2 + 0.8) - 0.12 * smoothstep(36.55, 37.35, t) : 0",
       "smooth": 4
     },
     {
@@ -7750,31 +7750,31 @@
     },
     {
       "target": "martyr.clip2Mix",
-      "expr": "t >= 89.6 && t < 96.2 ? smoothstep(89.8, 90.6, t) * (1 - 0.6 * sin(PI() * clamp((t - 90.3) / 1.2, 0, 1))) : 0"
+      "expr": "t >= 89.67 && t < 96.27 ? smoothstep(89.87, 90.67, t) * (1 - 0.6 * sin(PI() * clamp((t - 90.37) / 1.2, 0, 1))) : 0"
     },
     {
       "target": "martyr.legL",
-      "expr": "t >= 90.3 && t < 91.5 ? 0.5 * max(0, sin(PI() * (t - 90.3) / 0.4)) : 0"
+      "expr": "t >= 90.37 && t < 91.57 ? 0.5 * max(0, sin(PI() * (t - 90.37) / 0.4)) : 0"
     },
     {
       "target": "martyr.legR",
-      "expr": "t >= 90.3 && t < 91.5 ? 0.5 * max(0, -sin(PI() * (t - 90.3) / 0.4)) : 0"
+      "expr": "t >= 90.37 && t < 91.57 ? 0.5 * max(0, -sin(PI() * (t - 90.37) / 0.4)) : 0"
     },
     {
       "target": "martyr.alive",
-      "expr": "t >= 89.4 && t < 96.2 ? 1 : 0"
+      "expr": "t >= 89.47 && t < 96.27 ? 1 : 0"
     },
     {
       "target": "martyr.pant",
-      "expr": "t >= 89.4 && t < 96.2 ? smoothstep(89.6, 90.4, t) * (1 - 0.5 * smoothstep(92, 94, t)) : 0"
+      "expr": "t >= 89.47 && t < 96.27 ? smoothstep(89.67, 90.47, t) * (1 - 0.5 * smoothstep(92.07, 94.07, t)) : 0"
     },
     {
       "target": "riskGiant.clipMix",
-      "expr": "t < 129.4 ? 1 : 1 - smoothstep(129.4, 129.9, t)"
+      "expr": "t < 129.08 ? 1 : 1 - smoothstep(129.08, 129.75, t)"
     },
     {
       "target": "riskGiant.alive",
-      "expr": "t >= 129.6 ? 1 : 0"
+      "expr": "t >= 129.28 ? 1 : 0"
     },
     {
       "target": "riskMold.carved",
@@ -7790,27 +7790,27 @@
     },
     {
       "target": "ui.iconX",
-      "expr": "t < 129.9 || t >= 144.2 ? -1 : (t < 130.5 ? lerp(0.5, 0.88, ease((t - 129.9) / 0.6)) : (t < 143.5 ? 0.88 - 0.27 * risk.depth : lerp(0.88 - 0.27 * risk.depth, 0.5, ease((t - 143.5) / 0.7))))"
+      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.5, 0.88, ease((t - 129.75) / 0.6)) : (t < 143.8 ? 0.88 - 0.27 * risk.depth : lerp(0.88 - 0.27 * risk.depth, 0.5, ease((t - 143.8) / 0.7))))"
     },
     {
       "target": "ui.iconY",
-      "expr": "t < 129.9 || t >= 144.2 ? -1 : (t < 130.5 ? lerp(0.06, 0.155, ease((t - 129.9) / 0.6)) - 0.08 * sin(PI() * clamp((t - 129.9) / 0.6, 0, 1)) : (t < 143.5 ? 0.632 - 0.477 * risk.y : lerp(0.632 - 0.477 * risk.y, 0.06, ease((t - 143.5) / 0.7))))"
+      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.06, 0.155, ease((t - 129.75) / 0.6)) - 0.08 * sin(PI() * clamp((t - 129.75) / 0.6, 0, 1)) : (t < 143.8 ? 0.632 - 0.477 * risk.y : lerp(0.632 - 0.477 * risk.y, 0.06, ease((t - 143.8) / 0.7))))"
     },
     {
       "target": "ui.iconRot",
-      "expr": "t >= 129.9 && t < 130.5 ? 360 * ease((t - 129.9) / 0.6) : (active.risk ? -8 * risk.depth : 0)"
+      "expr": "t >= 129.75 && t < 130.35 ? 360 * ease((t - 129.75) / 0.6) : (active.risk ? -8 * risk.depth : 0)"
     },
     {
       "target": "ui.iconScale",
-      "expr": "t >= 129.9 && t < 144.2 ? 1 + 0.5 * smoothstep(129.9, 130.5, t) * (1 - smoothstep(143.5, 144.2, t)) + 0.25 * (active.risk ? risk.depth : 0) : 1"
+      "expr": "t >= 129.75 && t < 144.5 ? 1 + 0.5 * smoothstep(129.75, 130.35, t) * (1 - smoothstep(143.8, 144.5, t)) + 0.25 * (active.risk ? risk.depth : 0) : 1"
     },
     {
       "target": "crtLook.chroma",
-      "expr": "1 - 0.9 * smoothstep(113.8, 118.3, t)"
+      "expr": "1 - 0.9 * smoothstep(113.8, 118.39, t)"
     },
     {
       "target": "pursTVs.sweep",
-      "expr": "0.85 * smoothstep(96, 97.4, t) * (1 - smoothstep(107.6, 108.3, t))"
+      "expr": "0.85 * smoothstep(96.07, 97.47, t) * (1 - smoothstep(107.8, 108.51, t))"
     },
     {
       "target": "pursTVs.sweepAt",
@@ -7822,7 +7822,7 @@
     },
     {
       "target": "frame.bend",
-      "expr": "0.14 * smoothstep(97.4, 99.4, t) * (1 - smoothstep(107.2, 108.2, t))"
+      "expr": "0.14 * smoothstep(97.47, 99.5, t) * (1 - smoothstep(107.4, 108.41, t))"
     },
     {
       "target": "frame.bendStart",
@@ -7830,79 +7830,79 @@
     },
     {
       "target": "betrayA.visible",
-      "expr": "t >= 42.8 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 42.74 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "betrayB.visible",
-      "expr": "t >= 42.8 && t < 54.3 ? 1 : 0"
+      "expr": "t >= 42.74 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "betrayA.x",
-      "expr": "2.14 * clamp((t - 45.1) / 2.6, 0, 1) + 0.5 * smoothstep(47.9, 49.3, t)"
+      "expr": "2.14 * clamp((t - 45.05) / 2.6, 0, 1) + 0.5 * smoothstep(47.87, 49.27, t)"
     },
     {
       "target": "betrayA.speed",
-      "expr": "t >= 45.1 && t < 47.7 ? 0.82 : 0"
+      "expr": "t >= 45.05 && t < 47.67 ? 0.82 : 0"
     },
     {
       "target": "betrayA.clipMix",
-      "expr": "1 - smoothstep(47.6, 48.6, t)"
+      "expr": "1 - smoothstep(47.57, 48.57, t)"
     },
     {
       "target": "betrayB.clipMix",
-      "expr": "1 - smoothstep(48, 49, t)"
+      "expr": "1 - smoothstep(47.97, 48.97, t)"
     },
     {
       "target": "betrayA.clip2Mix",
-      "expr": "smoothstep(47.6, 48.6, t)"
+      "expr": "smoothstep(47.57, 48.57, t)"
     },
     {
       "target": "betrayB.clip2Mix",
-      "expr": "smoothstep(48, 49, t)"
+      "expr": "smoothstep(47.97, 48.97, t)"
     },
     {
       "target": "betrayA.headPitch",
-      "expr": "0.38 * (1 - smoothstep(46.8, 47.7, t))"
+      "expr": "0.38 * (1 - smoothstep(46.76, 47.67, t))"
     },
     {
       "target": "pursTVs.pictures",
-      "expr": "smoothstep(96, 97.4, t)"
+      "expr": "smoothstep(96.07, 97.47, t)"
     },
     {
       "target": "pursTVs.frame",
-      "expr": "t < 107.54 ? t * 6 : t * 3"
+      "expr": "t < 107.74 ? t * 6 : t * 3"
     },
     {
       "target": "pursTVs.channel",
-      "expr": "t < 107.54 ? -1 : 0"
+      "expr": "t < 107.74 ? -1 : 0"
     },
     {
       "target": "beachSparks.glow",
-      "expr": "1 - smoothstep(197.6, 200.4, t)"
+      "expr": "1 - smoothstep(197.15, 200.08, t)"
     },
     {
       "target": "beachAsh.glow",
-      "expr": "1 - smoothstep(197.6, 200.4, t)"
+      "expr": "1 - smoothstep(197.15, 200.08, t)"
     },
     {
       "target": "quietLook.visible",
-      "expr": "t >= 200.55 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
+      "expr": "t >= 200.24 && !(t >= 202.55 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSun.sunFollow",
-      "expr": "t >= 200.55 ? 1 : 0"
+      "expr": "t >= 200.24 ? 1 : 0"
     },
     {
       "target": "frame.open",
-      "expr": "smoothstep(200.55, 201.7, t)"
+      "expr": "smoothstep(200.24, 201.45, t)"
     },
     {
       "target": "frame.grain",
-      "expr": "1 - smoothstep(199.5, 200.55, t) * (1 - smoothstep(202.6, 202.8, t) * (verdict.score < 6 ? 1 : 0))"
+      "expr": "1 - smoothstep(199.14, 200.24, t) * (1 - smoothstep(202.39, 202.61, t) * (verdict.score < 6 ? 1 : 0))"
     },
     {
       "target": "beachMartyr.legOutL",
-      "expr": "0.42 * smoothstep(200.1, 202, t)"
+      "expr": "0.42 * smoothstep(199.77, 201.76, t)"
     },
     {
       "target": "outSky.dawn",
@@ -7926,7 +7926,7 @@
     },
     {
       "target": "outLook.bloom",
-      "expr": "1 + 0.5 * smoothstep(169.9, 170, t) * (1 - smoothstep(170, 170.8, t)) + 5 * smoothstep(179.9, 180.45, t)"
+      "expr": "1 + 0.5 * smoothstep(169.9, 170, t) * (1 - smoothstep(170, 170.8, t)) + 5 * smoothstep(179.9, 180.55, t)"
     },
     {
       "target": "outLimoA.x",
@@ -7946,7 +7946,7 @@
     },
     {
       "target": "outLimoA.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outLimoA.y",
@@ -7959,11 +7959,11 @@
     },
     {
       "target": "outDust.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outTracks.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     },
     {
       "target": "outDust.rate",
@@ -8003,7 +8003,7 @@
     },
     {
       "target": "outMist.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
     }
   ],
   "rules": [
@@ -8368,8 +8368,8 @@
       "rightImage": "assets/chat/midfingers.webp"
     },
     "visualizer": {
-      "from": 18,
-      "to": 89
+      "from": 17.93,
+      "to": 88.9
     },
     "hud": "trio",
     "choiceStyle": "chat",
@@ -8445,7 +8445,7 @@
       }
     },
     {
-      "t": 18,
+      "t": 17.93,
       "title": {
         "es": "Elusión",
         "en": "Elusion"
@@ -8455,10 +8455,10 @@
         "en": "Keep your balance"
       },
       "icon": "wine",
-      "word": 18
+      "word": 17.93
     },
     {
-      "t": 37.5,
+      "t": 37.55,
       "title": {
         "es": "Provocación",
         "en": "Provocation"
@@ -8468,10 +8468,10 @@
         "en": "Choose your reply"
       },
       "icon": "shuriken",
-      "word": 37.9
+      "word": 37.94
     },
     {
-      "t": 58,
+      "t": 57.74,
       "title": {
         "es": "Anhelo",
         "en": "Longing"
@@ -8481,10 +8481,10 @@
         "en": "Hold and release"
       },
       "icon": "ashtray",
-      "word": 57.6
+      "word": 57.43
     },
     {
-      "t": 75.8,
+      "t": 75.63,
       "title": {
         "es": "Huida",
         "en": "Escape"
@@ -8494,10 +8494,10 @@
         "en": "Alternate to run"
       },
       "icon": "mortar",
-      "word": 75.2
+      "word": 74.99
     },
     {
-      "t": 93.6,
+      "t": 93.67,
       "title": {
         "es": "Persecución",
         "en": "Pursuit"
@@ -8507,10 +8507,10 @@
         "en": "Follow the road"
       },
       "icon": "clock",
-      "word": 95
+      "word": 95.07
     },
     {
-      "t": 112.5,
+      "t": 112.55,
       "title": {
         "es": "Constricción",
         "en": "Constriction"
@@ -8520,10 +8520,10 @@
         "en": "Break the wall"
       },
       "icon": "burger",
-      "word": 111.2
+      "word": 111.34
     },
     {
-      "t": 130,
+      "t": 129.85,
       "title": {
         "es": "Riesgo",
         "en": "Risk"
@@ -8533,10 +8533,10 @@
         "en": "Pin and carve"
       },
       "icon": "skull",
-      "word": 128.4
+      "word": 128.06
     },
     {
-      "t": 143.5,
+      "t": 143.8,
       "title": {
         "es": "Colisión",
         "en": "Collision"
@@ -8546,11 +8546,11 @@
         "en": "Stay on his body"
       },
       "icon": "king",
-      "word": 149.5,
+      "word": 149.61,
       "wordColor": "#14100f"
     },
     {
-      "t": 180.4,
+      "t": 180.47,
       "title": {
         "es": "Outro",
         "en": "Outro"
@@ -8574,20 +8574,20 @@
         "duck": 0.15
       },
       {
-        "when": "t >= 16.9 && t < 38.3",
-        "note": "t < 18 ? 0.9 : (t < 36.3 ? 0.35 + 0.18 * sin((t - 18) * 0.8) : 0.35 + 0.65 * clamp((t - 36.3) / 1.2, 0, 1))",
+        "when": "t >= 17.03 && t < 38.33",
+        "note": "t < 17.93 ? 0.9 : (t < 36.35 ? 0.35 + 0.18 * sin((t - 17.93) * 0.8) : 0.35 + 0.65 * clamp((t - 36.35) / 1.2, 0, 1))",
         "voice": "engine",
-        "gain": "t < 18 ? 0.4 : (t < 36.3 ? 0.21 + 0.08 * cos((t - 18) * 0.8) : 0.36 * clamp((38.3 - t) / 1.2, 0, 1))",
+        "gain": "t < 17.93 ? 0.4 : (t < 36.35 ? 0.21 + 0.08 * cos((t - 17.93) * 0.8) : 0.36 * clamp((38.33 - t) / 1.2, 0, 1))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
-        "pan": "t < 18 ? 1 - 2 * clamp((t - 17.1) / 0.75, 0, 1) : 0.75 * sin((t - 18) * 0.8)",
+        "pan": "t < 17.93 ? 1 - 2 * clamp((t - 17.22) / 0.75, 0, 1) : 0.75 * sin((t - 17.93) * 0.8)",
         "tone": 0.75,
         "loop": true,
         "duck": 0
       },
       {
-        "when": "t >= 17.3 ? 1 : 0",
+        "when": "t >= 17.4 ? 1 : 0",
         "note": "0",
         "voice": "crash",
         "gain": "0.32",
@@ -8600,23 +8600,23 @@
         "duck": 0.1
       },
       {
-        "when": "t >= 37.6 && t < 42.9 ? floor((t - 37.18) / 0.646) : 0",
+        "when": "t >= 37.65 && t < 42.84 ? floor((t - 37.23) / 0.646) : 0",
         "note": "0",
         "voice": "step",
-        "gain": "0.95 * smoothstep(37, 38, t)",
+        "gain": "0.95 * smoothstep(37.05, 38.04, t)",
         "snap": "none",
         "length": 1,
         "space": 0.15,
-        "pan": "(floor((t - 37.18) / 0.646) % 2) * 0.3 - 0.15",
+        "pan": "(floor((t - 37.23) / 0.646) % 2) * 0.3 - 0.15",
         "tone": 1,
         "loop": false,
         "duck": 0.08
       },
       {
-        "when": "active.provocation && provocation.choice < 0 ? floor((beatIndex() + beatPhase()) * ((t - 43.5) > 3 ? 2 : 1)) : 0",
+        "when": "active.provocation && provocation.choice < 0 ? floor((beatIndex() + beatPhase()) * ((t - 43.44) > 3 ? 2 : 1)) : 0",
         "note": "0",
         "voice": "tick",
-        "gain": "0.4 + 0.25 * clamp((t - 43.5) / 5, 0, 1)",
+        "gain": "0.4 + 0.25 * clamp((t - 43.44) / 5, 0, 1)",
         "snap": "half",
         "length": 1,
         "space": 0.35,
@@ -8652,10 +8652,10 @@
         "duck": 0
       },
       {
-        "when": "(t >= 43.6 ? 1 : 0) + (t >= 49.2 ? 1 : 0) + (t >= 50.8 ? 1 : 0) + (t >= 52.4 ? 1 : 0)",
+        "when": "(t >= 43.54 ? 1 : 0) + (t >= 49.17 ? 1 : 0) + (t >= 50.78 ? 1 : 0) + (t >= 52.39 ? 1 : 0)",
         "note": "2",
         "voice": "message",
-        "gain": "t < 60 ? 0.62 : 0",
+        "gain": "t < 60.05 ? 0.62 : 0",
         "snap": "none",
         "length": 1,
         "space": 0.4,
@@ -8691,10 +8691,10 @@
         "duck": 0.2
       },
       {
-        "when": "t >= 96 && t < 108",
+        "when": "t >= 96.07 && t < 108.21",
         "note": "clamp((pursuit.spd - 8) / 18, 0, 1.2)",
         "voice": "engine",
-        "gain": "0.2 * smoothstep(96, 97.6, t) * (1 - smoothstep(107.2, 108, t))",
+        "gain": "0.2 * smoothstep(96.07, 97.67, t) * (1 - smoothstep(107.4, 108.21, t))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
@@ -8821,10 +8821,10 @@
         "duck": 0.3
       },
       {
-        "when": "t >= 149 && t < 180.4",
+        "when": "t >= 149.21 && t < 180.47",
         "note": "clamp((limo.spd - 6) / 22 + 0.35 * limo.boost + (limo.air > 0.4 ? 0.4 : 0) + 0.12 * abs(limo.steer), 0, 1.4)",
         "voice": "engine",
-        "gain": "(0.075 + 0.025 * abs(limo.steer) + 0.025 * limo.boost) * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
+        "gain": "(0.075 + 0.025 * abs(limo.steer) + 0.025 * limo.boost) * smoothstep(149.21, 151, t) * (1 - smoothstep(179.8, 180.47, t))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
@@ -8847,7 +8847,7 @@
         "duck": 0.25
       },
       {
-        "when": "t >= 180.42 ? 1 : 0",
+        "when": "t >= 180.5 ? 1 : 0",
         "note": "0",
         "voice": "crash",
         "gain": "0.7",
