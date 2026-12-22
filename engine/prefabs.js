@@ -16,6 +16,7 @@ import { skylinePrefab, landmarkPrefab } from './skyline.js';
 import { propPrefab } from './props.js';
 import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
+import { glitterMaterial, fitGlitter, Ponytail } from './glitter.js';
 
 const P = {
   num: (d, min, max, step = 0.01) => ({ type: 'number', default: d, min, max, step }),
@@ -154,6 +155,7 @@ function rockGeometry(seed = 1) {
 }
 
 function skinMaterial(p) {
+  if (p.glitter > 0) return glitterMaterial(p);
   const mat = new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness });
   if (!p.rimColor && !(p.scatter > 0)) return mat;
   const rim = new THREE.Color(p.rimColor || '#000000'), sc = new THREE.Color(p.skin).lerp(new THREE.Color('#ff3018'), 0.55);
@@ -683,7 +685,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
-      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1) },   // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
+      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
+      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16') },
+    // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them) · ponytail: its length in m, hung from the back of the head (needs a model)
+    // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
     //   riding (prop): 1 = in ride / seat (default), 2 = in ride2 / seat2 (changing cars), 0 = free (its own position / path: out of the car)
@@ -722,10 +727,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const acc = dressed ? accessories(p) : null;
       const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: acc } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
+      if (p.glitter > 0) fitGlitter(m.head.material, rig?.model);
       const held = heldItem(p.hold); if (held) m.R.hand.add(held);   // in the right fist (placed on the model's hand bone each frame)
       let handBone = null, headBone = null, neckBone = null;
       let chestBone = null, spineBone = null;
       rig?.model.traverse((n) => { if (!n.isBone) return; if (/RightHand$/.test(n.name)) handBone = n; else if (/Head$/.test(n.name)) headBone = n; else if (/Neck$/.test(n.name)) neckBone = n; else if (/Spine2$/.test(n.name)) chestBone = n; else if (/Spine$/.test(n.name)) spineBone = n; });
+      const tail = p.ponytail > 0 && headBone ? new Ponytail(m.root, { color: p.ponytailColor, length: p.ponytail }) : null;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
       const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
@@ -737,7 +744,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
       const inst = {
         object: m.root, dist: p.start, vel: 0, travel: 0,
-        dispose() { if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
+        dispose() { tail?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
         reset() { inst.dist = p.start; inst.vel = 0; inst.travel = 0; },
         step(props, dt) {                        // simulation (also during fast-forward)
           const before = inst.dist;
@@ -813,6 +820,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             }
           }
           acc?.userData.setShout?.(props.shout);
+          if (tail && m.root.visible) tail.update(headBone, t || 0);
+          const gl = m.head.material?.userData.glitter; if (gl) gl.gTime.value = t || 0;
           if (held?.userData.inHand && handBone) {   // in the hand bone's own frame (it follows the clip's fingers), nudged by holdOffset / holdTurn
             handBone.updateWorldMatrix(true, false); held.parent.updateWorldMatrix(true, false);
             const wq = handBone.getWorldQuaternion(hq), wp = handBone.getWorldPosition(hs).add(hv.fromArray(p.holdOffset || [0, 0, 0]).applyQuaternion(wq));

@@ -1044,7 +1044,7 @@
         "id": "dancer",
         "type": "character",
         "params": {
-          "skin": "#e3ebf2",
+          "skin": "#c3d3ec",
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -1059,8 +1059,8 @@
           ],
           "facing": 180,
           "castShadow": true,
-          "roughness": 0.14,
-          "metalness": 1,
+          "roughness": 0.35,
+          "metalness": 0.75,
           "shards": 0,
           "bandLine": "",
           "model": "assets/models/dancer.glb",
@@ -1069,8 +1069,13 @@
           "clipRoot": "full",
           "modelHeadwear": "model",
           "rimColor": "#cfeaff",
-          "rimStrength": 1.2,
-          "scatter": 0
+          "rimStrength": 0.6,
+          "scatter": 0,
+          "glitter": 0.8,
+          "glitterColor": "#ffffff",
+          "glitterColorB": "#cfe0ff",
+          "ponytail": 0.66,
+          "ponytailColor": "#0b0d14"
         },
         "props": {
           "clipMix": 1,
@@ -1194,7 +1199,7 @@
         "id": "fireDancer",
         "type": "character",
         "params": {
-          "skin": "#e3ebf2",
+          "skin": "#86a9d6",
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -1209,8 +1214,8 @@
           ],
           "facing": 180,
           "castShadow": true,
-          "roughness": 0.14,
-          "metalness": 1,
+          "roughness": 0.42,
+          "metalness": 0.75,
           "shards": 0,
           "bandLine": "",
           "model": "assets/models/dancer.glb",
@@ -1218,9 +1223,14 @@
           "clipClock": "song",
           "clipRoot": "full",
           "modelHeadwear": "model",
-          "rimColor": "#ffc27a",
-          "rimStrength": 1.4,
-          "scatter": 0
+          "rimColor": "#8fc0ff",
+          "rimStrength": 0.5,
+          "scatter": 0,
+          "glitter": 1,
+          "glitterColor": "#d6e8ff",
+          "glitterColorB": "#ffe28c",
+          "ponytail": 0.66,
+          "ponytailColor": "#0b0d14"
         },
         "props": {
           "clipMix": 1,
@@ -1239,19 +1249,20 @@
           ],
           "attach": "fireCar",
           "area": [
-            5,
-            0.6,
-            10
+            9,
+            0.4,
+            8
           ],
-          "height": 4,
-          "count": 1200,
-          "size": 1.4,
-          "rise": 7,
-          "sway": 0.8,
-          "core": "#fff2c4",
-          "body": "#ff8a1e",
-          "tip": "#b8261a",
-          "seed": 3
+          "height": 3.8,
+          "count": 26,
+          "size": 2.2,
+          "rise": 5,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 3,
+          "style": "flames"
         }
       },
       {
@@ -3400,24 +3411,80 @@
         "params": {
           "position": [
             0,
-            0,
+            0.2,
             0
           ],
           "attach": "fireDancer",
           "area": [
-            1.4,
+            5.4,
             0.3,
-            1.4
+            4
           ],
-          "height": 2.8,
-          "count": 500,
-          "size": 0.7,
+          "height": 3.6,
+          "count": 18,
+          "size": 1.7,
           "rise": 4,
           "sway": 0.5,
-          "core": "#fff2c4",
-          "body": "#ff8a1e",
-          "tip": "#b8261a",
-          "seed": 9
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 9,
+          "style": "flames"
+        }
+      },
+      {
+        "id": "dancerSmoke",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            -2,
+            7
+          ],
+          "attach": "fireDancer",
+          "area": [
+            20,
+            3,
+            3
+          ],
+          "height": 13,
+          "count": 22,
+          "size": 11,
+          "rise": 0.8,
+          "sway": 0.2,
+          "core": "#dbe5f6",
+          "body": "#a8b8d6",
+          "tip": "#7f92b8",
+          "seed": 21,
+          "style": "smoke",
+          "opacity": 0.85
+        }
+      },
+      {
+        "id": "dancerSparks",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0.5,
+            0
+          ],
+          "attach": "fireDancer",
+          "area": [
+            6,
+            0.5,
+            5
+          ],
+          "height": 8,
+          "count": 80,
+          "size": 0.05,
+          "rise": 5,
+          "sway": 1.1,
+          "core": "#fff6d0",
+          "body": "#ffd27a",
+          "tip": "#ff8a3a",
+          "seed": 31,
+          "style": "sprites"
         }
       },
       {
@@ -6253,26 +6320,30 @@
     },
     "fireDancerCU": {
       "type": "chase",
-      "target": "fireDancer",
+      "target": "fireCar",
       "part": "root",
       "offset": [
-        0.6,
-        -0.4,
-        4.4
+        -0.5,
+        5.36,
+        -4.0
       ],
       "lookOffset": [
-        0,
-        1.1,
+        -0.1,
+        5.81,
         0
       ],
-      "fov": 46,
+      "fov": 31,
       "roll": 0,
       "toOffset": [
-        0.4,
-        -0.2,
-        3.8
+        -0.1,
+        5.46,
+        -3.5
       ],
-      "toLookOffset": null,
+      "toLookOffset": [
+        0,
+        5.91,
+        0
+      ],
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
@@ -8668,7 +8739,7 @@
     },
     {
       "target": "carFire.glow",
-      "expr": "1.1 + 0.25 * kick(4)"
+      "expr": "(t < 18.3 ? 1.2 : 0.95) + 0.25 * kick(4)"
     },
     {
       "target": "fireGlow.x",
@@ -8676,11 +8747,11 @@
     },
     {
       "target": "fireGlow.y",
-      "expr": "10"
+      "expr": "t < 18.3 ? 8.8 : 10"
     },
     {
       "target": "fireGlow.z",
-      "expr": "fireCar.z"
+      "expr": "t < 18.3 ? fireCar.z - 2.6 : fireCar.z"
     },
     {
       "target": "fireCar.visible",
@@ -9591,6 +9662,18 @@
       "expr": "(t >= 16 && t < 18.3) || (t >= 120.4 && t < 139.31) ? 1 : 0"
     },
     {
+      "target": "dancerSmoke.visible",
+      "expr": "t >= 16 && t < 18.3 ? 1 : 0"
+    },
+    {
+      "target": "dancerSparks.visible",
+      "expr": "(t >= 16 && t < 18.3) || (t >= 120.4 && t < 139.31) ? 1 : 0"
+    },
+    {
+      "target": "dancerSparks.glow",
+      "expr": "3"
+    },
+    {
       "target": "phone.visible",
       "expr": "t >= 18.24 && t < 20.6 ? 1 : 0"
     },
@@ -9789,6 +9872,14 @@
     {
       "target": "beanie.shade",
       "expr": "cabin ? 0.6 : -1"
+    },
+    {
+      "target": "dancerBurn.glow",
+      "expr": "t < 18.3 ? 1.35 : 1"
+    },
+    {
+      "target": "fireDancer.turn",
+      "expr": "t >= 16 && t < 18.3 ? 0.75 - 0.7 * smoothstep(15.6, 17.7, t) : 0"
     }
   ],
   "rules": [

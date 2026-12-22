@@ -1,6 +1,8 @@
 // Ludo — "fire" prefab: flames licking up from a footprint (a burning car, a bonfire, a burning floor).
 // Hundreds of additive sprites animated on the GPU (one draw call): each rises from the footprint, narrows towards the tip and
 // cools from core (white-yellow) through body (orange) to tip (red) as it climbs. It can follow another entity (attach).
+// style flames: fewer, larger cards with the flame drawn inside each one (moving noise torn into tongues), for close shots; they
+// cover what is behind, so they read on a bright sky too. style smoke: the same cards, soft, for haze behind or over the scene.
 
 import * as THREE from 'three';
 
@@ -8,15 +10,17 @@ export function firePrefab(P) {
   return {
     label: 'Fire (flames rising from an area; can sit on a car or a character)', category: 'Effects',
     params: {
-      position: P.vec3([0, 0, 0]), attach: P.entity(''), area: P.vec3([2, 0.2, 4]), height: P.num(2.5, 0.1, 100, 0.1), count: P.num(500, 1, 6000, 1),
+      position: P.vec3([0, 0, 0]), attach: P.entity(''), area: P.vec3([2, 0.2, 4]), height: P.num(2.5, 0.1, 100, 0.1), count: P.num(500, 1, 6000, 1), style: P.select('sprites', ['sprites', 'flames', 'smoke']), opacity: P.num(1, 0, 1, 0.01),
       size: P.num(0.7, 0.01, 20, 0.01), rise: P.num(3, 0.1, 50, 0.1), sway: P.num(0.35, 0, 10, 0.01),
       core: P.color('#fff2c4'), body: P.color('#ff8a1e'), tip: P.color('#b8261a'), seed: P.num(1, 1, 999, 1),
     },
     // position: where (or the offset from the attached entity's root) · area: the footprint flames rise from (x, y, z sizes, m)
     // height: how tall the flames are · rise: m/s up · sway: how much they flicker sideways (m)
+    // style: sprites (hundreds of small soft licks) · flames / smoke (cards size wide and height tall: 15–40 are plenty; opacity: how much they cover)
     // glow: brightness (0 = out) · scale: grows/shrinks the whole fire (animate it 0 → 1 for an ignition) · x/y/z: extra offset (m)
     props: { glow: 1, scale: 1, x: 0, y: 0, z: 0 },
     create({ scene, renderer, entities }, p) {
+      if (p.style === 'flames' || p.style === 'smoke') return flameCards({ scene, entities }, p);
       const n = Math.max(1, p.count | 0), pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
       let s = p.seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
       for (let i = 0; i < n; i++) {
@@ -65,5 +69,69 @@ export function firePrefab(P) {
         dispose() { geo.dispose(); mat.dispose(); },
       };
     },
+  };
+}
+
+/** Flames or smoke as cards that face the camera (turning about the vertical only), one instanced draw call. */
+function flameCards({ scene, entities }, p) {
+  const n = Math.min(80, Math.max(1, p.count | 0)), smoke = p.style === 'smoke', base = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
+  let s = p.seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < n; i++) { base.set([(r() - 0.5) * p.area[0], (r() - 0.5) * p.area[1], (r() - 0.5) * p.area[2]], i * 3); rnd.set([r(), r(), r(), r()], i * 4); }
+  const plane = new THREE.PlaneGeometry(1, 1), geo = new THREE.InstancedBufferGeometry(); geo.index = plane.index; geo.setAttribute('position', plane.attributes.position); geo.setAttribute('uv', plane.attributes.uv);
+  geo.setAttribute('base', new THREE.InstancedBufferAttribute(base, 3)); geo.setAttribute('rnd', new THREE.InstancedBufferAttribute(rnd, 4)); geo.instanceCount = n;
+  const u = { time: { value: 0 }, glow: { value: 1 }, scale: { value: 1 }, size: { value: p.size }, height: { value: p.height }, rise: { value: p.rise }, sway: { value: p.sway }, opacity: { value: p.opacity },
+    cCore: { value: new THREE.Color(p.core) }, cBody: { value: new THREE.Color(p.body) }, cTip: { value: new THREE.Color(p.tip) } };
+  const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    defines: smoke ? { SMOKE: 1 } : {},
+    vertexShader: `attribute vec3 base; attribute vec4 rnd; uniform float time, scale, size, height, sway; varying vec2 vUv; varying vec3 vR; varying float vLife;
+      void main() {
+        #ifdef SMOKE
+          float span = 7.0 + 4.0 * rnd.x;
+        #else
+          float span = 0.9 + 0.9 * rnd.x;      // seconds a tongue lives; then it starts again somewhere near
+        #endif
+        float k = time / span + rnd.y, id = floor(k); vLife = fract(k); vR = vec3(rnd.z, rnd.w, fract(id * 0.618));
+        float w = size * (0.7 + 0.6 * rnd.w) * scale, h = height * (0.55 + 0.45 * fract(rnd.z * 7.3 + id * 0.37)) * scale;
+        vec3 c = base * scale; c.x += (fract(id * 0.754 + rnd.x) - 0.5) * size * 0.8 + sin(time * 1.7 + rnd.z * 6.28) * sway * 0.3;
+        vec4 o = modelMatrix * vec4(c, 1.0); vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), cameraPosition - o.xyz));
+        vUv = uv; o.xyz += side * position.x * w; o.y += (uv.y - 0.06) * h;
+        gl_Position = projectionMatrix * viewMatrix * o;
+      }`,
+    fragmentShader: `uniform float time, glow, rise, sway, height, size, opacity; uniform vec3 cCore, cBody, cTip; varying vec2 vUv; varying vec3 vR; varying float vLife;
+      float h2(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
+      float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 q) { return 0.5 * vn(q) + 0.27 * vn(q * 2.07 + 11.3) + 0.15 * vn(q * 4.3 + 5.1) + 0.08 * vn(q * 8.9 + 2.7); }
+      void main() {
+        float x = vUv.x * 2.0 - 1.0, y = vUv.y, fade = smoothstep(0.0, 0.25, vLife) * smoothstep(1.0, 0.6, vLife);
+        vec2 q = vec2(vUv.x * size, y * height) + vR.xy * 37.0;
+        #ifdef SMOKE
+          float d = fbm(q * 1.6 / size - vec2(time * 0.05, time * rise / height)), e = (1.0 - x * x) * smoothstep(0.0, 0.3, y) * smoothstep(1.0, 0.45, y);
+          float a = smoothstep(0.25, 0.75, d) * e * e * fade * opacity; vec3 c = mix(cTip, cCore, d * 1.2 - 0.1) * glow;
+          gl_FragColor = vec4(c * a, a);
+        #else
+          float unit = 3.6 / size;                                        // tongues about a quarter of a card wide, twice as tall
+          float up = time * rise;
+          float warp = fbm(vec2(q.x * unit * 0.7, q.y * unit * 0.45 - up * unit * 0.45)) - 0.5;
+          x += warp * (0.4 + sway) * 1.6 * y;                             // the tips lean and curl
+          float d = fbm(vec2(q.x * unit + warp * 1.8, q.y * unit * 0.5 - up * unit * 0.5));
+          float body = 1.0 - pow(abs(x) / (1.0 - 0.72 * y * y), 1.8);     // wide at the foot, narrowing
+          float v = d + 0.5 * body - 0.92 * y - 0.42 + 0.12 * fade;       // the noise eats it away towards the top: torn tips, loose licks
+          float a = smoothstep(0.0, 0.1, v) * smoothstep(0.0, 0.1, y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(vUv.x * 2.0 - 1.0)) * fade;
+          float heat = clamp(v * 2.6, 0.0, 1.0);
+          vec3 c = heat < 0.45 ? mix(cTip, cBody, heat / 0.45) : mix(cBody, cCore, (heat - 0.45) / 0.55);
+          gl_FragColor = vec4(c * a * glow * (0.55 + 0.9 * heat), a * opacity * (0.35 + 0.5 * heat));
+        #endif
+      }` });
+  const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = smoke ? 4 : 5; scene.add(mesh);
+  const off = new THREE.Vector3(...p.position);
+  return {
+    object: mesh,
+    update(props, dt, t) {
+      const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
+      mesh.position.copy(a || new THREE.Vector3()).add(off).add(new THREE.Vector3(props.x || 0, props.y || 0, props.z || 0));
+      u.time.value = t || 0; u.glow.value = props.glow; u.scale.value = Math.max(0, props.scale);
+    },
+    anchor: () => mesh.position.clone(),
+    dispose() { geo.dispose(); plane.dispose(); mat.dispose(); },
   };
 }
