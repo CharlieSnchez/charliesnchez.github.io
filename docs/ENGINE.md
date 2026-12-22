@@ -648,6 +648,9 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - `tracks` (engine/sand.js): tyre marks on a terrain; `press` 0 while in the air.
 - Terrain `fill` / `fillWidth` / `fillFrom`: sand fills the gap down the middle of a lying figure (otherwise the gap between the legs is a gorge no car can leave). `breathe` (prop): the relief swells and everything on it rises.
 - Terrain `sway` / `swayLength` / `swayFrom`: the figure lies curved like an S (the formula of its middle line is in the prefab's comments).
+- Terrain `detail` / `detailSize`: brings out the lying figure's anatomy; `bare`: the dunes only lie around it. Keep `modelSize` in the model's own proportions or it stops reading as a body.
+- Terrain `ripples` / `rippleSize` / `grain`: wind ripples and specks on the sand, seen from near: they are what gives speed on a smooth hill.
+- Tentación, Collision, route: up the right shin (`z0`, `leg`), the thigh, the belly, the chest and the face, where the limousine waits. After a fall the car is carried back up over 2.6 s and cannot be hurt again for 3 s.
 - Tentación, Collision, steering: the keys turn the heading and letting go keeps it (`straighten` brings it back slowly); nothing ever turns the car by itself. The challenge is following the body's curves. The car travels where `dir` points, which follows the nose late (`tyres`): the difference (`slip`) is the skid, and holding it earns speed (`boost`).
 - Tentación, Collision: steering uphill keeps its grip (gravity x0.45), landings press a spring (`sus`) and shake (`thump`), `pace` keeps the crash over the head; in the song's pause `outCrane` rises to show the whole body.
 

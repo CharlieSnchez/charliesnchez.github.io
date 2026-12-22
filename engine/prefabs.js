@@ -147,6 +147,21 @@ function tombGeometry() {
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.84, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.08, bevelSegments: 1, curveSegments: 8 });
   g.translate(0, 0, -0.42); g.computeVertexNormals(); return g;
 }
+/** Wind ripples and grains on a terrain's material: they fade out before they would shimmer. */
+function sandSurface(mat, p) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uRip: { value: p.ripples }, uRipL: { value: Math.max(0.1, p.rippleSize) }, uGrain: { value: p.grain } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vSand; uniform float uRip, uRipL, uGrain;
+float sandHash(vec2 q){ q = fract(q * vec2(.1031, .1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec2 q = vSand.xz; float w = 1.7 * sin(q.x * .13 + 1.4 * sin(q.y * .06)) + .7 * sin(q.x * .37 + q.y * .11) + .25 * sin(q.x * 1.1 - q.y * .4);
+  float ph = (q.y + w * uRipL * .45) * 6.2832 / uRipL, patchy = .55 + .45 * sin(q.x * .045 + 2. * sin(q.y * .031)), f = uRip * patchy * (1. - smoothstep(.7, 2.4, fwidth(ph)));
+  normal = normalize(normal + (viewMatrix * vec4(0., 0., 1., 0.)).xyz * cos(ph) * .55 * f); diffuseColor.rgb *= 1. - .16 * f * (.5 - .5 * sin(ph));
+  vec2 gq = q * 2.6, gi = floor(gq), gr = vec2(sandHash(gi), sandHash(gi + 71.)); float gd = length(gq - gi - .25 - .5 * gr), gf = uGrain * (1. - smoothstep(.25, .9, max(fwidth(gq.x), fwidth(gq.y)))); diffuseColor.rgb *= 1. - .4 * gf * step(.6, sandHash(gi + 13.)) * smoothstep(.2, .06, gd); }`);
+  };
+}
+
 /** An upright model laid on its back, seen from above: a height (m) for each x / z, as sand would show it. The terrain prefab's `model`. */
 function lyingRelief(root, p) {
   if (!root) return () => 0;
@@ -176,13 +191,18 @@ function lyingRelief(root, p) {
     const out = []; for (let x = Math.ceil(mid - F); x <= mid + F; x++) { let m = Infinity; for (let k = Math.max(lo, x - F); k <= Math.min(hi, x + F); k++) m = Math.min(m, up[k]); out.push([x, Math.max(row[x], lerp(row[x], m, amt))]); }
     for (const [x, v] of out) row[x] = v;
   }
-  const R = Math.round(p.smooth / cell);   // three box blurs ≈ a gaussian: no cliffs, no creases
-  if (R > 0) for (let k = 0; k < 3; k++) for (const [n, m, sn, sm] of [[nx, nz, 1, nx], [nz, nx, nx, 1]]) {
-    const out = new Float32Array(H.length);
-    for (let j = 0; j < m; j++) { let sum = 0; const o = j * sm, at = (i) => (i < 0 || i >= n ? 0 : H[o + i * sn]); for (let i = -R; i < R; i++) sum += at(i);
+  // three box blurs ≈ a gaussian: no cliffs, no creases
+  const blur = (src, R) => { if (R > 0) for (let k = 0; k < 3; k++) for (const [n, m, sn, sm] of [[nx, nz, 1, nx], [nz, nx, nx, 1]]) {
+    const out = new Float32Array(src.length);
+    for (let j = 0; j < m; j++) { let sum = 0; const o = j * sm, at = (i) => (i < 0 || i >= n ? 0 : src[o + i * sn]); for (let i = -R; i < R; i++) sum += at(i);
       for (let i = 0; i < n; i++) { sum += at(i + R); out[o + i * sn] = sum / (2 * R + 1); sum -= at(i - R); } }
-    H = out;
+    src = out;
+  } return src; };
+  if (p.detail > 0) {   // against the average of the figure around it (the sand beside it does not count)
+    const on = H.map((v) => (v > 0 ? 1 : 0)), R = Math.max(1, Math.round(p.detailSize / 2 / cell)), fine = blur(H, Math.round(2 / cell)), mean = blur(H, R), cover = blur(on, R), top = p.modelSize[1] * 0.12;
+    H = H.map((v, i) => { if (!on[i] || cover[i] < 0.05) return v; const d = (fine[i] - mean[i] / cover[i]) * p.detail, inside = THREE.MathUtils.smoothstep(cover[i], 0.55, 0.95); return Math.max(0, v + top * Math.tanh(d / top) * inside); });
   }
+  H = blur(H, Math.round(p.smooth / cell));
   return (x, z) => {
     if (p.sway) x -= p.sway * THREE.MathUtils.smoothstep(z, p.swayFrom, p.swayFrom + 120) * Math.sin((2 * Math.PI * (z - p.swayFrom)) / p.swayLength);
     const fx = x / cell + mid, fz = (z - p.modelAt) / cell + pad, xi = Math.floor(fx), zi = Math.floor(fz); if (xi < 0 || zi < 0 || xi >= nx - 1 || zi >= nz - 1) return 0;
@@ -1815,12 +1835,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
+    // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
     // fill: how much sand fills the gap down its middle (between the legs), up to fillWidth m wide, from fillFrom on (m along z): 0 = a gorge … 1 = level
     // sway: the figure lies curved like an S, this many m to each side, one S every swayLength m, starting at swayFrom (it grows over the first 120 m).
     //   Its middle line, for formulas: sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLength)
+    // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
+    // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
     // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
     // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
@@ -1833,12 +1856,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
       const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
-        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; return relief(x, z) + p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const body = relief(x, z); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide }));
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
+      if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
       const base = v3(p.position);
       const inst = { object: mesh,
