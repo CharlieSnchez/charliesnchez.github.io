@@ -566,13 +566,14 @@ async function boot(slug) {
   function renderSounds(b) {
     const S = doc.sounds || { root: 'A3', scale: 'major pentatonic', list: [] };
     b.append(h('h3', {}, 'Sounds'), h('p', { class: 'hint' }, 'What the player does can sound, in tune and in time with the song. A sound plays each time its "When" goes up (false → true, or a counter such as longing.lit). Note = step of the scale (0 = the root). Snap waits for the next beat, half or quarter.'),
+      ...(player.sounds.takes.length ? [row('Version in use', input({ type: 'select', options: ['', ...player.sounds.takes] }, S.take || '', (v) => api.setSoundKey({ take: v || undefined })))] : []),
       row('Root', input({ type: 'text' }, S.root || 'A3', (v) => api.setSoundKey({ root: v }))), row('Scale', input({ type: 'select', options: Object.keys(SCALES) }, S.scale || 'major pentatonic', (v) => api.setSoundKey({ scale: v }))), row('Song dips', input({ type: 'number', min: 0, max: 1, step: 0.05 }, S.duck ?? 0.2, (v) => api.setSoundKey({ duck: v }))));
     (S.list || []).forEach((raw, i) => {
       const d = { ...SOUND_DEFAULTS, ...raw };
       const [we, wr] = exprInput(String(d.when), (x) => api.setSound(i, { when: x })), [ne, nr] = exprInput(String(d.note), (x) => api.setSound(i, { note: x })), [ge, gr] = exprInput(String(d.gain), (x) => api.setSound(i, { gain: x }));
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', we), wr, row('Note', ne), nr, row('Gain', ge), gr,
         row('Voice', input({ type: 'select', options: VOICES }, d.voice, (v) => api.setSound(i, { voice: v }))), row('Snap', input({ type: 'select', options: Object.keys(SNAPS) }, d.snap, (v) => api.setSound(i, { snap: v }))),
-        row('Lasts while true', input({ type: 'bool' }, !!d.loop, (v) => api.setSound(i, { loop: v }))), row('Pan', exprInput(String(d.pan), (x) => api.setSound(i, { pan: x }))[0]), row('Tone (0–1)', exprInput(String(d.tone), (x) => api.setSound(i, { tone: x }))[0]),
+        row('Version (empty = always)', input({ type: 'text' }, d.take || '', (v) => api.setSound(i, { take: v || undefined }))), row('Lasts while true', input({ type: 'bool' }, !!d.loop, (v) => api.setSound(i, { loop: v }))), row('Pan', exprInput(String(d.pan), (x) => api.setSound(i, { pan: x }))[0]), row('Tone (0–1)', exprInput(String(d.tone), (x) => api.setSound(i, { tone: x }))[0]),
         row('Chord (steps on top)', input({ type: 'text' }, d.chord || '', (v) => api.setSound(i, { chord: v || undefined }))), row('Strum (s)', input({ type: 'number', step: 0.01 }, d.strum, (v) => api.setSound(i, { strum: v }))),
         row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))), row('Song dips (0–1)', input({ type: 'number', step: 0.05 }, d.duck ?? doc.sounds.duck ?? 0.2, (v) => api.setSound(i, { duck: v }))),
         h('button', { class: 'small', onclick: () => api.trySound(i) }, '▶ Listen'), h('button', { class: 'small danger', onclick: () => api.removeSound(i) }, 'Delete sound')));

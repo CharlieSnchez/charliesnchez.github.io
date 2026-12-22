@@ -89,7 +89,7 @@ export async function createPlayer({ container = document.body, base = location.
   const post = NOFX ? null : new PostFX(renderer, { bloom: resolveBudget(doc.budget).tier !== 'low' });
   const bender = new WorldBend(scene);
   const toon = new ToonShade(scene);   // cel shading (look.toon)
-  if (DEBUG || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
+  if ((DEBUG && !params.has('takes')) || STUDIO) perf.mount(document.body, { bottom: STUDIO ? 200 : 8 });
 
   /* ---------- logic ---------- */
   const world = new World(doc.secretsKey || doc.slug || 'piece', doc.world || {});
@@ -149,6 +149,15 @@ export async function createPlayer({ container = document.body, base = location.
 
   /* ---------- simulation ---------- */
   let sounds = null;     // made with the audio context, below
+  /** ?takes: a panel to compare the versions of the sounds (sounds[].take) while playing. */
+  function takesPanel() {
+    if (!params.has('takes') || !sounds.takes.length) return;
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:8px;bottom:44px;z-index:60;display:flex;flex-wrap:wrap;gap:6px;max-width:min(94vw,560px);font:600 13px system-ui,sans-serif';
+    const draw = () => { el.innerHTML = ''; const add = (text, on, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.cssText = `padding:9px 12px;border-radius:8px;border:1px solid #fff5;cursor:pointer;font:inherit;background:${on ? '#f2ece6' : '#000c'};color:${on ? '#111' : '#f2ece6'}`; b.onclick = () => { b.blur(); fn(); draw(); }; el.append(b); };
+      sounds.takes.forEach((k, i) => add(`${i + 1} · ${k}`, k === sounds.take, () => { sounds.take = k; })); add('↻', false, () => resumeAt(+params.get('from') || FROM())); };
+    for (const e of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click']) el.addEventListener(e, (v) => v.stopPropagation());
+    addEventListener('keydown', (e) => { const k = sounds.takes[+e.key - 1]; if (k) { sounds.take = k; draw(); } }); draw(); document.body.append(el);
+  }
   let outgoing = null;   // the shot a live transition is leaving (see onCue)
   let simulating = false, running = false, simPreset = VIS ? 'auto' : (params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null));
   const bot = { next: 0, lane: 0, held: [false, false] };
@@ -388,7 +397,7 @@ export async function createPlayer({ container = document.body, base = location.
   const clock = new AudioClock(actx);
   // the player's own sounds (doc.sounds), in time with the song: soundTime = when the audio hardware has to play what belongs at song time T
   const soundTime = (T) => (song?.src && clock.running && !free && !STUDIO ? clock.toContext(T) : actx.currentTime + Math.max(0, T - live.t));
-  sounds = new Sounds(actx, { grid: (t, parts) => audio.gridAfter(t, parts) }); sounds.volume = ui.volume; sounds.setDefs(doc.sounds); sounds.onPlay = (k, at) => { if (k > 0) song?.duck(k, at); };
+  sounds = new Sounds(actx, { grid: (t, parts) => audio.gridAfter(t, parts) }); sounds.volume = ui.volume; sounds.setDefs(doc.sounds); sounds.onPlay = (k, at) => { if (k > 0) song?.duck(k, at); }; takesPanel();
   let song = null;
   async function prepareAudio() {
     const buf = doc.song?.file ? await loadSong(actx, url(doc.song.file)) : null;

@@ -621,6 +621,13 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - Tentación: all but Provocation, 1 to 3.4 s. Escape also has `grace` (1.8 s at an easy pace) and a slower chaser ramp: starting to press 3 s late can still be won.
 - Put the big word before the mechanic, so it doesn't cover the example.
 
+## Sound versions: choose by ear
+
+- A sound's `take` ("Guitarra") makes it part of a version: it only plays while that version is in use (`sounds.take`; Studio -> Sounds: "Version", "Version in use"). Sounds without it always play.
+- `?debug&takes&from=57` in the player's address: buttons (or keys 1-9) switch versions while playing, and the arrow repeats from there.
+- New voices: `nylon` (Karplus-Strong guitar string), `choir` (one-shot, or a loop whose tone opens the vowel), `switch`, `heart`, and the loop `hum`.
+- Tentación keeps five versions of Longing until one is chosen; then delete the others.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).
