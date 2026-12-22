@@ -2,7 +2,8 @@
 //
 //   ui.start   { kicker, title, subtitle, hint, button }
 //   ui.phaseIcon   "diamond" | "heart" | "none"  — or ui.phaseIconSvg: "<svg …>" (paste your own)
-//   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t } }
+//   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t },
+//                report: [{ sheet, marks (formula, 0..3), text: { <outcome>: "… {formula} …" } }] }  a row per scene: icon (the secret, lit if found), title, what happened, its marks; click = replay from there
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
 //   ui.cue, ui.cueHi: colour of the input cues (HUD icon, side buttons, prompt rings, press glow, bars, gauge); default accent / accentHi.
 //     Pick one that reads against the piece's dominant colour (e.g. cyan on a red sky) and keep accent for titles and branding
@@ -110,6 +111,16 @@ const CSS = `
 .bx-secrets { display: flex; gap: 10px; justify-content: center; margin: 6px 0; }
 .bx-secrets i { width: 26px; height: 26px; border: 1px solid rgba(242,236,230,.3); transform: rotate(45deg); display: block; }
 .bx-secrets i.got { background: var(--accent-hi); border-color: var(--accent-hi); }
+.bx-report { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; width: min(920px, 92vw); margin: 4px 0 8px; }
+.bx-report button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding: 7px 12px; text-align: left; cursor: pointer; border: 1px solid rgba(242,236,230,.14); background: rgba(0,0,0,.35); }
+.bx-report button:hover, .bx-report button:focus-visible { border-color: var(--accent-hi); background: rgba(242,236,230,.07); }
+.bx-report .ic { width: 32px; height: 32px; display: block; object-fit: contain; } .bx-report .med { opacity: .9; filter: grayscale(1) brightness(2.6); } .bx-report .med.got { opacity: 1; filter: none; }
+.bx-report b { display: block; font-weight: inherit; font-size: 21px; letter-spacing: .06em; line-height: 1.1; color: var(--fg); } .bx-report small { display: block; font-size: 16px; line-height: 1.2; letter-spacing: .03em; color: #b9b3ad; }
+.bx-report .mk { display: flex; gap: 9px; padding: 0 4px; } .bx-report .mk i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid rgba(242,236,230,.45); } .bx-report .mk i.on { background: var(--accent-hi); border-color: var(--accent-hi); }
+.bx-total { font-size: 20px; letter-spacing: .12em; color: var(--fg); }
+@media (max-width: 640px) { .bx-report { grid-template-columns: 1fr; gap: 4px; } .bx-report button { padding: 5px 10px; } .bx-report b { font-size: 18px; } .bx-report small { font-size: 14px; } .bx-screen.report { justify-content: safe center; overflow-y: auto; gap: 8px; padding: 14px 12px; } }
+@media (max-height: 520px) { .bx-screen.report { justify-content: safe center; overflow-y: auto; gap: 4px; padding: 6px 10px 22px; } .bx-screen.report .bx-kicker { display: none; } .bx-screen.report .bx-outcome { font-size: 30px; } .bx-screen.report .bx-hint, .bx-total { font-size: 15px; } .bx-report { grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 2px 0 4px; } .bx-report button { padding: 2px 10px; } .bx-report .ic { width: 24px; height: 24px; } .bx-report b { font-size: 17px; } .bx-report small { font-size: 13px; } .bx-screen.report .bx-btn { font-size: 18px; padding: 7px 24px 4px; } }
+.bx-screen.report .bx-hint { margin: 0; }
 .bx-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bx-card { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; padding: 4vh 4vw; }
 .bx-card.dark { background: #000; }
@@ -332,15 +343,19 @@ export class PieceUI {
   }
   get startShown() { const s = this.q('[data-s=start]'); return !s.classList.contains('bx-hidden') && !s.classList.contains('leaving') && !s.querySelector('.p-panel'); }
 
-  showEnd(outcome, { onReplay, onReplayFrom }) {
+  /** report: [{ title, icon, text, marks 0..3, t }] (the player fills it from ui.end.report) */
+  showEnd(outcome, { onReplay, onReplayFrom, report = [] }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };
     const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}${iconImg(s.icon) ? ' img' : ''}" title="${esc(this.secretsHave(s.id) ? tr(s.name) : '?')}">${iconImg(s.icon) ? icon44(s.icon, this.secretsHave(s.id) ? 'full' : 'empty') : ''}</i>`).join('');
-    const el = this.q('[data-s=end]');
+    const el = this.q('[data-s=end]'); el.classList.toggle('report', !!report.length);
+    const rows = report.map((r, i) => { const got = r.icon && this.secretsHave(r.icon);
+      return `<button data-r="${i}" aria-label="${esc(tr(r.title))}: ${r.marks}/3. ${esc(tr({ en: 'Replay from here', es: 'Repetir desde aquí' }))}"><span class="med${got ? ' got' : ''}">${r.icon ? icon44(r.icon, got ? 'full' : 'empty') : ''}</span><span><b>${esc(tr(r.title))}</b><small>${esc(r.text)}</small></span><span class="mk">${[1, 2, 3].map((k) => `<i class="${r.marks >= k ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
     el.innerHTML = `${e.kicker ? `<div class="bx-kicker">${esc(tr(e.kicker))}</div>` : ''}<div class="bx-outcome">${esc(tr(o.title))}</div>
-      <p class="bx-hint">${esc(tr(o.text))}</p>${secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}
+      <p class="bx-hint">${esc(tr(o.text))}</p>${rows ? `<div class="bx-total">${report.reduce((a, r) => a + r.marks, 0)} / ${report.length * 3}</div><div class="bx-report">${rows}</div>` : secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}
       <div class="bx-row"><button class="bx-btn" data-a="again">${esc(tr(e.replay) || 'Again')}</button>
       ${e.replayFrom ? `<button class="bx-btn ghost" data-a="from">${esc(tr(e.replayFrom.label))}</button>` : ''}</div>`;
     el.querySelector('[data-a=again]').onclick = onReplay;
+    el.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => onReplayFrom(report[+b.dataset.r].t); });
     el.querySelector('[data-a=from]')?.addEventListener('click', () => onReplayFrom(e.replayFrom.t));
     el.classList.remove('bx-hidden');
   }

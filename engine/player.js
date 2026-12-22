@@ -27,6 +27,7 @@ import { WorldBend } from './bend.js';
 import { ToonShade } from './toon.js';
 import { AudioFeatures } from './analysis.js';
 import { Sounds } from './sounds.js';
+import { compile } from './expr.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
@@ -395,7 +396,8 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- run control ---------- */
   let free = null;   // visualizer without sound: a wall-clock instead of the audio clock
   let holding = HOLD, shownFrames = 0, posterAsk = null;   // preview hold (see HOLD)
-  async function start(from = FROM()) {
+  /** keep: an earlier playthrough ({ outcomes, state }) whose scenes before `from` still count. */
+  async function start(from = FROM(), keep = null) {
     if (VIS && (MUTED || actx.state !== 'running')) {
       song.stop(); simulateTo(from); free = { t0: from, p0: performance.now() }; shownFrames = 0;
       running = true; lastT = from; ui.showStart(false); ui.hideEnd(); return;
@@ -407,6 +409,7 @@ export async function createPlayer({ container = document.body, base = location.
     song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
     simulateTo(from);
+    if (keep) for (const id of Object.keys(sheets.outcomes)) if (id in keep.outcomes) { sheets.outcomes[id] = keep.outcomes[id]; if (keep.state.has(id)) sheets.state.set(id, keep.state.get(id)); }
     song.play(clock, from);
     running = true; lastT = from; paused = false; cd = null;
     if (fromBackdrop) ui.leaveStart(BACKDROP.blend ?? 1.4); else ui.showStart(false);
@@ -457,7 +460,18 @@ export async function createPlayer({ container = document.body, base = location.
     if (VIS) { loopPending = true; return; }
     running = false; song.stop(); sounds.stop(); ui.setPlaying(false);
     if (doc.ui?.end?.returnToMenu) { ui.showStart(true); return; }   // like the original: the piece ends back on the title screen
-    ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
+    const run = { outcomes: { ...sheets.outcomes }, state: new Map(sheets.state) };   // this playthrough: replaying one scene keeps the scenes before it
+    ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t, run), report: endReport() });
+  }
+  /** ui.end.report → the rows of the end screen: how each scene went (its chapter's title and icon, the text of its outcome, its marks). */
+  function endReport() {
+    const value = (src) => { try { return compile(String(src)).fn(env); } catch (e) { console.warn(`ui.end.report "${src}":`, e.message); return 0; } };
+    return (doc.ui?.end?.report || []).map((r) => {
+      const at = cues.cues.find((c) => /^(sheet|mechanic)\.start$/.test(c.type) && c.id === r.sheet)?.t; if (at == null) return null;
+      const ch = [...(doc.chapters || [])].reverse().find((c) => c.t <= at) || { t: at, title: sheets.defs.get(r.sheet)?.label || r.sheet };
+      const text = tr(r.text?.[sheets.outcomes[r.sheet]] ?? '').replace(/\{([^}]+)\}/g, (_, x) => { const v = value(x); return typeof v === 'number' ? String(Math.round(v)) : String(v); });
+      return { title: ch.title, icon: ch.icon, t: ch.t, text, marks: Math.max(0, Math.min(3, Math.floor(+value(r.marks ?? 0) || 0))) };
+    }).filter(Boolean);
   }
 
   const input = bindLanes({

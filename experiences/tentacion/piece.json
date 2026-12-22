@@ -7475,20 +7475,183 @@
       "sheet": "verdict",
       "outcomes": {
         "free": {
-          "title": "Libre",
-          "text": "Amanece y esta vez no vuelve a anochecer."
+          "title": {
+            "es": "Libre",
+            "en": "Free"
+          },
+          "text": {
+            "es": "Amanece y esta vez no vuelve a anochecer.",
+            "en": "Dawn breaks, and this time night does not fall again."
+          }
         },
         "torn": {
-          "title": "Entre dos aguas",
-          "text": "Escapaste a medias. La torre sigue ahí, encendida."
+          "title": {
+            "es": "Entre dos aguas",
+            "en": "Torn"
+          },
+          "text": {
+            "es": "Escapaste a medias. La torre sigue ahí, encendida.",
+            "en": "You only half escaped. The tower is still there, lit."
+          }
         },
         "loop": {
-          "title": "El bucle",
-          "text": "Vuelve a anochecer. Some things never end."
+          "title": {
+            "es": "El bucle",
+            "en": "The loop"
+          },
+          "text": {
+            "es": "Vuelve a anochecer. Some things never end.",
+            "en": "Night falls again. Some things never end."
+          }
         }
       },
-      "replay": "Otra vez",
-      "replayFrom": null
+      "replay": {
+        "es": "Otra vez",
+        "en": "Again"
+      },
+      "replayFrom": null,
+      "report": [
+        {
+          "marks": "elusion.fallen ? 0 : (elusion.centered > 14 ? 3 : (elusion.centered > 9 ? 2 : 1))",
+          "text": {
+            "fell": {
+              "es": "Te dejaste caer.",
+              "en": "You let yourself fall."
+            },
+            "balanced": {
+              "es": "En equilibrio {elusion.centered} segundos.",
+              "en": "{elusion.centered} seconds in balance."
+            },
+            "swayed": {
+              "es": "Te balanceaste sin caer.",
+              "en": "You swayed, but never fell."
+            }
+          },
+          "sheet": "elusion"
+        },
+        {
+          "marks": "outcome.provocation == \"silent\" ? 3 : 1",
+          "text": {
+            "silent": {
+              "es": "No contestaste.",
+              "en": "You didn’t answer."
+            },
+            "wave": {
+              "es": "Le devolviste el saludo.",
+              "en": "You waved back."
+            },
+            "finger": {
+              "es": "Le contestaste mal.",
+              "en": "You answered back."
+            }
+          },
+          "sheet": "provocation"
+        },
+        {
+          "marks": "longing.lit / 3",
+          "text": {
+            "burst": {
+              "es": "Aguantaste el aire hasta reventarlo todo.",
+              "en": "You held your breath until it all burst."
+            },
+            "lit": {
+              "es": "{longing.lit} de 9 pisos encendidos, {longing.tuned} a tiempo.",
+              "en": "{longing.lit} of 9 storeys lit, {longing.tuned} in time."
+            },
+            "dim": {
+              "es": "{longing.lit} de 9 pisos encendidos.",
+              "en": "{longing.lit} of 9 storeys lit."
+            }
+          },
+          "sheet": "longing"
+        },
+        {
+          "marks": "outcome.escape != \"escaped\" ? 0 : (escape.progress > 0.8 ? 3 : (escape.progress > 0.4 ? 2 : 1))",
+          "text": {
+            "escaped": {
+              "es": "Huiste.",
+              "en": "You got away."
+            },
+            "caught": {
+              "es": "Te alcanzó.",
+              "en": "He caught you."
+            },
+            "secret": {
+              "es": "Ni siquiera corriste.",
+              "en": "You didn’t even run."
+            }
+          },
+          "sheet": "escape"
+        },
+        {
+          "marks": "pursuit.hits >= 2 ? 0 : (pursuit.hits == 1 ? 1 : (pursuit.curves >= 4 ? 3 : 2))",
+          "text": {
+            "road": {
+              "es": "Seguiste la carretera. Curvas perfectas: {pursuit.curves}.",
+              "en": "You kept to the road. Perfect curves: {pursuit.curves}."
+            },
+            "heart": {
+              "es": "Fuiste detrás del corazón.",
+              "en": "You went after the heart."
+            },
+            "lost": {
+              "es": "Ni la carretera ni el corazón. Curvas perfectas: {pursuit.curves}.",
+              "en": "Neither the road nor the heart. Perfect curves: {pursuit.curves}."
+            }
+          },
+          "sheet": "pursuit"
+        },
+        {
+          "marks": "constriction.heart ? 3 : (constriction.presses == 0 ? 0 : (constriction.misses == 0 ? 2 : 1))",
+          "text": {
+            "free": {
+              "es": "Rompiste el muro hasta el corazón.",
+              "en": "You broke through to the heart."
+            },
+            "trapped": {
+              "es": "No llegaste al corazón.",
+              "en": "You didn’t reach the heart."
+            },
+            "untouched": {
+              "es": "No moviste un dedo.",
+              "en": "You didn’t lift a finger."
+            }
+          },
+          "sheet": "constriction"
+        },
+        {
+          "marks": "risk.broken ? 0 : (risk.progress >= 1 ? 3 : (risk.progress >= 0.6 ? 2 : (risk.progress > 0.2 ? 1 : 0)))",
+          "text": {
+            "carved": {
+              "es": "Terminaste la escultura.",
+              "en": "You finished the sculpture."
+            },
+            "broken": {
+              "es": "La rompiste.",
+              "en": "You broke it."
+            },
+            "unfinished": {
+              "es": "Quedó a medias: {100 * risk.progress} %.",
+              "en": "Left unfinished: {100 * risk.progress}%."
+            }
+          },
+          "sheet": "risk"
+        },
+        {
+          "marks": "3 - min(3, limo.hits)",
+          "text": {
+            "dodged": {
+              "es": "La limusina no te tocó.",
+              "en": "The limousine never touched you."
+            },
+            "hit": {
+              "es": "Golpes de la limusina: {limo.hits}.",
+              "en": "Hits from the limousine: {limo.hits}."
+            }
+          },
+          "sheet": "limo"
+        }
+      ]
     },
     "secrets": [
       {

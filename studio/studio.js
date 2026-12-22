@@ -202,6 +202,10 @@ async function boot(slug) {
     removeSim(i) { doc.simulate.splice(i, 1); touch('ui', true); fillSim(); },
     // ui
     setUI(path, v) { setPath(doc.ui, path, v); touch('ui'); },
+    /** End screen, a row per scene. row: { sheet, marks (formula 0..3), text: { <outcome>: text or { es, en }, with {formulas} } } */
+    addReport(row) { doc.ui.end ||= {}; (doc.ui.end.report ||= []).push({ marks: '0', text: {}, ...row }); touch('ui', true); },
+    setReport(i, patch) { Object.assign(doc.ui.end.report[i], patch); touch('ui'); },
+    removeReport(i) { doc.ui.end.report.splice(i, 1); if (!doc.ui.end.report.length) delete doc.ui.end.report; touch('ui', true); },
     addSecret(id, name, icon) { (doc.ui.secrets ||= []).push({ id, name, ...(icon ? { icon } : {}) }); touch('ui', true); },
     // chapters (player timeline split in parts)
     /** list: [{ t, title (text or { es, en }), icon? (ICON_LIBRARY name, shown by the trio HUD) }] */
@@ -653,6 +657,14 @@ async function boot(slug) {
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:4px 0' }, h('span', { class: 'mono' }, o),
         row('Title', lt(u.end.outcomes[o].title, (v) => api.setUI(`end.outcomes.${o}.title`, v))),
         row('Text', lt(u.end.outcomes[o].text, (v) => api.setUI(`end.outcomes.${o}.text`, v))))); });
+    b.append(h('h3', {}, 'Scene by scene'), h('p', { class: 'hint' }, 'A row per scene on the end screen: its chapter, what happened and 0–3 marks. Texts can hold {formulas}, e.g. {pursuit.curves}. A click replays from that scene, keeping the ones before it.'));
+    (u.end.report || []).forEach((r, i) => {
+      const s = sheet(r.sheet), [me, mr] = exprInput(String(r.marks ?? '0'), (x) => api.setReport(i, { marks: x }));
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, h('div', { class: 'formula' }, h('span', { class: 'mono' }, r.sheet), h('button', { class: 'small danger', onclick: () => { api.removeReport(i); render(); } }, '×')), row('Marks', me), mr,
+        ...[...new Set((s?.outcomes || []).map((o) => o.id).concat(s?.default ? [s.default] : []))].map((o) => row(o, lt(r.text?.[o], (v) => api.setReport(i, { text: { ...r.text, [o]: v } }))))));
+    });
+    const rs = input({ type: 'select', options: doc.sheets.map((s) => s.id).filter((id) => !(u.end.report || []).some((r) => r.sheet === id)) }, '', () => {});
+    b.append(h('div', { class: 'add' }, rs, h('button', { onclick: () => { if (rs.value) { api.addReport({ sheet: rs.value }); render(); } } }, '+ Scene')));
     b.append(row('Replay label', lt(u.end.replay, (v) => api.setUI('end.replay', v))),
       row('Replay-from label', lt(u.end.replayFrom?.label, (v) => api.setUI('end.replayFrom.label', v))),
       row('Replay-from (s)', input({ type: 'number', step: 0.1 }, u.end.replayFrom?.t, (v) => api.setUI('end.replayFrom.t', v))),

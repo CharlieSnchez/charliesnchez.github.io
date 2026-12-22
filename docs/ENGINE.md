@@ -569,6 +569,16 @@ It costs one texture read per screen pixel and no extra draw call. In frame time
 
 Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9/3/0, always late 9/0/0, holding on 0/0/9, nothing 0/0/0. The outcomes did not change (`lit`, `burst`, `dim`). An answer waits 0.19 s at most.
 
+### End screen, scene by scene (`ui.end.report`, Studio → UI → Scene by scene)
+
+`"report": [{ "sheet": "longing", "marks": "longing.lit / 3", "text": { "lit": { "es": "{longing.lit} de 9 pisos…", "en": "…" } } }]`
+
+- One row per scene: the title and icon of the chapter the sheet starts in, the text of its outcome, and 0–3 marks (`marks` is a formula, rounded down). The total goes above the rows.
+- Texts can hold `{formulas}`; numbers are rounded.
+- The icon is the scene's secret: lit if the player has found it. The rows take the place of the row of secrets.
+- A click replays from that chapter and **keeps the scenes before it**: their outcomes and values come from the playthrough that just ended, so the final verdict is still right. The scenes from there on are played again.
+- In Tentación each mark rewards resisting: silence in Provocation is worth 3, any answer 1; going after the heart in Pursuit, 1 at most.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).
