@@ -27,40 +27,60 @@ function press(d) {
   };
 }
 
-/** Cuts triangles until no edge is longer than lim = [x, y, z]; a shared edge is always cut alike, so no cracks open. */
-function cutUp(geo, lim, keep) {
-  const g = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(g.attributes), at = names.map((n) => g.attributes[n]), size = at.map((a) => a.itemSize), P = names.indexOf('position'), out = names.map(() => []);
-  const over = (a, b) => Math.max(Math.abs(a[P][0] - b[P][0]) / lim[0], Math.abs(a[P][1] - b[P][1]) / lim[1], Math.abs(a[P][2] - b[P][2]) / lim[2]);
-  const mid = (a, b) => a.map((v, i) => v.map((q, j) => (q + b[i][j]) / 2)), put = (v) => v.forEach((q, i) => out[i].push(...q));
-  const cut = (a, b, c, n) => {
-    const e = [over(a, b), over(b, c), over(c, a)], m = Math.max(...e); if (m <= 1.001 || n > 16) { put(a); put(b); put(c); return; }
-    if (e[0] === m) { const q = mid(a, b); cut(a, q, c, n + 1); cut(q, b, c, n + 1); } else if (e[1] === m) { const q = mid(b, c); cut(a, b, q, n + 1); cut(a, q, c, n + 1); } else { const q = mid(c, a); cut(a, b, q, n + 1); cut(q, b, c, n + 1); }
+/** Cuts triangles until no edge is longer than lim = [x, y, z]; a shared edge is always cut alike, so no cracks open. keep: triangles left whole. */
+export function cutUp(geo, lim, keep = null, slack = 1.001, deep = 16) {
+  const g = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(g.attributes), at = names.map((n) => g.attributes[n]), size = at.map((a) => a.itemSize), S = size.reduce((a, b) => a + b, 0);
+  const P = size.slice(0, names.indexOf('position')).reduce((a, b) => a + b, 0), [lx, ly, lz] = lim, count = g.attributes.position.count;
+  // every corner is S numbers in a row; v: a stack of corners (three for the triangle, one more for each cut on the way down)
+  const v = new Float64Array(S * 64); let out = new Float32Array(count * S * 4), n = 0;
+  const put = (a) => { if (n + S > out.length) { const o = new Float32Array(out.length * 2); o.set(out); out = o; } for (let i = 0; i < S; i++) out[n++] = v[a + i]; };
+  const over = (a, b) => Math.max(Math.abs(v[a + P] - v[b + P]) / lx, Math.abs(v[a + P + 1] - v[b + P + 1]) / ly, Math.abs(v[a + P + 2] - v[b + P + 2]) / lz);
+  const cut = (a, b, c, d) => {
+    const e0 = over(a, b), e1 = over(b, c), e2 = over(c, a), m = Math.max(e0, e1, e2); if (m <= slack || d > deep) { put(a); put(b); put(c); return; }
+    const q = (3 + d) * S, [s, t] = e0 === m ? [a, b] : e1 === m ? [b, c] : [c, a]; for (let i = 0; i < S; i++) v[q + i] = (v[s + i] + v[t + i]) / 2;
+    if (e0 === m) { cut(a, q, c, d + 1); cut(q, b, c, d + 1); } else if (e1 === m) { cut(a, b, q, d + 1); cut(a, q, c, d + 1); } else { cut(a, b, q, d + 1); cut(q, b, c, d + 1); }
   };
-  const read = (i) => at.map((a, j) => Array.from(a.array.slice(i * size[j], (i + 1) * size[j])));
-  for (let i = 0; i < g.attributes.position.count; i += 3) { const v = [read(i), read(i + 1), read(i + 2)]; if (keep(v[0][P], v[1][P], v[2][P])) v.forEach(put); else cut(...v, 0); }
-  const r = new THREE.BufferGeometry(); names.forEach((n, i) => r.setAttribute(n, new THREE.BufferAttribute(new Float32Array(out[i]), size[i]))); return r;
+  const p3 = (a) => [v[a + P], v[a + P + 1], v[a + P + 2]];
+  for (let i = 0; i < count; i += 3) {
+    for (let k = 0, o = 0; k < 3; k++) for (let j = 0; j < at.length; j++) for (let q = 0; q < size[j]; q++) v[o++] = at[j].array[(i + k) * size[j] + q];
+    if (keep && keep(p3(0), p3(S), p3(2 * S))) { put(0); put(S); put(2 * S); } else cut(0, S, 2 * S, 0);
+  }
+  const r = new THREE.BufferGeometry(), N = n / S; let off = 0;
+  names.forEach((name, j) => { const w = size[j], a = new Float32Array(N * w); for (let i = 0; i < N; i++) for (let q = 0; q < w; q++) a[i * w + q] = out[i * S + off + q]; off += w; r.setAttribute(name, new THREE.BufferAttribute(a, w)); });
+  return r;
+}
+
+/** Two cars with the same panels share the work: what came out, by what went in. */
+const DONE = new Map();
+function keyOf(g, tag) {
+  let h1 = 2166136261, h2 = 5381; const eat = (n) => { h1 = Math.imul(h1 ^ n, 16777619); h2 = (Math.imul(h2, 33) + n) | 0; };
+  for (const name of Object.keys(g.attributes)) { const a = g.attributes[name].array; if (a instanceof Float32Array) { const u = new Int32Array(a.buffer, a.byteOffset, a.length); for (let i = 0; i < u.length; i++) eat(u[i]); } else for (let i = 0; i < a.length; i++) eat(a[i]); }
+  if (g.index) for (let i = 0; i < g.index.count; i++) eat(g.index.array[i]);
+  return `${tag}|${Object.keys(g.attributes)}|${g.attributes.position.count}|${h1}|${h2}`;
 }
 
 /** Shapes every mesh under `body` (before it is scaled). Meshes with a texture are bent but not cut. */
 export function shapeBody(body, d) {
-  const f = press(d), wx = d.W * 0.43, R = d.R, o = [0, 0, 0], q = [0, 0, 0], E = 0.004, J = new THREE.Matrix3(), n = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4();
+  const f = press(d), wx = d.W * 0.43, R = d.R, o = [0, 0, 0], q = [0, 0, 0], E = 0.004, J = new THREE.Matrix3(), c = new Array(9), n = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4();
   const wheelAt = (x, y, z) => { const a = Math.abs(x), b = Math.abs(z) - d.wz; return a > wx - 0.15 && a < wx + 0.128 && (y - R) ** 2 + b * b < (R + 0.02) ** 2; };
   body.updateMatrixWorld(true); inv.copy(body.matrixWorld).invert();
   body.traverse((m) => {
     if (!m.isMesh) return;
     M.multiplyMatrices(inv, m.matrixWorld); const back = M.clone().invert(), own = m.parent === body;
-    let g = m.geometry.clone().applyMatrix4(M); const isWheel = (a, b, c) => own && wheelAt(...a) && wheelAt(...b) && wheelAt(...c);
-    g = m.material.map ? (g.index ? g.toNonIndexed() : g) : cutUp(g, m.material.userData.paint ? [0.26, 0.11, 0.2] : [0.3, 0.2, 0.35], isWheel);
+    let g = m.geometry.clone().applyMatrix4(M); const paint = !!m.material.userData.paint, key = keyOf(g, `${JSON.stringify(d)}|${own}|${paint}|${!!m.material.map}`), had = DONE.get(key);
+    if (had) { m.geometry = had.clone().applyMatrix4(back); return; }
+    const isWheel = (a, b, c) => own && wheelAt(...a) && wheelAt(...b) && wheelAt(...c);
+    g = m.material.map ? (g.index ? g.toNonIndexed() : g) : cutUp(g, paint ? [0.26, 0.11, 0.2] : [0.3, 0.2, 0.35], isWheel);
     const p = g.attributes.position, no = g.attributes.normal;
     for (let i = 0; i < p.count; i += 3) {
       if (isWheel(...[0, 1, 2].map((j) => [p.getX(i + j), p.getY(i + j), p.getZ(i + j)]))) continue;
       for (let j = i; j < i + 3; j++) {
         const x = p.getX(j), y = p.getY(j), z = p.getZ(j); f(x, y, z, o);
-        if (no) { const c = []; for (let a = 0; a < 3; a++) { f(x + (a === 0 ? E : 0), y + (a === 1 ? E : 0), z + (a === 2 ? E : 0), q); c.push((q[0] - o[0]) / E, (q[1] - o[1]) / E, (q[2] - o[2]) / E); }
+        if (no) { for (let a = 0; a < 3; a++) { f(x + (a === 0 ? E : 0), y + (a === 1 ? E : 0), z + (a === 2 ? E : 0), q); for (let b = 0; b < 3; b++) c[a * 3 + b] = (q[b] - o[b]) / E; }
           J.fromArray(c).invert().transpose(); n.fromBufferAttribute(no, j).applyMatrix3(J).normalize(); no.setXYZ(j, n.x, n.y, n.z); }
         p.setXYZ(j, o[0], o[1], o[2]);
       }
     }
-    m.geometry = g.applyMatrix4(back);
+    DONE.set(key, g); m.geometry = g.clone().applyMatrix4(back);
   });
 }

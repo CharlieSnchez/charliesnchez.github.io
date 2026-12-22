@@ -13,6 +13,7 @@
 // The springs move in the simulation's fixed steps, so a seek or a replay gives the same shape.
 
 import * as THREE from 'three';
+import { cutUp } from './bodywork.js';
 
 const DECL = /* glsl */`
 uniform float uRubOn; uniform mat4 uRubInv; uniform vec4 uRubA, uRubB, uRubC, uRubW; uniform float uRubA2;   // W: wheels' turn, front wheels' steering (rad), radius, axle z
@@ -45,17 +46,7 @@ function sliceZ(geo, limit, isWheel) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   const n0 = g.attributes.position.count, wheel = new Float32Array(n0), pa = g.attributes.position; for (let i = 0; i < n0; i += 3) if (isWheel(pa, i) && isWheel(pa, i + 1) && isWheel(pa, i + 2)) wheel.fill(1, i, i + 3);
   g.setAttribute('rubWheel', new THREE.BufferAttribute(wheel, 1));
-  const names = Object.keys(g.attributes), at = names.map((n) => g.attributes[n]), w = at.map((a) => a.itemSize);
-  const out = names.map(() => []), P = names.indexOf('position');
-  const mid = (a, b) => a.map((v, i) => v.map((q, j) => (q + b[i][j]) / 2));
-  const cut = (a, b, c, n) => {
-    const d = [Math.abs(a[P][2] - b[P][2]), Math.abs(b[P][2] - c[P][2]), Math.abs(c[P][2] - a[P][2])], m = Math.max(...d);
-    if (m <= limit || n > 14) { for (const v of [a, b, c]) v.forEach((q, i) => out[i].push(...q)); return; }
-    if (d[0] === m) { const q = mid(a, b); cut(a, q, c, n + 1); cut(q, b, c, n + 1); } else if (d[1] === m) { const q = mid(b, c); cut(a, b, q, n + 1); cut(a, q, c, n + 1); } else { const q = mid(c, a); cut(a, b, q, n + 1); cut(q, b, c, n + 1); }
-  };
-  const read = (i) => at.map((a, k) => Array.from(a.array.slice(i * w[k], (i + 1) * w[k])));
-  for (let i = 0; i < g.attributes.position.count; i += 3) cut(read(i), read(i + 1), read(i + 2), 0);
-  const r = new THREE.BufferGeometry(); names.forEach((n, i) => r.setAttribute(n, new THREE.BufferAttribute(new Float32Array(out[i]), w[i])));
+  const r = cutUp(g, [Infinity, Infinity, limit], null, 1, 14);
   r.computeBoundingSphere(); r.boundingSphere.radius *= 1.6; return r;   // bent, it reaches further than its own bounds
 }
 
