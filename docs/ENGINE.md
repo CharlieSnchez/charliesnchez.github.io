@@ -1265,4 +1265,4 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **`userData.noRim` en un material**: sin luz de borde en el cel shading (para hojas).
 - **KIZAO, el callejón (57,9–84,27 s)**: la `street` lleva `age` 0,8 e `ivy` 0,4, y tiene su acabado propio, `alleyLook` (sombra verdosa, sol bajo de lado y aire claro al fondo).
   - Planos: `stairsUp` (69,77, la escalera de lado, subiendo), `stairsDown` (72,48, de lado, bajando) y `stairsFront` (73,75, de frente, con la cámara inclinada).
-  - En los planos de la escalera y en los de caras (65,2–66,35, 75,75–76,91 y desde 80,36 hasta el sueño) hay bandas, el coche se conduce solo y no puede chocar. Al volver el control sigue esquivando solo medio segundo (`handBack`), y hasta 1,3 s (`handWait`) si el jugador aún no ha pulsado.
+  - En el plano del héroe (65,2–66,35), de la escalera a la chica (69,77–76,91) y desde 80,36 hasta el sueño hay bandas, el coche se conduce solo y no puede chocar. Al volver el control sigue esquivando solo medio segundo (`handBack`), y hasta 1,3 s (`handWait`) si el jugador aún no ha pulsado.
