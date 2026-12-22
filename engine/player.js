@@ -615,6 +615,8 @@ export async function createPlayer({ container = document.body, base = location.
     const times = [...new Set(cues.cues.filter((c) => c.type === 'shot' && c.t >= FROM() && c.t <= TO()).map((c) => c.t + 0.05))].sort((a, b) => a - b);
     if (!times.length) return;
     const t0 = performance.now(), before = renderer.info.programs?.length ?? 0, textures = new Set();
+    // the cel look rewrites the materials' shaders: before compiling, or all of them would be compiled again as they appear, mid-play
+    if ([...kit.entities.values()].some((e) => e.type === 'look' && e.def.params?.toon > 0)) toon.patchAll();
     simulating = true; resetSim();
     for (const t of times) {
       step(t, 0); kit.update(0, t, t); applyCamera(t, 0);

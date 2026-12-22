@@ -1349,7 +1349,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (const o of doors) body.add(o.g);
       if (!src && p.curves > 0 && (p.kind === 'sedan' || p.kind === 'coupe')) { const cp = p.kind === 'coupe'; shapeBody(body, { L, W, belt: cp ? 0.84 : 0.9, top: cp ? 1.22 : 1.33, wz: L / 2 - 0.85, R: 0.33, cp, k: p.curves }); }
       const rubber = p.rubber ? new Rubber(g, body, { L: L * p.scale, W: W * p.scale, wz: (L / 2 - (p.kind === 'limo' ? 0.95 : 0.85)) * p.scale, R: (p.kind === 'sedan' || p.kind === 'coupe' ? 0.33 : 0.36) * p.scale }) : null;
-      const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
+      const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); if (p.lightIntensity > 0) body.add(light);   // 0 = no lamp at all: every light in sight costs on each pixel, and each number of lights needs its own shaders
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
       const N = Math.max(2, p.trailLength | 0), trails = [0, 1].map(() => {
