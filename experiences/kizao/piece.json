@@ -1556,24 +1556,53 @@
         "params": {
           "position": [
             0,
-            0.3,
-            0
+            0.75,
+            -2.0
           ],
           "attach": "alien",
           "area": [
-            1.9,
-            0.3,
-            4.2
+            1.7,
+            0.2,
+            0.9
           ],
-          "height": 2.4,
-          "count": 600,
-          "size": 0.8,
-          "rise": 4,
-          "sway": 0.35,
-          "core": "#fff2c4",
-          "body": "#ff8a1e",
-          "tip": "#b8261a",
-          "seed": 8
+          "height": 2.3,
+          "count": 16,
+          "size": 1.1,
+          "rise": 3,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 8,
+          "style": "flames"
+        }
+      },
+      {
+        "id": "alienSmoke",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            1.4,
+            -2.3
+          ],
+          "attach": "alien",
+          "area": [
+            1.8,
+            0.3,
+            1.2
+          ],
+          "height": 5,
+          "count": 12,
+          "size": 3.4,
+          "rise": 1.2,
+          "sway": 0.3,
+          "core": "#e6dccf",
+          "body": "#a89c94",
+          "tip": "#6c6468",
+          "seed": 41,
+          "style": "smoke",
+          "opacity": 0.5
         }
       },
       {
@@ -1618,15 +1647,45 @@
             0.6,
             2.5
           ],
-          "height": 8,
-          "count": 1600,
-          "size": 2.2,
-          "rise": 9,
-          "sway": 1,
-          "core": "#fff2c4",
-          "body": "#ff8a1e",
-          "tip": "#b8261a",
-          "seed": 14
+          "height": 6.5,
+          "count": 15,
+          "size": 3.2,
+          "rise": 7,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 14,
+          "style": "flames",
+          "opacity": 0.8
+        }
+      },
+      {
+        "id": "wallSmoke",
+        "type": "fire",
+        "params": {
+          "position": [
+            3000,
+            1.5,
+            1.5
+          ],
+          "attach": "",
+          "area": [
+            15,
+            1,
+            2
+          ],
+          "height": 13,
+          "count": 14,
+          "size": 8,
+          "rise": 2,
+          "sway": 0.3,
+          "core": "#e6dccf",
+          "body": "#a89c94",
+          "tip": "#6c6468",
+          "seed": 43,
+          "style": "smoke",
+          "opacity": 0.6
         }
       },
       {
@@ -3592,19 +3651,49 @@
           ],
           "attach": "flipCar",
           "area": [
-            2.2,
+            3,
             0.5,
-            4.4
+            5
           ],
           "height": 3.4,
-          "count": 900,
-          "size": 1.2,
-          "rise": 6,
-          "sway": 0.8,
-          "core": "#fff2c4",
-          "body": "#ff8a1e",
-          "tip": "#b8261a",
-          "seed": 5
+          "count": 17,
+          "size": 1.7,
+          "rise": 5,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 5,
+          "style": "flames",
+          "opacity": 0.75
+        }
+      },
+      {
+        "id": "flipSmoke",
+        "type": "fire",
+        "params": {
+          "position": [
+            0,
+            0.6,
+            0
+          ],
+          "attach": "flipCar",
+          "area": [
+            4,
+            0.4,
+            6
+          ],
+          "height": 5.5,
+          "count": 12,
+          "size": 4,
+          "rise": 2,
+          "sway": 0.3,
+          "core": "#e6dccf",
+          "body": "#a89c94",
+          "tip": "#6c6468",
+          "seed": 42,
+          "style": "smoke",
+          "opacity": 0.55
         }
       },
       {
@@ -8918,12 +9007,20 @@
       "expr": "t >= 160.38 && t < 209.0 ? 1 : 0"
     },
     {
+      "target": "alienSmoke.visible",
+      "expr": "t >= 160.38 && t < 209.0 ? 1 : 0"
+    },
+    {
       "target": "alienFire.scale",
       "expr": "t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 195.24 ? 0.3 : 1))"
     },
     {
+      "target": "alienSmoke.scale",
+      "expr": "t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 195.24 ? 0.3 : 1))"
+    },
+    {
       "target": "alienFire.glow",
-      "expr": "1 + 0.3 * kick(4)"
+      "expr": "1.1 + 0.3 * kick(4)"
     },
     {
       "target": "bigBoom.time",
@@ -8950,12 +9047,20 @@
       "expr": "climax.wz"
     },
     {
+      "target": "wallSmoke.z",
+      "expr": "climax.wz"
+    },
+    {
       "target": "fireWall.visible",
       "expr": "active.climax && t > 165 && t < 169 ? 1 : 0"
     },
     {
+      "target": "wallSmoke.visible",
+      "expr": "active.climax && t > 165 && t < 169 ? 1 : 0"
+    },
+    {
       "target": "fireWall.glow",
-      "expr": "1.2"
+      "expr": "0.8"
     },
     {
       "target": "nitro.visible",
@@ -9694,6 +9799,10 @@
       "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
     },
     {
+      "target": "flipSmoke.visible",
+      "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
+    },
+    {
       "target": "flipGlow.visible",
       "expr": "t >= 52.3 && t < 53.6 ? 1 : 0"
     },
@@ -9719,6 +9828,10 @@
     },
     {
       "target": "flipFire.scale",
+      "expr": "smoothstep(52.35, 52.55, t)"
+    },
+    {
+      "target": "flipSmoke.scale",
       "expr": "smoothstep(52.35, 52.55, t)"
     },
     {
@@ -9880,6 +9993,10 @@
     {
       "target": "fireDancer.turn",
       "expr": "t >= 16 && t < 18.3 ? 0.75 - 0.7 * smoothstep(15.6, 17.7, t) : 0"
+    },
+    {
+      "target": "flipFire.glow",
+      "expr": "1.05"
     }
   ],
   "rules": [

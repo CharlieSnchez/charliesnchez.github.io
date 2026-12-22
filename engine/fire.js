@@ -116,7 +116,8 @@ function flameCards({ scene, entities }, p) {
           float d = fbm(vec2(q.x * unit + warp * 1.8, q.y * unit * 0.5 - up * unit * 0.5));
           float body = 1.0 - pow(abs(x) / (1.0 - 0.72 * y * y), 1.8);     // wide at the foot, narrowing
           float v = d + 0.5 * body - 0.92 * y - 0.42 + 0.12 * fade;       // the noise eats it away towards the top: torn tips, loose licks
-          float a = smoothstep(0.0, 0.1, v) * smoothstep(0.0, 0.1, y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(vUv.x * 2.0 - 1.0)) * fade;
+          float foot = 0.16 * x * x + 0.1 * vn(vec2(q.x * 3.0, time * 2.0));   // a ragged, rounded foot, not a straight cut
+          float a = smoothstep(0.0, 0.1, v) * smoothstep(foot, foot + 0.12, y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(vUv.x * 2.0 - 1.0)) * fade;
           float heat = clamp(v * 2.6, 0.0, 1.0);
           vec3 c = heat < 0.45 ? mix(cTip, cBody, heat / 0.45) : mix(cBody, cCore, (heat - 0.45) / 0.55);
           gl_FragColor = vec4(c * a * glow * (0.55 + 0.9 * heat), a * opacity * (0.35 + 0.5 * heat));
