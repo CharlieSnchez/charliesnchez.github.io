@@ -628,6 +628,13 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - New voices: `nylon` (Karplus-Strong guitar string), `choir` (one-shot, or a loop whose tone opens the vowel), `switch`, `heart`, and the loop `hum`.
 - Tentación keeps five versions of Longing until one is chosen; then delete the others.
 
+## A turn halfway through a scene
+
+- Chase shots: `ground` (a terrain) and `clearance` (m). The camera stays above the terrain and rises when a dune would hide the target; without `ground`, nothing changes.
+- Terrain: `calm` (x the height), `calmFrom` and `calmOver` (m along it): dunes that die out into a plain.
+- End screen rows: `title` replaces the chapter's title (a sheet that spans two chapters).
+- Tentación, the chase (sheet `limo`, 151-179.8 s): snakes close in until 167; the light goes out in the song's pause; from 169.97 limousines come head-on every 1.68 s (three beats), each aimed at where the car was when it appeared (`wave`, `lxA`, `lxB`, `struck`; params `t2`, `gapT`, `lane`, `width`). The last one is the crash that starts the Outro. Two vehicles take turns, parked out of sight until needed so nothing loads mid-scene.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

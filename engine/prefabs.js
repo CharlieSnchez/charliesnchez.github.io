@@ -1739,7 +1739,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   terrain: {
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
-      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1) },
+      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01) },
+    // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
     props: { x: 0, y: 0, z: 0 },
@@ -1749,7 +1750,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
       const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
-        const r = s / 0.888; return p.height * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; return p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }

@@ -255,7 +255,7 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   /* ---------- camera ---------- */
-  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), quat: (id) => kit.quat(id), prev: null, mem: {}, dt: 0 };
+  const ctx = { anchor: (id, part) => kit.anchor(id, part), yaw: (id) => kit.yaw(id), quat: (id) => kit.quat(id), ground: (id, x, z) => { const y = kit.entities.get(id)?.inst?.heightAt?.(x, z); return Number.isFinite(y) ? y : null; }, prev: null, mem: {}, dt: 0 };
   function poseFor(shot, t) {
     const def = doc.shots?.[shot.name]; if (!def) return shot.prev || null;
     ctx.prev = shot.prev;
@@ -483,7 +483,7 @@ export async function createPlayer({ container = document.body, base = location.
       const at = cues.cues.find((c) => /^(sheet|mechanic)\.start$/.test(c.type) && c.id === r.sheet)?.t; if (at == null) return null;
       const ch = [...(doc.chapters || [])].reverse().find((c) => c.t <= at) || { t: at, title: sheets.defs.get(r.sheet)?.label || r.sheet };
       const text = tr(r.text?.[sheets.outcomes[r.sheet]] ?? '').replace(/\{([^}]+)\}/g, (_, x) => { const v = value(x); return typeof v === 'number' ? String(Math.round(v)) : String(v); });
-      return { title: ch.title, icon: ch.icon, t: ch.t, text, marks: Math.max(0, Math.min(3, Math.floor(+value(r.marks ?? 0) || 0))) };
+      return { title: r.title || ch.title, icon: ch.icon, t: ch.t, text, marks: Math.max(0, Math.min(3, Math.floor(+value(r.marks ?? 0) || 0))) };
     }).filter(Boolean);
   }
 

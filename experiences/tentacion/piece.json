@@ -2144,7 +2144,10 @@
           "color": "#d6d2cb",
           "colorB": "#6e6a64",
           "roughness": 0.95,
-          "seed": 5
+          "seed": 5,
+          "calmFrom": 370,
+          "calmOver": 90,
+          "calm": 0.18
         }
       },
       {
@@ -2153,8 +2156,8 @@
         "params": {
           "nightTop": "#3a3a3c",
           "nightHorizon": "#f4f4f2",
-          "dawnTop": "#3a3a3c",
-          "dawnHorizon": "#f4f4f2",
+          "dawnTop": "#050304",
+          "dawnHorizon": "#8c140a",
           "sunColor": "#000000",
           "sunDirection": [
             0,
@@ -2169,7 +2172,7 @@
         "type": "fog",
         "params": {
           "nightColor": "#dcdad6",
-          "dawnColor": "#dcdad6",
+          "dawnColor": "#260806",
           "nightDensity": 0.0075,
           "dawnDensity": 0.0075
         }
@@ -2210,7 +2213,7 @@
         "params": {
           "target": "outCar",
           "nightColor": "#ffffff",
-          "dawnColor": "#ffffff",
+          "dawnColor": "#ff6a4a",
           "nightIntensity": 2.4,
           "dawnIntensity": 2.4,
           "nightOffset": [
@@ -3407,6 +3410,78 @@
           "sunHazeSpread": 6,
           "sunHazeHeight": 0
         }
+      },
+      {
+        "id": "outLimoA",
+        "type": "vehicle",
+        "params": {
+          "kind": "limo",
+          "color": "#f4efe8",
+          "windowColor": "#ff2a1a",
+          "trailColor": "#ff2a1a",
+          "lightColor": "#ffd9b0",
+          "lightIntensity": 260,
+          "position": [
+            12000,
+            0,
+            20
+          ],
+          "scale": 1.45,
+          "trailLength": 0,
+          "trailWidth": 0.09,
+          "ground": "bodyTerrain",
+          "attach": "",
+          "attachPart": "head",
+          "model": "assets/models/limo.glb",
+          "bodyGlow": "#fff4ea",
+          "metalness": 0.2,
+          "roughness": 0.35,
+          "interior": "",
+          "glass": 1,
+          "detail": true,
+          "wheelSide": "left",
+          "doors": "none",
+          "plate": "",
+          "plateColor": "#ff2a3a",
+          "seatCover": "",
+          "rearSeat": ""
+        }
+      },
+      {
+        "id": "outLimoB",
+        "type": "vehicle",
+        "params": {
+          "kind": "limo",
+          "color": "#f4efe8",
+          "windowColor": "#ff2a1a",
+          "trailColor": "#ff2a1a",
+          "lightColor": "#ffd9b0",
+          "lightIntensity": 260,
+          "position": [
+            12000,
+            0,
+            20
+          ],
+          "scale": 1.45,
+          "trailLength": 0,
+          "trailWidth": 0.09,
+          "ground": "bodyTerrain",
+          "attach": "",
+          "attachPart": "head",
+          "model": "assets/models/limo.glb",
+          "bodyGlow": "#fff4ea",
+          "metalness": 0.2,
+          "roughness": 0.35,
+          "interior": "",
+          "glass": 1,
+          "detail": true,
+          "wheelSide": "left",
+          "doors": "none",
+          "plate": "",
+          "plateColor": "#ff2a3a",
+          "seatCover": "",
+          "rearSeat": ""
+        }
       }
     ]
   },
@@ -4499,7 +4574,9 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.32
+      "lag": 0.32,
+      "ground": "bodyTerrain",
+      "clearance": 2.5
     },
     "fallTop": {
       "type": "follow",
@@ -5831,7 +5908,11 @@
         "drain": 0.006,
         "steerIn": 6,
         "steerOut": 5,
-        "accel": 1.6
+        "accel": 1.6,
+        "t2": 169.97,
+        "gapT": 1.6807,
+        "lane": 7,
+        "width": 2.6
       },
       "vars": {
         "x": 0,
@@ -5847,7 +5928,13 @@
         "gapP": 27,
         "gapN": 27,
         "spd": 14,
-        "input": 0
+        "input": 0,
+        "lxA": 0,
+        "lxB": 0,
+        "wave": -1,
+        "last": -1,
+        "fresh": false,
+        "struck": false
       },
       "onPress": [],
       "onRelease": [],
@@ -5870,7 +5957,7 @@
         },
         {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.6 ? 0.6 : 1) * speed * (1 - 0.1 * abs(steer)) - spd) * min(1, accel * dt)"
+          "expr": "spd + ((t - hitT < 0.6 ? 0.6 : 1) * speed * (t > 167.2 && t < 169.7 ? 0.45 : 1) * (1 - 0.1 * abs(steer)) - spd) * min(1, (t > 169.7 && t < 171 ? 5 : accel) * dt)"
         },
         {
           "set": "x",
@@ -5882,7 +5969,7 @@
         },
         {
           "set": "sxNow",
-          "expr": "sx - narrow * smoothstep(150, 176, t)"
+          "expr": "sx - narrow * smoothstep(150, 167, t)"
         },
         {
           "set": "gapP",
@@ -5893,8 +5980,32 @@
           "expr": "x - (-sxNow + amp * sin(2 * PI() * (z + z0) / wave + 2 * PI() * slither * t))"
         },
         {
+          "set": "wave",
+          "expr": "t < t2 ? -1 : min(5, floor((t - t2) / gapT))"
+        },
+        {
+          "set": "fresh",
+          "expr": "wave != last"
+        },
+        {
+          "set": "struck",
+          "expr": "fresh && wave >= 1 && abs((mod(wave, 2) == 0 ? lxB : lxA) - x) < width"
+        },
+        {
+          "set": "lxA",
+          "expr": "fresh && mod(wave, 2) == 0 ? clamp(x, -lane, lane) : lxA"
+        },
+        {
+          "set": "lxB",
+          "expr": "wave == 5 ? x : (fresh && wave >= 0 && mod(wave, 2) == 1 ? clamp(x, -lane, lane) : lxB)"
+        },
+        {
+          "set": "last",
+          "expr": "wave"
+        },
+        {
           "set": "hit",
-          "expr": "t - hitT > 1 && min(gapP, gapN) < sr"
+          "expr": "t - hitT > 1 && (min(gapP, gapN) < sr || struck)"
         },
         {
           "set": "steer",
@@ -5921,8 +6032,8 @@
       ],
       "default": "hit",
       "auto": {
-        "left": "gapP - gapN > 2",
-        "right": "gapN - gapP > 2"
+        "left": "wave >= 0 && wave < 5 && abs((mod(wave, 2) == 0 ? lxA : lxB) - x) < 3.8 ? (mod(wave, 2) == 0 ? lxA : lxB) <= 0 : gapP - gapN > 2",
+        "right": "wave >= 0 && wave < 5 && abs((mod(wave, 2) == 0 ? lxA : lxB) - x) < 3.8 ? (mod(wave, 2) == 0 ? lxA : lxB) > 0 : gapN - gapP > 2"
       },
       "assist": {
         "while": "since < 1.6"
@@ -7542,6 +7653,70 @@
     {
       "target": "beachMartyr.legOutL",
       "expr": "0.42 * smoothstep(200.1, 202, t)"
+    },
+    {
+      "target": "outSky.dawn",
+      "expr": "smoothstep(167.1, 169.2, t)"
+    },
+    {
+      "target": "outFog.dawn",
+      "expr": "smoothstep(167.1, 169.2, t)"
+    },
+    {
+      "target": "outKey.dawn",
+      "expr": "smoothstep(167.1, 169.2, t)"
+    },
+    {
+      "target": "outKey.power",
+      "expr": "1 - 0.72 * smoothstep(167.1, 169.2, t)"
+    },
+    {
+      "target": "outAmb.intensity",
+      "expr": "0.5 - 0.34 * smoothstep(167.1, 169.2, t)"
+    },
+    {
+      "target": "outLook.bloom",
+      "expr": "1 + 0.5 * smoothstep(169.9, 170, t) * (1 - smoothstep(170, 170.8, t)) + 5 * smoothstep(179.9, 180.45, t)"
+    },
+    {
+      "target": "outLimoA.x",
+      "expr": "t >= 169.97 && outLimoA.z - outCar.z > -40 ? limo.lxA : 4000"
+    },
+    {
+      "target": "outLimoA.heading",
+      "expr": "0.5"
+    },
+    {
+      "target": "outLimoA.glow",
+      "expr": "1.3"
+    },
+    {
+      "target": "outLimoB.x",
+      "expr": "t >= 171.65 && outLimoB.z - outCar.z > -40 ? limo.lxB : 4000"
+    },
+    {
+      "target": "outLimoB.heading",
+      "expr": "0.5"
+    },
+    {
+      "target": "outLimoB.glow",
+      "expr": "1.3"
+    },
+    {
+      "target": "outLimoA.z",
+      "expr": "outCar.z + 100 * (1 - (t - 169.97) / 1.6807 + 2 * min(2, floor((t - 169.97) / 1.6807 / 2)))"
+    },
+    {
+      "target": "outLimoB.z",
+      "expr": "outCar.z + (t < 178.37 ? 100 * (1 - (t - 169.97) / 1.6807 + 2 * floor(((t - 169.97) / 1.6807 - 1) / 2) + 1) : 100 * (1 - (t - 178.37) / 2.08))"
+    },
+    {
+      "target": "outLimoA.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outLimoB.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
     }
   ],
   "rules": [
@@ -7819,15 +7994,19 @@
           "marks": "3 - min(3, limo.hits)",
           "text": {
             "dodged": {
-              "es": "La limusina no te tocó.",
-              "en": "The limousine never touched you."
+              "es": "Nada te tocó hasta el final.",
+              "en": "Nothing touched you until the end."
             },
             "hit": {
-              "es": "Golpes de la limusina: {limo.hits}.",
-              "en": "Hits from the limousine: {limo.hits}."
+              "es": "Golpes recibidos: {limo.hits}.",
+              "en": "Hits taken: {limo.hits}."
             }
           },
-          "sheet": "limo"
+          "sheet": "limo",
+          "title": {
+            "es": "Colisión",
+            "en": "Collision"
+          }
         }
       ],
       "reveal": 2.4,
@@ -8076,6 +8255,19 @@
     {
       "t": 143.5,
       "title": {
+        "es": "Serpientes",
+        "en": "Snakes"
+      },
+      "call": {
+        "es": "Esquiva las serpientes",
+        "en": "Dodge the snakes"
+      },
+      "icon": "snake",
+      "word": 149.5
+    },
+    {
+      "t": 167,
+      "title": {
         "es": "Colisión",
         "en": "Collision"
       },
@@ -8084,7 +8276,7 @@
         "en": "Dodge the limousine"
       },
       "icon": "king",
-      "word": 149.5
+      "word": 167.9
     },
     {
       "t": 180.4,
@@ -8849,6 +9041,51 @@
         "loop": false,
         "take": "Latido",
         "duck": 0
+      },
+      {
+        "when": "limo.wave > 0 ? limo.wave : 0",
+        "note": "0",
+        "voice": "swish",
+        "gain": "0.75",
+        "snap": "none",
+        "length": 1.5,
+        "space": 0.4,
+        "pan": "clamp(((mod(limo.wave, 2) == 0 ? limo.lxB : limo.lxA) - limo.x) * -0.2, -0.9, 0.9)",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "t >= 180.42 ? 1 : 0",
+        "note": "0",
+        "voice": "crash",
+        "gain": "0.7",
+        "snap": "none",
+        "length": 1.3,
+        "space": 0.7,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0.3
+      },
+      {
+        "when": "limo.wave >= 0 ? 1 : 0",
+        "note": "0",
+        "voice": "hit",
+        "gain": "0.6",
+        "snap": "none",
+        "length": 1.6,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0.1
       }
     ],
     "duck": 0.12,

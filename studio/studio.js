@@ -688,7 +688,7 @@ async function boot(slug) {
     b.append(h('h3', {}, 'Scene by scene'), h('p', { class: 'hint' }, 'A row per scene on the end screen: its chapter, what happened and 0–3 marks. Texts can hold {formulas}, e.g. {pursuit.curves}. A click replays from that scene, keeping the ones before it.'));
     (u.end.report || []).forEach((r, i) => {
       const s = sheet(r.sheet), [me, mr] = exprInput(String(r.marks ?? '0'), (x) => api.setReport(i, { marks: x }));
-      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, h('div', { class: 'formula' }, h('span', { class: 'mono' }, r.sheet), h('button', { class: 'small danger', onclick: () => { api.removeReport(i); render(); } }, '×')), row('Marks', me), mr,
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, h('div', { class: 'formula' }, h('span', { class: 'mono' }, r.sheet), h('button', { class: 'small danger', onclick: () => { api.removeReport(i); render(); } }, '×')), row('Title (empty = its chapter\'s)', lt(r.title, (v) => api.setReport(i, { title: v }))), row('Marks', me), mr,
         ...[...new Set((s?.outcomes || []).map((o) => o.id).concat(s?.default ? [s.default] : []))].map((o) => row(o, lt(r.text?.[o], (v) => api.setReport(i, { text: { ...r.text, [o]: v } }))))));
     });
     const rs = input({ type: 'select', options: doc.sheets.map((s) => s.id).filter((id) => !(u.end.report || []).some((r) => r.sheet === id)) }, '', () => {});
