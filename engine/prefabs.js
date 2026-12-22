@@ -598,7 +598,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // Hundreds of tiny glowing specks floating in a box, animated on the GPU (one draw call, no per-frame CPU work).
     // rise: m/s upwards (sparks / ash ≈ 0.3–1, dust ≈ 0.02, bubbles 1–2) · drift: sideways sway (m) · twinkle: flicker 0..1
     params: { center: P.vec3([0, 2, 0]), area: P.vec3([20, 4, 20]), count: P.num(300, 1, 4000, 1), size: P.num(0.05, 0.005, 1, 0.005),
-      color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), seed: P.num(1, 1, 999, 1) },
+      color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), shape: P.select('dot', ['dot', 'petal']), seed: P.num(1, 1, 999, 1) },
+    // shape: dot = a glowing speck · petal = a solid curled petal turning in the air (size is its length; twinkle 0)
     props: { glow: 1, x: 0, y: 0, z: 0 },   // x/y/z: moves the whole box (e.g. z = car.z to keep petals around a moving car)
     create({ scene, renderer }, p) {
       const n = p.count | 0, pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
@@ -608,8 +609,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const c2 = new THREE.Color(p.colorB || p.color);
       const u = { time: { value: 0 }, glow: { value: 1 }, size: { value: p.size }, h: { value: Math.max(0.01, p.area[1]) }, rise: { value: p.rise }, drift: { value: p.drift }, tw: { value: p.twinkle },
         cA: { value: new THREE.Color(p.color) }, cB: { value: c2 }, px: { value: renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5 } };
-      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        vertexShader: `attribute vec4 rnd; uniform float time, size, h, rise, drift, px; varying float vA; varying vec3 vC; uniform vec3 cA, cB; uniform float tw;
+      const petal = p.shape === 'petal';
+      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: petal ? THREE.NormalBlending : THREE.AdditiveBlending, defines: petal ? { PETAL: 1 } : {},
+        vertexShader: `attribute vec4 rnd; uniform float time, size, h, rise, drift, px; varying vec3 vT; varying float vA; varying vec3 vC; uniform vec3 cA, cB; uniform float tw;
           void main() {
             vec3 q = position; float ph = rnd.x * 6.2831;
             q.y = mod(q.y + time * rise * (0.6 + 0.8 * rnd.y), h);
@@ -618,10 +620,21 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             vA = edge * (1.0 - tw + tw * (0.5 + 0.5 * sin(time * (2.0 + rnd.w * 5.0) + ph)));
             vC = mix(cA, cB, rnd.z);
             vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(size * (0.6 + 0.8 * rnd.y) * px * projectionMatrix[1][1] / -mv.z, 1.0, 48.0);
+            gl_PointSize = clamp(size * (0.6 + 0.8 * rnd.y) * px * projectionMatrix[1][1] / -mv.z, 1.0, ${petal ? '420.0' : '48.0'});
+            vT = vec3(ph + time * (rnd.w - 0.5) * 2.4, time * (0.5 + rnd.y) + ph * 2.0, rnd.w);   // petal: turn in the picture, flutter, shape
           }`,
-        fragmentShader: `uniform float glow; varying float vA; varying vec3 vC;
-          void main() { vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vC * glow * a * a * vA, 1.0); }` });
+        fragmentShader: `uniform float glow; varying vec3 vT; varying float vA; varying vec3 vC;
+          void main() { vec2 d = gl_PointCoord - 0.5;
+            #ifdef PETAL
+              float c = cos(vT.x), s = sin(vT.x), tip = sin(vT.y); d = mat2(c, -s, s, c) * d * 2.1;
+              d.x /= 0.25 + 0.75 * abs(tip); d.x += (vT.z - 0.5) * 0.7 * (d.y * d.y - 0.3);                       // seen edge-on as it flutters; curled
+              float w = 0.72 * sqrt(max(0.0, 1.0 - d.y * d.y)) * (0.62 + 0.38 * d.y), notch = 0.16 * smoothstep(0.22, 0.0, abs(d.x)) * step(0.0, d.y);
+              float in1 = smoothstep(0.0, 0.05, w - abs(d.x)) * smoothstep(1.0 - notch, 0.94 - notch, d.y);
+              if (in1 * vA < 0.02) discard;
+              float lit = (tip > 0.0 ? 1.0 : 0.62) * (0.72 + 0.4 * smoothstep(-0.9, 0.9, d.y + d.x * 0.6)) - 0.14 * smoothstep(0.05, 0.0, abs(d.x));   // its dark side, a vein
+              gl_FragColor = vec4(vC * glow * lit, in1 * vA); return;
+            #endif
+            float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vC * glow * a * a * vA, 1.0); }` });
       const pts = new THREE.Points(geo, mat), home = v3(p.center).add(new THREE.Vector3(0, -p.area[1] / 2, 0)); pts.position.copy(home); pts.frustumCulled = false; pts.renderOrder = 4;
       scene.add(pts);
       return { object: pts, update(props, dt, t) {
@@ -1484,7 +1497,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
       color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
       asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01),
-      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), wet: P.num(0, 0, 1, 0.05) },
+      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), wet: P.num(0, 0, 1, 0.05),
+      turn: P.num(0, -360, 360, 1), barrier: P.num(0, 0, 10, 0.05), deck: P.num(0, 0, 20, 0.1), barrierColor: P.color('#cfc9be') },
+    // turn (degrees): the whole road turned about its start · barrier / deck (m): walls along both edges, and the slab's depth under them — an elevated road
     // wet (asphalt only): 0 = matte … 1 = a wet road that catches the lights' glints
     // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
     // calmFrom / calmLength: straight until z = calmFrom, then the curve grows to full amplitude over calmLength metres
@@ -1522,6 +1537,17 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         strip(-lw / 2, lw / 2, 0.003, mid, mid, mid, dashed ? (z) => (z % period) < p.dash : undefined, fine);
         for (const s of [-1, 1]) strip(s * (hw - lw * 1.4), s * (hw - lw * 0.7), 0.003, edge, edge, edge);
       }
+      if (p.barrier > 0 || p.deck > 0) {   // each side: a wall from the slab's foot to the barrier's top, 0.3 m thick
+        const pos = [], idx = [], t = 0.3, y0 = -p.deck, y1 = p.barrier, step = p.length / n; let v = 0;
+        for (const s of [-1, 1]) {
+          const ring = [[hw, 0], [hw, y1], [hw + t, y1], [hw + t, y0]], start = v;
+          for (let i = 0; i <= n; i++) { const z = Math.min(p.length, i * step), f = frameAt(z); for (const [o, y] of ring) pos.push(f.x + f.nx * o * s, y, z + f.nz * o * s); v += 4; }
+          for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const a = start + i * 4 + k, b = a + 4; idx.push(...(s > 0 ? [a, a + 1, b, b, a + 1, b + 1] : [a, b, a + 1, b, b + 1, a + 1])); }
+        }
+        let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo = geo.toNonIndexed(); geo.computeVertexNormals();
+        const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.barrierColor, roughness: 0.9, side: THREE.DoubleSide, fog: p.fog })); wall.castShadow = wall.receiveShadow = true; group.add(wall);
+      }
+      group.rotation.y = (p.turn * Math.PI) / 180;
       return { object: group, update(props) {
         group.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
         const g = Math.max(0, props.glow), upTo = clamp01(props.reveal) * p.length;

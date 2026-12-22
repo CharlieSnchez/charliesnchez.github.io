@@ -309,7 +309,11 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1,
+      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0,
     },
+    // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
+    //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
+    //   (strength ≈ 0.3 a breeze … 1.5 a fall; it needs physics)
     // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
     // headYaw / headPitch (half-turns): turn the head on top of the clip · spin / tumble (half-turns): the whole body around its
     // up / side axis (falls, flips) · happy … oh: the face (0..1), on top of the automatic blinking
@@ -380,8 +384,15 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const clipTime = (a, t) => { const c = clips.get(a.clip), x = a.from + (t - a.t) * a.speed; return a.loop ? ((x % c.dur) + c.dur) % c.dur : Math.min(Math.max(0, x), c.dur - 1e-3); };
       const held = heldItem?.(p.hold); if (held) { bone('rightHand')?.add(held); held.position.set(...p.holdOffset); held.rotation.set(...p.holdTurn.map((k) => k * Math.PI)); }
       const head = bone('head'), neck = bone('neck'), hipsN = bone('hips'), spineN = bone('spine'), chestN = bone('chest'), fx = vrm.meta?.metaVersion === '0' ? -1 : 1;
-      const mods = [neck, head, spineN, chestN, hipsN].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
+      const armN = [['left', 1], ['right', -1]].map(([s, k]) => ({ k, up: bone(s + 'UpperArm'), lo: bone(s + 'LowerArm'), hand: bone(s + 'Hand') })).filter((a) => a.up && a.lo && a.hand);
+      const mods = [neck, head, spineN, chestN, hipsN, ...armN.flatMap((a) => [a.up, a.lo, a.hand])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
       let lastT = null;
+      // wind: added to each spring's own gravity
+      const springs = [...(vrm.springBoneManager?.joints || [])].map((j) => ({ s: j.settings, dir: j.settings.gravityDir.clone(), power: j.settings.gravityPower })), wind = new THREE.Vector3(), windWas = new THREE.Vector3();
+      const setWind = (x, y, z) => {
+        if (wind.set(x, y, z).equals(windWas)) return; windWas.copy(wind);
+        for (const j of springs) { j.s.gravityDir.copy(j.dir).multiplyScalar(j.power).add(wind); const l = j.s.gravityDir.length(); j.s.gravityPower = l; if (l > 1e-6) j.s.gravityDir.divideScalar(l); else j.s.gravityDir.copy(j.dir); }
+      };
       const pose = (t, props) => {
         for (const c of [...clips.values(), ...slots]) { c.lo.enabled = c.up.enabled = false; c.lo.weight = c.up.weight = 0; }
         // upper layer weight (fades in and out within each act's span)
@@ -452,6 +463,13 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           const tumble = ((props.tumble || 0) * Math.PI + (props.pitch || 0) * Math.PI / 2 + (props.flip || 0) * Math.PI * 2) * fx;
           // bend: the spine and chest fold forward (a seated body throwing its weight into a punch); negative arches back
           if (props.bend) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(props.bend * 0.45 * fx * -1, 0, 0)); spineN?.quaternion.multiply(q); chestN?.quaternion.multiply(q); }
+          if (props.arms > 0) {   // the rest pose is a cross: turn the arms towards it
+            const w = Math.min(1, props.arms), q = new THREE.Quaternion(), e = new THREE.Euler();
+            for (const a of armN) {
+              a.up.quaternion.slerp(q.setFromEuler(e.set(0, -a.k * (props.armsFront || 0) * Math.PI / 2, a.k * fx * (props.armsUp || 0) * Math.PI / 2, 'ZYX')), w);
+              a.lo.quaternion.slerp(q.setFromEuler(e.set(0, -a.k * 0.16, 0)), w); a.hand.quaternion.slerp(q.setFromEuler(e.set(0, 0, a.k * fx * 0.25)), w * 0.8);
+            }
+          }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
           // face
           const E = vrm.expressionManager;
@@ -466,6 +484,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           }
           const target = props.gazeOn > 0.5 && p.gaze && entities.get(p.gaze)?.inst?.object;
           if (vrm.lookAt) { vrm.lookAt.target = target || null; vrm.lookAt.autoUpdate = !!target; if (!target) vrm.lookAt.reset?.(); }
+          setWind(props.windX || 0, props.windY || 0, props.windZ || 0);
           if (jump) vrm.springBoneManager?.reset();
           if (!p.physics && vrm.springBoneManager) vrm.springBoneManager.reset();
           vrm.update(jump ? 0 : Math.min(dt || 0, 1 / 20));

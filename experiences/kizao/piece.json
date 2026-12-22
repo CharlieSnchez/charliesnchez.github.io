@@ -4027,6 +4027,177 @@
           "style": "smoke",
           "opacity": 0.75
         }
+      },
+      {
+        "id": "fallRoadA",
+        "type": "road",
+        "params": {
+          "position": [
+            5905,
+            22,
+            -28
+          ],
+          "turn": 62,
+          "length": 220,
+          "width": 15,
+          "amplitude": 16,
+          "wavelength": 300,
+          "barrier": 1.1,
+          "deck": 2.2,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 70,
+          "fog": true,
+          "asphalt": "#77757c",
+          "barrierColor": "#cfc8c0"
+        }
+      },
+      {
+        "id": "fallRoadB",
+        "type": "road",
+        "params": {
+          "position": [
+            5930,
+            6,
+            70
+          ],
+          "turn": 128,
+          "length": 240,
+          "width": 11,
+          "amplitude": 10,
+          "wavelength": 360,
+          "barrier": 1.1,
+          "deck": 2,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 70,
+          "fog": true,
+          "asphalt": "#77757c",
+          "barrierColor": "#cfc8c0"
+        }
+      },
+      {
+        "id": "fallRoadC",
+        "type": "road",
+        "params": {
+          "position": [
+            6012,
+            -8,
+            -120
+          ],
+          "turn": 4,
+          "length": 240,
+          "width": 18,
+          "amplitude": 6,
+          "wavelength": 260,
+          "barrier": 1.1,
+          "deck": 2,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 70,
+          "fog": true,
+          "asphalt": "#77757c",
+          "barrierColor": "#cfc8c0"
+        }
+      },
+      {
+        "id": "fallCity",
+        "type": "skyline",
+        "params": {
+          "position": [
+            6000,
+            -44,
+            -160
+          ],
+          "turn": 0,
+          "length": 320,
+          "side": "both",
+          "near": 3,
+          "far": 120,
+          "rows": 5,
+          "gap": 7,
+          "widthMin": 9,
+          "widthMax": 20,
+          "heightMin": 8,
+          "heightMax": 26,
+          "growth": 1.0,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 1,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#b98c84,#c9b8ae,#8e8794,#a86f68,#d6cdc4,#77788a",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 9,
+          "texSeed": 0,
+          "keepClear": ""
+        }
+      },
+      {
+        "id": "fallPetals",
+        "type": "motes",
+        "params": {
+          "center": [
+            6000,
+            60,
+            0
+          ],
+          "area": [
+            3.6,
+            6,
+            2.8
+          ],
+          "count": 70,
+          "size": 0.15,
+          "color": "#ff2630",
+          "colorB": "#d80f20",
+          "rise": 0.9,
+          "drift": 0.35,
+          "twinkle": 0,
+          "shape": "petal",
+          "seed": 12
+        }
+      },
+      {
+        "id": "fallGround",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            700,
+            1,
+            700
+          ],
+          "position": [
+            6000,
+            -45,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#5d5468",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
       }
     ]
   },
@@ -7176,33 +7347,37 @@
       "target": "girl",
       "part": "root",
       "offset": [
-        0.32,
-        1.18,
-        0.7
+        0.12,
+        1.78,
+        0.12
       ],
       "lookOffset": [
-        0,
-        0.92,
-        0
+        0.06,
+        0.95,
+        -0.46
       ],
-      "fov": 48,
-      "roll": 0.18,
+      "fov": 50,
+      "roll": 0.14,
       "toOffset": [
-        0.26,
-        1.12,
-        0.55
+        -0.04,
+        2.1,
+        0.2
       ],
-      "toLookOffset": null,
+      "toLookOffset": [
+        0.0,
+        0.95,
+        -0.4
+      ],
       "toFov": null,
-      "toRoll": 0.18,
+      "toRoll": 0.05,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
-      "duration": 5.16,
-      "easing": "inOut",
+      "duration": 4.1,
+      "easing": "out",
       "hold": 0,
-      "aperture": 1.0,
-      "focus": 0.73
+      "aperture": 0.3,
+      "focus": 0.95
     },
     "climaxSide": {
       "type": "chase",
@@ -8356,7 +8531,8 @@
         "left": "t >= A1 && t < A2 && fract(t * 4) < 0.5",
         "right": "t >= A1 && t < A2 && fract(t * 4) >= 0.5"
       },
-      "controlTo": 200.16
+      "controlTo": 200.16,
+      "controlFrom": 167.51
     },
     {
       "id": "cruise",
@@ -9027,7 +9203,7 @@
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0)"
+      "expr": "t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0))"
     },
     {
       "target": "dreamFog.visible",
@@ -9127,7 +9303,7 @@
     },
     {
       "target": "petals.visible",
-      "expr": "t >= 200.16 ? 0 : ((t >= 138.7 && t < 142.5) || (t > 162.35 && t < 167.51) || (t > 194 && t < 209.0) ? 1 : 0)"
+      "expr": "t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : ((t >= 138.7 && t < 142.5) || (t > 162.35 && t < 167.51) || (t > 194 && t < 209.0) ? 1 : 0))"
     },
     {
       "target": "rocket.x",
@@ -9415,7 +9591,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max((t >= 161.85 && t < 162.35 ? 1 : 0), t < 2.07 && !fromTitle ? 1 - smoothstep(0.6, 2.07, t) : 0)"
+      "expr": "max((t >= 162.12 && t < 163.41 ? 1 : 0), t < 2.07 && !fromTitle ? 1 - smoothstep(0.6, 2.07, t) : 0)"
     },
     {
       "target": "ui.card",
@@ -9483,19 +9659,19 @@
     },
     {
       "target": "girl.visible",
-      "expr": "t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0)"
+      "expr": "t >= 162.2 && t < 167.51 ? 1 : (t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0))"
     },
     {
       "target": "girl.x",
-      "expr": "t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx))"
+      "expr": "t >= 162.2 && t < 167.51 ? 3000 : (t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx)))"
     },
     {
       "target": "girl.z",
-      "expr": "t >= 200.16 ? -1329.7 : (t < 195.24 ? 0 : (onfoot.gz))"
+      "expr": "t >= 162.2 && t < 167.51 ? 0 : (t >= 200.16 ? -1329.7 : (t < 195.24 ? 0 : (onfoot.gz)))"
     },
     {
       "target": "girl.lift",
-      "expr": "t >= 200.16 ? 2.07 : (t < 195.24 ? 0 : (onfoot.gy))"
+      "expr": "t >= 162.2 && t < 167.51 ? 64 - 9 * ((t - 163.41) / 4.1) : (t >= 200.16 ? 2.07 : (t < 195.24 ? 0 : (onfoot.gy)))"
     },
     {
       "target": "girl.flip",
@@ -9503,7 +9679,7 @@
     },
     {
       "target": "girl.turn",
-      "expr": "t >= 200.16 ? 0.7 : (t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.7 : 0))"
+      "expr": "t >= 162.2 && t < 167.51 ? 0.02 * sin(t * 0.8) : (t >= 200.16 ? 0.7 : (t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.7 : 0)))"
     },
     {
       "target": "thug.visible",
@@ -9663,7 +9839,7 @@
     },
     {
       "target": "girl.riding",
-      "expr": "t < 195.24 ? 1 : 0"
+      "expr": "t >= 162.2 && t < 167.51 ? 0 : (t < 195.24 ? 1 : 0)"
     },
     {
       "target": "thug.riding",
@@ -9715,7 +9891,7 @@
     },
     {
       "target": "girl.shout",
-      "expr": "(t > 188.75 && t < 196.85 ? 1 - 0.4 * smoothstep(196.38, 196.85, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
+      "expr": "t >= 162.2 && t < 167.51 ? 0 : ((t > 188.75 && t < 196.85 ? 1 - 0.4 * smoothstep(196.38, 196.85, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t)))"
     },
     {
       "target": "beanie.shout",
@@ -9799,11 +9975,11 @@
     },
     {
       "target": "girl.s2",
-      "expr": "t >= 196.28 && (t < 196.96 || (!onfoot.caught && t < 197.9)) ? 1 : 0"
+      "expr": "t >= 162.2 && t < 167.51 ? 1 : (t >= 196.28 && (t < 196.96 || (!onfoot.caught && t < 197.9)) ? 1 : 0)"
     },
     {
       "target": "girl.s2t",
-      "expr": "-1"
+      "expr": "t >= 162.2 && t < 167.51 ? 0.5 + 0.12 * sin(t * 0.9) : (-1)"
     },
     {
       "target": "girl.s3",
@@ -9867,11 +10043,11 @@
     },
     {
       "target": "girl.sad",
-      "expr": "(0.7 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.6 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.5 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))"
+      "expr": "t >= 162.2 && t < 167.51 ? 0.35 : ((0.7 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.6 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.5 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t)))"
     },
     {
       "target": "girl.surprised",
-      "expr": "(0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.3 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.7 * smoothstep(162.35, 162.6, t) * (1 - smoothstep(167.3, 167.51, t))"
+      "expr": "t >= 162.2 && t < 167.51 ? 0.6 : ((0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.3 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.7 * smoothstep(162.35, 162.6, t) * (1 - smoothstep(167.3, 167.51, t)))"
     },
     {
       "target": "beanie.angry",
@@ -10111,7 +10287,7 @@
     },
     {
       "target": "aerialFog.visible",
-      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : (t >= 110.18 && t < 116.38 ? 1 : 0)"
     },
     {
       "target": "aerialGround.visible",
@@ -10235,7 +10411,7 @@
     },
     {
       "target": "girl.shade",
-      "expr": "cabin ? 0.6 : -1"
+      "expr": "t >= 162.2 && t < 167.51 ? 0.35 : (cabin ? 0.6 : -1)"
     },
     {
       "target": "driver.shade",
@@ -10340,6 +10516,70 @@
     {
       "target": "driver.s1",
       "expr": "t >= 200.16 ? 1 : 0"
+    },
+    {
+      "target": "girl.pitch",
+      "expr": "t >= 162.2 && t < 167.51 ? -1.3 : 0"
+    },
+    {
+      "target": "girl.arms",
+      "expr": "t >= 162.2 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "girl.armsUp",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.12 + 0.06 * sin(t * 1.3) : 0"
+    },
+    {
+      "target": "girl.armsFront",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.5 - 0.3 * smoothstep(163.41, 167.2, t) : 0"
+    },
+    {
+      "target": "girl.windX",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.7 + 0.35 * sin(t * 2.1) : 0"
+    },
+    {
+      "target": "girl.windY",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.25 : 0"
+    },
+    {
+      "target": "girl.windZ",
+      "expr": "t >= 162.2 && t < 167.51 ? -0.35 + 0.2 * sin(t * 1.6) : 0"
+    },
+    {
+      "target": "girl.headPitch",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.05 : 0"
+    },
+    {
+      "target": "fallRoadA.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "fallRoadB.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "fallRoadC.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "fallCity.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "fallPetals.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "fallPetals.y",
+      "expr": "t >= 163.41 && t < 167.51 ? girl.lift - 59 : 0"
+    },
+    {
+      "target": "girl.oh",
+      "expr": "t >= 162.2 && t < 167.51 ? 0.35 + 0.1 * sin(t * 2.3) : 0"
+    },
+    {
+      "target": "fallGround.visible",
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
     }
   ],
   "rules": [
