@@ -907,8 +907,8 @@
             -20
           ],
           "length": 2042,
-          "width": 12,
-          "sidewalk": 2.5,
+          "width": 17,
+          "sidewalk": 0.5,
           "amplitude": 0,
           "wavelength": 120,
           "calmFrom": 0,
@@ -916,18 +916,18 @@
           "profile": "0:0, 2000:0, 2042:7",
           "stairSlope": 0.22,
           "floors": [
-            6,
-            14
+            0,
+            0
           ],
           "depth": 16,
-          "alleys": 0.06,
-          "asphalt": "#55575b",
+          "alleys": 1,
+          "asphalt": "#4d4f58",
           "line": "#e9e4d6",
-          "pavement": "#a39d93",
+          "pavement": "#8f8a90",
           "wallA": "#c9c6c0",
           "wallB": "#9ea4a8",
           "wallC": "#b7ab9a",
-          "signs": 0.15,
+          "signs": 0,
           "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
           "signInk": "#c8201c",
           "whiteSigns": 0.8,
@@ -4985,6 +4985,494 @@
           "dawnColor": "#a9cde8",
           "nightDensity": 0.0003,
           "dawnDensity": 0.0003
+        }
+      },
+      {
+        "id": "duelSide",
+        "type": "roadside",
+        "params": {
+          "position": [
+            3000,
+            0,
+            -20
+          ],
+          "length": 1998,
+          "width": 17.6,
+          "wall": 1.0,
+          "wallColor": "#b9aeb4",
+          "capColor": "#dcd0d2",
+          "handrail": "left",
+          "fence": "right",
+          "fenceHeight": 3.0,
+          "fenceLean": 1.0,
+          "fencePitch": 3,
+          "fenceColor": "#5f5670",
+          "wire": 0.3,
+          "lamps": 36,
+          "lampSide": "left",
+          "lampHeight": 8.5,
+          "lampArm": 2.8,
+          "lampColor": "#8a8696",
+          "lampLight": "#ffe2b0",
+          "gantries": 310,
+          "gantryStart": 215,
+          "gantryHeight": 7.2,
+          "signText": "出口|EXIT 2 km,渋谷|Shibuya,新宿|Shinjuku,羽田|Haneda",
+          "signColor": "#1f6a4c",
+          "signInk": "#f4f6f2",
+          "lanes": 4,
+          "dash": 6,
+          "dashGap": 9,
+          "laneColor": "#e9e4d6",
+          "deck": 1.6,
+          "piers": 40,
+          "pierDepth": 26
+        }
+      },
+      {
+        "id": "duelSkyline",
+        "type": "skyline",
+        "params": {
+          "position": [
+            3000,
+            -26,
+            -120
+          ],
+          "turn": 0,
+          "length": 2500,
+          "side": "both",
+          "near": 34,
+          "far": 230,
+          "rows": 4,
+          "gap": 12,
+          "widthMin": 14,
+          "widthMax": 32,
+          "heightMin": 26,
+          "heightMax": 62,
+          "growth": 0.9,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 0.75,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#c9bcc0,#a79fae,#8d8a9c,#bba9a4,#d6cbcb,#92889a",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0.12,
+          "glow": "#ffc98a",
+          "seed": 8,
+          "texSeed": 0,
+          "keepClear": "52:560:20;-60:980:20;66:1330:20;-50:1650:18"
+        }
+      },
+      {
+        "id": "duelOver",
+        "type": "road",
+        "params": {
+          "position": [
+            2896,
+            13,
+            300
+          ],
+          "length": 240,
+          "width": 10,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#f4f1ea",
+          "edgeColor": "#d6d2c8",
+          "segments": 40,
+          "fog": true,
+          "asphalt": "#4d4f58",
+          "dash": 3,
+          "gap": 6,
+          "lineWidth": 0.15,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0,
+          "shaded": true,
+          "turn": 60,
+          "barrier": 1.1,
+          "deck": 1.5,
+          "barrierColor": "#a89ca6",
+          "piers": 40,
+          "pierDepth": 38
+        }
+      },
+      {
+        "id": "duelOver2",
+        "type": "road",
+        "params": {
+          "position": [
+            3104,
+            14,
+            1160
+          ],
+          "length": 240,
+          "width": 10,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#f4f1ea",
+          "edgeColor": "#d6d2c8",
+          "segments": 40,
+          "fog": true,
+          "asphalt": "#4d4f58",
+          "dash": 3,
+          "gap": 6,
+          "lineWidth": 0.15,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0,
+          "shaded": true,
+          "turn": -60,
+          "barrier": 1.1,
+          "deck": 1.5,
+          "barrierColor": "#a89ca6",
+          "piers": 40,
+          "pierDepth": 38
+        }
+      },
+      {
+        "id": "duelBeside",
+        "type": "road",
+        "params": {
+          "position": [
+            3030,
+            -4,
+            -20
+          ],
+          "length": 2000,
+          "width": 9,
+          "amplitude": 6,
+          "wavelength": 420,
+          "color": "#f4f1ea",
+          "edgeColor": "#d6d2c8",
+          "segments": 200,
+          "fog": true,
+          "asphalt": "#4d4f58",
+          "dash": 3,
+          "gap": 6,
+          "lineWidth": 0.15,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0,
+          "shaded": true,
+          "turn": 0,
+          "barrier": 1.1,
+          "deck": 1.5,
+          "barrierColor": "#a89ca6",
+          "piers": 45,
+          "pierDepth": 22
+        }
+      },
+      {
+        "id": "duelTowerA",
+        "type": "landmark",
+        "params": {
+          "kind": "saucer",
+          "position": [
+            3052,
+            -26,
+            440
+          ],
+          "height": 84,
+          "width": 20,
+          "color": "#cbbfc6",
+          "colorB": "#a8505a",
+          "lights": true
+        }
+      },
+      {
+        "id": "duelTowerB",
+        "type": "landmark",
+        "params": {
+          "kind": "lattice",
+          "position": [
+            2940,
+            -26,
+            860
+          ],
+          "height": 110,
+          "width": 20,
+          "color": "#c4504a",
+          "colorB": "#e6dcd8",
+          "lights": true
+        }
+      },
+      {
+        "id": "duelTowerC",
+        "type": "landmark",
+        "params": {
+          "kind": "control",
+          "position": [
+            3066,
+            -26,
+            1210
+          ],
+          "height": 88,
+          "width": 18,
+          "color": "#c6bcc6",
+          "lights": true
+        }
+      },
+      {
+        "id": "duelTowerD",
+        "type": "landmark",
+        "params": {
+          "kind": "lattice",
+          "position": [
+            2950,
+            -26,
+            1530
+          ],
+          "height": 96,
+          "width": 18,
+          "color": "#8a8296",
+          "lights": true
+        }
+      },
+      {
+        "id": "duskSky",
+        "type": "cloudscape",
+        "params": {
+          "top": "#7f9cc6",
+          "horizon": "#ead2d6",
+          "bottom": "#a39fb4",
+          "lit": "#ffe4da",
+          "shade": "#a8a0c4",
+          "cover": 0.42,
+          "size": 1.1,
+          "wisp": 0.55,
+          "sunDirection": [
+            0.35,
+            0.1,
+            1
+          ],
+          "sunColor": "#ffd8b8",
+          "sunGlow": 0.55,
+          "speed": 0.012,
+          "seed": 12
+        }
+      },
+      {
+        "id": "fireSky",
+        "type": "cloudscape",
+        "params": {
+          "top": "#6c9ae8",
+          "horizon": "#9cbdf2",
+          "bottom": "#6f90d2",
+          "lit": "#c8d8f6",
+          "shade": "#7f9ad4",
+          "cover": 0.55,
+          "size": 1.3,
+          "wisp": 0.8,
+          "sunDirection": [
+            -0.4,
+            0.5,
+            0.6
+          ],
+          "sunColor": "#bcd0ff",
+          "sunGlow": 0.3,
+          "speed": 0.05,
+          "seed": 21
+        }
+      },
+      {
+        "id": "fireSparks",
+        "type": "motes",
+        "params": {
+          "center": [
+            0,
+            7,
+            0
+          ],
+          "area": [
+            26,
+            16,
+            26
+          ],
+          "count": 360,
+          "size": 0.07,
+          "color": "#fff2dc",
+          "colorB": "#ff9a4a",
+          "rise": 1.6,
+          "drift": 1.4,
+          "twinkle": 0.6,
+          "shape": "dot",
+          "seed": 5
+        }
+      },
+      {
+        "id": "duskFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#c9b2bc",
+          "dawnColor": "#c9b2bc",
+          "nightDensity": 0.0022,
+          "dawnDensity": 0.0022
+        }
+      },
+      {
+        "id": "duelLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.5,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 0.7,
+          "saturation": 0.92,
+          "contrast": 1.22,
+          "shadows": "#9cbccb",
+          "highlights": "#ffeae0",
+          "grain": 0.32,
+          "vignette": 0.22,
+          "motionBlur": 0.8,
+          "halation": 0.7,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.78,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.55,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#8f86b8",
+          "toonRimColor": "#ffc4a4",
+          "lift": "#0a1216",
+          "gamma": 1.0,
+          "temperature": -0.1,
+          "outlineAlpha": 0.45,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.22,
+          "softEdges": 0.45,
+          "sunHaze": 0.5,
+          "sunHazeColor": "#ffc4a8",
+          "sunHazeDir": [
+            0.2,
+            0.035,
+            -1
+          ],
+          "sunHazeDepth": 420,
+          "sunHazeSpread": 18,
+          "sunHazeHeight": 10,
+          "playBars": 0,
+          "gloss": 0.65,
+          "glossSky": "#8a90c4",
+          "glossHorizon": "#ffd8c4",
+          "glossGround": "#34363f",
+          "wear": 0.55,
+          "relief": 0.45,
+          "sheen": 0.35,
+          "occlusion": 0.7,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#10141c"
+        }
+      },
+      {
+        "id": "fireGlints",
+        "type": "glints",
+        "params": {
+          "attach": "fireDancer",
+          "attachPart": "root",
+          "position": [
+            0,
+            0.95,
+            0
+          ],
+          "size": [
+            0.6,
+            1.7,
+            0.4
+          ],
+          "count": 12,
+          "star": 0.4,
+          "rate": 1.4,
+          "color": "#eef4ff",
+          "seed": 7
+        }
+      },
+      {
+        "id": "duelCity",
+        "type": "street",
+        "params": {
+          "position": [
+            3000,
+            -29,
+            -70
+          ],
+          "length": 2060,
+          "width": 46,
+          "sidewalk": 3,
+          "amplitude": 0,
+          "wavelength": 120,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "",
+          "stairSlope": 0.22,
+          "floors": [
+            2,
+            7
+          ],
+          "depth": 18,
+          "alleys": 0.15,
+          "asphalt": "#55575b",
+          "line": "#e9e4d6",
+          "pavement": "#a39d93",
+          "wallA": "#c9c6c0",
+          "wallB": "#9ea4a8",
+          "wallC": "#b7ab9a",
+          "signs": 0.2,
+          "signColors": "#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.8,
+          "roof": "#9c3a2e",
+          "plants": 0,
+          "greenery": "#4f7a3a",
+          "windowGlow": "#ffc98a",
+          "litWindows": 0.08,
+          "poles": 0,
+          "wires": 0,
+          "obstacles": 0,
+          "obstacleKind": "mixed",
+          "obstacleStart": 60,
+          "obstacleGap": 30,
+          "obstacleOffset": 1.4,
+          "obstacleWidth": 2.4,
+          "seed": 14,
+          "texSeed": 11
+        }
+      },
+      {
+        "id": "duelGround",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            1400,
+            1,
+            3000
+          ],
+          "position": [
+            3000,
+            -31,
+            1000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8b8492",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.95,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
         }
       }
     ]
@@ -9974,7 +10462,7 @@
     },
     {
       "target": "alien.visible",
-      "expr": "(t >= 101 && t < 105.64) ? 1 : ((t >= 66 && t < 69.77) ? (t < 68.05 ? 1 : 0) : (0 + t >= 27.9 && t < 28.9 ? 1 : ((t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0)))"
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : ((t >= 101 && t < 105.64) ? 1 : ((t >= 66 && t < 69.77) ? (t < 68.05 ? 1 : 0) : (0 + t >= 27.9 && t < 28.9 ? 1 : ((t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0))))"
     },
     {
       "target": "street.knocked",
@@ -10042,7 +10530,7 @@
     },
     {
       "target": "look.visible",
-      "expr": "t >= 6.9 && (t < 57.9 || t >= 110.18) ? 1 : 0"
+      "expr": "t >= 6.9 && (t < 57.9 || (t >= 110.18 && t < 120.58) || t >= 200.16) ? 1 : 0"
     },
     {
       "target": "dreamLook.visible",
@@ -10122,11 +10610,11 @@
     },
     {
       "target": "expressway.visible",
-      "expr": "t >= 120.58 ? 1 : 0"
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 110.18 && t < 120.58 ? 0 : (t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0)))"
+      "expr": "t >= 120.58 && t < 200.16 ? 0 : (t >= 110.18 && t < 120.58 ? 0 : (t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0))))"
     },
     {
       "target": "dreamFog.visible",
@@ -10542,7 +11030,7 @@
     },
     {
       "target": "hero.visible",
-      "expr": "t < 209.0 ? 1 : 0"
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : (t < 209.0 ? 1 : 0)"
     },
     {
       "target": "hero.x",
@@ -10782,7 +11270,7 @@
     },
     {
       "target": "driver.visible",
-      "expr": "t >= 84.27 && t < 92.06 ? (0) : (t < 209.0 ? 1 : 0)"
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : (t >= 84.27 && t < 92.06 ? (0) : (t < 209.0 ? 1 : 0))"
     },
     {
       "target": "driver.look",
@@ -11823,6 +12311,106 @@
     {
       "target": "ufoStairs.visible",
       "expr": "t >= 101.6 && t < 110.18 ? 0 : (1)"
+    },
+    {
+      "target": "duelLook.aberration",
+      "expr": "(((active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0) + 0.9 * smoothstep(9.3, 9.4, t) * (1 - smoothstep(9.6, 9.8, t))) + 0.6 * smoothstep(52.3, 52.4, t) * (1 - smoothstep(52.5, 52.8, t))) + 0.5 * smoothstep(83.6, 84.27, t) * (1 - smoothstep(84.27, 84.6, t))"
+    },
+    {
+      "target": "duelLook.void",
+      "expr": "(t >= 145.22 && t < 146.24) || (t >= 148.25 && t < 149.38) || (t >= 154.0 && t < 155.4) || (t >= 157.9 && t < 160.38) ? 1 : 0"
+    },
+    {
+      "target": "duelLook.voidAt",
+      "expr": "t >= 157.9 ? 3.5 : 1.25"
+    },
+    {
+      "target": "duelLook.shadow",
+      "expr": "cabin ? 0.55 : 1"
+    },
+    {
+      "target": "duelLook.visible",
+      "expr": "t >= 120.58 && t < 200.16 ? 1 : 0"
+    },
+    {
+      "target": "duskFog.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !(t >= 163.41 && t < 167.51) ? 1 : 0"
+    },
+    {
+      "target": "duelSide.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelSkyline.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelOver.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelOver2.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelBeside.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelTowerA.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelTowerB.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelTowerC.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelTowerD.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duskSky.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "fireSky.visible",
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "fireSparks.visible",
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "fireSparks.x",
+      "expr": "fireCar.x"
+    },
+    {
+      "target": "fireSparks.z",
+      "expr": "fireCar.z"
+    },
+    {
+      "target": "fireSparks.glow",
+      "expr": "1.6"
+    },
+    {
+      "target": "fireGlints.visible",
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelCity.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "duelGround.visible",
+      "expr": "t >= 120.58 && t < 200.16 && !((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 1 : 0"
+    },
+    {
+      "target": "car.visible",
+      "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : (1)"
     }
   ],
   "rules": [
