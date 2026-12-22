@@ -529,6 +529,20 @@ While the player answers the chat on the gravestone, the enemy (`betrayA`, the e
 - **Walk to kiss**: `clip` (`texting-walk`, on the distance clock) fades into `clip2` (`kiss-executioner`) with `clipMix` / `clip2Mix`. He has no path: `x` moves him, and `speed` only feeds the walk's clock, so keep the two at the same metres per second.
 - **Room for both screen shapes**: a shot keeps its vertical field of view, so a phone held upright sees far less to the sides. The couple stands close to the stone's edge: inside the picture upright (up to 0.92 of the width) and left of the right-hand button in 16:9. Upright, that button covers them until the choice ends (48.5); the embrace comes after.
 
+### Pictures on the TVs (`scatter`, shape `tv`)
+
+The TVs' screens can show pictures instead of plain light. `screenImage` is one sheet of 4:3 cells: each row is a scene (`screenRows`), its columns the frames of a short loop (`screenCols`). `screenColor` tints them, and `glow` and `sweep` still light them.
+
+- `pictures` (0..1): how many of the TVs show them; the rest stay plain (0 = off).
+- `channel`: −1 = each TV its own scene; 0, 1, 2… = every TV that row.
+- `frame`: the loop's clock, in frames (`t * 6` = 6 per second). Each TV starts at its own point of the loop.
+
+It costs one texture read per screen pixel and no extra draw call. In frame times with and without pictures (Pursuit, 1024×768) the difference was smaller than the noise.
+
+**Pictures that read small**: black silhouettes on a pale ground, one subject per cell, filling it. Keep `glow` near 1: at 1.5 the bloom ate the heads. A nearby TV is about 140 px wide in a 1280 px picture.
+
+**In Tentación** (`assets/ui/tv-scenes.webp`, 4 × 5 cells, 42 KB, drawn from the piece's own characters and icons): the kiss, the martyr texting, her running, the heart beating, the eye. Each TV has its own scene until the beat at 107.54 s; then all of them show the kiss, one second before the executioner's mask. The kiss is the silhouette of Risk's statue, not of the couple in the cemetery, whose difference in height read as an adult with a child.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

@@ -1242,14 +1242,17 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
       clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane']), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
       color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
-      sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1) },
+      sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
+      screenImage: P.image(''), screenCols: P.num(1, 1, 16, 1), screenRows: P.num(1, 1, 16, 1) },
     // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
     // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety)
     // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
     // sweep: 0..1 a wave of light runs over the TVs' screens and those it has left (or not reached) go this dark (1 = off) · sweepAt: where its front is (m from
     //   center along sweepAxis; out = distance from it), e.g. barPhase() * 90 · sweepWidth: how long the lit tail is · sweepEvery: another wave every so many metres (0 = one)
-    props: { fill: 1, glow: 0, x: 0, y: 0, z: 0, sweep: 0, sweepAt: 0 },
-    create({ scene }, p) {
+    // screenImage: pictures on the TVs' screens (tinted by screenColor), one sheet of 4:3 cells: each row a scene (screenRows), its columns the frames of its loop (screenCols)
+    // pictures: 0..1 how many of the TVs show them (the others stay plain) · channel: -1 = each TV its own scene, 0, 1, 2… = all of them that row · frame: the loop's clock, in frames (e.g. t * 6)
+    props: { fill: 1, glow: 0, x: 0, y: 0, z: 0, sweep: 0, sweepAt: 0, pictures: 0, channel: -1, frame: 0 },
+    create({ scene, texture }, p) {
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
         rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
@@ -1285,9 +1288,29 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         });
         screens.instanceColor.needsUpdate = true;
       };
+      let pics = null, picsReady = false;
+      if (screens && p.screenImage) {
+        pics = { uPicMap: { value: null }, uPic: { value: new THREE.Vector4(0, -1, 0, 0) }, uPicN: { value: new THREE.Vector2(Math.max(1, p.screenCols | 0), Math.max(1, p.screenRows | 0)) } };
+        pics.uPicMap.value = texture?.(p.screenImage, () => { picsReady = true; }) || null;
+        // per TV: its scene, where its loop starts, and its place in the queue for `pictures` (golden-ratio steps: neighbours in the list differ)
+        const own = new Float32Array(p.count * 3); items.forEach((it, i) => own.set([i % pics.uPicN.value.y, (i * 0.618034) % 1 * pics.uPicN.value.x, (i * 0.754878) % 1], i * 3));
+        screens.geometry.setAttribute('aPic', new THREE.InstancedBufferAttribute(own, 3));
+        screenMat.onBeforeCompile = (sh) => {
+          Object.assign(sh.uniforms, pics);
+          sh.vertexShader = 'attribute vec3 aPic; varying vec3 vPic; varying vec2 vPicUv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPic = aPic; vPicUv = uv;');
+          sh.fragmentShader = 'uniform sampler2D uPicMap; uniform vec4 uPic; uniform vec2 uPicN; varying vec3 vPic; varying vec2 vPicUv;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+            if (vPic.z < uPic.x) {
+              float row = uPic.y < -0.5 ? floor(vPic.x + 0.5) : mod(floor(uPic.y + 0.5), uPicN.y), col = floor(mod(uPic.z + vPic.y, uPicN.x));
+              vec2 cell = clamp(vPicUv, 0.012, 0.988);
+              diffuseColor.rgb *= texture2D(uPicMap, vec2(col + cell.x, uPicN.y - 1.0 - row + cell.y) / uPicN).rgb;
+            }`);
+        };
+        screenMat.customProgramCacheKey = () => 'tv-pictures';
+      }
       let last = -1;
       return { object: g, update(props) {
         g.position.set(props.x, props.y, props.z);
+        if (pics) pics.uPic.value.set(picsReady ? clamp01(props.pictures) * 1.001 : 0, props.channel ?? -1, +props.frame || 0, 0);
         if (hasScreen) screenMat.color.copy(screenC).multiplyScalar(Math.max(0, props.glow)); else mat.emissiveIntensity = Math.max(0, props.glow);
         const f = Math.max(0, Math.min(1, props.fill)); if (f !== last) { last = f;
           items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, m.userData.screen ? white.clone().multiplyScalar(rest(it)) : it.col); }); });

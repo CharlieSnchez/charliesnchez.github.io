@@ -1384,10 +1384,13 @@
           "facing": "lane",
           "sweepAxis": "z",
           "sweepWidth": 18,
-          "sweepEvery": 60
+          "sweepEvery": 60,
+          "screenImage": "assets/ui/tv-scenes.webp",
+          "screenCols": 4,
+          "screenRows": 5
         },
         "props": {
-          "glow": 1.5
+          "glow": 1.15
         }
       },
       {
@@ -7303,6 +7306,18 @@
     {
       "target": "betrayA.headPitch",
       "expr": "0.38 * (1 - smoothstep(46.8, 47.7, t))"
+    },
+    {
+      "target": "pursTVs.pictures",
+      "expr": "smoothstep(96, 97.4, t)"
+    },
+    {
+      "target": "pursTVs.frame",
+      "expr": "t < 107.54 ? t * 6 : t * 3"
+    },
+    {
+      "target": "pursTVs.channel",
+      "expr": "t < 107.54 ? -1 : 0"
     }
   ],
   "rules": [
