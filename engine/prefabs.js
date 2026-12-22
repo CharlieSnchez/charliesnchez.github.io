@@ -17,6 +17,7 @@ import { propPrefab } from './props.js';
 import { tendrilsPrefab } from './tendrils.js';
 import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
+import { Rubber } from './rubber.js';
 import { glitterMaterial, fitGlitter, Ponytail } from './glitter.js';
 
 const P = {
@@ -815,8 +816,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (car?.inst) {   // in the car's frame: placed after the car this frame, so it never lags behind its seat
             car.inst.place(car.props); car.inst.object.updateMatrixWorld(true);
             const st = (rv === 2 ? p.seat2 : p.seat) || [0, 0, 0];
-            m.root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)).applyMatrix4(car.inst.object.matrixWorld);
-            car.inst.object.getWorldQuaternion(m.root.quaternion); m.root.rotateY(Math.PI * (props.turn || 0)); m.root.rotateZ(-(props.lean || 0) * 0.9);
+            m.root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)); car.inst.carry(m.root.position, m.root.quaternion); m.root.rotateY(Math.PI * (props.turn || 0)); m.root.rotateZ(-(props.lean || 0) * 0.9);
             m.root.scale.setScalar(props.scale ?? 1); return;
           }
           const path = entities.get(p.path)?.inst;
@@ -1131,7 +1131,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color('') },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), rubber: P.bool(false) },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
@@ -1140,7 +1140,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, ghost: 0 },   // ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
+    //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
+    //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0 },   // ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1262,6 +1265,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (const o of doors) mergeByMaterial(o.g);
       if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
+      const rubber = p.rubber ? new Rubber(g, body, { L: L * p.scale, W: W * p.scale, wz: (L / 2 - 0.85) * p.scale }) : null;
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
@@ -1276,7 +1280,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       let ghosted = false; const hidden = [];
       const inst = {
         object: g,
-        reset() { trails.forEach((t) => { t.pts.length = 0; }); },
+        reset() { trails.forEach((t) => { t.pts.length = 0; }); rubber?.reset(); },
+        /** A point in the car's axes → the world, and that spot's turn (a rubber car moves its seats). */
+        get room() { return rubber ? rubber.room : 1; },
+        carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateMatrixWorld(true); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
           g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
@@ -1297,15 +1304,20 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
         },
-        step(props) { inst.place(props); },
+        step(props, dt) {
+          inst.place(props); if (!rubber) return;
+          const ter = p.ground && entities.get(p.ground)?.inst, a = props.heading * Math.PI * 2, x = g.position.x, z = g.position.z, at = (d) => ter.heightAt(x + Math.sin(a) * d, z + Math.cos(a) * d);
+          const h0 = ter?.heightAt ? at(0) : NaN, on = Number.isFinite(h0), rise = (v) => (Number.isFinite(v) ? v : h0), sl = on ? (rise(at(1.6)) - rise(at(-1.6))) / 3.2 : 0, near = Math.max(0, 1 - Math.max(0, props.y) / 0.5);   // in the air the ground says nothing
+          rubber.step(dt, (d) => (on ? (rise(at(d)) - h0 - sl * d) * near : 0)); rubber.shape(props);
+        },
         update(props) {
-          inst.place(props);
+          inst.place(props); rubber?.shape(props);
           const gone = (props.ghost || 0) > 0.5 && !!wheelOnly;
           if (gone !== ghosted) { ghosted = gone; if (gone) { for (let o = wheelOnly; o !== g; o = o.parent) for (const s of o.parent.children) if (s !== o && s.visible && !s.isLight) { s.visible = false; hidden.push(s); } } else { for (const s of hidden) s.visible = true; hidden.length = 0; } wheelOnly.visible = gone; }
           for (const o of doors) o.g.rotation.y = -o.sx * Math.max(0, Math.min(1, props.door || 0)) * 1.22;   // on its front edge, swinging out
           const k = Math.max(0, props.glow); mWin.color.copy(winC).multiplyScalar(k); mBody.emissiveIntensity = 0.15 * k; light.intensity = p.lightIntensity * k;
           trails.forEach((t) => { t.mesh.visible = g.visible; });
-          g.updateMatrixWorld(true);
+          g.updateMatrixWorld(true); rubber?.sync();
           trails.forEach((t, j) => {
             tmp.set((j ? 1 : -1) * W * 0.35, 0.62, -L / 2).applyMatrix4(body.matrixWorld);
             const sc = Math.max(p.scale, 0.01);   // spacing and teleport distance follow the size (a toy car leaves a fine trail)

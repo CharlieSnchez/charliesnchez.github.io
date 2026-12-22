@@ -78,7 +78,8 @@ export function propPrefab(P) {
         const he = p.attach ? entities.get(p.attach) : null, host = he?.inst?.object;
         if (he?.inst?.place) he.inst.place(he.props);   // the host placed first this frame: no lag behind a moving car
         off.set(base.x + props.x, base.y + props.y, base.z + props.z);
-        if (host) { host.updateMatrixWorld(true); host.getWorldQuaternion(q); root.position.copy(off.applyQuaternion(q).add(host.getWorldPosition(new THREE.Vector3()))); root.quaternion.copy(q).multiply(qLocal); }
+        if (host && he.inst.carry) { he.inst.carry(root.position.copy(off), q); root.quaternion.copy(q).multiply(qLocal); }   // a car (a rubber one bends under it)
+        else if (host) { host.updateMatrixWorld(true); host.getWorldQuaternion(q); root.position.copy(off.applyQuaternion(q).add(host.getWorldPosition(new THREE.Vector3()))); root.quaternion.copy(q).multiply(qLocal); }
         else { root.position.copy(off); root.quaternion.copy(qLocal); }
         body.rotation.set(props.swing || 0, 0, props.sway || 0);
       };

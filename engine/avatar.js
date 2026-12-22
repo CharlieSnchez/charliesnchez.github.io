@@ -447,14 +447,13 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           if (car?.inst) {
             car.inst.place?.(car.props); car.inst.object.updateMatrixWorld(true);
             const st = (rv === 2 ? p.seat2 : p.seat) || [0, 0, 0];
-            root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)).applyMatrix4(car.inst.object.matrixWorld);
-            car.inst.object.getWorldQuaternion(root.quaternion);
+            root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)); car.inst.carry(root.position, root.quaternion);
           } else {
             root.position.set(p.position[0] + (props.x || 0), p.position[1] + (props.lift || 0), p.position[2] + (props.z || 0));
             root.quaternion.setFromEuler(new THREE.Euler(0, (p.facing * Math.PI) / 180, 0));
           }
           root.rotateY(Math.PI * (props.turn || 0)); root.rotateZ(-(props.lean || 0) * 0.9);
-          root.scale.setScalar(p.scale * (props.scale ?? 1));
+          root.scale.setScalar(p.scale * (props.scale ?? 1) * (car?.inst?.room ?? 1));   // under a squashed roof
         },
         step(props) { inst.place(props); },
         update(props, dt, t, song) {
