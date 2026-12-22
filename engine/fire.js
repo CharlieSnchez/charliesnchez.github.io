@@ -18,7 +18,7 @@ export function firePrefab(P) {
     // height: how tall the flames are · rise: m/s up · sway: how much they flicker sideways (m)
     // style: sprites (hundreds of small soft licks) · flames / smoke (cards size wide and height tall: 15–40 are plenty; opacity: how much they cover)
     // glow: brightness (0 = out) · scale: grows/shrinks the whole fire (animate it 0 → 1 for an ignition) · x/y/z: extra offset (m)
-    props: { glow: 1, scale: 1, x: 0, y: 0, z: 0 },
+    props: { glow: 1, scale: 1, x: 0, y: 0, z: 0, cover: 1 },   // cover: × opacity over time (flames / smoke), so smoke can clear
     create({ scene, renderer, entities }, p) {
       if (p.style === 'flames' || p.style === 'smoke') return flameCards({ scene, entities }, p);
       const n = Math.max(1, p.count | 0), pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
@@ -130,7 +130,7 @@ function flameCards({ scene, entities }, p) {
     update(props, dt, t) {
       const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
       mesh.position.copy(a || new THREE.Vector3()).add(off).add(new THREE.Vector3(props.x || 0, props.y || 0, props.z || 0));
-      u.time.value = t || 0; u.glow.value = props.glow; u.scale.value = Math.max(0, props.scale);
+      u.time.value = t || 0; u.glow.value = props.glow; u.scale.value = Math.max(0, props.scale); u.opacity.value = p.opacity * Math.max(0, props.cover ?? 1);
     },
     anchor: () => mesh.position.clone(),
     dispose() { geo.dispose(); plane.dispose(); mat.dispose(); },

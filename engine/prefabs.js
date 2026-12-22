@@ -235,10 +235,13 @@ function pleatTexture() {
 }
 
 /** The small parts that make a sedan / coupe read as a real car (front = +z, driver's side = +x). */
-function carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate, plateColor }) {
+function carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate, plateColor, doors = [], dz0 = 0, dz1 = 0 }) {
   h += 0.045;   // the body's bevel puts its true front / back 5 cm out: parts sit on that surface, not inside it
   const B = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  const put = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(m4); (B.get(mat) || B.set(mat, []).get(mat)).push(geo); };
+  let onDoor = null;   // the door the next parts hang on
+  const put = (mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)); geo.applyMatrix4(m4);
+    if (onDoor) { geo.translate(-onDoor.position.x, -onDoor.position.y, -onDoor.position.z); onDoor.add(new THREE.Mesh(geo, mat)); return; }
+    (B.get(mat) || B.set(mat, []).get(mat)).push(geo); };
   const bx = (mat, w, hh, d, x, y, z, rx, ry, rz) => put(mat, new THREE.BoxGeometry(w, hh, d), x, y, z, rx, ry, rz);
   const cyl = (mat, r, d, x, y, z, seg = 14) => put(mat, new THREE.CylinderGeometry(r, r, d, seg).rotateX(Math.PI / 2), x, y, z);
   const rub = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.7 }), amber = new THREE.MeshBasicMaterial({ color: '#ffa21a' });
@@ -262,8 +265,13 @@ function carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp
   // sides: belt-line chrome, a rubbing strip, door handles, the window drip rail, side markers
   for (const sx of [-1, 1]) {
     const x = sx * (W / 2 + 0.026);
-    bx(mChrome, 0.012, 0.022, L * 0.9, x, belt - 0.03, 0); bx(rub, 0.02, 0.05, L * 0.7, x, 0.56, 0);
-    for (const z of cp ? [L * fr - 0.25] : [L * fr - 0.15, L * re + 0.45]) bx(mChrome, 0.025, 0.03, 0.16, sx * (W / 2 + 0.034), belt - 0.1, z);
+    const dg = doors.find((o) => o.sx === sx)?.g;
+    const strip = (mat, w, hh, len, y) => {   // along the whole side; over an opening door, cut at its edges and carried by it
+      if (!dg) return bx(mat, w, hh, len, x, y, 0);
+      for (const [a, b, on] of [[-len / 2, dz0], [dz0 + 0.012, dz1 - 0.012, 1], [dz1, len / 2]]) if (b > a) { if (on) onDoor = dg; bx(mat, w, hh, b - a, x, y, (a + b) / 2); onDoor = null; }
+    };
+    strip(mChrome, 0.012, 0.022, L * 0.9, belt - 0.03); strip(rub, 0.02, 0.05, L * 0.7, 0.56);
+    (cp ? [L * fr - 0.25] : [dg ? dz0 + 0.16 : L * fr - 0.15, L * re + 0.45]).forEach((z, i) => { if (dg && i === 0) onDoor = dg; bx(mChrome, 0.025, 0.03, 0.16, sx * (W / 2 + 0.034), belt - 0.1, z); onDoor = null; });
     bx(mChrome, 0.02, 0.02, (fr - re) * L + 0.3, sx * W * (cp ? 0.42 : 0.43), top - 0.01, (fr + re) * L / 2 + 0.05);
     bx(amber, 0.02, 0.04, 0.08, x, 0.6, h - 0.28); bx(red, 0.02, 0.04, 0.08, x, 0.62, -h + 0.25);
   }
@@ -1065,21 +1073,22 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color('') },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color('') },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
+    // doors: which front doors can open (left = +x, right = −x; needs an interior) · door (prop): how open they are (0 = shut, 1 = wide open, 70°)
     // detail (sedan / coupe): chrome grille and trim, lamp clusters, indicators, plates, hubcaps, handles, exhaust — merged into a few meshes
     //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
-      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = [];
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
       const mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
       const src = p.model && model?.(p.model)?.scene;
@@ -1105,10 +1114,21 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           const belt = cp ? 0.84 : 0.9, top = cp ? 1.22 : 1.33;
           const outline = [[-h, 0.36], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, 0.36],
             [wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]];
+          const dz0 = L * (re + fr) / 2 + 0.045, dz1 = L * fr + 0.36;   // a front door: from the middle pillar to the windscreen's foot
+          const door = (sx) => doors.find((q) => q.sx === sx)?.g;
+          if (p.interior && !cp) for (const sx of [-1, 1]) if (p.doors === 'both' || p.doors === (sx > 0 ? 'left' : 'right')) {
+            const dg = new THREE.Group(); dg.position.set(sx * W / 2, 0, dz1); doors.push({ sx, g: dg }); }
           if (!p.interior) ext(outline, W, mBody, 0.05);
           else {   // hollow: two side walls, the bonnet and the boot as blocks, a floor; then the cabin
             const z0 = (cp ? L * re - 0.3 : L * re - 0.12), z1 = L * fr + 0.42, wall = 0.09;
-            for (const sx of [-1, 1]) ext(outline, wall, mBody, 0.02).position.x = sx * (W / 2 - wall / 2);
+            for (const sx of [-1, 1]) {
+              const x = sx * (W / 2 - wall / 2), dr = door(sx); if (!dr) { ext(outline, wall, mBody, 0.02).position.x = x; continue; }
+              ext(clipZ(outline, dz1, 1), wall, mBody, 0.02).position.x = x; ext(clipZ(outline, dz0, -1), wall, mBody, 0.02).position.x = x;   // an opening door: the wall in two, a sill, and the door on its hinge
+              ext([[dz0, 0.36], [dz0, 0.44], [dz1, 0.44], [dz1, 0.36]], wall, mBody, 0.02).position.x = x;
+              const hang = (m) => { m.position.x += x - dr.position.x; m.position.z -= dr.position.z; dr.add(m); return m; };
+              hang(ext([[dz0 + 0.012, 0.455], [dz0 + 0.012, belt], [dz1 - 0.012, belt], [dz1 - 0.012, 0.455]], wall, mBody, 0.02));
+              hang(box(0.02, belt - 0.54, dz1 - dz0 - 0.12, new THREE.MeshStandardMaterial({ color: p.interior, roughness: 0.85 }), 0, (belt + 0.46) / 2, (dz0 + dz1) / 2)).position.x -= sx * (wall / 2 + 0.008);   // its trim, inside
+            }
             ext(clipZ(outline, z1, 1), W, mBody, 0.05); ext(clipZ(outline, z0, -1), W, mBody, 0.05);
             const mIn = new THREE.MeshStandardMaterial({ color: p.interior, roughness: 0.85 }), mDark = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.6 });
             const pan = cp ? 0.14 : 0.2; box(W - wall * 2, 0.38 - pan, z1 - z0, mDark, 0, (0.38 + pan) / 2, (z0 + z1) / 2).castShadow = false;   // floor pan: deep enough for the feet, shallow enough not to hang under the sills
@@ -1133,7 +1153,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             ext([[-h + 0.2, belt - 0.02], [-h + 0.35, belt + 0.04], [L * re - 0.05, top - 0.04], [L * re + 0.1, top - 0.02], [-h + 0.6, belt - 0.02]], W * 0.88, mBody, 0.02);   // C-pillar sail
             if (p.interior) for (const sx of [-1, 1]) box(0.07, 0.36, 0.08, mBody, sx * W * 0.4, belt + 0.18, L * fr - 0.06); else box(W * 0.855, 0.36, 0.08, mBody, 0, belt + 0.18, L * fr - 0.06);
           } else {
-            ext([[L * re - 0.1, belt - 0.01], [L * re + 0.25, top], [L * fr - 0.1, top], [L * fr + 0.4, belt - 0.01]], W * 0.86, mWin, 0.03);   // glass
+            if (!doors.length) ext([[L * re - 0.1, belt - 0.01], [L * re + 0.25, top], [L * fr - 0.1, top], [L * fr + 0.4, belt - 0.01]], W * 0.86, mWin, 0.03);   // glass
+            else {   // panes one by one, so an opening door takes its window along
+              const gx = W * 0.43, zm = L * (re + fr) / 2;
+              const pane = (v, to = body, o = [0, 0, 0]) => { const geo = new THREE.BufferGeometry(), t = v.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(t.flatMap((i) => [v[i][0] - o[0], v[i][1] - o[1], v[i][2] - o[2]]), 3)); geo.computeVertexNormals(); to.add(new THREE.Mesh(geo, mWin)); };
+              for (const [za, zb] of [[L * fr + 0.4, L * fr - 0.1], [L * re - 0.1, L * re + 0.25]]) pane([[-gx, belt, za], [gx, belt, za], [gx, top, zb], [-gx, top, zb]]);   // windscreen, rear window
+              for (const sx of [-1, 1]) { const x = sx * gx, dg = door(sx);
+                pane([[x, belt, L * re - 0.1], [x, belt, zm], [x, top, zm], [x, top, L * re + 0.25]]);
+                pane([[x, belt, zm], [x, belt, L * fr + 0.4], [x, top, L * fr - 0.1], [x, top, zm]], dg || body, dg ? dg.position.toArray() : undefined); }
+            }
             ext([[L * re + 0.2, top - 0.01], [L * re + 0.27, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.88, mBody, 0.03);   // roof
             for (const zp of [L * re + 0.22, (L * re + L * fr) / 2, L * fr - 0.08]) {   // pillars (posts at the sides when the cabin shows)
               if (p.interior) for (const sx of [-1, 1]) box(0.07, 0.43, 0.08, mBody, sx * W * 0.41, 1.11, zp); else box(W * 0.875, 0.43, 0.08, mBody, 0, 1.11, zp);
@@ -1150,8 +1179,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const w = new THREE.Mesh(tyre, mTyre); w.position.set(sx * W * 0.43, R, sz); w.castShadow = true; body.add(w);
             const rr = new THREE.Mesh(rim, mRim); rr.position.copy(w.position); body.add(rr);
           }
-          for (const sx of [-1, 1]) box(0.1, 0.07, 0.12, mChrome, sx * (W / 2 + 0.03), belt + 0.08, L * fr + 0.25);   // mirrors
-          if (p.detail !== false) carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate: p.plate, plateColor: p.plateColor });
+          for (const sx of [-1, 1]) { const m = box(0.1, 0.07, 0.12, mChrome, sx * (W / 2 + 0.03), belt + 0.08, L * fr + 0.25), dg = door(sx); if (dg) { m.position.sub(dg.position); dg.add(m); } }   // mirrors
+          if (p.detail !== false) carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate: p.plate, plateColor: p.plateColor, doors, dz0, dz1 });
         } else {
         const front = limo ? 0.26 : 0.2, rear = limo ? -0.34 : -0.22;   // where the greenhouse starts / ends (fraction of the length)
         ext([[-h, 0.3], [-h, 0.82], [-h + 0.35, 0.95], [L * rear - 0.25, 0.98], [L * front + 0.3, 0.98], [h - 0.25, 0.86], [h, 0.7], [h, 0.3],
@@ -1171,7 +1200,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         for (const sx of [-1, 1]) box(0.12, 0.08, 0.16, mBody, sx * (W / 2 + 0.04), 1.02, L * front + 0.1);   // mirrors
         }
       }
+      for (const o of doors) mergeByMaterial(o.g);
       if (!src) mergeByMaterial(body);   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
+      for (const o of doors) body.add(o.g);
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
@@ -1209,6 +1240,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         step(props) { inst.place(props); },
         update(props) {
           inst.place(props);
+          for (const o of doors) o.g.rotation.y = -o.sx * Math.max(0, Math.min(1, props.door || 0)) * 1.22;   // on its front edge, swinging out
           const k = Math.max(0, props.glow); mWin.color.copy(winC).multiplyScalar(k); mBody.emissiveIntensity = 0.15 * k; light.intensity = p.lightIntensity * k;
           trails.forEach((t) => { t.mesh.visible = g.visible; });
           g.updateMatrixWorld(true);

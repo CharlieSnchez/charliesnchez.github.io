@@ -145,7 +145,8 @@
           "plate": "PUT ME ON",
           "detail": true,
           "seatCover": "#f3eee4",
-          "rearSeat": "#b08a60"
+          "rearSeat": "#b08a60",
+          "doors": "right"
         },
         "props": {
           "trail": 0
@@ -2432,7 +2433,7 @@
             0.1
           ],
           "model": "assets/models/driver.vrm",
-          "clips": "drive=assets/clips/drive.glb, honk=assets/clips/honk.glb, yellb=assets/clips/sit-yell-back.glb",
+          "clips": "drive=assets/clips/drive.glb, honk=assets/clips/honk.glb, yellb=assets/clips/sit-yell-back.glb, sit=assets/clips/sit-idle.glb",
           "acts": [
             {
               "t": 0,
@@ -2466,7 +2467,8 @@
           "glasses": "sunglasses",
           "earrings": true,
           "outline": false,
-          "shade": 0.3
+          "shade": 0.3,
+          "slots": "1=sit:full:still"
         }
       },
       {
@@ -3968,6 +3970,62 @@
           "color": "#ff8a3a",
           "intensity": 30,
           "distance": 14
+        }
+      },
+      {
+        "id": "titleBurst",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3000,
+            0.2,
+            -1327.3
+          ],
+          "attach": "",
+          "area": [
+            15,
+            0.5,
+            1
+          ],
+          "height": 3,
+          "count": 44,
+          "size": 4,
+          "rise": 0.8,
+          "sway": 0.5,
+          "core": "#f4f8ff",
+          "body": "#c3d2ea",
+          "tip": "#8fa6cc",
+          "seed": 56,
+          "style": "smoke",
+          "opacity": 1
+        }
+      },
+      {
+        "id": "titleHaze",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3000,
+            0,
+            -1350
+          ],
+          "attach": "",
+          "area": [
+            44,
+            2,
+            6
+          ],
+          "height": 14,
+          "count": 22,
+          "size": 13,
+          "rise": 0.8,
+          "sway": 0.5,
+          "core": "#c8d6f0",
+          "body": "#8ea3cc",
+          "tip": "#6b7fb0",
+          "seed": 57,
+          "style": "smoke",
+          "opacity": 0.75
         }
       }
     ]
@@ -9629,7 +9687,7 @@
     },
     {
       "target": "driver.look",
-      "expr": "t < 181.15 ? 0.15 * sin(t * 0.5) : 0.25"
+      "expr": "t < 181.15 ? 0.15 * sin(t * 0.5) : (t >= 200.16 ? 0 : 0.25)"
     },
     {
       "target": "beanie.riding",
@@ -10254,6 +10312,34 @@
     {
       "target": "titleGlow.visible",
       "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "car.door",
+      "expr": "t >= 200.16 ? 1 : 0"
+    },
+    {
+      "target": "driver.turn",
+      "expr": "t >= 200.16 ? -0.17 : 0"
+    },
+    {
+      "target": "titleBurst.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleBurst.cover",
+      "expr": "1 - 0.95 * smoothstep(200.4, 202.6, t)"
+    },
+    {
+      "target": "titleHaze.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleHaze.cover",
+      "expr": "1 - 0.6 * smoothstep(200.6, 203, t)"
+    },
+    {
+      "target": "driver.s1",
+      "expr": "t >= 200.16 ? 1 : 0"
     }
   ],
   "rules": [
