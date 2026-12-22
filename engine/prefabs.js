@@ -14,6 +14,7 @@ import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
 import { propPrefab } from './props.js';
+import { tendrilsPrefab } from './tendrils.js';
 import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
 import { glitterMaterial, fitGlitter, Ponytail } from './glitter.js';
@@ -880,7 +881,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // altOffset + prop alt (0..1): a second place it can come from (e.g. low through the side windows while the camera is in a car)
     // sky + prop sunFollow (0..1): the light comes from that sky's sun instead of the offsets (backlight when the camera faces the sun);
     // sunLift: the least height it comes from (a sun on the horizon would only graze the ground)
-    props: { dawn: 0, sunFollow: 0, alt: 0 },
+    props: { dawn: 0, sunFollow: 0, alt: 0, power: 1 },   // power: × its intensity (a dimmed sun)
     create({ scene, entities }, p) {
       const l = new THREE.DirectionalLight(p.nightColor, p.nightIntensity);
       if (p.shadows) {
@@ -891,7 +892,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const a = new THREE.Color(p.nightColor), b = new THREE.Color(p.dawnColor), on = v3(p.nightOffset), od = v3(p.dawnOffset);
       return { object: l, update(props) {
         const tgt = entities.get(p.target)?.inst?.anchor?.('root') || new THREE.Vector3();
-        l.color.copy(a).lerp(b, props.dawn); l.intensity = lerp(p.nightIntensity, p.dawnIntensity, props.dawn);
+        l.color.copy(a).lerp(b, props.dawn); l.intensity = lerp(p.nightIntensity, p.dawnIntensity, props.dawn) * Math.max(0, props.power ?? 1);
         const off = on.clone().lerp(od, props.dawn); if (props.alt > 0) off.lerp(v3(p.altOffset), Math.min(1, props.alt));
         const sd = props.sunFollow > 0 && entities.get(p.sky)?.inst?.sunDir?.();
         if (sd) { const d = sd.clone(); d.y = Math.max(d.y, p.sunLift); off.lerp(d.normalize().multiplyScalar(off.length()), Math.min(1, props.sunFollow)); }
@@ -1095,13 +1096,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0 },   // pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, ghost: 0 },   // ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
-      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = [];
+      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = []; let wheelOnly = null;
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
       const mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
       const src = p.model && model?.(p.model)?.scene;
@@ -1159,6 +1160,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
               const lm = new THREE.Mesh(mergeGeo(list), lace); lm.castShadow = false; body.add(lm);
             }
             const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
+            wheelOnly = wheel.clone(); wheelOnly.position.z -= 0.14; wheelOnly.position.y -= 0.05; wheelOnly.scale.setScalar(0.88); for (const a of [0, 1.9, -1.9]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.015).translate(0, -0.08, 0), mDark); sp.rotation.z = a; wheelOnly.add(sp); }   // the ghost's own wheel, with spokes: shown only then
           }
           if (cp) {
             ext([[-h + 0.25, belt - 0.01], [L * re, top], [L * fr - 0.1, top], [L * fr + 0.45, belt - 0.01]], W * 0.84, mWin, 0.03);   // fastback glass
@@ -1214,7 +1216,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         }
       }
       for (const o of doors) mergeByMaterial(o.g);
-      if (!src) mergeByMaterial(body);   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
+      if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
@@ -1227,6 +1229,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         mesh.frustumCulled = false; scene.add(mesh); return { mesh, pos, col, pts: [] };
       });
       const tc = new THREE.Color(p.trailColor), base = v3(p.position), tmp = new THREE.Vector3(), side = new THREE.Vector3(), winC = new THREE.Color(p.windowColor);
+      let ghosted = false; const hidden = [];
       const inst = {
         object: g,
         reset() { trails.forEach((t) => { t.pts.length = 0; }); },
@@ -1253,6 +1256,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         step(props) { inst.place(props); },
         update(props) {
           inst.place(props);
+          const gone = (props.ghost || 0) > 0.5 && !!wheelOnly;
+          if (gone !== ghosted) { ghosted = gone; if (gone) { for (let o = wheelOnly; o !== g; o = o.parent) for (const s of o.parent.children) if (s !== o && s.visible && !s.isLight) { s.visible = false; hidden.push(s); } } else { for (const s of hidden) s.visible = true; hidden.length = 0; } wheelOnly.visible = gone; }
           for (const o of doors) o.g.rotation.y = -o.sx * Math.max(0, Math.min(1, props.door || 0)) * 1.22;   // on its front edge, swinging out
           const k = Math.max(0, props.glow); mWin.color.copy(winC).multiplyScalar(k); mBody.emissiveIntensity = 0.15 * k; light.intensity = p.lightIntensity * k;
           trails.forEach((t) => { t.mesh.visible = g.visible; });
@@ -1728,6 +1733,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   skyline: skylinePrefab(P),
   landmark: landmarkPrefab(P),
   prop: propPrefab(P),
+  tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
 
   terrain: {

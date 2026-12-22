@@ -277,16 +277,31 @@
   {
     "t": 84.27,
     "type": "shot",
-    "shot": "dreamChase",
+    "shot": "dreamHead",
     "transition": "warp",
     "fade": 0.6,
     "live": true,
     "amount": 1
   },
   {
-    "t": 88.34,
+    "t": 85.0,
     "type": "shot",
-    "shot": "giantLow"
+    "shot": "dreamChase"
+  },
+  {
+    "t": 89.55,
+    "type": "shot",
+    "shot": "dreamSelfie"
+  },
+  {
+    "t": 91.0,
+    "type": "shot",
+    "shot": "dreamWings"
+  },
+  {
+    "t": 91.6,
+    "type": "shot",
+    "shot": "dreamFace"
   },
   {
     "t": 92.06,

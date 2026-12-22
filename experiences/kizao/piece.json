@@ -413,7 +413,11 @@
           "obstacleOffset": 3.4,
           "seed": 3,
           "obstacleKind": "roadblock",
-          "obstacleWidth": 4
+          "obstacleWidth": 4,
+          "neon": "#ff3f9e,#4a7dff,#ff9a2e,#c9d6ff,#ff5a4a,#5a4dff",
+          "neonHeight": 0.55,
+          "neonEvery": 120,
+          "neonTail": 0.85
         },
         "props": {
           "glow": 0.3
@@ -424,17 +428,17 @@
         "type": "road",
         "params": {
           "position": [
-            -6.2,
-            3.2,
-            430
+            -5.6,
+            0.9,
+            440
           ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ff3fa0",
-          "edgeColor": "#ff3fa0",
-          "segments": 40,
+          "length": 260,
+          "width": 0.5,
+          "amplitude": 0.7,
+          "wavelength": 46,
+          "color": "#ff6ab8",
+          "edgeColor": "#ff6ab8",
+          "segments": 160,
           "fog": false,
           "asphalt": "",
           "dash": 0,
@@ -450,17 +454,17 @@
         "type": "road",
         "params": {
           "position": [
-            6.2,
-            3.2,
-            430
+            5.6,
+            0.7,
+            440
           ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#3fe0ff",
-          "segments": 40,
+          "length": 260,
+          "width": 0.6,
+          "amplitude": 0.7,
+          "wavelength": 58,
+          "color": "#f2ecff",
+          "edgeColor": "#f2ecff",
+          "segments": 160,
           "fog": false,
           "asphalt": "",
           "dash": 0,
@@ -476,17 +480,17 @@
         "type": "road",
         "params": {
           "position": [
-            -6.2,
-            5.6,
-            430
+            -6.4,
+            2.2,
+            440
           ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
+          "length": 260,
+          "width": 0.25,
+          "amplitude": 0.7,
+          "wavelength": 70,
           "color": "#ffb03a",
           "edgeColor": "#ffb03a",
-          "segments": 40,
+          "segments": 160,
           "fog": false,
           "asphalt": "",
           "dash": 0,
@@ -502,69 +506,17 @@
         "type": "road",
         "params": {
           "position": [
-            6.2,
-            5.6,
-            430
+            6.4,
+            2.0,
+            440
           ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ff3fa0",
-          "edgeColor": "#ff3fa0",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon4",
-        "type": "road",
-        "params": {
-          "position": [
-            -6.2,
-            8,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#3fe0ff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon5",
-        "type": "road",
-        "params": {
-          "position": [
-            6.2,
-            8,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ffb03a",
-          "edgeColor": "#ffb03a",
-          "segments": 40,
+          "length": 260,
+          "width": 0.3,
+          "amplitude": 0.7,
+          "wavelength": 52,
+          "color": "#6a7dff",
+          "edgeColor": "#6a7dff",
+          "segments": 160,
           "fog": false,
           "asphalt": "",
           "dash": 0,
@@ -617,6 +569,47 @@
         }
       },
       {
+        "id": "neonLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 0.9,
+          "saturation": 1.12,
+          "contrast": 1.2,
+          "shadows": "#c8c8d6",
+          "highlights": "#ffffff",
+          "grain": 0.25,
+          "vignette": 0.25,
+          "motionBlur": 1,
+          "halation": 0.75,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.78,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.22,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#8f96bd",
+          "toonRimColor": "#b9b4d0",
+          "lift": "#0b1018",
+          "gamma": 1.0,
+          "temperature": -0.02,
+          "outlineAlpha": 0.45,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.22,
+          "softEdges": 0.45,
+          "playBars": 0
+        }
+      },
+      {
         "id": "smash",
         "type": "burst",
         "params": {
@@ -641,318 +634,6 @@
           ],
           "unlit": true,
           "seed": 1
-        }
-      },
-      {
-        "id": "neon6",
-        "type": "road",
-        "params": {
-          "position": [
-            -7.4,
-            2.2,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ff3fa0",
-          "edgeColor": "#ffb03a",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon7",
-        "type": "road",
-        "params": {
-          "position": [
-            -8,
-            3.9000000000000004,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#b46bff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon8",
-        "type": "road",
-        "params": {
-          "position": [
-            -7.4,
-            5.6,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ffb03a",
-          "edgeColor": "#ff3fa0",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon9",
-        "type": "road",
-        "params": {
-          "position": [
-            -8,
-            7.3,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#b46bff",
-          "edgeColor": "#3fe0ff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon10",
-        "type": "road",
-        "params": {
-          "position": [
-            -7.4,
-            9,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ff3fa0",
-          "edgeColor": "#ffb03a",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon11",
-        "type": "road",
-        "params": {
-          "position": [
-            -8,
-            10.7,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#b46bff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon12",
-        "type": "road",
-        "params": {
-          "position": [
-            7.4,
-            2.2,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#ffb03a",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon13",
-        "type": "road",
-        "params": {
-          "position": [
-            8,
-            3.9000000000000004,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ffb03a",
-          "edgeColor": "#b46bff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon14",
-        "type": "road",
-        "params": {
-          "position": [
-            7.4,
-            5.6,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#b46bff",
-          "edgeColor": "#ff3fa0",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon15",
-        "type": "road",
-        "params": {
-          "position": [
-            8,
-            7.3,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ff3fa0",
-          "edgeColor": "#3fe0ff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon16",
-        "type": "road",
-        "params": {
-          "position": [
-            7.4,
-            9,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#3fe0ff",
-          "edgeColor": "#ffb03a",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
-        }
-      },
-      {
-        "id": "neon17",
-        "type": "road",
-        "params": {
-          "position": [
-            8,
-            10.7,
-            430
-          ],
-          "length": 200,
-          "width": 0.32,
-          "amplitude": 0,
-          "wavelength": 90,
-          "color": "#ffb03a",
-          "edgeColor": "#b46bff",
-          "segments": 40,
-          "fog": false,
-          "asphalt": "",
-          "dash": 0,
-          "gap": 0.7,
-          "lineWidth": 0.2,
-          "calmFrom": 0,
-          "calmLength": 0,
-          "wet": 0
         }
       },
       {
@@ -2051,10 +1732,22 @@
             -0.5
           ],
           "model": "assets/models/hero.vrm",
-          "clips": "sit=assets/clips/sit-idle.glb, block=assets/clips/sit-block.glb, climb=assets/clips/climb.glb, jump=assets/clips/jump.glb, grind=assets/clips/edge-slip.glb, fall=assets/clips/fall.glb, carrying=assets/clips/carrying.glb, landing=assets/clips/hard-landing.glb, cross=assets/clips/cross.glb, jab=assets/clips/punch-a.glb",
+          "clips": "sit=assets/clips/sit-idle.glb, block=assets/clips/sit-block.glb, climb=assets/clips/climb.glb, jump=assets/clips/jump.glb, grind=assets/clips/edge-slip.glb, fall=assets/clips/fall.glb, carrying=assets/clips/carrying.glb, landing=assets/clips/hard-landing.glb, cross=assets/clips/cross.glb, jab=assets/clips/punch-a.glb, drive=assets/clips/drive.glb",
           "acts": [
             {
               "t": 0,
+              "clip": "sit",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 84.27,
+              "clip": "drive",
+              "loop": true,
+              "fade": 0
+            },
+            {
+              "t": 92.06,
               "clip": "sit",
               "loop": true,
               "fade": 0
@@ -4578,6 +4271,34 @@
           "nightDensity": 0.0045,
           "dawnDensity": 0.0045
         }
+      },
+      {
+        "id": "dreamCables",
+        "type": "tendrils",
+        "params": {
+          "attach": "hero",
+          "position": [
+            0,
+            0.75,
+            -0.12
+          ],
+          "direction": [
+            0,
+            0.25,
+            -1
+          ],
+          "count": 60,
+          "length": 2.1,
+          "thickness": 0.024,
+          "spread": 1,
+          "curl": 0.7,
+          "segments": 12,
+          "color": "#070b0b",
+          "colorB": "#1c3a38",
+          "roughness": 0.3,
+          "seed": 4,
+          "shadows": false
+        }
       }
     ]
   },
@@ -4767,28 +4488,36 @@
     },
     "dreamChase": {
       "type": "chase",
-      "target": "car",
+      "target": "hero",
       "part": "root",
       "offset": [
         0,
-        3.2,
-        -5
+        1.65,
+        -1.8
       ],
       "lookOffset": [
         0,
-        0.4,
-        8
+        1.3,
+        2
       ],
-      "fov": 68,
+      "fov": 50,
       "roll": 0,
-      "toOffset": null,
-      "toLookOffset": null,
+      "toOffset": [
+        0,
+        1.8,
+        -2.0
+      ],
+      "toLookOffset": [
+        0,
+        1.3,
+        2
+      ],
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.2,
+      "lag": 0.05,
       "near": 0.1,
-      "duration": 0,
+      "duration": 4.6,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -6257,46 +5986,6 @@
       "easing": "inOut",
       "hold": 0,
       "aperture": 1,
-      "focus": 0,
-      "double": "",
-      "doubleMix": 0.6,
-      "doubleMode": "screen"
-    },
-    "giantLow": {
-      "type": "chase",
-      "target": "car",
-      "part": "root",
-      "offset": [
-        -1.5,
-        1,
-        40
-      ],
-      "lookOffset": [
-        0,
-        3,
-        0
-      ],
-      "fov": 62,
-      "roll": 0,
-      "toOffset": [
-        -2,
-        0.8,
-        50
-      ],
-      "toLookOffset": [
-        0,
-        8,
-        0
-      ],
-      "toFov": null,
-      "toRoll": null,
-      "align": "yaw",
-      "lag": 0,
-      "near": 0.1,
-      "duration": 3.7,
-      "easing": "inOut",
-      "hold": 0,
-      "aperture": 0,
       "focus": 0,
       "double": "",
       "doubleMix": 0.6,
@@ -8029,6 +7718,142 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "dreamHead": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0.12,
+        1.12,
+        -0.75
+      ],
+      "lookOffset": [
+        0,
+        1.0,
+        1
+      ],
+      "fov": 38,
+      "roll": 0,
+      "toOffset": [
+        0.05,
+        1.2,
+        -0.95
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.75,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "dreamSelfie": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0,
+        1.2,
+        0.55
+      ],
+      "lookOffset": [
+        0,
+        1.08,
+        0
+      ],
+      "fov": 60,
+      "roll": 0,
+      "toOffset": [
+        0,
+        1.15,
+        1.75
+      ],
+      "toLookOffset": [
+        0,
+        1.0,
+        0
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 1.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "dreamWings": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0,
+        0.95,
+        2.4
+      ],
+      "lookOffset": [
+        0,
+        1.0,
+        0
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toOffset": [
+        0,
+        0.95,
+        1.9
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "dreamFace": {
+      "type": "chase",
+      "target": "hero",
+      "part": "root",
+      "offset": [
+        0,
+        1.12,
+        0.62
+      ],
+      "lookOffset": [
+        0,
+        1.06,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0,
+        1.12,
+        0.55
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -9421,7 +9246,7 @@
     },
     {
       "target": "frame.roll",
-      "expr": "t >= 110.18 && t < 120.58 ? 0.35 * fly.steer * 0.1 : (active.cruise ? cruise.steer * 0.05 : (active.climax ? 0 : (active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0)))))))"
+      "expr": "t >= 84.27 && t < 92.06 ? (2 * PI() * smoothstep(85.0, 89.5, t) + dream.steer * 0.12 * (t < 85 || t > 89.5 ? 1 : 0)) : (t >= 110.18 && t < 120.58 ? 0.35 * fly.steer * 0.1 : (active.cruise ? cruise.steer * 0.05 : (active.climax ? 0 : (active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0))))))))"
     },
     {
       "target": "look.aberration",
@@ -9461,7 +9286,7 @@
     },
     {
       "target": "dreamLook.visible",
-      "expr": "t >= 84.27 && t < 110.18 ? 1 : 0"
+      "expr": "t >= 92.06 && t < 110.18 ? 1 : 0"
     },
     {
       "target": "frame.fisheye",
@@ -9504,120 +9329,8 @@
       "expr": "1.4 + 1.2 * kick(4)"
     },
     {
-      "target": "neon4.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon4.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon5.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon5.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
       "target": "dreamLook.aberration",
       "expr": "0.25 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + (active.dream && t - dream.hitT < 0.4 ? 0.7 * (1 - (t - dream.hitT) / 0.4) : 0) + (active.fly && t - fly.hitT < 0.4 ? 0.7 * (1 - (t - fly.hitT) / 0.4) : 0)"
-    },
-    {
-      "target": "neon6.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon6.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon7.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon7.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon8.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon8.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon9.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon9.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon10.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon10.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon11.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon11.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon12.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon12.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon13.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon13.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon14.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon14.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon15.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon15.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon16.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon16.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
-    },
-    {
-      "target": "neon17.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
-    },
-    {
-      "target": "neon17.glow",
-      "expr": "1.4 + 1.2 * kick(4)"
     },
     {
       "target": "floaters.knocked",
@@ -10073,7 +9786,7 @@
     },
     {
       "target": "hero.x",
-      "expr": "t >= 200.16 ? -6000.2 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx))"
+      "expr": "t >= 84.27 && t < 92.06 ? (-0.76) : (t >= 200.16 ? -6000.2 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx)))"
     },
     {
       "target": "hero.z",
@@ -10277,7 +9990,7 @@
     },
     {
       "target": "car.grow",
-      "expr": "t > 88.34 && t < 92.06 ? 1 + 8 * smoothstep(88.5, 90.7, t) : 1"
+      "expr": "1"
     },
     {
       "target": "hero.riding",
@@ -10309,7 +10022,7 @@
     },
     {
       "target": "driver.visible",
-      "expr": "t < 209.0 ? 1 : 0"
+      "expr": "t >= 84.27 && t < 92.06 ? (0) : (t < 209.0 ? 1 : 0)"
     },
     {
       "target": "driver.look",
@@ -10329,7 +10042,7 @@
     },
     {
       "target": "hero.look",
-      "expr": "(t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)"
+      "expr": "t >= 84.27 && t < 92.06 ? (0.15 * sin(t * 0.8)) : ((t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0))"
     },
     {
       "target": "girl.look",
@@ -10805,7 +10518,7 @@
     },
     {
       "target": "sun.sunFollow",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t >= 84.27 && t < 92.06 ? (t < 89.55 ? 1 : 0) : (t < 6.9 ? 1 : 0)"
     },
     {
       "target": "openLook.visible",
@@ -10813,7 +10526,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t < 6.9 ? 0.3 : (cabin ? 0.3 : -1)"
+      "expr": "t >= 84.27 && t < 92.06 ? 0.65 : (t < 6.9 ? 0.3 : (cabin ? 0.3 : -1))"
     },
     {
       "target": "openSun.visible",
@@ -11090,6 +10803,58 @@
     {
       "target": "spiralFog.visible",
       "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "avenue.neonGlow",
+      "expr": "t >= 84.27 && t < 92.06 ? (2.4 + 1.2 * kick(4)) * smoothstep(84.27, 84.5, t) * (1 - 0.85 * smoothstep(85.2, 85.5, t) * (1 - smoothstep(86.2, 86.7, t))) * (1 - smoothstep(91.6, 92.06, t)) : 0"
+    },
+    {
+      "target": "avenue.neonAt",
+      "expr": "t >= 84.27 && t < 92.06 ? ((t - 84.27) * 75) : 0"
+    },
+    {
+      "target": "car.ghost",
+      "expr": "t >= 84.27 && t < 92.06 ? (1) : 0"
+    },
+    {
+      "target": "hero.eyeGlow",
+      "expr": "t >= 84.27 && t < 92.06 ? (smoothstep(84.27, 84.5, t) * 5 * (1 - smoothstep(91.7, 92.0, t))) : 0"
+    },
+    {
+      "target": "hero.windZ",
+      "expr": "t >= 84.27 && t < 92.06 ? (-0.9 * (1 + 0.3 * sin(t * 9))) : 0"
+    },
+    {
+      "target": "hero.windY",
+      "expr": "t >= 84.27 && t < 92.06 ? (0.5) : 0"
+    },
+    {
+      "target": "sun.power",
+      "expr": "t >= 84.27 && t < 92.06 ? (t < 89.55 ? 0.45 : 0.85) : 1"
+    },
+    {
+      "target": "dreamCables.visible",
+      "expr": "t >= 90.2 && t < 92.06 ? 1 : 0"
+    },
+    {
+      "target": "dreamCables.grow",
+      "expr": "smoothstep(90.3, 91.1, t)"
+    },
+    {
+      "target": "neonLook.visible",
+      "expr": "t >= 84.27 && t < 92.06 ? 1 : 0"
+    },
+    {
+      "target": "neonLook.aberration",
+      "expr": "0.25 * smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t))"
+    },
+    {
+      "target": "neonLook.shadow",
+      "expr": "1.1"
+    },
+    {
+      "target": "car.glow",
+      "expr": "t >= 84.27 && t < 92.06 ? 0 : 1"
     }
   ],
   "rules": [

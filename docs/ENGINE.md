@@ -678,9 +678,7 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
 - **In KIZAO** (`dream` sheet, song 84.27–101.6):
   - **84.27, "DREAM DETECTED".**
     - A live warp into a second look, `dreamLook` (saturated, cool shadows, strong bloom), and fisheye 1 with zoom ×1.7.
-    - 18 neon ribbons (`road` entities 0.32 m wide, raised along the avenue) pulse with `kick(4)`.
     - New rule: the steering wheel is reversed (`flip = -1` until 92.06).
-    - At 88.34 the camera turns the world upside down (`dreamTop`, roll 0 → π).
   - **92.06, the rule flips again: "Smash the barriers!"**
     - Six `roadblock`s alternate sides on the `avenue`, two beats apart. You have to steer *into* them.
     - Each smash sends out yellow and black pieces, briefly speeds the car up and pushes the chrome coupé back.
@@ -848,7 +846,6 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
 - **Efecto miniatura sin efecto nuevo:** un plano alto y lejano, con fov cerrado y `aperture` cerca de 1 enfocando al objetivo (`focus` 0), convierte la ciudad en una maqueta.
 - **KIZAO, 4 inserts a tempo:**
   - `toyCity` (27.4–30.8): la ciudad en miniatura;
-  - `giantLow` (88.3–92.1): el coche crece ×9 en el sueño, visto desde la calle;
   - `ants` (125.8–127.5): el duelo desde 95 m de altura;
   - `wheelMacro` (131.3–133.1): a ras de rueda, con el rival al lado.
 
@@ -1223,3 +1220,11 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, el cruce de autopistas (110,18–120,58 s)**: el coche cae sobre una espiral que baja alrededor de una torre roja (`spiral`, `spiralTower`, en x = 9000), con anillos por encima (`spiralRing…`), ciudad (`spiralCity`, `spiralBlocks`), sol rojo (`spiralMoon`) y bruma propia (`spiralFog`). Tomas: `aerial` (la cámara cae con el coche), `landChase`, `spiralHigh` (114,2) y `spiralTowerCam` (115,4). Desde 116,38 va por un tablero recto elevado (`spiralDeck`).
   - `fly.lz` y `fly.lx` siguen siendo los metros recorridos y el desvío lateral; los bindings de `car` y `alien` los pasan a la espiral (`a = (lz + 30) / 34`).
   - Se conduce hasta aterrizar: `fly` lleva `controlTo` 114, y desde entonces salen las bandas negras y el coche se centra solo. El aterrizaje se juzga igual que antes.
+- **Neón por plantas (`street.neon`, motor)**: colores separados por comas; un tubo de luz rodea cada planta de cada edificio (`neonHeight` de alto). La luz corre por la calle en oleadas: una cada `neonEvery` metros, con `neonTail` de esa distancia encendida. Props: `neonGlow` (brillo, 0 = apagado y sin coste), `neonAt` (dónde van las olas, en metros, p. ej. `t * 40`) y `neonAll` (todo encendido).
+- **`tendrils` (motor, `engine/tendrils.js`)**: cables o tentáculos que brotan de un cuerpo (`attach`, `position`, `direction` en sus ejes; −z = la espalda) y se retuercen. Props `grow` (0..1, cuánto han salido) y `sway`.
+- **`vehicle.ghost` (motor)**: con 1 el coche desaparece y solo queda su volante (hace falta `interior`); quien va dentro parece volar.
+- **`avatar.eyeGlow` (motor)**: los ojos se vuelven luz pura, del color `eyeGlowColor`. **`moonLight.power`** multiplica la intensidad de la luz principal.
+- **KIZAO, el sueño de neón (84,27–92,06 s)**: el coche se esfuma y el héroe vuela con el volante por la `avenue`, con las plantas de neón en oleadas.
+  - Tomas: `dreamHead` (84,27, la nuca), `dreamChase` (85, desde arriba; `frame.roll` da una vuelta entera hasta 89,5), `dreamSelfie` (89,55, de frente), `dreamWings` (91, los cables `dreamCables` abiertos) y `dreamFace` (91,6).
+  - Tiene su propio acabado, `neonLook`, con el brillo de borde neutro para que el asfalto quede gris; `dreamLook` empieza ahora en 92,06.
+  - El juego no cambia: los mandos siguen al revés hasta 92,06. Ya no se usan el coche gigante ni 14 de las 18 cintas de neón.

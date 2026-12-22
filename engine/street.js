@@ -144,6 +144,7 @@ export function streetPrefab(P) {
       signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'), signInk: P.color('#262626'), whiteSigns: P.num(0.5, 0, 1, 0.01),
       roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
+      neon: P.text(''), neonHeight: P.num(0.3, 0.02, 2, 0.01), neonEvery: P.num(60, 1, 1000, 1), neonTail: P.num(0.5, 0.05, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
       obstacles: P.num(0, 0, 60, 1), obstacleKind: P.select('mixed', ['mixed', 'crate', 'bin', 'barrier', 'cone', 'roadblock']), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05), obstacleWidth: P.num(2.4, 0.5, 30, 0.1),
       seed: P.num(1, 0, 999, 1), texSeed: P.num(0, 0, 999, 1),   // texSeed: take the facade / shop / sign textures from another seed (0 = own) — streets with the same textures share them on the GPU
@@ -156,7 +157,9 @@ export function streetPrefab(P) {
     // obstacleKind: mixed (crates, bins, barriers, cones) or one kind · roadblock = a Japanese road-closed barrier (striped bar on posts + round red sign) across obstacleWidth
     // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
     // glow: windows, shops and signs brightness · x/y/z offset
-    props: { glow: 1, knocked: 0, x: 0, y: 0, z: 0 },
+    // neon (comma-separated colours, empty = none): a tube of light round every storey of every building, neonHeight tall. Waves of light run along the street:
+    //   one every neonEvery metres, neonTail of that distance lit · props neonGlow: their brightness (0 = off, no cost) · neonAt: where the waves are (m, e.g. t * 40) · neonAll 0..1: all lit at once
+    props: { glow: 1, knocked: 0, neonGlow: 0, neonAt: 0, neonAll: 0, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const L = p.length, hw = p.width / 2, sw = p.sidewalk, base = new THREE.Vector3(...p.position);
       const calm = (z) => { if (!(p.calmLength > 0)) return 1; const u = Math.min(1, Math.max(0, (z - p.calmFrom) / p.calmLength)); return u * u * (3 - 2 * u); };
@@ -207,6 +210,7 @@ export function streetPrefab(P) {
       /* buildings */
       const texKey = `${p.texSeed || p.seed}|${p.litWindows}|${p.signInk}`, texSet = sharedTextures(texKey, () => { const ts = p.texSeed || p.seed; return [...facadeTextures(ts, p.litWindows), ...shopTextures(ts, p.litWindows), signTexture(ts, p.signInk)]; });
       const [fA, fE, sA, sE, signT] = texSet.list;
+      const neonC = String(p.neon || '').split(',').map((s) => s.trim()).filter(Boolean).map(col), nPos = [], nCol = [], nAt = []; let nB = 0;
       const upper = builder(), shops = builder(), signs = builder();
       const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
       const roofC = p.roof ? col(p.roof) : null, walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
@@ -248,6 +252,16 @@ export function streetPrefab(P) {
                 upper.box(local(bx, y + 0.12, 0.88), bw2, 0.95, 0.05, col('#c9c6c0'), () => SOLID);
               }
               if (r() < 0.3) upper.box(local((r() - 0.5) * (w - 1), y + 0.4, 0.2), 0.8, 0.6, 0.35, col('#d9d7d2'), () => SOLID);   // AC unit
+            }
+          }
+          if (neonC.length) {   // three sides of each storey (its own hash: the street's layout stays the same with or without neon)
+            nB++;
+            for (let fl = 0; fl <= floors; fl++) {
+              const h = Math.abs(Math.sin(nB * 12.9898 + side * 3.1)) * 43758.5453 % 1, c = neonC[Math.floor((h * neonC.length + (fl % 3 === 2 ? 1 : 0))) % neonC.length], y = yc + SHOP + fl * STORY - 0.2, e = 0.3, hh = p.neonHeight / 2;
+              for (const [xa, za, xb, zb] of [[-w / 2 - e, -d, -w / 2 - e, e], [-w / 2 - e, e, w / 2 + e, e], [w / 2 + e, e, w / 2 + e, -d]]) {
+                const q = [[xa, -hh, za], [xb, -hh, zb], [xb, hh, zb], [xa, hh, za]].map(([x, dy, zz]) => new THREE.Vector3(x, y + dy, zz).applyMatrix4(m));
+                for (const i of [0, 1, 2, 0, 2, 3]) { nPos.push(q[i].x, q[i].y, q[i].z); nCol.push(c.r, c.g, c.b); nAt.push(q[i].z + fl * 2.2 + h * 9); }
+              }
             }
           }
           const top = yc + SHOP + fh;
@@ -313,6 +327,17 @@ export function streetPrefab(P) {
       const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).map(([b, m]) => { const me = new THREE.Mesh(b.geometry(), m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
       void meshes; void frameAtZ;
 
+      let neon = null;
+      if (nPos.length) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(nPos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(nCol, 3)); g.setAttribute('along', new THREE.Float32BufferAttribute(nAt, 1));
+        neon = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true,
+          uniforms: { uGlow: { value: 0 }, uAt: { value: 0 }, uEvery: { value: p.neonEvery }, uTail: { value: p.neonTail }, uAll: { value: 0 } },
+          vertexShader: 'attribute float along; varying vec3 vC; varying float vA; void main() { vC = color; vA = along; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: `uniform float uGlow, uAt, uEvery, uTail, uAll; varying vec3 vC; varying float vA;
+            void main() { float u = fract((uAt - vA) / uEvery), k = u < uTail ? smoothstep(0.0, 0.03, u) * pow(1.0 - u / uTail, 1.3) : 0.0; k = max(k, uAll); if (k * uGlow < 0.01) discard;
+              gl_FragColor = vec4(mix(vC, vec3(1.0), 0.45 * k * k) * uGlow * (0.6 + k), min(1.0, k * 2.5)); }` }));
+        neon.visible = false; neon.renderOrder = 2; group.add(neon);
+      }
       if (blobs.length) {
         const bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), blobs.length);
         const qq = new THREE.Quaternion(), e3 = new THREE.Euler();
@@ -351,6 +376,7 @@ export function streetPrefab(P) {
         update(props) {
           group.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
           const g = Math.max(0, props.glow); mUpper.emissiveIntensity = 0.6 * g; mShop.emissiveIntensity = 0.8 * g; mSign.color.setScalar(g);
+          if (neon) { const u = neon.material.uniforms, k = Math.max(0, props.neonGlow || 0); neon.visible = k > 0.001; u.uGlow.value = k; u.uAt.value = props.neonAt || 0; u.uAll.value = Math.max(0, Math.min(1, props.neonAll || 0)); }
           if (obst) { const mask = Math.max(0, Math.floor(props.knocked || 0)); if (mask !== lastMask) { lastMask = mask;
             obst.userData.mats.forEach((mm, i) => obst.setMatrixAt(i, Math.floor(mask / 2 ** i) % 2 ? zero : mm)); obst.instanceMatrix.needsUpdate = true; if (obst.instanceColor) obst.instanceColor.needsUpdate = true; } }
         },
