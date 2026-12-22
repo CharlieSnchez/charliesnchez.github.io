@@ -1232,11 +1232,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Scatter (tombstones, rocks, debris, pillars, old TVs, papers)', category: 'Props',
     params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
       clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane']), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
-      color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true) },
+      color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
+      sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1) },
     // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
     // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety)
     // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
-    props: { fill: 1, glow: 0, x: 0, y: 0, z: 0 },
+    // sweep: 0..1 a wave of light runs over the TVs' screens and those it has left (or not reached) go this dark (1 = off) · sweepAt: where its front is (m from
+    //   center along sweepAxis; out = distance from it), e.g. barPhase() * 90 · sweepWidth: how long the lit tail is · sweepEvery: another wave every so many metres (0 = one)
+    props: { fill: 1, glow: 0, x: 0, y: 0, z: 0, sweep: 0, sweepAt: 0 },
     create({ scene }, p) {
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
@@ -1260,13 +1263,28 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         m.castShadow = m.receiveShadow = p.shadows && kind !== 'screen'; g.add(m); return m; });
       const white = new THREE.Color(1, 1, 1);
       const m4 = new THREE.Matrix4(), zero = new THREE.Vector3(0, 0, 0);
+      const along = (it) => { const d = it.pos.clone().sub(c0); return p.sweepAxis === 'out' ? Math.hypot(d.x, d.z) : d[p.sweepAxis || 'z']; };
+      const screens = meshes.find((m) => m.userData.screen), at = screens ? items.map(along) : [], tint = new THREE.Color();
+      const rest = (it) => 0.7 + 0.3 * it.rank; let swept = false;
+      const sweep = (k, front) => {
+        if (!screens || (!k && !swept)) return; swept = k > 0;
+        const w = Math.max(0.1, p.sweepWidth), edge = w * 0.12, every = p.sweepEvery;   // edge: the front's soft lip
+        items.forEach((it, i) => {
+          let d = front - at[i] + edge; if (every > 0) d -= Math.floor(d / every) * every;
+          const lit = d < 0 ? 0 : d < edge ? d / edge : Math.max(0, 1 - (d - edge) / w) ** 2;
+          screens.setColorAt(i, tint.setScalar(rest(it) * (1 - k * (1 - lit))));
+        });
+        screens.instanceColor.needsUpdate = true;
+      };
       let last = -1;
       return { object: g, update(props) {
         g.position.set(props.x, props.y, props.z);
         if (hasScreen) screenMat.color.copy(screenC).multiplyScalar(Math.max(0, props.glow)); else mat.emissiveIntensity = Math.max(0, props.glow);
-        const f = Math.max(0, Math.min(1, props.fill)); if (f === last) return; last = f;
-        items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, m.userData.screen ? white.clone().multiplyScalar(0.7 + 0.3 * it.rank) : it.col); }); });
-        meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+        const f = Math.max(0, Math.min(1, props.fill)); if (f !== last) { last = f;
+          items.forEach((it, i) => { m4.compose(it.pos, it.q, it.rank < f ? it.scl : zero); meshes.forEach((m) => { m.setMatrixAt(i, m4); m.setColorAt(i, m.userData.screen ? white.clone().multiplyScalar(rest(it)) : it.col); }); });
+          meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+        }
+        sweep(clamp01(props.sweep), +props.sweepAt || 0);
       } };
     },
   },

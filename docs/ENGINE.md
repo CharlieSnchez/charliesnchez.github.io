@@ -507,6 +507,12 @@ A chapter with a `word` time shows its title across the picture. `word` is not w
 
 Tentación has seven, in off-white (red vanished on the red skies of Longing and Risk). A word waits for its world to be on screen, so three start well after their chapter mark or before it: Longing on the drop (59.19), Pursuit once the blindfold has become the road (95.17, so nothing covers the one-take move) and Risk when the red desert is in (121.26; its chapter mark, 130, is where the game starts). Intro and Outro have none.
 
+### TVs that keep time (a wave of light over the screens)
+
+A `scatter` of TVs can light its screens in a wave: `sweep` (0..1) is how dark the screens outside it go (0 = off), `sweepAt` where its front is, in metres from the scatter's center along `sweepAxis` (`z`, `x`, `y`, or `out` = distance from the center), `sweepWidth` how long the lit tail is, and `sweepEvery` repeats the wave every so many metres. Bind `sweepAt` to `barPhase()` × `sweepEvery` and one wave leaves per bar, with no jump when the bar restarts.
+
+In Tentación's Pursuit the front starts at the car on the first beat and leaps 15 m further on each one, 60 m a bar: `pursTVs.sweepAt` = `pursuit.z - 214 + 15 * (floor(4 * barPhase()) + ease(min(1, 2.2 * beatPhase())))` (214 = the scatter's center). With 88 m a bar the last two beats were lit too far away to be seen. It fades in at 96–97.4 and out at 107.6–108.3, so the TVs are all lit when the road ends.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

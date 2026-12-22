@@ -1381,7 +1381,10 @@
           "roughness": 0.85,
           "seed": 11,
           "shadows": false,
-          "facing": "lane"
+          "facing": "lane",
+          "sweepAxis": "z",
+          "sweepWidth": 18,
+          "sweepEvery": 60
         },
         "props": {
           "glow": 1.5
@@ -7030,6 +7033,14 @@
     {
       "target": "crtLook.chroma",
       "expr": "1 - 0.9 * smoothstep(113.8, 118.3, t)"
+    },
+    {
+      "target": "pursTVs.sweep",
+      "expr": "0.85 * smoothstep(96, 97.4, t) * (1 - smoothstep(107.6, 108.3, t))"
+    },
+    {
+      "target": "pursTVs.sweepAt",
+      "expr": "pursuit.z - 214 + 15 * (floor(4 * barPhase()) + ease(min(1, 2.2 * beatPhase())))"
     }
   ],
   "rules": [
