@@ -10,6 +10,7 @@ import { ICON_LIBRARY } from '/engine/ui.js';
 import { SHOT_TYPES, shotDefaults } from '/engine/shots.js';
 import { tryCompile, FUNCTION_NAMES } from '/engine/expr.js';
 import { analyzeSong, AUDIO_FUNCTION_NAMES } from '/engine/analysis.js';
+import { SCALES, VOICES, SNAPS, SOUND_DEFAULTS } from '/engine/sounds.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -147,6 +148,7 @@ async function boot(slug) {
   const touch = (part, rerender = false, now = false) => { markDirty('piece'); now ? player.apply(part) : applyLater(part); if (rerender) render(); };
   const ent = (id) => doc.scene.entities.find((e) => e.id === id);
   const sheet = (id) => doc.sheets.find((s) => s.id === id);
+  const sounds = () => { doc.sounds ||= { root: 'A3', scale: 'major pentatonic', list: [] }; doc.sounds.list ||= []; return doc.sounds; };
   const setPath = (obj, path, v) => { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach((k) => { o[k] ??= {}; o = o[k]; }); o[ks.at(-1)] = v; };
 
   const api = window.studio = {
@@ -186,6 +188,14 @@ async function boot(slug) {
     addRule(rule) { doc.rules.push(rule); touch('rules', true, true); },
     setRule(i, patch) { Object.assign(doc.rules[i], patch); touch('rules'); },
     removeRule(i) { doc.rules.splice(i, 1); touch('rules', true, true); },
+    // sounds the player makes (see engine/sounds.js)
+    /** The scale every sound is tuned to: root "A3", scale (a name in SCALES). */
+    setSoundKey(patch) { Object.assign(sounds(), patch); touch('sounds'); },
+    addSound(sound = {}) { sounds().list.push({ ...SOUND_DEFAULTS, ...sound }); touch('sounds', true, true); },
+    setSound(i, patch) { Object.assign(sounds().list[i], patch); touch('sounds'); },
+    removeSound(i) { sounds().list.splice(i, 1); touch('sounds', true, true); },
+    /** Hear a sound now, at a step of the scale. */
+    async trySound(i, step = 0) { await player.actx.resume(); player.sounds.setDefs(doc.sounds); player.sounds.play({ ...SOUND_DEFAULTS, ...sounds().list[i], i }, step, 0.35, player.actx.currentTime); },
     // simulation presets
     addSim(p) { doc.simulate.push(p); touch('ui', true); fillSim(); },
     setSim(i, patch) { Object.assign(doc.simulate[i], patch); touch('ui'); fillSim(); },
@@ -269,7 +279,7 @@ async function boot(slug) {
 
   /* ======================= panels ======================= */
   const state = { lang: 'en', tab: 'scene', entity: doc.scene.entities[0]?.id, shot: Object.keys(doc.shots)[0], sheet: doc.sheets[0]?.id };
-  const TABS = { project: 'Project', scene: 'Scene', shots: 'Shots', sheets: 'Sheets', bindings: 'Bindings', rules: 'Rules', ui: 'UI' };
+  const TABS = { project: 'Project', scene: 'Scene', shots: 'Shots', sheets: 'Sheets', bindings: 'Bindings', sounds: 'Sounds', rules: 'Rules', ui: 'UI' };
   function renderTabs() {
     $('tabs').innerHTML = '';
     for (const [k, label] of Object.entries(TABS)) $('tabs').append(h('button', { class: state.tab === k ? 'on' : '', onclick: () => { state.tab = k; render(); } }, label));
@@ -279,7 +289,7 @@ async function boot(slug) {
   function render() {
     renderTabs(); watchers.length = 0;
     const body = $('body'); body.innerHTML = '';
-    ({ project: renderProject, scene: renderScene, shots: renderShots, sheets: renderSheets, bindings: renderBindings, rules: renderRules, ui: renderUI })[state.tab](body);
+    ({ project: renderProject, scene: renderScene, shots: renderShots, sheets: renderSheets, bindings: renderBindings, sounds: renderSounds, rules: renderRules, ui: renderUI })[state.tab](body);
   }
   setInterval(() => watchers.forEach((w) => w()), 200);
   const watch = (fn) => { const el = h('span', { class: 'watch' }); watchers.push(() => { const v = fn(); el.textContent = v === undefined ? '' : fmt(v); }); return el; };
@@ -542,6 +552,23 @@ async function boot(slug) {
     const tg = h('input', { class: 'mono', placeholder: 'target', list: 'tgtList' });
     b.append(h('div', { class: 'add' }, tg, h('button', { onclick: () => { if (tg.value.trim()) api.addBinding(tg.value.trim(), '0'); } }, '+ Binding')));
     const errs = [...player.bindings.errors.entries()]; if (errs.length) b.append(h('div', { class: 'err' }, errs.map(([k, m]) => `#${k}: ${m}`).join('\n')));
+  }
+
+  /* ---------- Sounds ---------- */
+  function renderSounds(b) {
+    const S = doc.sounds || { root: 'A3', scale: 'major pentatonic', list: [] };
+    b.append(h('h3', {}, 'Sounds'), h('p', { class: 'hint' }, 'What the player does can sound, in tune and in time with the song. A sound plays each time its "When" goes up (false → true, or a counter such as longing.lit). Note = step of the scale (0 = the root). Snap waits for the next beat, half or quarter.'),
+      row('Root', input({ type: 'text' }, S.root || 'A3', (v) => api.setSoundKey({ root: v }))), row('Scale', input({ type: 'select', options: Object.keys(SCALES) }, S.scale || 'major pentatonic', (v) => api.setSoundKey({ scale: v }))), row('Song dips', input({ type: 'number', min: 0, max: 1, step: 0.05 }, S.duck ?? 0.2, (v) => api.setSoundKey({ duck: v }))));
+    (S.list || []).forEach((raw, i) => {
+      const d = { ...SOUND_DEFAULTS, ...raw };
+      const [we, wr] = exprInput(String(d.when), (x) => api.setSound(i, { when: x })), [ne, nr] = exprInput(String(d.note), (x) => api.setSound(i, { note: x })), [ge, gr] = exprInput(String(d.gain), (x) => api.setSound(i, { gain: x }));
+      b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', we), wr, row('Note', ne), nr, row('Gain', ge), gr,
+        row('Voice', input({ type: 'select', options: VOICES }, d.voice, (v) => api.setSound(i, { voice: v }))), row('Snap', input({ type: 'select', options: Object.keys(SNAPS) }, d.snap, (v) => api.setSound(i, { snap: v }))),
+        row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))),
+        h('button', { class: 'small', onclick: () => api.trySound(i) }, '▶ Listen'), h('button', { class: 'small danger', onclick: () => api.removeSound(i) }, 'Delete sound')));
+    });
+    b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addSound() }, '+ Sound')));
+    const errs = [...player.sounds.errors.entries()]; if (errs.length) b.append(h('div', { class: 'err' }, errs.map(([k, m]) => `#${k}: ${m}`).join('\n')));
   }
 
   /* ---------- Rules ---------- */

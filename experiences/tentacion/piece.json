@@ -5042,10 +5042,11 @@
       "teach": "breathe",
       "color": "#c04aff",
       "params": {
-        "inhale": 1,
+        "inhale": 0.85,
         "sweet": 0.55,
         "overhold": 0.45,
-        "levels": 9
+        "levels": 9,
+        "grace": 0.22
       },
       "vars": {
         "charge": 0,
@@ -5057,10 +5058,31 @@
         "bursts": 0,
         "flash": 0,
         "pop": false,
-        "good": false
+        "good": false,
+        "calls": 0,
+        "callT": -10,
+        "half": -1,
+        "ansT": -10,
+        "tuned": 0,
+        "inTime": false,
+        "echo": 0,
+        "hb": -1,
+        "pre": -1
       },
       "onPress": [],
       "onRelease": [
+        {
+          "set": "inTime",
+          "expr": "charge >= sweet && next < levels && min(beatPhase(), 1 - beatPhase()) < grace"
+        },
+        {
+          "set": "tuned",
+          "expr": "inTime ? tuned + 1 : tuned"
+        },
+        {
+          "set": "ansT",
+          "expr": "charge >= sweet && next < levels ? t : ansT"
+        },
         {
           "set": "good",
           "expr": "charge >= sweet && next < levels"
@@ -5122,6 +5144,30 @@
         {
           "set": "holdFull",
           "expr": "pop ? 0 : holdFull"
+        },
+        {
+          "set": "calls",
+          "expr": "next < levels && since > 0.3 && floor((beatIndex() + beatPhase() + 0.4) / 2) > pre ? calls + 1 : calls"
+        },
+        {
+          "set": "callT",
+          "expr": "next < levels && since > 0.3 && floor(beatIndex() / 2) > half ? t : callT"
+        },
+        {
+          "set": "half",
+          "expr": "floor(beatIndex() / 2)"
+        },
+        {
+          "set": "echo",
+          "expr": "next >= levels && lit >= 6 && echo < 9 && t - ansT > 0.9 && floor(2 * (beatIndex() + beatPhase()) + 0.4) > hb ? echo + 1 : echo"
+        },
+        {
+          "set": "hb",
+          "expr": "floor(2 * (beatIndex() + beatPhase()) + 0.4)"
+        },
+        {
+          "set": "pre",
+          "expr": "floor((beatIndex() + beatPhase() + 0.4) / 2)"
         }
       ],
       "outcomes": [
@@ -5136,8 +5182,8 @@
       ],
       "default": "dim",
       "auto": {
-        "left": "fract(since / 1.6) < 0.6",
-        "right": "fract(since / 1.6) < 0.6"
+        "left": "next < levels && floor(beatIndex() / 2) * 2 == beatIndex()",
+        "right": "next < levels && floor(beatIndex() / 2) * 2 == beatIndex()"
       }
     },
     {
@@ -6135,7 +6181,7 @@
     },
     {
       "target": "pagoda.charge",
-      "expr": "longing.charge"
+      "expr": "max(longing.charge, active.longing && longing.next < longing.levels ? 0.35 * exp(-4 * (t - longing.callT)) : 0)"
     },
     {
       "target": "pagoda.flash",
@@ -6147,7 +6193,7 @@
     },
     {
       "target": "pagoda.glow",
-      "expr": "t < 71.5 ? 1 : lerp(1, 0.55, smoothstep(71.5, 72.5, t))"
+      "expr": "(t < 71.5 ? 1 : lerp(1, 0.55, smoothstep(71.5, 72.5, t))) * (active.longing ? 1 + 0.35 * exp(-3 * (t - longing.ansT)) + 0.12 * exp(-4 * (t - longing.callT)) : 1)"
     },
     {
       "target": "pagoda.visible",
@@ -7663,5 +7709,56 @@
       },
       "icon": "king"
     }
-  ]
+  ],
+  "sounds": {
+    "root": "A3",
+    "scale": "major pentatonic",
+    "list": [
+      {
+        "when": "longing.calls",
+        "note": "longing.next",
+        "voice": "pad",
+        "gain": "0.24",
+        "snap": "beat",
+        "length": 0.6,
+        "space": 0.5
+      },
+      {
+        "when": "longing.lit",
+        "note": "longing.next - 1",
+        "voice": "bell",
+        "gain": "0.42",
+        "snap": "half",
+        "length": 1,
+        "space": 0.4
+      },
+      {
+        "when": "longing.tuned",
+        "note": "longing.next + 4",
+        "voice": "bell",
+        "gain": "0.2",
+        "snap": "half",
+        "length": 1.2,
+        "space": 0.6
+      },
+      {
+        "when": "longing.bursts",
+        "note": "(longing.next - 1) % 5 - 5",
+        "voice": "bass",
+        "gain": "0.4",
+        "snap": "none",
+        "length": 0.8,
+        "space": 0.2
+      },
+      {
+        "when": "longing.echo",
+        "note": "longing.echo - 1",
+        "voice": "bell",
+        "gain": "0.24",
+        "snap": "half",
+        "length": 1.3,
+        "space": 0.6
+      }
+    ]
+  }
 }

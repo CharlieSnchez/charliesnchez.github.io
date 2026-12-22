@@ -26,6 +26,7 @@ import { PostFX, TRANSITION_TYPES } from './post.js';
 import { WorldBend } from './bend.js';
 import { ToonShade } from './toon.js';
 import { AudioFeatures } from './analysis.js';
+import { Sounds } from './sounds.js';
 
 const LANES = { AD: AD_LANES, FJ: undefined };
 // frame.* binding targets: aspect (0 = full screen), fade, exposure, shake, zoom (fov multiplier), flash (white overlay)
@@ -125,7 +126,7 @@ export async function createPlayer({ container = document.body, base = location.
   function applyAll() {
     kit.build(doc.scene?.entities || []);
     sheets.setDefs(doc.sheets || []); bindings.setDefs(doc.bindings || []); rules.setDefs(doc.rules || []);
-    bender.setDefs(doc.bindings, doc.frame);
+    bender.setDefs(doc.bindings, doc.frame); sounds?.setDefs(doc.sounds);
     ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
     renderer.toneMappingExposure = frame.exposure;
   }
@@ -138,19 +139,20 @@ export async function createPlayer({ container = document.body, base = location.
   const backdropT = () => BACKDROP?.t ?? FROM();
   live.fromTitle = !!BACKDROP && !params.has('autoplay') && !params.has('from');
   ui.onExit = () => {
-    running = false; paused = false; cd = null; song?.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true);
+    running = false; paused = false; cd = null; song?.stop(); sounds.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true);
     if (BACKDROP) { live.fromTitle = true; live.menu = true; simulateTo(backdropT()); lastT = backdropT(); }   // back on the title's live frame
   };
   ui.onPause = () => pause();
-  ui.onVolume = (v) => { if (song) song.volume = v; };
+  ui.onVolume = (v) => { if (song) song.volume = v; sounds.volume = v; };
 
   /* ---------- simulation ---------- */
+  let sounds = null;     // made with the audio context, below
   let outgoing = null;   // the shot a live transition is leaving (see onCue)
   let simulating = false, running = false, simPreset = VIS ? 'auto' : (params.get('sim') || (STUDIO ? doc.simulate?.[0]?.id : null));
   const bot = { next: 0, lane: 0, held: [false, false] };
 
   function resetSim() {
-    world.reset(); sheets.reset(); bindings.reset(); rules.reset(); kit.resetState();
+    world.reset(); sheets.reset(); bindings.reset(); rules.reset(); kit.resetState(); sounds?.reset();
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
     live.t = FROM(); live.dt = 0; live.shot = null; live.events = {}; outgoing = null; bot.next = 0; bot.lane = 0; bot.held = [false, false];
     cues.i = 0;
@@ -226,10 +228,11 @@ export async function createPlayer({ container = document.body, base = location.
       else if (r.toast) ui.toast(r.toast);
     });
     kit.step(dt);
+    sounds?.update(env, t, { silent: simulating || MUTED || VIS || live.menu, at: soundTime });
   }
 
   function simulateTo(target) {
-    simulating = true;
+    simulating = true; sounds?.stop();
     resetSim();
     const f = FROM();
     for (let t = f, n = 0; t < target && n < 20000; n++) { const e = Math.min(target, t + 1 / 60); step(e, e - t); t = e; }
@@ -378,6 +381,9 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- audio ---------- */
   const actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   const clock = new AudioClock(actx);
+  // the player's own sounds (doc.sounds), in time with the song: soundTime = when the audio hardware has to play what belongs at song time T
+  const soundTime = (T) => (song?.src && clock.running && !free && !STUDIO ? clock.toContext(T) : actx.currentTime + Math.max(0, T - live.t));
+  sounds = new Sounds(actx, { grid: (t, parts) => audio.gridAfter(t, parts) }); sounds.volume = ui.volume; sounds.setDefs(doc.sounds); sounds.onPlay = (k, at) => { if (k > 0) song?.duck(k, at); };
   let song = null;
   async function prepareAudio() {
     const buf = doc.song?.file ? await loadSong(actx, url(doc.song.file)) : null;
@@ -413,7 +419,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (STUDIO || VIS) return;
     if (cd) { cd = null; ui.countdown(null); }
     else if (running) {
-      running = false; song.stop();
+      running = false; song.stop(); sounds.stop();
       for (let l = 0; l < input.lanes; l++) if (input.held(l)) { sheets.release(l, lastT); ui.hold(l, false); }   // no stuck holds
     } else return;
     paused = true; ui.setPlaying(false);
@@ -449,7 +455,7 @@ export async function createPlayer({ container = document.body, base = location.
   function finish() {
     if (STUDIO) return;
     if (VIS) { loopPending = true; return; }
-    running = false; song.stop(); ui.setPlaying(false);
+    running = false; song.stop(); sounds.stop(); ui.setPlaying(false);
     if (doc.ui?.end?.returnToMenu) { ui.showStart(true); return; }   // like the original: the piece ends back on the title screen
     ui.showEnd(sheets.outcomes[doc.ui?.end?.sheet] ?? null, { onReplay: () => start(), onReplayFrom: (t) => start(t) });
   }
@@ -627,7 +633,7 @@ export async function createPlayer({ container = document.body, base = location.
   });
 
   const player = {
-    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, camera, renderer, post, audio,
+    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, sounds, camera, renderer, post, audio,
     /** Replace the song analysis (Studio: Analyze / edit BPM). */
     setAnalysis(data) { audio.set(data); simulateTo(lastT); },
     get director() { return director; }, directorReady,
@@ -641,6 +647,7 @@ export async function createPlayer({ container = document.body, base = location.
       else if (part === 'sheets') sheets.setDefs(doc.sheets || []);
       else if (part === 'bindings') { bindings.setDefs(doc.bindings || []); bender.setDefs(doc.bindings, doc.frame); }
       else if (part === 'rules') rules.setDefs(doc.rules || []);
+      else if (part === 'sounds') sounds.setDefs(doc.sounds);
       else if (part === 'ui') ui.configure(doc.ui || {}, { secretsHave: (id) => world.has(id), url });
       simulateTo(lastT);
     },

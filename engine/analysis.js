@@ -170,6 +170,15 @@ export class AudioFeatures {
     const next = (list) => list?.find((x) => x >= t - 1e-3 && x <= t + within);
     return next(this.onsets) ?? next(this.beats) ?? t;
   }
+  /** The first beat (parts 1), half beat (2), quarter (4)… at or after song time t. */
+  gridAfter(t, parts = 1) {
+    if (!this.data) return t;
+    const nudge = this.data.nudge || 0, { ph } = this._phase(t), B = this.data.grid !== 'grid' ? this.beats : null;
+    let len = this.beatLen;
+    if (B?.length > 1) { let r = B.findIndex((b) => b > t - nudge); r = r < 0 ? B.length - 1 : Math.max(1, r); len = B[r] - B[r - 1]; }
+    const next = Math.ceil(ph * parts - 1e-6) / parts;
+    return t + (next - ph) * len;
+  }
   /** Functions exposed to formulas. */
   fns() {
     const T = () => this.getT();

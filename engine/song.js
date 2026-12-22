@@ -24,7 +24,7 @@ export class SongPlayer {
    */
   constructor(ctx, buffer, { startsAt = 0 } = {}) {
     this.ctx = ctx; this.buffer = buffer; this.startsAt = startsAt;
-    this.out = ctx.createGain(); this.out.connect(ctx.destination);
+    this.out = ctx.createGain(); this.dip = ctx.createGain(); this.out.connect(this.dip).connect(ctx.destination);
     this.src = null;
   }
 
@@ -45,4 +45,9 @@ export class SongPlayer {
 
   stop() { if (this.src) { try { this.src.stop(); } catch (e) { /* already stopped */ } this.src.disconnect(); this.src = null; } }
   set volume(v) { this.out.gain.value = v; }
+  /** Make room for another sound at ctx time `at`: the song dips by k (0..1) and comes back over `time` seconds. */
+  duck(k, at, time = 0.6) {
+    const g = this.dip.gain, t0 = Math.max(this.ctx.currentTime, at - 0.02);
+    g.cancelScheduledValues(t0); g.setTargetAtTime(1 - k, t0, 0.008); g.setTargetAtTime(1, t0 + 0.08, time / 3);
+  }
 }

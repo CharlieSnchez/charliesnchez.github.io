@@ -543,6 +543,32 @@ It costs one texture read per screen pixel and no extra draw call. In frame time
 
 **In Tentación** (`assets/ui/tv-scenes.webp`, 4 × 5 cells, 42 KB, drawn from the piece's own characters and icons): the kiss, the martyr texting, her running, the heart beating, the eye. Each TV has its own scene until the beat at 107.54 s; then all of them show the kiss, one second before the executioner's mask. The kiss is the silhouette of Risk's statue, not of the couple in the cemetery, whose difference in height read as an adult with a child.
 
+### Sounds: the player plays the song (`engine/sounds.js`, Studio → Sounds)
+
+`piece.json` → `"sounds": { "root": "A3", "scale": "major pentatonic", "duck": 0.2, "list": [ … ] }`. Each sound has:
+
+- `when`: a formula. The sound plays each time its value **goes up**: false → true, or a counter (`longing.lit`).
+- `note`: a formula, the step of the scale (0 = the root; with five notes, 5 = an octave higher).
+- `voice`: `bell`, `pluck`, `pad`, `bass`, `drum`, `breath` (the last two have no pitch). All synthesised, no files.
+- `gain` (formula), `length`, `space` (reverb).
+- `snap`: `none`, `beat`, `half`, `quarter`. The sound waits for the next one of those, or plays at once if it is up to 0.06 s late.
+
+`duck` is how much the song dips under each sound: a mastered song is already at full level, and anything added on top clips. Sounds are silent in previews, with `?muted` and while the piece is being simulated; pausing cuts them.
+
+**A sound that can be foreseen** (a call on the beat, not an answer) should be asked for a little early, with `snap`. If its formula fires on the beat itself, it is heard about 50 ms late (one frame plus the audio output's latency). `floor((beatIndex() + beatPhase() + 0.4) / 2)` goes up 0.4 beats before every other beat.
+
+**Finding the scale**: keep the sustained part of the sound (median filter along time), take spectral peaks and add them up per note. In Longing the five strongest notes are A, B, C♯, E and F♯ in almost every 2 s window, so that pentatonic scale cannot clash with the song.
+
+**Call and response in Tentación's Longing** (59.5–75 s):
+
+- The tower calls on beats 1 and 3 of each bar: the next storey flickers and its note sounds softly.
+- The player breathes in, and lets go. The storey lights up and its note answers on the next half beat; nine storeys climb nine notes.
+- Letting go close to a beat (`grace`, 0.22 beats) adds the octave above. Missing it costs nothing. An overheld breath bursts with a low note.
+- With the nine storeys done (six or more of them lit), the tower plays the melody back.
+- `inhale` went from 1 to 0.85 s, so that one beat is enough to fill a storey.
+
+Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9/3/0, always late 9/0/0, holding on 0/0/9, nothing 0/0/0. The outcomes did not change (`lit`, `burst`, `dim`). An answer waits 0.19 s at most.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).
