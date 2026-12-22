@@ -101,6 +101,25 @@ export const SHOT_TYPES = {
       return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0, up, near: s.near };
     },
   },
+  pass: {
+    label: 'Roadside (planted ahead of a moving target: it comes, goes by and drives away)',
+    // ahead / side / height: where the camera is planted when the shot starts, from the target (m; side + = to its left; height above the ground there, or above the target without one)
+    // again: planted anew when the target is this far past it (m; 0 = never) · aimLag: seconds the operator takes to follow it with the pan · ground: as in chase
+    fields: { target: F.entity(), part: PART, ahead: F.num(24, -500, 500, 0.5), side: F.num(7, -500, 500, 0.5), height: F.num(1.4, -50, 300, 0.1), lookOffset: F.vec3([0, 0.8, 0]), fov: F.num(35, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
+      toFov: F.num(null, 5, 120, 1), aimLag: F.num(0.12, 0, 2, 0.01), again: F.num(0, 0, 1000, 1), ground: F.entity(''), clearance: F.num(1, 0, 50, 0.1), near: NEAR, ...ANIM },
+    resolve(s, k, ctx) {
+      const b = ctx.anchor(s.target, s.part || 'root'); if (!b) return null;
+      const key = 'pass:' + s.target, to = [b.x + s.lookOffset[0], b.y + s.lookOffset[1], b.z + s.lookOffset[2]]; let m = ctx.mem?.[key];
+      if (!m || k < m.k || k - m.k > 0.5 || (s.again > 0 && (b.x - m.pos[0]) * m.dir[0] + (b.z - m.pos[2]) * m.dir[1] > s.again)) {
+        const yaw = ctx.yaw?.(s.target) || 0, dx = Math.sin(yaw), dz = Math.cos(yaw), x = b.x + dx * s.ahead + dz * s.side, z = b.z + dz * s.ahead - dx * s.side, g = s.ground ? ctx.ground?.(s.ground, x, z) : null;
+        m = { k, dir: [dx, dz], pos: [x, (g ?? b.y) + s.height, z], look: to, lift: null }; if (ctx.mem) ctx.mem[key] = m;
+      }
+      const moved = k - m.k, u = s.aimLag > 0 && moved > 0 ? Math.min(1, moved / s.aimLag) : moved > 0 || s.aimLag <= 0 ? 1 : 0; m.k = k; m.look = mixV(m.look, to, u);
+      let need = 0; if (s.ground && ctx.ground) for (const f of [0.2, 0.4, 0.6, 0.8]) { const g = ctx.ground(s.ground, mix(m.pos[0], b.x, f), mix(m.pos[2], b.z, f)); if (g != null) need = Math.max(need, (g + 0.4 * s.clearance - (b.y + 1) * f) / (1 - f) - m.pos[1]); }   // the hill between them
+      m.lift = m.lift == null ? need : m.lift + (need - m.lift) * Math.min(1, moved / 0.3);
+      const e = progress(s, k); return { pos: [m.pos[0], m.pos[1] + m.lift, m.pos[2]], look: m.look, fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.roll || 0, near: s.near };
+    },
+  },
   path: {
     label: 'Long take (a camera path through waypoints, in the target’s own axes)',
     // keys: waypoints { t: seconds into the shot, offset: where the camera is (x = to its left, y = up, z = ahead), look: where it
@@ -172,6 +191,13 @@ for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { aperture: F
 // inside (it shows only inside this shot's dark shapes: a silhouette filled with another world) · mix (plain crossfade)
 for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { double: F.text(''), doubleMix: F.num(0.6, 0, 1, 0.01), doubleMode: F.select('screen', ['screen', 'inside', 'mix']) });
 
+// Hand-held, on every shot type: the camera breathes in the operator's hands (about this many degrees); 0 = on rails.
+for (const T of Object.values(SHOT_TYPES)) Object.assign(T.fields, { handheld: F.num(0, 0, 5, 0.05) });
+function hand(p, deg, k) {
+  const n = (a) => 0.5 * Math.sin(k * 2.1 + a) + 0.3 * Math.sin(k * 4.7 + a * 2.3) + 0.2 * Math.sin(k * 9.1 + a * 3.7), d = Math.hypot(...p.look.map((v, i) => v - p.pos[i])) * deg * Math.PI / 180;
+  return { ...p, look: [p.look[0] + n(1) * d, p.look[1] + n(4) * d * 0.8, p.look[2] + n(7) * d], roll: (p.roll || 0) + n(9) * deg * 0.008 };
+}
+
 export function shotDefaults(type) {
   return { type, ...Object.fromEntries(Object.entries(SHOT_TYPES[type].fields).map(([k, f]) => [k, structuredClone(f.default)])) };
 }
@@ -179,7 +205,8 @@ export function shotDefaults(type) {
 /** Resolve the camera pose for shot definition `s`, `k` seconds into it. */
 export function resolveShot(s, k, ctx) {
   const T = SHOT_TYPES[s?.type]; if (!T) return null;
-  return T.resolve({ ...shotDefaults(s.type), ...s }, k, ctx);
+  const p = T.resolve({ ...shotDefaults(s.type), ...s }, k, ctx);
+  return p && s.handheld > 0 ? hand(p, s.handheld, k) : p;
 }
 
 /** Blend two poses (cue "blend" → smooth pans instead of cuts). */

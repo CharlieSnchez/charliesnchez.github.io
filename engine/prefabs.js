@@ -227,6 +227,15 @@ function lyingRelief(root, p) {
   } }
   const lane = rows(p.road), soft = lane.length && p.roadWidth > 0 ? blur(H, Math.round(p.roadSmooth / cell)) : null;
   H = blur(H, Math.round(p.smooth / cell));
+  for (const [ax, az, bx, bz, wide = 4, deep = 4] of rows(p.creases)) for (const sx of [1, -1]) {   // cloth creases: a groove with a lip along a line, dying out at both ends
+    const x0 = ax * sx, dx = (bx - ax) * sx, dz = bz - az, l = Math.hypot(dx, dz) || 1, R = wide * 4, nxs = (dz / l) * sx, nzs = (-dx / l) * sx;
+    for (let z = Math.max(0, Math.floor((Math.min(az, bz) - R - p.modelAt) / cell + pad)); z <= Math.min(nz - 1, (Math.max(az, bz) + R - p.modelAt) / cell + pad); z++) for (let x = Math.max(0, Math.floor((Math.min(x0, x0 + dx) - R) / cell + mid)); x <= Math.min(nx - 1, (Math.max(x0, x0 + dx) + R) / cell + mid); x++) {
+      const i = z * nx + x; if (H[i] < tall * 0.12) continue;
+      const qx = (x - mid) * cell - x0, qz = (z - pad) * cell + p.modelAt - az, t = (qx * dx + qz * dz) / (l * l); if (t < 0 || t > 1) continue;
+      const d = qx * nxs + qz * nzs + wide * 1.4 * Math.sin(t * Math.PI * 1.3), g = (v) => Math.exp(-v * v);   // a little curved
+      H[i] = Math.max(0.01, H[i] + deep * (0.65 * g(d / wide / 1.5 - 1.1) - g(d / wide)) * Math.pow(Math.sin(Math.PI * t), 0.7));
+    }
+  }
   if (soft) for (let z = 0; z < nz; z++) {
     const m = (z - pad) * cell + p.modelAt; if (m < lane[0][0] || m > lane[lane.length - 1][0]) continue;
     let k = 0; while (k < lane.length - 2 && m > lane[k + 1][0]) k++; const [z0, x0, w0 = p.roadWidth] = lane[k], [z1, x1, w1 = p.roadWidth] = lane[k + 1] || lane[k], u = THREE.MathUtils.smoothstep(m, z0, z1), line = lerp(x0, x1, u), wide = lerp(w0, w1, u), ends = THREE.MathUtils.smoothstep(m, lane[0][0], lane[0][0] + 20) * (1 - THREE.MathUtils.smoothstep(m, lane[lane.length - 1][0] - 20, lane[lane.length - 1][0]));
@@ -1892,7 +1901,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
@@ -1901,10 +1910,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   Its middle line, for formulas: sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLength)
     // armsOut / legsOut: turn a rigged figure's arms up and legs apart (deg) before laying it down
     // sculpt: bumps and hollows worked by hand into the figure: "x z width length height; …" (m; x off the middle is done on both sides; a negative height presses in)
+    // creases: cloth creases in it: "x z x2 z2 width depth; …" (m; from one point to another, on both sides)
     // road: a soft lane through all that detail for whatever drives on it: "z x width; …" (m; the width is optional), roadWidth m to each side, smoothed by roadSmooth m
     // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
     // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
     // cavity: hollows darker and crests lighter, so its shape reads from the driver's seat · cavitySize: how wide a hollow it looks for (m)
+    // shade: how dark the shadows the relief throws on itself are, with the light coming from shadeFrom; worked out once, so they reach the whole landscape · shadeSoft: how soft their edge (m)
     // polish: evens out the light over this many metres (not the relief): steep sides without streaks
     // reach: the ground goes on this far past its edges (m), as dunes that grow up to farHeight: no visible end. Only to be seen: vehicles still fall at the edge
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
@@ -1935,6 +1946,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         for (let i = 0; i < y.length; i++) k[i] = 1 - 0.45 * p.cavity * Math.max(-0.25, Math.min(1, (m[i] - y[i]) / (p.cavitySize * 0.14)));
         if (p.polish > 0) k = spread(k, p.polish);
         for (let i = 0; i < y.length; i++) for (let q = 0; q < 3; q++) col[i * 3 + q] = Math.max(0, col[i * 3 + q] * k[i]);
+      }
+      if (p.shade > 0) {   // towards the light from every point: is there a hill in the way?
+        const [lx, ly, lz] = p.shadeFrom, l = Math.hypot(lx, lz) || 1, cx = W / nx, cz = L / nz, step = Math.min(cx, cz) * 1.5, ux = lx / l, uz = lz / l, rise = ly / l, Y = new Float32Array(A * B); let dark = new Float32Array(A * B), peak = -Infinity; for (let i = 0; i < Y.length; i++) { Y[i] = pos.getY(i); if (Y[i] > peak) peak = Y[i]; }
+        for (let j = 0, i = 0; j < B; j++) for (let k = 0; k < A; k++, i++) { const y = Y[i]; let most = 0;
+          for (let q = 2; q < 60 && most < p.shadeSoft; q++) { const d = q * step; if (y + rise * d + most > peak) break; const a = k + (ux * d) / cx, b = j + (uz * d) / cz; if (a < 0 || b < 0 || a > nx - 1 || b > nz - 1) break; const a0 = a | 0, b0 = b | 0, fa = a - a0, fb = b - b0, o = b0 * A + a0;
+            most = Math.max(most, lerp(lerp(Y[o], Y[Math.min(o + 1, Y.length - 1)], fa), lerp(Y[Math.min(o + A, Y.length - 1)], Y[Math.min(o + A + 1, Y.length - 1)], fa), fb) - y - rise * d); }
+          dark[i] = THREE.MathUtils.smoothstep(most, 0, p.shadeSoft); }
+        dark = spread(dark, 1.5); for (let i = 0; i < dark.length; i++) for (let q = 0; q < 3; q++) col[i * 3 + q] *= 1 - p.shade * dark[i];
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       if (p.polish > 0) { const N = geo.attributes.normal, one = new Float32Array(A * B); for (let q = 0; q < 3; q++) { for (let i = 0; i < one.length; i++) one[i] = N.array[i * 3 + q]; const o = spread(one, p.polish); for (let i = 0; i < one.length; i++) N.array[i * 3 + q] = o[i]; } geo.normalizeNormals(); }

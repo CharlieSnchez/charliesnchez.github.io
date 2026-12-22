@@ -327,6 +327,28 @@
     "blend": 1.4
   },
   {
+    "t": 153.72,
+    "type": "shot",
+    "shot": "outWheel",
+    "note": "Cinematic: by the rear wheel"
+  },
+  {
+    "t": 155.86,
+    "type": "shot",
+    "shot": "outChase"
+  },
+  {
+    "t": 160.16,
+    "type": "shot",
+    "shot": "outRoad",
+    "note": "Cinematic: planted ahead, it goes by"
+  },
+  {
+    "t": 162.56,
+    "type": "shot",
+    "shot": "outChase"
+  },
+  {
     "t": 166.6,
     "type": "shot",
     "shot": "outCrane",
@@ -334,10 +356,26 @@
     "note": "The song falls silent: the whole body"
   },
   {
-    "t": 169.3,
+    "t": 169.38,
     "type": "shot",
-    "shot": "outChase",
-    "blend": 1.3
+    "shot": "outSide",
+    "note": "Cinematic: alongside"
+  },
+  {
+    "t": 171.7,
+    "type": "shot",
+    "shot": "outChase"
+  },
+  {
+    "t": 175.87,
+    "type": "shot",
+    "shot": "outNose",
+    "note": "Cinematic: looking back over the whole body"
+  },
+  {
+    "t": 178.07,
+    "type": "shot",
+    "shot": "outChase"
   },
   {
     "t": 179.8,
