@@ -495,6 +495,12 @@ Tentación's sky is red for most of the song, and its press cues were the same r
 
 Tentación uses cyan `#6ff4ff` / `#c8fbff` (the rim light and the CRT screens of the moodboard) and keeps red for titles, posters and branding; the hidden `riskMarker` is cyan too.
 
+### Draining the colour (so the next one lands)
+
+The look has a `chroma` prop that multiplies its `saturation` (1 = as graded, 0 = black and white). Bind it to take the colour out of a section little by little and give it back on a cut: the eye gets used to grey, and the next colour hits harder.
+
+In Tentación the old TV over the ocean loses its colour from 113.8 to 118.3 s (`crtLook.chroma` = `1 - 0.9 * smoothstep(113.8, 118.3, t)`) and Risk's red desert arrives at 120.5 s. It is there and not before the final chorus (151 s) because that chorus is already black and white, as in the original video. Pure red turns into a dark grey, so while the colour drains `crt.tint` goes most of the way back to the amber palette, which is brighter: the bricks and the ball stay readable while the player still has control.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

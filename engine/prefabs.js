@@ -563,8 +563,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, shadow: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
-    // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, shadow: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
+    // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
       const look = { p, props: null };
       return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };

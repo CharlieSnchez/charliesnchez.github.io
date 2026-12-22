@@ -6167,7 +6167,7 @@
     },
     {
       "target": "crt.tint",
-      "expr": "smoothstep(113.6, 114.6, t)"
+      "expr": "smoothstep(113.6, 114.6, t) * (1 - 0.75 * smoothstep(115.2, 118.3, t))"
     },
     {
       "target": "crt.y",
@@ -7026,6 +7026,10 @@
     {
       "target": "ui.iconScale",
       "expr": "t >= 129.9 && t < 144.2 ? 1 + 0.5 * smoothstep(129.9, 130.5, t) * (1 - smoothstep(143.5, 144.2, t)) + 0.25 * (active.risk ? risk.depth : 0) : 1"
+    },
+    {
+      "target": "crtLook.chroma",
+      "expr": "1 - 0.9 * smoothstep(113.8, 118.3, t)"
     }
   ],
   "rules": [

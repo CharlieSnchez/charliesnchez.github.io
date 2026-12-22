@@ -287,7 +287,7 @@ export class PostFX {
 
   /** True when a look changes nothing (then the frame is left as drawn). */
   static idle(p, props) {
-    return !(p.bloomStrength * (props.bloom ?? 1) > 0.001) && !(props.aberration > 0) && p.saturation === 1 && p.contrast === 1
+    return !(p.bloomStrength * (props.bloom ?? 1) > 0.001) && !(props.aberration > 0) && p.saturation * (props.chroma ?? 1) === 1 && p.contrast === 1
       && /^#?f{6}$/i.test(p.shadows) && /^#?f{6}$/i.test(p.highlights);
   }
 
@@ -383,7 +383,7 @@ export class PostFX {
       u.tPrev.value = this.prev.texture; u.prevGraded.value = this.prevGraded ? 1 : 0; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);
       const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB();
     }
-    u.saturation.value = p.saturation; u.contrast.value = p.contrast;
+    u.saturation.value = p.saturation * Math.max(0, props.chroma ?? 1); u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
     u.lift.value.set(p.lift || '#000000').convertLinearToSRGB(); u.gamma.value = p.gamma || 1; u.temperature.value = p.temperature || 0;
