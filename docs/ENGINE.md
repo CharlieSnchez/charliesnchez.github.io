@@ -216,6 +216,14 @@ desde `ui.visualizer.from` con un reloj fijo (sin saltos aunque la máquina vaya
 bt709) y `loop.jpg` (su primer fotograma) en `experiences/<slug>/` y apunta el catálogo a ellos. Vuelve a grabarlo si
 cambia el inicio de la pieza.
 
+**Pantalla de carga.** Cada pieza carga primero `engine/boot.js` (lo pone la plantilla de página del Studio): un
+spinner con barra de progreso y «Cargando» / «Loading» según el idioma del navegador, desde el primer byte. El motor
+avanza la barra (piece.json → modelos uno a uno → canción → compilar shaders) y la quita en el primer fotograma
+dibujado. Si tarda más de 9 s avisa de que sigue cargando; si el motor falla, lo dice. Dentro del teatro de la web
+la página padre recibe esos pasos (`{bx:'piece', ev:'loading'|'progress'|'shown'|'error'}`) y mantiene la portada con
+su spinner y barra hasta `shown` (antes la quitaba al cargar el HTML: KIZAO quedaba ~11 s en negro). En previews
+(`?visualizer`) no se muestra.
+
 ## Portar un prototipo fielmente (Tentación, parte 1)
 
 Todo lo nuevo se configura en el Studio; la pieza se montó con esas mismas herramientas.

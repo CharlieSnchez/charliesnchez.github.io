@@ -53,10 +53,12 @@ export async function createPlayer({ container = document.body, base = location.
   const HOLD = VIS && params.has('hold');
   const url = (f) => new URL(f, base).href;
 
+  const boot = window.__ludoBoot;   // the page's loader (engine/boot.js): progress while loading, gone on the first frame
   const doc = givenDoc || await fetchJSON(url('piece.json'), null);
   if (!doc) throw new Error('piece.json not found next to this page');
   const cueList = await fetchJSON(url('cues.json'), []);
   const analysisData = await fetchJSON(url('analysis.json'), null);
+  boot?.progress(0.1);
   const FROM = () => doc.song?.from ?? 0, TO = () => doc.song?.to ?? 60;
 
   /* ---------- rendering ---------- */
@@ -530,7 +532,7 @@ export async function createPlayer({ container = document.body, base = location.
     camera.rotateY(w * (sw.yaw || 0) * D * Math.sin(ph + 0.9)); camera.rotateX(w * (sw.pitch || 0) * D * Math.sin(2 * ph + 0.4)); camera.rotateZ(w * (sw.roll || 0) * D * Math.cos(ph));
     camera.updateMatrixWorld(); return true;
   }
-  let primed = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
+  let primed = false, bootDone = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
   let fxT = FROM(), fxLast = FROM();   // the entities' own clock (frame.timeScale)
   const listeners = new Set();
   function frameLoop(now) {
@@ -580,18 +582,26 @@ export async function createPlayer({ container = document.body, base = location.
     transition(t, dt);
     perf.sample(dt);
     listeners.forEach((f) => f(t));
+    if (boot && !bootDone) { bootDone = true; boot.done(); }
     if (HOLD && running) {
       if (posterAsk) { posterAsk.source.postMessage({ bx: 'preview', ev: 'poster', url: posterURL() }, '*'); posterAsk = null; }
       if (holding && ++shownFrames === 3) parent.postMessage({ bx: 'preview', ev: 'ready', t: lastT }, '*');
     }
   }
 
-  await assets.preload(Assets.filesOf(doc.scene?.entities, PREFABS));   // glTF models the scene uses, before it is built
+  const modelFiles = Assets.filesOf(doc.scene?.entities, PREFABS);   // glTF models the scene uses, before it is built
+  let modelsIn = 0;
+  const songReady = prepareAudio();   // the song downloads and decodes alongside the models
+  await Promise.all(modelFiles.map((f) => assets.load(f).then(() => boot?.progress(0.1 + 0.6 * (++modelsIn / modelFiles.length)))));
+  boot?.progress(0.7);
   applyAll();
   resetSim(); cues.update(FROM());
-  const hasSong = await prepareAudio();
+  const hasSong = await songReady;
+  boot?.progress(0.85);
   ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
+  await new Promise((r) => setTimeout(r, 30));   // let the bar paint before the shader compile blocks the thread
   warmUp();
+  boot?.progress(0.97);
   requestAnimationFrame(frameLoop);
 
   /**

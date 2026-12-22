@@ -16,7 +16,11 @@ const CSS = `
 .th-stage > iframe { opacity: 0; transition: opacity .6s ease; background: #000; }
 .th-stage.ready > iframe { opacity: 1; }
 .th-stage .th-load { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: thSpin .9s linear infinite; }
-.th-stage.ready .th-load { display: none; }
+.th-stage.ready .th-load, .th-stage.ready .th-prog { display: none; }
+/* a Ludo piece reports its loading (engine/boot.js): a thin bar under the spinner */
+.th-stage .th-prog { position: absolute; left: 50%; top: calc(50% + 42px); width: 140px; height: 2px; margin-left: -70px; background: rgba(255,255,255,.15); overflow: hidden; opacity: 0; transition: opacity .3s; }
+.th-stage .th-prog.on { opacity: 1; }
+.th-stage .th-prog i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); transition: transform .3s ease; }
 @keyframes thSpin { to { transform: rotate(360deg); } }
 .th-bar { width: min(96vw, calc((100svh - 96px) * var(--arn))); display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity .4s .25s, transform .4s .25s; }
 .theatre.open .th-bar { opacity: 1; transform: none; }
@@ -66,7 +70,7 @@ export function openTheatre(x, { from, onClose } = {}) {
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', x.title);
   el.style.setProperty('--ar', `${aw}/${ah}`); el.style.setProperty('--arn', String(aw / ah)); el.style.setProperty('--accent', x.accent || '#ff2a2a');
   const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-  el.innerHTML = `<div class="th-stage">${x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="">` : ''}<div class="th-load" aria-hidden="true"></div></div>
+  el.innerHTML = `<div class="th-stage">${x.cover?.image ? `<img src="${esc(asset(x.cover.image))}" alt="">` : ''}<div class="th-load" aria-hidden="true"></div><div class="th-prog" aria-hidden="true"><i></i></div></div>
     <div class="th-bar"><span class="th-title">${esc(x.title)}</span>
       ${canFs ? `<button class="btn" data-a="fs">${ICONS.expand} Fullscreen</button>` : ''}
       <a class="btn" href="${pageUrl(x)}" data-a="page">Details</a>
@@ -93,7 +97,19 @@ export function openTheatre(x, { from, onClose } = {}) {
   const f = document.createElement('iframe');
   f.title = x.title; f.allow = ['autoplay', 'fullscreen', 'gamepad', 'accelerometer', 'gyroscope', 'clipboard-write', ...(x.allow || [])].join('; ');
   f.setAttribute('allowfullscreen', '');
-  f.addEventListener('load', () => { setTimeout(() => stage.classList.add('ready'), 350); f.focus(); });
+  // a Ludo piece says it is loading (engine/boot.js): the cover and spinner stay until its first frame is drawn
+  // (its HTML loads long before the models, the song and the shaders); any other page shows on load
+  let ludo = false;
+  const prog = stage.querySelector('.th-prog'), progBar = prog.firstElementChild;
+  const onPiece = (e) => {
+    if (e.source !== f.contentWindow || e.data?.bx !== 'piece') return;
+    const ev = e.data.ev;
+    if (ev === 'loading') ludo = true;
+    else if (ev === 'progress') { prog.classList.add('on'); progBar.style.transform = `scaleX(${+e.data.k || 0})`; }
+    else if (ev === 'shown' || ev === 'error') { stage.classList.add('ready'); f.focus(); }
+  };
+  addEventListener('message', onPiece);
+  f.addEventListener('load', () => { if (!ludo) setTimeout(() => stage.classList.add('ready'), 350); f.focus(); });
   f.src = src;
   stage.append(f);
   keysTo(f);
@@ -113,7 +129,7 @@ export function openTheatre(x, { from, onClose } = {}) {
 
   function close(fromHistory = false) {
     if (current !== api) return; current = null;
-    removeEventListener('popstate', onPop); removeEventListener('keydown', onKey);
+    removeEventListener('popstate', onPop); removeEventListener('keydown', onKey); removeEventListener('message', onPiece);
     document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('webkitfullscreenchange', onFs);
     if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
     if (!fromHistory) { if (history.state?.theatre === x.slug) history.back(); else history.replaceState(null, '', prevUrl); }
