@@ -513,6 +513,14 @@ A `scatter` of TVs can light its screens in a wave: `sweep` (0..1) is how dark t
 
 In Tentación's Pursuit the front starts at the car on the first beat and leaps 15 m further on each one, 60 m a bar: `pursTVs.sweepAt` = `pursuit.z - 214 + 15 * (floor(4 * barPhase()) + ease(min(1, 2.2 * beatPhase())))` (214 = the scatter's center). With 88 m a bar the last two beats were lit too far away to be seen. It fades in at 96–97.4 and out at 107.6–108.3, so the TVs are all lit when the road ends.
 
+### Driving with weight (Tentación's Pursuit, only formulas)
+
+- **Speed follows the song**: `nrg` is `energy()` stretched over the range this part really covers (0.36–0.5) and smoothed; the target speed is × `lerp(slow, fast, nrg)`. This stretch of the song is even, so the car only varies by about ±5 %.
+- **A road you can read**: `frame.bend` 0.14 from `frame.bendStart` 20 m lifts the horizon enough to show one more curve. It eases in once the camera is behind the car (97.4) and is flat again before the cut (108.2).
+- **Perfect curve**: being within `line` (1.5 m) of the centre line at the tip of a bend adds `push` (5 m/s, which wears off by itself), 5 % of life, longer streaks, a brighter road and a soft flash; six bends in all. The first idea was to reward letting go of the button at the right moment, but simulated drivers showed it punished the best one, who lets go earlier. With this rule a perfect driver gets 6, a quick one most of them, a slow one 2 or 3, and holding nothing or mashing none.
+
+A faster car must still fit the road: the longest run ends at z ≈ 325, short of the camera of the next shot (336).
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

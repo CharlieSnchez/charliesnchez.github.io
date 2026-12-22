@@ -4986,7 +4986,11 @@
         "steerOut": 5,
         "accel": 1.6,
         "calm0": 30,
-        "calm1": 90
+        "calm1": 90,
+        "push": 5,
+        "slow": 0.82,
+        "fast": 1.18,
+        "line": 1.5
       },
       "vars": {
         "x": 0,
@@ -5010,7 +5014,12 @@
         "b5": 0,
         "b6": 0,
         "spd": 14,
-        "input": 0
+        "input": 0,
+        "clean": false,
+        "cleanT": -10,
+        "curves": 0,
+        "nrg": 0.5,
+        "bend": -1
       },
       "onPress": [],
       "onRelease": [],
@@ -5028,8 +5037,12 @@
           "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
         },
         {
+          "set": "nrg",
+          "expr": "nrg + (clamp((energy() - 0.36) / 0.14, 0, 1) - nrg) * min(1, 3 * dt)"
+        },
+        {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.7 ? 0.55 : 1) * speed * (1 - 0.12 * abs(steer)) - spd) * min(1, accel * dt)"
+          "expr": "spd + ((t - hitT < 0.7 ? 0.55 : 1) * speed * lerp(slow, fast, nrg) * (1 - 0.12 * abs(steer)) - spd) * min(1, accel * dt)"
         },
         {
           "set": "x",
@@ -5046,6 +5059,26 @@
         {
           "set": "onRoad",
           "expr": "abs(x - roadX) < roadHalf ? onRoad + dt : onRoad"
+        },
+        {
+          "set": "clean",
+          "expr": "floor(2 * z / wave - 0.5) > bend && z > calm0 + 20 && abs(x - roadX) < line"
+        },
+        {
+          "set": "bend",
+          "expr": "floor(2 * z / wave - 0.5)"
+        },
+        {
+          "set": "cleanT",
+          "expr": "clean ? t : cleanT"
+        },
+        {
+          "set": "curves",
+          "expr": "clean ? curves + 1 : curves"
+        },
+        {
+          "set": "spd",
+          "expr": "clean ? spd + push : spd"
         },
         {
           "set": "hz",
@@ -5077,7 +5110,7 @@
         },
         {
           "set": "health",
-          "expr": "clamp(health - drain * dt - (hit ? hurt : 0), 0, 1)"
+          "expr": "clamp(health - drain * dt - (hit ? hurt : 0) + (clean ? 0.05 : 0), 0, 1)"
         },
         {
           "set": "b1",
@@ -5902,7 +5935,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + 0.55 * pow(t < 37.55 ? clamp((t - 37.25) / 0.3, 0, 1) : clamp(1 - (t - 37.55) / 0.9, 0, 1), 1.5) + clamp((t - 147.6) / 0.9, 0, 1) * clamp((149.4 - t) / 0.9, 0, 1)"
+      "expr": "clamp(1 - abs(t - 17.55) / 0.2, 0, 1) * 0.25 + 0.55 * pow(t < 37.55 ? clamp((t - 37.25) / 0.3, 0, 1) : clamp(1 - (t - 37.55) / 0.9, 0, 1), 1.5) + clamp((t - 147.6) / 0.9, 0, 1) * clamp((149.4 - t) / 0.9, 0, 1) + 0.14 * (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
     },
     {
       "target": "pagoda.litMask",
@@ -6684,7 +6717,7 @@
     },
     {
       "target": "pursStreaks.glow",
-      "expr": "clamp((pursuit.spd - 10) / 14, 0, 1)"
+      "expr": "clamp((pursuit.spd - 10) / 14, 0, 1) + (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
     },
     {
       "target": "frame.zoom",
@@ -6922,7 +6955,7 @@
     },
     {
       "target": "pursRoad.glow",
-      "expr": "1 + 0.12 * kick(6)"
+      "expr": "1 + 0.12 * kick(6) + 0.9 * (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
     },
     {
       "target": "pursCyanA.intensity",
@@ -7041,6 +7074,18 @@
     {
       "target": "pursTVs.sweepAt",
       "expr": "pursuit.z - 214 + 15 * (floor(4 * barPhase()) + ease(min(1, 2.2 * beatPhase())))"
+    },
+    {
+      "target": "pursStreaks.stretch",
+      "expr": "1 + 2.2 * (active.pursuit ? exp(-3 * (t - pursuit.cleanT)) : 0)"
+    },
+    {
+      "target": "frame.bend",
+      "expr": "0.14 * smoothstep(97.4, 99.4, t) * (1 - smoothstep(107.2, 108.2, t))"
+    },
+    {
+      "target": "frame.bendStart",
+      "expr": "20"
     }
   ],
   "rules": [
