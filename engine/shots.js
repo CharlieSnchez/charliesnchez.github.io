@@ -66,10 +66,11 @@ export const SHOT_TYPES = {
     // offset / lookOffset: x = to its left, y = up, z = ahead (negative z = behind it)
     // align: "yaw" turns with its heading only · "full" also tilts with it (its own "up": a car riding on a wall, on a head…)
     // ground: a terrain the camera stays above (by clearance, m) and that never hides the target: it rises over the dune behind a car going down
+    // lowSide: filmed from its left or its right, whichever ground is lower when the shot starts: the car stands out against the sky
     // lag: seconds the camera takes to swing round when the target turns (racing-game feel: the car slides in the frame)
     // heave: seconds the camera takes to follow it up and down (its jumps rise in the frame, its landings drop); never so far that it leaves the frame
     fields: { target: F.entity(), part: PART, offset: F.vec3([0, 3, -7]), lookOffset: F.vec3([0, 1, 8]), fov: F.num(50, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
-      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), heave: F.num(0, 0, 2, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), near: NEAR, ...ANIM },
+      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), heave: F.num(0, 0, 2, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), lowSide: { type: 'bool', default: false }, near: NEAR, ...ANIM },
     resolve(s, k, ctx) {
       const base = ctx.anchor(s.target, s.part || 'root'), e = progress(s, k);
       if (!base) return null;
@@ -86,7 +87,13 @@ export const SHOT_TYPES = {
         }
         const c = Math.cos(yaw), sn = Math.sin(yaw); turn = (v) => [v[0] * c + v[2] * sn, v[1], -v[0] * sn + v[2] * c];
       }
-      const o = turn(pick(s.offset, s.toOffset, e)), lo = turn(pick(s.lookOffset, s.toLookOffset, e));
+      let flip = 1;
+      if (s.lowSide && s.ground && ctx.ground) {   // chosen as the shot starts, kept until it ends
+        const key = 'side:' + s.target; let m = ctx.mem?.[key];
+        if (!m || k < m.k || k - m.k > 2) { const g = [1, -1].map((f) => { const v = turn([s.offset[0] * f, 0, s.offset[2]]); return ctx.ground(s.ground, base.x + v[0], base.z + v[2]) ?? 1e9; }); m = { f: g[1] < g[0] ? -1 : 1 }; if (ctx.mem) ctx.mem[key] = m; }
+        m.k = k; flip = m.f;
+      }
+      const sided = (v) => [v[0] * flip, v[1], v[2]], o = turn(sided(pick(s.offset, s.toOffset, e))), lo = turn(sided(pick(s.lookOffset, s.toLookOffset, e)));
       if (s.heave > 0 && ctx.mem) {   // m.d: how far the camera is behind it, up or down
         const m = ctx.mem['heave:' + s.target] ||= { y: base.y, x: base.x, z: base.z, d: 0 }, near = Math.hypot(base.x - m.x, base.z - m.z) < 12 && ctx.dt < 0.25;
         m.d = !near ? 0 : ctx.dt > 0 ? (m.d + m.y - base.y) * Math.exp(-ctx.dt / s.heave) : m.d; const top = 0.09 * Math.hypot(...o); m.d = Math.max(-top, Math.min(top, m.d)); m.x = base.x; m.y = base.y; m.z = base.z; o[1] += m.d; lo[1] += m.d;
@@ -94,8 +101,9 @@ export const SHOT_TYPES = {
       if (s.ground && ctx.ground) {
         const c = s.clearance ?? 1.5, at = (f) => ctx.ground(s.ground, base.x + o[0] * (1 - f), base.z + o[2] * (1 - f)), own = at(0); let need = own == null ? -1e9 : own + c;
         for (const f of [0.2, 0.4, 0.6, 0.8]) { const g = at(f); if (g != null) need = Math.max(need, (g + 0.4 * c - (base.y + 1) * f) / (1 - f)); }   // the line of sight to the target
-        const lift = Math.max(0, need - (base.y + o[1])), m = ctx.mem ? (ctx.mem['ground:' + s.target] ||= { y: lift }) : { y: lift };
-        m.y = ctx.dt > 0 && ctx.dt < 0.25 ? m.y + (lift - m.y) * Math.min(1, ctx.dt / (lift > m.y ? 0.12 : 0.5)) : lift;
+        const lift = Math.min(Math.max(0, need - (base.y + o[1])), Math.max(0, own == null ? 0 : own + c - (base.y + o[1])) + 0.5 * Math.hypot(o[0], o[2])), m = ctx.mem ? (ctx.mem['ground:' + s.target] ||= { y: lift }) : { y: lift };
+        const cut = m.k == null || k < m.k; m.k = k;   // a new shot starts at its own height, not at the last one's
+        m.y = !cut && ctx.dt > 0 && ctx.dt < 0.25 ? m.y + (lift - m.y) * Math.min(1, ctx.dt / (lift > m.y ? 0.12 : 0.5)) : lift;
         o[1] += Math.max(m.y, own == null ? 0 : own + 0.5 * c - (base.y + o[1]));
       }
       return { pos: [base.x + o[0], base.y + o[1], base.z + o[2]], look: [base.x + lo[0], base.y + lo[1], base.z + lo[2]], fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.toRoll != null ? mix(s.roll || 0, s.toRoll, e) : s.roll || 0, up, near: s.near };
@@ -110,12 +118,13 @@ export const SHOT_TYPES = {
     resolve(s, k, ctx) {
       const b = ctx.anchor(s.target, s.part || 'root'); if (!b) return null;
       const key = 'pass:' + s.target, to = [b.x + s.lookOffset[0], b.y + s.lookOffset[1], b.z + s.lookOffset[2]]; let m = ctx.mem?.[key];
-      if (!m || k < m.k || k - m.k > 0.5 || (s.again > 0 && (b.x - m.pos[0]) * m.dir[0] + (b.z - m.pos[2]) * m.dir[1] > s.again)) {
+      if (!m || k < m.k || k - m.k > 2 || (s.again > 0 && (b.x - m.pos[0]) * m.dir[0] + (b.z - m.pos[2]) * m.dir[1] > s.again)) {
         const yaw = ctx.yaw?.(s.target) || 0, dx = Math.sin(yaw), dz = Math.cos(yaw), x = b.x + dx * s.ahead + dz * s.side, z = b.z + dz * s.ahead - dx * s.side, g = s.ground ? ctx.ground?.(s.ground, x, z) : null;
         m = { k, dir: [dx, dz], pos: [x, (g ?? b.y) + s.height, z], look: to, lift: null }; if (ctx.mem) ctx.mem[key] = m;
       }
       const moved = k - m.k, u = s.aimLag > 0 && moved > 0 ? Math.min(1, moved / s.aimLag) : moved > 0 || s.aimLag <= 0 ? 1 : 0; m.k = k; m.look = mixV(m.look, to, u);
       let need = 0; if (s.ground && ctx.ground) for (const f of [0.2, 0.4, 0.6, 0.8]) { const g = ctx.ground(s.ground, mix(m.pos[0], b.x, f), mix(m.pos[2], b.z, f)); if (g != null) need = Math.max(need, (g + 0.4 * s.clearance - (b.y + 1) * f) / (1 - f) - m.pos[1]); }   // the hill between them
+      need = Math.min(need, 0.5 * Math.hypot(b.x - m.pos[0], b.z - m.pos[2]));   // over a hill, not into the sky
       m.lift = m.lift == null ? need : m.lift + (need - m.lift) * Math.min(1, moved / 0.3);
       const e = progress(s, k); return { pos: [m.pos[0], m.pos[1] + m.lift, m.pos[2]], look: m.look, fov: s.toFov != null ? mix(s.fov, s.toFov, e) : s.fov, roll: s.roll || 0, near: s.near };
     },

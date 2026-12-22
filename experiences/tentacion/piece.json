@@ -3397,7 +3397,7 @@
           "position": [
             12000,
             0,
-            20
+            0
           ],
           "scale": 1.25,
           "trailLength": 0,
@@ -3463,7 +3463,7 @@
           "position": [
             12000,
             0,
-            20
+            0
           ],
           "scale": 0.55,
           "color": "#7d7d82",
@@ -4561,14 +4561,14 @@
       "fov": 50,
       "roll": 0,
       "toPos": [
-        12033,
+        12044,
         128,
-        78
+        62
       ],
       "toLook": [
-        12033,
+        12044,
         62,
-        200
+        184
       ],
       "toFov": null,
       "toRoll": null,
@@ -5124,19 +5124,19 @@
       "part": "root",
       "offset": [
         8.5,
-        1.5,
+        0.9,
         3.4
       ],
       "lookOffset": [
         0,
-        0.8,
+        1.2,
         0.8
       ],
       "fov": 38,
       "roll": 0,
       "toOffset": [
         7.5,
-        1.2,
+        0.8,
         -1.5
       ],
       "toLookOffset": null,
@@ -5146,7 +5146,7 @@
       "lag": 0.45,
       "heave": 0,
       "ground": "bodyTerrain",
-      "clearance": 0.7,
+      "clearance": 0.5,
       "near": 0.1,
       "duration": 2.4,
       "easing": "linear",
@@ -5156,7 +5156,8 @@
       "double": "",
       "doubleMix": 0.6,
       "doubleMode": "screen",
-      "handheld": 0.35
+      "handheld": 0.35,
+      "lowSide": true
     },
     "outNose": {
       "type": "chase",
@@ -6126,7 +6127,7 @@
         "shin": 11
       },
       "vars": {
-        "x": 33,
+        "x": 44,
         "z": 130,
         "yaw": 0,
         "steer": 0,
@@ -6154,7 +6155,7 @@
         "thump": 0,
         "dir": 0,
         "slip": 0,
-        "c": 33,
+        "c": 44,
         "off": 0,
         "boost": 0,
         "gee": 0,
@@ -7231,7 +7232,7 @@
     },
     {
       "target": "outCar.x",
-      "expr": "active.limo || t > 170 ? limo.x : 33"
+      "expr": "active.limo || t > 170 ? limo.x : 44"
     },
     {
       "target": "outCar.z",
