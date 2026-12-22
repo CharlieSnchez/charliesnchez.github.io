@@ -321,61 +321,76 @@
     "id": "limo"
   },
   {
-    "t": 151.1,
+    "t": 151.2,
     "type": "shot",
     "shot": "outChase",
-    "blend": 1.4
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 153.72,
+    "t": 155.82,
+    "type": "shot",
+    "shot": "outLow",
+    "note": "On the snare (104 bpm)"
+  },
+  {
+    "t": 158.13,
+    "type": "shot",
+    "shot": "outChase",
+    "note": "On the snare (104 bpm)"
+  },
+  {
+    "t": 160.43,
+    "type": "shot",
+    "shot": "outQuarter",
+    "note": "On the snare (104 bpm)"
+  },
+  {
+    "t": 162.74,
     "type": "shot",
     "shot": "outWheel",
-    "note": "Cinematic: by the rear wheel"
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 155.86,
+    "t": 165.05,
     "type": "shot",
-    "shot": "outChase"
+    "shot": "outChase",
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 160.16,
-    "type": "shot",
-    "shot": "outRoad",
-    "note": "Cinematic: planted ahead, it goes by"
-  },
-  {
-    "t": 162.56,
-    "type": "shot",
-    "shot": "outChase"
-  },
-  {
-    "t": 166.6,
+    "t": 167.36,
     "type": "shot",
     "shot": "outCrane",
-    "blend": 1.9,
-    "note": "The song falls silent: the whole body"
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 169.38,
+    "t": 169.66,
     "type": "shot",
     "shot": "outSide",
-    "note": "Cinematic: alongside"
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 171.7,
+    "t": 171.97,
     "type": "shot",
-    "shot": "outChase"
+    "shot": "outChase",
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 175.87,
+    "t": 174.28,
     "type": "shot",
-    "shot": "outNose",
-    "note": "Cinematic: looking back over the whole body"
+    "shot": "outLow",
+    "note": "On the snare (104 bpm)"
   },
   {
-    "t": 178.07,
+    "t": 176.59,
     "type": "shot",
-    "shot": "outChase"
+    "shot": "outChase",
+    "note": "On the snare (104 bpm)"
+  },
+  {
+    "t": 178.9,
+    "type": "shot",
+    "shot": "outLow",
+    "note": "On the snare (104 bpm)"
   },
   {
     "t": 179.8,
