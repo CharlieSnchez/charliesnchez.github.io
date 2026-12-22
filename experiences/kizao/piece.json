@@ -8153,23 +8153,27 @@
       "type": "static",
       "pos": [
         -0.9,
-        2.5,
-        260.5
+        2.3,
+        256.5
       ],
       "look": [
-        1.2,
-        3.2,
-        236
+        2.6,
+        7.6,
+        222
       ],
-      "fov": 32,
+      "fov": 22,
       "roll": -0.12,
       "toPos": null,
-      "toLook": null,
-      "toFov": null,
+      "toLook": [
+        1.0,
+        3.5,
+        240
+      ],
+      "toFov": 38,
       "toRoll": null,
-      "duration": 1.4,
+      "duration": 1.6,
       "easing": "inOut",
-      "hold": 0,
+      "hold": 0.35,
       "aperture": 0,
       "focus": 0
     },
@@ -9567,7 +9571,7 @@
     },
     {
       "target": "car.y",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 67.7, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 110.18 && t < 116.38 ? 40 - 24 * ((fly.lz + 30) / 34) / (2 * PI()) - 0.105 * fly.lx + fly.ly : (t >= 116.38 && t < 120.58 ? 50 + fly.ly : (t >= 200.16 ? 0 : (active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0))))))))))"
+      "expr": "((t >= 66 && t < 69.77) ? keys(t - 67.7, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 110.18 && t < 116.38 ? 40 - 24 * ((fly.lz + 30) / 34) / (2 * PI()) - 0.105 * fly.lx + fly.ly : (t >= 116.38 && t < 120.58 ? 50 + fly.ly : (t >= 200.16 ? 0 : (active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0))))))))))) + (active.drive && drive.z > 208 && drive.z < 238 ? 3.0 * sin(PI() * ((drive.z - 208) / 30)) : 0)"
     },
     {
       "target": "car.tilt",
@@ -11103,7 +11107,7 @@
     },
     {
       "target": "alien.y",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))"
+      "expr": "((t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))) + (t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 3.0 * sin(PI() * ((alien.z - 208) / 30)) : 0)"
     },
     {
       "target": "alien.pitch",
@@ -11223,7 +11227,7 @@
     },
     {
       "target": "car.glow",
-      "expr": "t >= 84.27 && t < 92.06 ? 0 : ((t >= 57.9 && t < 84.27) ? 0.3 : 1)"
+      "expr": "t >= 73.6 && t < 74.62 ? 1.2 : (t >= 84.27 && t < 92.06 ? 0 : ((t >= 57.9 && t < 84.27) ? 0.3 : 1))"
     },
     {
       "target": "alleyLook.visible",
@@ -11336,6 +11340,14 @@
     {
       "target": "beanie.scale",
       "expr": "(t >= 66 && t < 69.77) ? 0.74 : (0 + 1)"
+    },
+    {
+      "target": "car.flip",
+      "expr": "(active.drive && drive.z > 208 && drive.z < 238 ? keys(((drive.z - 208) / 30), 0.06, 0, 0.5, 0.5, 0.93, 1) : 0)"
+    },
+    {
+      "target": "alien.flip",
+      "expr": "(t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? keys(((alien.z - 208) / 30), 0.06, 0, 0.5, 0.5, 0.93, 1) : 0)"
     }
   ],
   "rules": [

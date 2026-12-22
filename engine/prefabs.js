@@ -1175,7 +1175,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
     //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
     //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0 },   // ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0 },   // ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1337,6 +1337,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           }
           if (rubber && props.jelly > 0) g.position.y += Math.abs(Math.sin(props.tilt * Math.PI * 2)) * W * 0.45 * p.scale;   // leaning, it stands on two wheels instead of sinking
           g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2 + roll, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
+          if (props.flip) {   // keep the middle of the body where it was, so it tumbles in place instead of swinging round its wheels
+            const up = side.set(0, 0.65 * p.scale * g.scale.y, 0), c0 = tmp.copy(up).applyQuaternion(g.quaternion); g.position.add(c0); g.rotation.x += props.flip * Math.PI * 2; g.position.sub(up.applyQuaternion(g.quaternion));
+          }
         },
         step(props, dt) {
           inst.place(props); if (!rubber) return;
