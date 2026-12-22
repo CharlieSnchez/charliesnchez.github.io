@@ -144,6 +144,40 @@ function tombGeometry() {
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.84, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.08, bevelSegments: 1, curveSegments: 8 });
   g.translate(0, 0, -0.42); g.computeVertexNormals(); return g;
 }
+/** An upright model laid on its back, seen from above: a height (m) for each x / z, as sand would show it. The terrain prefab's `model`. */
+function lyingRelief(root, p) {
+  if (!root) return () => 0;
+  const tris = [], box = new THREE.Box3(), [w, tall, len] = p.modelSize;
+  root.traverse((n) => { if (n.isMesh) { const g = n.geometry; g.computeBoundingBox(); box.union(g.boundingBox); tris.push(g); } });   // the rest pose, straight from the geometry
+  const s = box.getSize(new THREE.Vector3()), cell = Math.max(0.5, len / 700), pad = Math.ceil((p.smooth * 3) / cell) + 2;
+  const nx = Math.ceil(w / cell) + 2 * pad + 1, nz = Math.ceil(len / cell) + 2 * pad + 1, mid = (nx - 1) / 2; let H = new Float32Array(nx * nz);
+  for (const g of tris) {
+    const pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, v = [0, 1, 2].map(() => [0, 0, 0]);
+    for (let i = 0; i < n; i += 3) {
+      for (let k = 0; k < 3; k++) { const j = idx ? idx.getX(i + k) : i + k;   // its up → along z, its front → up, its left stays on the right-hand side
+        v[k][0] = mid - ((pos.getX(j) - (box.min.x + box.max.x) / 2) / s.x) * w / cell; v[k][1] = pad + ((pos.getY(j) - box.min.y) / s.y) * len / cell; v[k][2] = ((pos.getZ(j) - box.min.z) / s.z) * tall; }
+      const [a, b, c] = v, d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(d) < 1e-6) continue;
+      const x1 = Math.min(nx - 1, Math.floor(Math.max(a[0], b[0], c[0]))), z1 = Math.min(nz - 1, Math.floor(Math.max(a[1], b[1], c[1])));
+      for (let z = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))); z <= z1; z++) for (let x = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))); x <= x1; x++) {
+        const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (z - a[1])) / d, t = ((b[0] - a[0]) * (z - a[1]) - (x - a[0]) * (b[1] - a[1])) / d;
+        if (u < -1e-4 || t < -1e-4 || u + t > 1.0001) continue;
+        const h = a[2] + u * (b[2] - a[2]) + t * (c[2] - a[2]); if (h > H[z * nx + x]) H[z * nx + x] = h;
+      }
+    }
+  }
+  const R = Math.round(p.smooth / cell);   // three box blurs ≈ a gaussian: no cliffs, no creases
+  if (R > 0) for (let k = 0; k < 3; k++) for (const [n, m, sn, sm] of [[nx, nz, 1, nx], [nz, nx, nx, 1]]) {
+    const out = new Float32Array(H.length);
+    for (let j = 0; j < m; j++) { let sum = 0; const o = j * sm, at = (i) => (i < 0 || i >= n ? 0 : H[o + i * sn]); for (let i = -R; i < R; i++) sum += at(i);
+      for (let i = 0; i < n; i++) { sum += at(i + R); out[o + i * sn] = sum / (2 * R + 1); sum -= at(i - R); } }
+    H = out;
+  }
+  return (x, z) => {
+    const fx = x / cell + mid, fz = (z - p.modelAt) / cell + pad, xi = Math.floor(fx), zi = Math.floor(fz); if (xi < 0 || zi < 0 || xi >= nx - 1 || zi >= nz - 1) return 0;
+    const u = fx - xi, v = fz - zi, i = zi * nx + xi; return lerp(lerp(H[i], H[i + 1], u), lerp(H[i + nx], H[i + nx + 1], u), v);
+  };
+}
+
 /** A weathered rock / dune: a sphere pushed in and out by layered waves, flattened where it meets the ground. */
 function rockGeometry(seed = 1) {
   const g = new THREE.SphereGeometry(0.5, 28, 18), pos = g.attributes.position, v = new THREE.Vector3(), o = seed * 1.7;
@@ -877,25 +911,35 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   moonLight: {
     label: 'Key light (follows a target, night ↔ dawn)', category: 'Lights',
     params: { target: P.entity('', 'character'), nightColor: P.color('#9cc3d6'), dawnColor: P.color('#ffa070'), nightIntensity: P.num(1.6, 0, 20), dawnIntensity: P.num(2.6, 0, 20),
-      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01), altOffset: P.vec3([-20, 8, 4]) },
+      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01), altOffset: P.vec3([-20, 8, 4]), shadowMap: P.num(1024, 512, 4096, 512) },
     // altOffset + prop alt (0..1): a second place it can come from (e.g. low through the side windows while the camera is in a car)
     // sky + prop sunFollow (0..1): the light comes from that sky's sun instead of the offsets (backlight when the camera faces the sun);
     // sunLift: the least height it comes from (a sun on the horizon would only graze the ground)
-    props: { dawn: 0, sunFollow: 0, alt: 0, power: 1 },   // power: × its intensity (a dimmed sun)
+    // props reach: half the width (m) of the ground that gets shadows round the target (8 = only close by; ~30 for a whole street, with shadowMap 2048) ·
+    //   ahead: that area moved along z (+ = where the camera drives) · shadowMap: the shadows' resolution (px)
+    props: { dawn: 0, sunFollow: 0, alt: 0, power: 1, reach: 8, ahead: 0 },   // power: × its intensity (a dimmed sun)
     create({ scene, entities }, p) {
       const l = new THREE.DirectionalLight(p.nightColor, p.nightIntensity);
       if (p.shadows) {
-        l.castShadow = true; l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 80 });
+        l.castShadow = true; l.shadow.mapSize.set(p.shadowMap || 1024, p.shadowMap || 1024); Object.assign(l.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 80 });
         l.shadow.bias = -0.0005; l.shadow.normalBias = 0.03;   // no shadow acne flicker on large flat surfaces
       }
       scene.add(l, l.target);
+      let reach = 8; const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), tgt = new THREE.Vector3();
       const a = new THREE.Color(p.nightColor), b = new THREE.Color(p.dawnColor), on = v3(p.nightOffset), od = v3(p.dawnOffset);
       return { object: l, update(props) {
-        const tgt = entities.get(p.target)?.inst?.anchor?.('root') || new THREE.Vector3();
+        const at = entities.get(p.target)?.inst?.anchor?.('root'); if (at) tgt.copy(at); else tgt.set(0, 0, 0);
         l.color.copy(a).lerp(b, props.dawn); l.intensity = lerp(p.nightIntensity, p.dawnIntensity, props.dawn) * Math.max(0, props.power ?? 1);
         const off = on.clone().lerp(od, props.dawn); if (props.alt > 0) off.lerp(v3(p.altOffset), Math.min(1, props.alt));
         const sd = props.sunFollow > 0 && entities.get(p.sky)?.inst?.sunDir?.();
         if (sd) { const d = sd.clone(); d.y = Math.max(d.y, p.sunLift); off.lerp(d.normalize().multiplyScalar(off.length()), Math.min(1, props.sunFollow)); }
+        const R = Math.max(1, props.reach || 8);
+        if (R !== reach && p.shadows) { reach = R; const c = l.shadow.camera; Object.assign(c, { left: -R, right: R, top: R, bottom: -R, far: Math.max(80, R * 5) }); c.updateProjectionMatrix(); l.shadow.normalBias = 0.03 * Math.max(1, R / 16); }
+        if (R > 8) {   // a wide area: seen from further away, and moved in whole shadow pixels so the edges don't crawl
+          tgt.z += props.ahead || 0; off.setLength(Math.max(off.length(), R * 2.2));
+          Z.copy(off).normalize(); X.set(0, 1, 0).cross(Z).normalize(); Y.crossVectors(Z, X); const px = 2 * R / l.shadow.mapSize.x, dx = tgt.dot(X), dy = tgt.dot(Y);
+          tgt.addScaledVector(X, Math.round(dx / px) * px - dx).addScaledVector(Y, Math.round(dy / px) * px - dy);
+        }
         l.position.copy(tgt).add(off); l.target.position.copy(tgt);
       } };
     },
@@ -1739,21 +1783,25 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   terrain: {
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
-      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01) },
+      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1) },
+    // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
+    //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
     props: { x: 0, y: 0, z: 0 },
-    create({ scene }, p) {
-      const [W, , L] = p.size, n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
+    create({ scene, model }, p) {
+      const [W, , L] = p.size, relief = p.model ? lyingRelief(model?.(p.model)?.scene, p) : () => 0;
+      const n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
       const seed = p.seed * 13.37, hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + seed) * 43758.5453; return s - Math.floor(s); };
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
       const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
-        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; return p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; return relief(x, z) + p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
-      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
+      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? Math.min(1, y / (p.modelSize[1] * 0.6)) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide }));
       mesh.receiveShadow = true; mesh.castShadow = true; scene.add(mesh);

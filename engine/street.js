@@ -9,6 +9,7 @@
 // so a sheet can use the same formulas to know where the street and the obstacles are.
 
 import * as THREE from 'three';
+import { oldFacade, oldShops, oldGround, bushGeometry, obstacleGeometry, OLD_BAYS } from './streetage.js';
 
 const rng = (seed) => { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const obstacleSide = (i) => { const s = Math.sin((i + 1) * 12.9898) * 43758.5453; return s - Math.floor(s) < 0.5 ? -1 : 1; };
@@ -143,6 +144,7 @@ export function streetPrefab(P) {
       wallA: P.color('#e2d8c8'), wallB: P.color('#9c9892'), wallC: P.color('#c08a6a'),
       signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'), signInk: P.color('#262626'), whiteSigns: P.num(0.5, 0, 1, 0.01),
       roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
+      age: P.num(0, 0, 1, 0.01), ivy: P.num(0, 0, 1, 0.01),
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
       neon: P.text(''), neonHeight: P.num(0.3, 0.02, 2, 0.01), neonEvery: P.num(60, 1, 1000, 1), neonTail: P.num(0.5, 0.05, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
@@ -154,6 +156,8 @@ export function streetPrefab(P) {
     // signs: share of buildings with a vertical sign (and shop signboards) · signColors: comma-separated · poles: distance between utility poles (0 = none)
     // signInk: letter colour of the white signs · whiteSigns: share of signs that are white with signInk letters (the rest: light letters on signColors)
     // roof: colour of eaves, parapets and awnings' roofs (empty = a darker wall) · plants: potted plants and bushes by the shops and along the stairs (0..1) · greenery: their green
+    // age: an old, lived-in street (0 = as new): share of buildings of planks, corrugated iron and brick, with painted shutters, sliding doors, posters, drainpipes, striped awnings,
+    //   worn asphalt and three-bar handrails on the stairs · ivy: share of buildings (and stair walls) with ivy
     // obstacleKind: mixed (crates, bins, barriers, cones) or one kind · roadblock = a Japanese road-closed barrier (striped bar on posts + round red sign) across obstacleWidth
     // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
     // glow: windows, shops and signs brightness · x/y/z offset
@@ -188,7 +192,7 @@ export function streetPrefab(P) {
           } else for (z = z0; z < z1 - 1e-6; z += Math.min(2, z1 - z)) rows.push({ z, y: hy(z), s: 0 });
         }
         rows.push({ z: L, y: hy(L), s: 0 }); }
-      const ground = builder();
+      const ground = builder(), old = p.age > 0, r2 = rng(p.seed + 501);   // r2: what age and ivy add, so the street's layout never changes with them
       const bands = [[-hw - sw, -hw, 0.15, cPave], [-hw, -hw + 0.14, 0, cLine], [-hw + 0.14, hw - 0.14, 0, cAsph], [hw - 0.14, hw, 0, cLine], [hw, hw + sw, 0.15, cPave]];
       const rowPt = (rw, o) => { const f = frame(rw.z); return new THREE.Vector3(f.x + f.nx * o, rw.y, rw.z + f.nz * o); };
       for (let i = 0; i < rows.length - 1; i++) {
@@ -197,7 +201,7 @@ export function streetPrefab(P) {
         const bs = stair ? [[-hw - sw, hw + sw, 0, Math.abs(a.z - b.z) < 1e-6 ? cCurb : cPave]] : bands;
         for (const [o0, o1, dy, c] of bs) {
           const A = rowPt(a, o0), B = rowPt(a, o1), C = rowPt(b, o1), D = rowPt(b, o0); [A, B, C, D].forEach((v) => { v.y += dy; });
-          ground.quad(D, C, B, A, c);   // facing up (z grows away from the viewer)
+          ground.quad(D, C, B, A, c, [o0 / 16, (b.z + (stair ? b.y : 0)) / 16, o1 / 16, (a.z + (stair ? a.y : 0)) / 16]);   // facing up (z grows away from the viewer)
         }
         if (!stair) for (const s of [-1, 1]) {   // curbs
           const A = rowPt(a, s * hw), B = rowPt(b, s * hw), A2 = A.clone(), B2 = B.clone(); A2.y += 0.15; B2.y += 0.15;
@@ -208,8 +212,10 @@ export function streetPrefab(P) {
       groundMesh.receiveShadow = true; group.add(groundMesh);
 
       /* buildings */
-      const texKey = `${p.texSeed || p.seed}|${p.litWindows}|${p.signInk}`, texSet = sharedTextures(texKey, () => { const ts = p.texSeed || p.seed; return [...facadeTextures(ts, p.litWindows), ...shopTextures(ts, p.litWindows), signTexture(ts, p.signInk)]; });
-      const [fA, fE, sA, sE, signT] = texSet.list;
+      const texKey = `${p.texSeed || p.seed}|${p.litWindows}|${p.signInk}|${old ? 'old' : ''}`, texSet = sharedTextures(texKey, () => { const ts = p.texSeed || p.seed; const ro = rng(ts + 71); return old ? [...oldFacade(ro, canvas, p.litWindows).map((c) => tex(c)), ...oldShops(ro, canvas).map((c) => tex(c)), signTexture(ts, p.signInk), tex(oldGround(ro, canvas))]
+        : [...facadeTextures(ts, p.litWindows), ...shopTextures(ts, p.litWindows), signTexture(ts, p.signInk)]; });
+      const [fA, fE, sA, sE, signT, groundT] = texSet.list, BAYS = old ? OLD_BAYS : 4;
+      if (groundT) groundMesh.material.map = groundT;
       const neonC = String(p.neon || '').split(',').map((s) => s.trim()).filter(Boolean).map(col), nPos = [], nCol = [], nAt = []; let nB = 0;
       const upper = builder(), shops = builder(), signs = builder();
       const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
@@ -217,7 +223,7 @@ export function streetPrefab(P) {
       const [fMin, fMax] = [Math.max(0, p.floors[0] | 0), Math.max(0, p.floors[1] | 0)];
       const BAY = 2.4, STORY = 3, SHOP = 3.4;
       const frameAtZ = (z, o, y) => { const f = frame(z); return new THREE.Matrix4().compose(new THREE.Vector3(f.x + f.nx * o, y, z + f.nz * o), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.yaw, 0)), new THREE.Vector3(1, 1, 1)); };
-      const blobs = [], cGreen = col(p.greenery);
+      const blobs = [], ivy = [], cGreen = col(p.greenery);
       const plantAt = (mm, size, pot = true) => {   // a pot (box) and a low-poly bush (instanced icosahedron) on top
         const ph = pot ? size * 0.7 : 0;
         if (pot) upper.box(mm, size * 0.75, ph, size * 0.75, col(r() < 0.6 ? '#a8573a' : '#8d8a84'), () => SOLID);
@@ -230,20 +236,24 @@ export function streetPrefab(P) {
           if (r() < p.alleys) { z += 1.2 + r() * 2; continue; }
           const w = 4 + r() * 5.5, zc = z + w / 2, floors = fMin + Math.floor(r() * (fMax - fMin + 1)), d = p.depth * (0.8 + r() * 0.4);
           const yc = hy(zc), ylo = Math.min(hy(z), hy(z + w), yc) - 1.5;
-          const wall = walls[(r() * walls.length) | 0].clone().lerp(walls[(r() * walls.length) | 0], r() * 0.6).multiplyScalar(0.85 + r() * 0.2);
+          let wall = walls[(r() * walls.length) | 0].clone().lerp(walls[(r() * walls.length) | 0], r() * 0.6).multiplyScalar(0.85 + r() * 0.2);
+          let mat = 2;   // the row of the old facades: planks, corrugated iron, plaster, brick
+          if (old) { const k = r2(); if (k < p.age) { mat = [0, 0, 1, 3, 0, 1][(r2() * 6) | 0]; wall = col([['#7a5238', '#5d4233', '#8a6a48'], ['#7f8a86', '#a08a6c', '#5f7678'], [], ['#96604a', '#a88a74', '#7d5546']][mat][(r2() * 3) | 0]).multiplyScalar(0.85 + r2() * 0.35); } else wall.multiplyScalar(1 - 0.25 * p.age); }
           const set = hw + sw + r() * 0.35, f = frame(zc);
           // local frame: origin on the façade line at ground, +z towards the street, x along the street
           const m = new THREE.Matrix4().compose(new THREE.Vector3(f.x + f.nx * side * set, 0, zc + f.nz * side * set), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.yaw + (side < 0 ? Math.PI / 2 : -Math.PI / 2), 0)), new THREE.Vector3(1, 1, 1));
           const local = (x, y, zz) => m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, zz));
           const uo = Math.floor(r() * 4) / 4, vo = Math.floor(r() * 4) / 4;
           // shop floor (extends below the ground on slopes)
-          const shopH = yc + SHOP - ylo, uShop = Math.floor(r() * 4) / 4;
-          shops.box(local(0, ylo, -d / 2), w, shopH, d, wall, (k, bw, bh) => (k === 'front' || k === 'back') ? [uShop, 1 - shopH / SHOP, uShop + bw / (4 * BAY), 1] : null);
+          const shopH = yc + SHOP - ylo, uS = r(), uShop = Math.floor((old ? r2() : uS) * BAYS) / BAYS;
+          shops.box(local(0, ylo, -d / 2), w, shopH, d, old ? wall.clone().lerp(col('#ffffff'), 0.6) : wall, (k, bw, bh) => (k === 'front' || k === 'back') ? [uShop, 1 - shopH / SHOP, uShop + (old ? Math.max(1, Math.round(bw / 3.2)) : bw / BAY) / BAYS, 1] : null);
           upper.box(local(0, ylo, -d / 2), w - 0.02, shopH - 0.02, d - 0.02, wall, (k) => (k === 'front' || k === 'back') ? null : SOLID);
           const fh = floors * STORY;
           if (floors > 0) {
             const inset = r() < 0.3 ? -0.35 : 0;
-            upper.box(local(0, yc + SHOP, -d / 2 + inset / 2), w, fh, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uo, vo, uo + (k === 'front' || k === 'back' ? bw : bd) / (4 * BAY), vo + bh / (4 * STORY)]);
+            if (old) for (let fl = 0; fl < floors; fl++) { const uq = Math.floor(r2() * 4) / 4;   // storey by storey: each stays in its material's row
+              upper.box(local(0, yc + SHOP + fl * STORY, -d / 2 + inset / 2), w, STORY, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uq, 0.752 - mat / 4, uq + Math.max(1, Math.round((k === 'front' || k === 'back' ? bw : bd) / BAY)) / 4, 0.998 - mat / 4]); }
+            else upper.box(local(0, yc + SHOP, -d / 2 + inset / 2), w, fh, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uo, vo, uo + (k === 'front' || k === 'back' ? bw : bd) / (4 * BAY), vo + bh / (4 * STORY)]);
             for (let fl = 0; fl < floors; fl++) {
               const y = yc + SHOP + fl * STORY;
               if (r() < 0.22) {   // balcony: slab + railing
@@ -272,7 +282,8 @@ export function streetPrefab(P) {
           if (r() < 0.45) {
             const ac = signCols[(r() * signCols.length) | 0].clone().lerp(col('#ffffff'), 0.35), aw = w * (0.6 + r() * 0.35);
             const pm = local((r() - 0.5) * (w - aw), yc + SHOP - 0.55, 0.55); pm.multiply(new THREE.Matrix4().makeRotationX(0.35));
-            upper.box(pm, aw, 0.06, 1.2, ac, () => SOLID);
+            if (old && r2() < 0.6) { const n = Math.round(aw / 0.4), cs = r2() < 0.5 ? ['#efe9dc', '#b83226', '#efe9dc', '#2c4f86'] : ['#efe9dc', '#a8382c']; for (let k = 0; k < n; k++) upper.box(pm.clone().multiply(new THREE.Matrix4().makeTranslation(-aw / 2 + (k + 0.5) * aw / n, 0, 0)), aw / n, 0.06, 1.2, col(cs[k % cs.length]), () => SOLID); }
+            else upper.box(pm, aw, 0.06, 1.2, old ? ac.lerp(col('#6a4a3c'), 0.35) : ac, () => SOLID);
           }
           // signs: a vertical sign sticking out (seen along the street) + a signboard over the shop
           if (r() < p.signs) {
@@ -287,11 +298,28 @@ export function streetPrefab(P) {
           if (r() < 0.12) signs.box(local((r() - 0.5) * (w - 1.2), yc, 0.45), 1, 1.8, 0.75, col(r() < 0.5 ? '#e8f4ff' : '#ff5a4a'), (k) => SIGN_SOLID);   // vending machine
           if (r() < p.plants) for (let k = 0, n = 1 + ((r() * 3) | 0); k < n; k++) plantAt(m.clone().multiply(new THREE.Matrix4().makeTranslation((r() - 0.5) * (w - 0.8), yc, 0.45 + r() * 0.3)), 0.35 + r() * 0.35);
           if (r() < p.plants * 0.4) plantAt(m.clone().multiply(new THREE.Matrix4().makeTranslation((r() - 0.5) * w * 0.6, top + 0.35, -0.8)), 0.8 + r() * 0.8, false);   // rooftop bush
+          if (old && r2() < p.age) {   // what gathers on a wall over the years
+            const px = (r2() < 0.5 ? -1 : 1) * (w / 2 - 0.12), pip = col(['#6f6a62', '#8a4f38', '#4f5a5a'][(r2() * 3) | 0]);
+            upper.beam(new THREE.Vector3(px, ylo + 1.5, 0.1).applyMatrix4(m), new THREE.Vector3(px, top, 0.1).applyMatrix4(m), 0.1, pip, SOLID);   // drainpipe
+            if (r2() < 0.7) { const ax = (r2() - 0.5) * (w - 1.4), ay = yc + (floors ? SHOP + 0.2 : 2.5); upper.box(local(ax, ay, 0.28), 0.9, 0.62, 0.36, col('#cfcabd'), () => SOLID);   // AC unit with its fan
+              for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI * 2, a1 = (k + 1) / 10 * Math.PI * 2, P = (q, a) => new THREE.Vector3(ax - 0.12 + Math.cos(a) * q, ay + 0.31 + Math.sin(a) * q, 0.468).applyMatrix4(m); upper.quad(P(0, 0), P(0.24, a0), P(0.24, a1), P(0, 0), col(k % 2 ? '#2a2a28' : '#45443f'), SOLID); } }
+            if (r2() < 0.45) { const cxr = (r2() - 0.5) * (w - 1), n = 1 + ((r2() * 3) | 0); for (let k = 0; k < n; k++) { const h = ['#d9a21c', '#b8342a', '#2f5f8c'][(r2() * 3) | 0]; upper.box(local(cxr + (r2() - 0.5) * 0.08, yc + 0.15 + k * 0.32, 0.32), 0.46, 0.3, 0.38, col(h), () => SOLID); } }   // bottle crates
+          }
+          if (p.ivy > 0 && r2() < p.ivy) {   // ivy hanging from the roof, thinning out downwards
+            const ix = (r2() - 0.5) * w * 0.7, iw = 0.8 + r2() * w * 0.3, drop = Math.min(top - yc - 0.6, 2 + r2() * 4.5), n = Math.round(6 + drop * 3.2);
+            for (let k = 0; k < n; k++) { const v = Math.sqrt(r2()) * (r2() < 0.3 ? 0.4 : 1), sz = 0.3 + r2() * 0.35; ivy.push([new THREE.Vector3(ix + (r2() - 0.5) * 2 * iw * (1 - v * 0.7), top + 0.15 - v * drop, 0.05 + r2() * 0.12).applyMatrix4(m), sz, f.yaw]); }
+          }
           z += w + (r() < 0.5 ? 0 : 0.3 + r() * 0.8);
         }
       }
       // stairs: handrails and posts
-      for (const [z0, z1] of stairSegs) for (const o of [-hw + 0.25, 0, hw - 0.25]) {
+      if (old) for (const [z0, z1] of stairSegs) for (const s of [-1, 1]) {   // old stairs: three-bar rails on both sides, none in the middle, on low concrete walls
+        const o = s * (hw + 0.12), steel = col('#8f9ba0'), n = Math.ceil((z1 - z0) / 2.6);
+        for (let k = 0; k < n; k++) { const a = z0 + (z1 - z0) * k / n, b = z0 + (z1 - z0) * (k + 1) / n; for (const h of [0.45, 0.75, 1.05]) upper.beam(at(a, o, h), at(b, o, h), 0.07, steel, SOLID); upper.beam(at(a, o, -0.1), at(a, o, 1.1), 0.09, steel, SOLID); }
+        upper.beam(at(z1, o, -0.1), at(z1, o, 1.1), 0.09, steel, SOLID);
+        if (p.ivy > 0) for (let z = z0; z < z1; z += 0.5) if (r2() < p.ivy) ivy.push([at(z, s * (hw + sw - 0.1), 0.15 + r2() * 0.5), 0.25 + r2() * 0.3, 0]);
+      }
+      else for (const [z0, z1] of stairSegs) for (const o of [-hw + 0.25, 0, hw - 0.25]) {
         if (o === 0 && p.width < 5) continue;
         upper.beam(at(z0, o, 0.95), at(z1, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
         for (let z = z0; z <= z1 + 1e-6; z += Math.max(1.5, (z1 - z0) / Math.ceil((z1 - z0) / 2.5))) upper.beam(at(z, o, 0), at(z, o, 0.95), 0.06, col('#d8d4cc'), SOLID);
@@ -338,18 +366,19 @@ export function streetPrefab(P) {
               gl_FragColor = vec4(mix(vC, vec3(1.0), 0.45 * k * k) * uGlow * (0.6 + k), min(1.0, k * 2.5)); }` }));
         neon.visible = false; neon.renderOrder = 2; group.add(neon);
       }
-      if (blobs.length) {
-        const bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), blobs.length);
-        const qq = new THREE.Quaternion(), e3 = new THREE.Euler();
-        blobs.forEach(([q, sz, c], i) => { e3.set(r() * 3, r() * 3, r() * 3); qq.setFromEuler(e3); bush.setMatrixAt(i, new THREE.Matrix4().compose(q, qq, new THREE.Vector3(sz, sz * 0.8, sz))); bush.setColorAt(i, c); });
-        bush.castShadow = true; bush.receiveShadow = true; group.add(bush);
+      if (blobs.length || ivy.length) {
+        const mLeaf = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true, side: THREE.DoubleSide }); mLeaf.userData.noRim = true;
+        const qq = new THREE.Quaternion(), e3 = new THREE.Euler(), M = new THREE.Matrix4(), S = new THREE.Vector3();
+        const leafy = (list, geo, put) => { if (!list.length) return; const me = new THREE.InstancedMesh(geo, mLeaf, list.length); list.forEach((it, i) => put(me, it, i)); me.castShadow = true; me.receiveShadow = true; group.add(me); };
+        leafy(blobs, bushGeometry(rng(p.seed + 77)), (me, [q, sz, c], i) => { qq.setFromEuler(e3.set(r() * 3, r() * 3, r() * 3)); me.setMatrixAt(i, M.compose(q, qq, S.set(sz, sz * 0.8, sz))); me.setColorAt(i, c); });
+        leafy(ivy, bushGeometry(rng(p.seed + 78), 22, true), (me, [q, sz, yaw], i) => { qq.setFromEuler(e3.set(0, yaw, 0)); me.setMatrixAt(i, M.compose(q, qq, S.set(sz * 0.4, sz, sz))); me.setColorAt(i, cGreen.clone().multiplyScalar(0.55 + r2() * 0.6).lerp(col('#8a8a3a'), r2() * 0.35)); });
       }
       /* obstacles (instanced, so each can disappear when knocked) */
-      const N = Math.max(0, p.obstacles | 0), KINDS = [[0.95, 0.85, 0.95, '#b07a45'], [0.75, 1.1, 0.75, '#2f6fb8'], [1.8, 0.95, 0.35, '#f2ece0'], [0.6, 0.75, 0.6, '#ff6a1a']];
-      let obst = null, lastMask = -1;
+      const N = Math.max(0, p.obstacles | 0), KINDS = [[0.8, 0.9, 0.8], [0.8, 1.1, 0.8], [1.8, 0.95, 0.5], [0.6, 0.8, 0.6]];
+      let obst = null, lastMask = -1;   // obst: [{ mesh, at: [obstacle index…], mats }]
       if (N) {
         const ONE = { crate: 0, bin: 1, barrier: 2, cone: 3 }, block = p.obstacleKind === 'roadblock';
-        let geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+        let geo = null;
         if (block) {   // unit width (x 1 = obstacleWidth): two posts, a bar striped yellow / black, a round red "no entry" sign on top
           const b = builder(), W = 1, I = new THREE.Matrix4(), yel = col('#f2c01e'), blk = col('#1c1c1c'), red = col('#d8261e'), wht = col('#f4f1ea');
           for (const sx of [-0.46, 0.46]) b.box(new THREE.Matrix4().makeTranslation(sx * W, 0, 0), 0.06, 1.05, 0.06, col('#d9d6d0'));
@@ -360,14 +389,12 @@ export function streetPrefab(P) {
           b.box(new THREE.Matrix4().makeTranslation(0, 1.42, 0.04), 0.3, 0.06, 0.01, wht); void I;
           geo = b.geometry();
         }
-        obst = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, vertexColors: block, side: block ? THREE.DoubleSide : THREE.FrontSide }), N);
-        obst.castShadow = true; obst.receiveShadow = true; group.add(obst);
-        obst.userData.mats = Array.from({ length: N }, (_, i) => {
-          const z = p.obstacleStart + i * p.obstacleGap, q = at(z, obstacleSide(i) * p.obstacleOffset, 0);
-          const k = KINDS[p.obstacleKind in ONE ? ONE[p.obstacleKind] : Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4];
-          obst.setColorAt(i, block ? col('#ffffff') : col(k[3]));
-          const sc = block ? new THREE.Vector3(p.obstacleWidth, 1, 1) : new THREE.Vector3(k[0], k[1], k[2]);
-          return new THREE.Matrix4().compose(q, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (block ? 0 : Math.sin(i * 3.7) * 0.25), 0)), sc);
+        const kindOf = (i) => p.obstacleKind in ONE ? ONE[p.obstacleKind] : Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4, all = Array.from({ length: N }, (_, i) => i);
+        const matO = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, vertexColors: true, side: THREE.DoubleSide });
+        obst = (block ? [[geo, all]] : [0, 1, 2, 3].map((k) => [k, all.filter((i) => kindOf(i) === k)]).filter(([, l]) => l.length).map(([k, l]) => [obstacleGeometry(k, builder), l])).map(([g, list]) => {
+          const mesh = new THREE.InstancedMesh(g, matO, list.length); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh);
+          return { mesh, list, mats: list.map((i) => { const z = p.obstacleStart + i * p.obstacleGap, k = KINDS[kindOf(i)];
+            return new THREE.Matrix4().compose(at(z, obstacleSide(i) * p.obstacleOffset, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (block ? 0 : Math.sin(i * 3.7) * 0.25), 0)), block ? new THREE.Vector3(p.obstacleWidth, 1, 1) : new THREE.Vector3(k[0], k[1], k[2])); }) };
         });
       }
       const zero = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -378,7 +405,7 @@ export function streetPrefab(P) {
           const g = Math.max(0, props.glow); mUpper.emissiveIntensity = 0.6 * g; mShop.emissiveIntensity = 0.8 * g; mSign.color.setScalar(g);
           if (neon) { const u = neon.material.uniforms, k = Math.max(0, props.neonGlow || 0); neon.visible = k > 0.001; u.uGlow.value = k; u.uAt.value = props.neonAt || 0; u.uAll.value = Math.max(0, Math.min(1, props.neonAll || 0)); }
           if (obst) { const mask = Math.max(0, Math.floor(props.knocked || 0)); if (mask !== lastMask) { lastMask = mask;
-            obst.userData.mats.forEach((mm, i) => obst.setMatrixAt(i, Math.floor(mask / 2 ** i) % 2 ? zero : mm)); obst.instanceMatrix.needsUpdate = true; if (obst.instanceColor) obst.instanceColor.needsUpdate = true; } }
+            for (const o of obst) { o.mats.forEach((mm, j) => o.mesh.setMatrixAt(j, Math.floor(mask / 2 ** o.list[j]) % 2 ? zero : mm)); o.mesh.instanceMatrix.needsUpdate = true; } } }
         },
         /** Ground height (world y) at world x/z, or NaN beyond the ends. */
         heightAt(x, z) { const lz = z - group.position.z; if (lz < 0 || lz > L) return NaN; return group.position.y + hy(lz); },

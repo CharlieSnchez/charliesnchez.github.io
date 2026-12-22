@@ -1256,3 +1256,13 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Las tarjetas con pincel miden el título, el contorno y el `gap` sobre el mayor marco 16:9 que cabe en la pantalla, así que conservan su composición en cualquier tamaño.
   - Para cualquier tarjeta: `color`, `outlineColor` y `outlineWidth` (× el grosor de la línea).
   - En el Studio, todo esto está en UI → *Title and credit cards*. KIZAO lo usa en キザオ (200,16–209 s).
+- **Calles viejas (`street.age`, `street.ivy`, `engine/streetage.js`)**: `age` (0 = como nueva) es la proporción de casas de tablas, chapa ondulada o ladrillo.
+  - Trae persianas pintadas, puertas correderas, fruterías, carteles, bajantes, aparatos de aire, cajas de botellas, toldos a rayas y asfalto gastado. En las escaleras, barandillas de tres barras a los lados y ninguna en medio.
+  - `ivy` es la proporción de casas (y de muros de escalera) con hiedra. La disposición de la calle no cambia con ninguno de los dos.
+  - En todas las calles: los arbustos tienen hojas y los obstáculos son cajas de botellas, cubos de metal, vallas y conos de verdad.
+- **Tramos de solo mirar (`watch` en las hojas)**: `"69.77-71.48, 72.48-74.62"`. Entre esos segundos el jugador no controla la hoja y vuelven las bandas negras; `interactive` vale 0, así que las fórmulas pueden conducir solas mientras tanto. En el Studio: Sheets → *Only watched during (s)*.
+- **Sombras de una calle entera (`moonLight`)**: props `reach` (medio ancho en metros de la zona con sombras; 8 por defecto) y `ahead` (esa zona, adelantada en z), y el parámetro `shadowMap` (resolución; 2048 para `reach` 30).
+- **`userData.noRim` en un material**: sin luz de borde en el cel shading (para hojas).
+- **KIZAO, el callejón (57,9–84,27 s)**: la `street` lleva `age` 0,8 e `ivy` 0,4, y tiene su acabado propio, `alleyLook` (sombra verdosa, sol bajo de lado y aire claro al fondo).
+  - Planos: `stairsUp` (69,77, la escalera de lado, subiendo), `stairsDown` (72,48, de lado, bajando) y `stairsFront` (73,75, de frente, con la cámara inclinada).
+  - En los planos de la escalera el coche se conduce solo y no puede chocar.

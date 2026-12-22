@@ -88,16 +88,16 @@
           ],
           "depth": 10,
           "alleys": 0.18,
-          "asphalt": "#6a6c70",
-          "line": "#e9e4d6",
-          "pavement": "#a39d93",
-          "wallA": "#c9c1b2",
-          "wallB": "#8f9894",
+          "asphalt": "#5f6163",
+          "line": "#b9b3a4",
+          "pavement": "#8f897e",
+          "wallA": "#b3a996",
+          "wallB": "#7f8683",
           "wallC": "#7a5a44",
-          "signs": 0.55,
+          "signs": 0.6,
           "signColors": "#d8322a,#1f5fa8,#f2c230",
           "windowGlow": "#ffe2bc",
-          "litWindows": 0.1,
+          "litWindows": 0.16,
           "poles": 16,
           "wires": "#1d1f22",
           "obstacles": 14,
@@ -107,11 +107,14 @@
           "seed": 7,
           "roof": "#9c3a2e",
           "signInk": "#c8201c",
-          "whiteSigns": 0.7,
-          "plants": 0.55
+          "whiteSigns": 0.55,
+          "plants": 0.6,
+          "age": 0.8,
+          "ivy": 0.4,
+          "greenery": "#4a7034"
         },
         "props": {
-          "glow": 0.35
+          "glow": 0.55
         }
       },
       {
@@ -212,7 +215,8 @@
             -14,
             6,
             16
-          ]
+          ],
+          "shadowMap": 2048
         },
         "props": {
           "dawn": 1
@@ -266,6 +270,57 @@
           "sunHazeDepth": 420,
           "sunHazeSpread": 18,
           "sunHazeHeight": 10,
+          "playBars": 0
+        }
+      },
+      {
+        "id": "alleyLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.5,
+          "bloomThreshold": 0.8,
+          "bloomRadius": 0.7,
+          "saturation": 1.0,
+          "contrast": 1.28,
+          "shadows": "#7fb0a6",
+          "highlights": "#ffe9c4",
+          "grain": 0.36,
+          "vignette": 0.26,
+          "motionBlur": 0.8,
+          "halation": 0.75,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.86,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.4,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#97aab6",
+          "toonRimColor": "#ffcf94",
+          "lift": "#0c1614",
+          "gamma": 1.0,
+          "temperature": -0.05,
+          "outlineAlpha": 0.4,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.3,
+          "softEdges": 0.45,
+          "sunHaze": 0.9,
+          "sunHazeColor": "#ebe2cc",
+          "sunHazeDir": [
+            0.1,
+            0.1,
+            1
+          ],
+          "sunHazeDepth": 170,
+          "sunHazeSpread": 1.5,
+          "sunHazeHeight": 1.2,
           "playBars": 0
         }
       },
@@ -4400,58 +4455,50 @@
     "stairsUp": {
       "type": "static",
       "pos": [
-        -4,
-        0.6,
-        158
+        -7.2,
+        4.3,
+        169.0
       ],
       "look": [
-        1,
-        6,
-        192
+        0,
+        3.7,
+        171.8
       ],
-      "fov": 55,
+      "fov": 44,
       "roll": 0,
       "toPos": null,
-      "toLook": [
-        1,
-        8,
-        205
-      ],
+      "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2,
+      "duration": 1.8,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0,
-      "focus": 0
+      "aperture": 0.12,
+      "focus": 7
     },
     "stairsDown": {
       "type": "static",
       "pos": [
-        -3.2,
-        0.8,
-        252
+        -4.6,
+        6.9,
+        220.8
       ],
       "look": [
-        0.5,
-        5.5,
-        214
+        3,
+        5.0,
+        225.2
       ],
-      "fov": 50,
+      "fov": 46,
       "roll": 0,
       "toPos": null,
-      "toLook": [
-        0.6,
-        1.2,
-        236
-      ],
+      "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 2.1,
+      "duration": 1.2,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0,
-      "focus": 0
+      "aperture": 0.12,
+      "focus": 7
     },
     "shopTrack": {
       "type": "chase",
@@ -7854,6 +7901,30 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "stairsFront": {
+      "type": "static",
+      "pos": [
+        -0.9,
+        2.7,
+        266
+      ],
+      "look": [
+        1.2,
+        3.2,
+        236
+      ],
+      "fov": 32,
+      "roll": -0.12,
+      "toPos": null,
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.4,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -7913,7 +7984,7 @@
       "update": [
         {
           "set": "input",
-          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+          "expr": "interactive ? (held(0) ? 1 : 0) - (held(1) ? 1 : 0) : (tx - x > 0.25 ? 1 : (tx - x < -0.25 ? -1 : 0))"
         },
         {
           "set": "steer",
@@ -7957,7 +8028,7 @@
         },
         {
           "set": "hit",
-          "expr": "!bit(knocked, i) && abs(z - oz) < hitZ && abs(x - ox) < hitX"
+          "expr": "interactive && !bit(knocked, i) && abs(z - oz) < hitZ && abs(x - ox) < hitX"
         },
         {
           "set": "knocked",
@@ -8010,7 +8081,8 @@
       "auto": {
         "left": "tx - x > 0.25",
         "right": "tx - x < -0.25"
-      }
+      },
+      "watch": "69.77-71.48, 72.48-74.62"
     },
     {
       "id": "dream",
@@ -9282,7 +9354,7 @@
     },
     {
       "target": "look.visible",
-      "expr": "t >= 6.9 && (t < 84.27 || t >= 110.18) ? 1 : 0"
+      "expr": "t >= 6.9 && (t < 57.9 || t >= 110.18) ? 1 : 0"
     },
     {
       "target": "dreamLook.visible",
@@ -10534,7 +10606,7 @@
     },
     {
       "target": "sun.alt",
-      "expr": "t >= 200.16 ? 0.8 : (cabin ? 1 : 0)"
+      "expr": "t >= 200.16 ? 0.8 : (cabin ? 1 : ((t >= 57.9 && t < 84.27) ? 0.45 : 0))"
     },
     {
       "target": "frame.exposure",
@@ -10854,7 +10926,27 @@
     },
     {
       "target": "car.glow",
-      "expr": "t >= 84.27 && t < 92.06 ? 0 : 1"
+      "expr": "t >= 84.27 && t < 92.06 ? 0 : ((t >= 57.9 && t < 84.27) ? 0.3 : 1)"
+    },
+    {
+      "target": "alleyLook.visible",
+      "expr": "(t >= 57.9 && t < 84.27) ? 1 : 0"
+    },
+    {
+      "target": "alleyLook.aberration",
+      "expr": "(active.drive && t - drive.hitT < 0.4 ? 0.6 * (1 - (t - drive.hitT) / 0.4) : 0) + 0.5 * smoothstep(83.6, 84.27, t)"
+    },
+    {
+      "target": "alleyLook.shadow",
+      "expr": "cabin ? 1.35 : 1"
+    },
+    {
+      "target": "sun.reach",
+      "expr": "(t >= 57.9 && t < 84.27) && !cabin ? 32 : 8"
+    },
+    {
+      "target": "sun.ahead",
+      "expr": "(t >= 57.9 && t < 84.27) && !cabin ? (interactive ? 24 : 4) : 0"
     }
   ],
   "rules": [

@@ -16,6 +16,8 @@
 //                                                           to do. Their first press takes over for good. "assist" in the sheet's formulas = it is
 //                                                           playing itself now (e.g. so its presses don't count: "assist ? presses : presses + 1")
 //   "controlTo": 200                                       song time the player loses it again (the sheet keeps running on its own)
+//   "watch": "69.8-71.5, 72.5-74.6"                      parts in between that are only watched (cutaways): as before controlFrom; `interactive` is 0,
+//                                                           so the formulas can steer by themselves meanwhile
 //   "controlFrom": 16                                      song time the player takes control (input sheets): before it the sheet
 //                                                           runs on its own (a watch-only intro), held()/rates read nothing, no presses
 // }
@@ -42,6 +44,9 @@ export function makeScope({ sheets, world, extra = {} }) {
     return sheets.value(head, rest);
   };
 }
+
+/** "69.8-71.5, 72.5-74.6": whether t falls in one of the parts that are only watched. */
+const watching = (text, t) => String(text).split(',').some((q) => { const [a, b] = q.split('-').map(Number); return t >= a && t < b; });
 
 export class SheetRunner {
   constructor({ world, scope, fns = {} }) {
@@ -166,8 +171,8 @@ export class SheetRunner {
   }
 
   isActive(id) { return this.active.has(id); }
-  /** Whether the player steers this sheet at time t (an input sheet, between its controlFrom and controlTo). */
-  controls(id, t) { const d = this.defs.get(id); return !!d?.input && !(t < d.controlFrom) && !(t >= d.controlTo); }
+  /** Whether the player steers this sheet at time t (an input sheet, between its controlFrom and controlTo, outside its watch parts). */
+  controls(id, t) { const d = this.defs.get(id); return !!d?.input && !(t < d.controlFrom) && !(t >= d.controlTo) && !(d.watch && watching(d.watch, t)); }
   /** Whether the player has control now (some active sheet takes input). */
   playable(t) { for (const id of this.active.keys()) if (this.controls(id, t)) return true; return false; }
   value(id, name) { const s = this.state.get(id); return s && name in s ? s[name] : this.defs.get(id)?.params?.[name]; }   // vars, else params

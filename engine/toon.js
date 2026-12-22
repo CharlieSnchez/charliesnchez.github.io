@@ -50,13 +50,13 @@ export class ToonShade {
   patch(m) {
     if (!m || this.done.has(m) || m.userData.noToon || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;   // noToon: a material with its own look (glass)
     this.done.add(m);
-    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.u;
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.u, noRim = !!m.userData.noRim;   // noRim: no rim light (leaves: every one is an edge)
     m.onBeforeCompile = function (sh, r) {
       prev?.call(this, sh, r);
       Object.assign(sh.uniforms, u);
-      sh.fragmentShader = 'uniform float uToon, uToonSteps, uToonShadow, uToonSoft, uToonGrad, uToonRim, uToonSpec; uniform vec3 uToonShadeColor, uToonRimColor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CHUNK);
+      sh.fragmentShader = 'uniform float uToon, uToonSteps, uToonShadow, uToonSoft, uToonGrad, uToonRim, uToonSpec; uniform vec3 uToonShadeColor, uToonRimColor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', noRim ? CHUNK.replace('* uToonRim *', '* 0.0 *') : CHUNK);
     };
-    m.customProgramCacheKey = () => prevKey + '|toon';
+    m.customProgramCacheKey = () => prevKey + (noRim ? '|toon|norim' : '|toon');
     m.needsUpdate = true;
   }
 

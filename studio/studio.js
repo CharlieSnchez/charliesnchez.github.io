@@ -384,7 +384,7 @@ async function boot(slug) {
     i.oninput = () => { check(); onChange(i.value); }; check();
     return [i, err];
   }
-  if (!$('fnList')) document.body.append(h('datalist', { id: 'fnList' }, FUNCTION_NAMES.concat(['altRate(', 'rate(', 'alternation(', 'held(', 'heldFor(', 'chord()', 'idle()', 'holdAndTap('], AUDIO_FUNCTION_NAMES).map((f) => h('option', { value: f }))));
+  if (!$('fnList')) document.body.append(h('datalist', { id: 'fnList' }, FUNCTION_NAMES.concat(['altRate(', 'rate(', 'alternation(', 'held(', 'heldFor(', 'chord()', 'idle()', 'holdAndTap(', 'ground('], AUDIO_FUNCTION_NAMES).map((f) => h('option', { value: f }))));
 
   /* ---------- Project ---------- */
   function renderProject(b) {
@@ -502,7 +502,7 @@ async function boot(slug) {
       ...(s.input ? [h('h3', {}, 'Autoplay (visualizer)'), h('p', { class: 'hint' }, 'When the ghost player holds each button. True = held. E.g. alternate: floor(since * 14) % 2 == 0 · tap on the beat: beatPhase() < 0.08'),
         row('Hold left when', exprInput(s.auto?.left || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), left: x }))[0]),
         row('Hold right when', exprInput(s.auto?.right || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), right: x }))[0])] : []),
-      ...(s.input ? [h('p', { class: 'hint' }, 'Assisted start: it plays itself while this is true (e.g. since < 1.5), showing the buttons; the player\'s first press takes over. Empty buttons = the autoplay ones. "assist" in the formulas tells when.'),
+      ...(s.input ? [row('Only watched during (s)', (() => { const e = input({ type: 'text' }, s.watch || '', (v) => api.setSheet(s.id, 'watch', v || undefined)); e.placeholder = '69.8-71.5, 72.5-74.6'; return e; })()), h('p', { class: 'hint' }, 'Assisted start: it plays itself while this is true (e.g. since < 1.5), showing the buttons; the player\'s first press takes over. Empty buttons = the autoplay ones. "assist" in the formulas tells when.'),
         row('Plays itself while', exprInput(s.assist?.while || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), while: x }))[0]),
         row('… holding left when', exprInput(s.assist?.left || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), left: x }))[0]),
         row('… holding right when', exprInput(s.assist?.right || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), right: x }))[0])] : []),

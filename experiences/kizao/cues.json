@@ -229,6 +229,11 @@
     "shot": "stairsDown"
   },
   {
+    "t": 73.75,
+    "type": "shot",
+    "shot": "stairsFront"
+  },
+  {
     "t": 74.62,
     "type": "shot",
     "shot": "drive"
