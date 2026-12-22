@@ -605,6 +605,14 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - Tentación opens on the original's lunge and ends in the same pose and framing: under 6 points the sun sets and the last shot is the opening's own (`loop`); from 6 points she keeps the pose on the beach with the sun up.
 - The `end` cue must come before the audio ends (205.8 s in Tentación), or it never fires.
 
+## Sounds: chords, a rising swell, and what small speakers can play
+
+- `chord` ("0 2 5": more steps on top of the note) and `strum` (seconds between them); voices `glass` (plucked, shining) and `message` (a phone's two notes); loop voice `swell`: in tune, its note glides through the fractions, so it can rise while a button is held. `tone` is now a formula too. All in Studio -> Sounds.
+- Longing: holding raises the swell an octave up to the call's note; letting go answers with a strummed chord and a bass note on the next quarter; in time, an arpeggio on top.
+- Set levels by what is heard **above 300 Hz**: laptops and phones play little below that. In Tentación the song is about -18 dB rms there; effects sit between -20 and -13. The engine voice is driven so its body is at 400-900 Hz.
+- Player sounds go through a limiter.
+- Tentación's last part is now two chapters: Collision (143.5) and Outro (180.4).
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

@@ -3,12 +3,13 @@
 // piece.json → "sounds": { "root": "A3", "scale": "major pentatonic", "list": [ … ] }. Each sound of the list:
 //   when    formula; the sound plays each time its value goes UP (false → true, or a counter: "longing.lit")
 //   note    formula: the step of the scale, 0 = the root, going up (and past the octave: with 5 notes, 5 = the root an octave higher)
-//   voice   in tune: bell | pluck | mallet (soft, sits inside a song) | pad | bass | pop (a message)
+//   voice   in tune: bell | pluck | mallet (soft, sits inside a song) | glass (a plucked, shining kalimba) | pad | bass | pop | message (a phone's two notes)
 //           effects: drum | breath | step (a footfall) | tick (a clock) | swish | hit | stone (a chisel) | crash
-//           for loops: engine | wind | grind
+//           for loops: engine | wind | grind | swell (in tune: its note is a step of the scale and glides through the fractions)
+//   chord   more steps on top of the note, e.g. "0 2 5" · strum: seconds between them (0.03 a strum, 0.14 an arpeggio)
 //   loop    true: it sounds for as long as "when" is true, and gain, note and pan are followed live.
 //           For engine, wind and grind the note is how hard it works, 0..1 (revs, speed, pressure)
-//   pan     formula, −1 left … 1 right · tone 0..1: how bright (1 = as it is, lower = muffled, as if from the song's own room)
+//   pan     formula, −1 left … 1 right · tone formula, 0..1: how bright (1 = as it is, lower = muffled, as if from the song's own room)
 //   gain    formula, 0..1 (loudness; the song's volume control applies on top)
 //   snap    none | beat | half | quarter: waits for the next beat (or half, or quarter of one), so what the player does lands in time.
 //           Just after one (SNAP_LATE), it plays at once.
@@ -23,12 +24,12 @@ export const SCALES = {
   'major pentatonic': [0, 2, 4, 7, 9], 'minor pentatonic': [0, 3, 5, 7, 10], major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10],
   'harmonic minor': [0, 2, 3, 5, 7, 8, 11], phrygian: [0, 1, 3, 5, 7, 8, 10], chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
-export const VOICES = ['bell', 'pluck', 'mallet', 'pad', 'bass', 'pop', 'drum', 'breath', 'step', 'tick', 'swish', 'hit', 'stone', 'crash', 'engine', 'wind', 'grind'];
-export const LOOPS = ['engine', 'wind', 'grind'];
+export const VOICES = ['bell', 'pluck', 'mallet', 'glass', 'pad', 'bass', 'pop', 'message', 'drum', 'breath', 'step', 'tick', 'swish', 'hit', 'stone', 'crash', 'engine', 'wind', 'grind', 'swell'];
+export const LOOPS = ['engine', 'wind', 'grind', 'swell'];
 export const SNAPS = { none: 0, beat: 1, half: 2, quarter: 4 };
-export const SOUND_DEFAULTS = { when: '0', note: '0', voice: 'bell', gain: '0.2', snap: 'none', length: 1, space: 0.3, pan: '0', tone: 1, loop: false };
+export const SOUND_DEFAULTS = { when: '0', note: '0', voice: 'bell', gain: '0.2', snap: 'none', length: 1, space: 0.3, pan: '0', tone: 1, chord: '', strum: 0.03, loop: false };
 const TRIM = { breath: 3, step: 2, tick: 2.5, swish: 4, pop: 1.8, stone: 2, wind: 2.2, grind: 2.5 };   // evens the voices out: the same gain is about as loud in all of them
-const SNAP_LATE = 0.06, MAX_VOICES = 24, NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const SNAP_LATE = 0.06, MAX_VOICES = 32, NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 /** "A3", "F#4", "Bb2" → MIDI note number. */
 export function midiOf(name) {
@@ -37,6 +38,7 @@ export function midiOf(name) {
 }
 /** The frequency of a step of the scale. */
 export function pitch(root, scale, step) {
+  if (step !== Math.round(step) && step === step) { const a = Math.floor(step), k = step - a; return pitch(root, scale, a) ** (1 - k) * pitch(root, scale, a + 1) ** k; }   // between two steps: a glide
   const s = SCALES[scale] || SCALES['major pentatonic'], n = Math.round(step) || 0, o = Math.floor(n / s.length);
   return 440 * 2 ** ((midiOf(root) + s[n - o * s.length] + 12 * o - 69) / 12);
 }
@@ -49,7 +51,7 @@ export class Sounds {
     this.def = def || {}; this.errors.clear(); this._stopLoops();
     this.list = (this.def.list || []).map((d, i) => {
       const s = { ...SOUND_DEFAULTS, ...d };
-      try { return { ...s, i, prev: null, whenFn: compile(String(s.when)).fn, noteFn: compile(String(s.note)).fn, gainFn: compile(String(s.gain)).fn, panFn: compile(String(s.pan)).fn }; }
+      try { return { ...s, i, prev: null, whenFn: compile(String(s.when)).fn, noteFn: compile(String(s.note)).fn, gainFn: compile(String(s.gain)).fn, panFn: compile(String(s.pan)).fn, toneFn: compile(String(s.tone)).fn, steps: String(s.chord ?? '').split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite) }; }
       catch (e) { this.errors.set(i, e.message); return null; }
     }).filter(Boolean);
   }
@@ -66,9 +68,15 @@ export class Sounds {
       try {
         const parts = SNAPS[s.snap] || 0; let T = t;
         if (parts && this.grid) { const late = this.grid(t - SNAP_LATE, parts); T = late <= t ? t : late; }
-        this.play(s, +s.noteFn(env) || 0, +s.gainFn(env) || 0, at ? at(T) : this.ctx.currentTime, +s.panFn(env) || 0);
+        this.strike({ ...s, tone: +s.toneFn(env) }, Math.round(+s.noteFn(env) || 0), +s.gainFn(env) || 0, at ? at(T) : this.ctx.currentTime, +s.panFn(env) || 0);
       } catch (e) { this.errors.set(s.i, e.message); }
     }
+  }
+
+  /** Play a sound with its chord, if it has one. */
+  strike(s, step, gain, when, pan = 0) {
+    const steps = s.steps?.length ? s.steps : [0], each = gain / Math.sqrt(steps.length), t0 = Math.max(this.ctx.currentTime, when);
+    steps.forEach((d, i) => this.play(i ? { ...s, duck: 0 } : s, step + d, each, t0 + i * (+s.strum || 0), pan));
   }
 
   /** Cut everything that is ringing or waiting (pause, seek, end). */
@@ -81,7 +89,7 @@ export class Sounds {
     const n = this.loops.get(id); if (!n) return; this.loops.delete(id); const t = this.ctx.currentTime;
     n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.06); n.src.forEach((o) => o.stop(t + 0.4)); setTimeout(() => n.pan.disconnect(), 600);
   }
-  _open() { if (!this.out) { this.out = this.ctx.createGain(); this.out.gain.value = this.vol; this.out.connect(this.ctx.destination); } }
+  _open() { if (!this.out) { this.out = this.ctx.createGain(); this.out.gain.value = this.vol; const l = this.ctx.createDynamicsCompressor(); l.threshold.value = -5; l.knee.value = 4; l.ratio.value = 14; l.attack.value = 0.002; l.release.value = 0.12; this.out.connect(l).connect(this.ctx.destination); } }   // a limiter: many at once never crackle
   _noise() {
     const c = this.ctx; if (!this.noise) { this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; n.loopStart = Math.random(); return n;
@@ -90,19 +98,22 @@ export class Sounds {
   _loop(s, on, env) {
     const c = this.ctx; let n = this.loops.get(s.i);
     if (!on || c.state !== 'running') { if (n) this._endLoop(s.i); return; }
-    const k = Math.max(0, Math.min(1.5, +s.noteFn(env) || 0)), gain = Math.max(0, Math.min(1, +s.gainFn(env) || 0)) * (TRIM[s.voice] || 1), t = c.currentTime;
+    const tuned = s.voice === 'swell', raw = +s.noteFn(env) || 0, k = tuned ? 0 : Math.max(0, Math.min(1.5, raw)), tone = s.toneFn ? Math.max(0, Math.min(1, +s.toneFn(env) || 0)) : +s.tone, gain = Math.max(0, Math.min(1, +s.gainFn(env) || 0)) * (TRIM[s.voice] || 1), t = c.currentTime;
     if (!n) {
       this._open(); const g = c.createGain(), pan = c.createStereoPanner(), lp = c.createBiquadFilter(), src = [], steer = [];
-      g.gain.value = 0; lp.type = 'lowpass'; lp.connect(g).connect(pan).connect(this.out); if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; pan.connect(w).connect(this._room()); }
-      const osc = (type, mul, level) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; e.gain.value = level; o.connect(e).connect(lp); src.push(o); steer.push((f) => o.frequency.setTargetAtTime(f * mul, c.currentTime, 0.08)); };
+      g.gain.value = 0; lp.type = 'lowpass'; const bus = c.createGain();   // the oscillators' way in
+      if (s.voice === 'engine') { const w = c.createWaveShaper(), hp = c.createBiquadFilter(); w.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 3.2)); hp.type = 'peaking'; hp.frequency.value = 620; hp.Q.value = 0.7; hp.gain.value = 11; bus.connect(w).connect(hp).connect(lp); } else bus.connect(lp);   // driven, with the body where small speakers can play it
+      lp.connect(g).connect(pan).connect(this.out); if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; pan.connect(w).connect(this._room()); }
+      const osc = (type, mul, level) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; e.gain.value = level; o.connect(e).connect(bus); src.push(o); steer.push((f) => o.frequency.setTargetAtTime(f * mul, c.currentTime, 0.08)); };
       const air = (type, q, level, freq) => { const o = this._noise(), b = c.createBiquadFilter(), e = c.createGain(); b.type = type; b.Q.value = q; e.gain.value = level; o.connect(b).connect(e).connect(g); src.push(o); steer.push((f, x) => b.frequency.setTargetAtTime(freq(x), c.currentTime, 0.1)); };
-      if (s.voice === 'engine') { osc('sawtooth', 1, 0.42); osc('sawtooth', 1.503, 0.2); osc('square', 0.5, 0.22); osc('triangle', 2.01, 0.2); air('bandpass', 0.6, 0.16, (x) => 260 + 700 * x); }
+      if (s.voice === 'engine') { osc('sawtooth', 1, 0.42); osc('sawtooth', 1.503, 0.2); osc('square', 0.5, 0.22); osc('sawtooth', 2.01, 0.2); air('bandpass', 0.6, 0.16, (x) => 500 + 900 * x); }
+      else if (tuned) { osc('sawtooth', 1, 0.2); osc('sawtooth', 1.006, 0.2); osc('sine', 1, 0.3); osc('triangle', 2.003, 0.16); osc('sine', 3, 0.06); }
       else if (s.voice === 'grind') { air('bandpass', 2.2, 0.8, (x) => 700 + 1500 * x); air('lowpass', 0.7, 0.5, (x) => 160 + 200 * x); }
       else air('bandpass', 0.8, 1, (x) => 260 + 1100 * x);
-      const lfo = c.createOscillator(), amp = c.createGain(); lfo.frequency.value = s.voice === 'grind' ? 17 : s.voice === 'engine' ? 9 : 0.4; amp.gain.value = s.voice === 'grind' ? 0.35 : 0.1; lfo.connect(amp); src.push(lfo);
+      const lfo = c.createOscillator(), amp = c.createGain(); lfo.frequency.value = s.voice === 'grind' ? 17 : s.voice === 'engine' ? 9 : tuned ? 5.5 : 0.4; amp.gain.value = s.voice === 'grind' ? 0.35 : 0.1; lfo.connect(amp); src.push(lfo);
       n = { g, pan, lp, src, steer, amp }; amp.connect(g.gain); src.forEach((o) => o.start(t)); this.loops.set(s.i, n);
     }
-    n.steer.forEach((f) => f(48 + 74 * k, k)); n.lp.frequency.setTargetAtTime((260 + 1500 * k) * (0.3 + 0.7 * s.tone), t, 0.1);
+    n.steer.forEach((f) => f(tuned ? pitch(this.def.root, this.def.scale, raw) : 58 + 92 * k, k)); n.lp.frequency.setTargetAtTime(tuned ? 200 * 30 ** tone : (s.voice === 'engine' ? 900 + 2600 * k : 260 + 1500 * k) * (0.3 + 0.7 * tone), t, 0.1);
     n.g.gain.setTargetAtTime(gain, t, 0.08); n.amp.gain.setTargetAtTime(gain * (s.voice === 'grind' ? 0.45 : 0.12), t, 0.08); n.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, +s.panFn(env) || 0)), t, 0.06);
   }
 
@@ -136,8 +147,17 @@ export class Sounds {
     const drop = (from, to, level, decay) => { const o = osc('sine', from); o.frequency.setValueAtTime(from, t0); o.frequency.exponentialRampToValueAtTime(to, t0 + decay * 0.7); layer(o, level, 0.003, decay); };
     const vary = 0.92 + 0.16 * Math.random();   // no two steps alike
     if (s.voice === 'mallet') { layer(osc('sine', f), 0.7, 0.022, 1.5 * L); layer(osc('sine', f, 6), 0.3, 0.05, 1.9 * L); layer(osc('triangle', f * 2), 0.07, 0.012, 0.35 * L); layer(osc('sine', f / 2), 0.2, 0.03, 1.1 * L); }
+    else if (s.voice === 'glass') {   // the tok of the finger, two strings slightly apart, and light on top
+      burst('bandpass', 2.5, Math.min(9000, f * 5), f * 3, 0.22, 0.001, 0.03);
+      layer(osc('sine', f, -4), 0.42, 0.004, 1.9 * L); layer(osc('sine', f, 5), 0.42, 0.006, 2.3 * L); layer(osc('triangle', f * 2, 3), 0.2, 0.003, 0.9 * L);
+      layer(osc('sine', f * 4, 7), 0.12, 0.002, 0.5 * L); layer(osc('sine', f * 6.27), 0.05, 0.001, 0.16 * L); layer(osc('sine', f / 2), 0.16, 0.012, 0.8 * L);
+    }
+    else if (s.voice === 'message') {
+      const two = (m, at) => { for (const [h, l, d] of [[1, 0.62, 0.3], [2, 0.26, 0.16], [3, 0.14, 0.07]]) { const o = osc('sine', f * m * h), e = c.createGain(), a = t0 + at; e.gain.setValueAtTime(0.0001, t0); e.gain.setValueAtTime(0.0001, a); e.gain.linearRampToValueAtTime(l, a + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, a + d * L); o.connect(e).connect(g); o.start(a); o.stop(a + d * L + 0.02); src.push(o); end = Math.max(end, a + d * L); } };
+      two(1, 0); two(1.5, 0.095);
+    }
     else if (s.voice === 'pop') { const o = osc('sine', f); o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + 0.07); layer(o, 0.8, 0.004, 0.13 * L); layer(osc('sine', f * 3), 0.1, 0.002, 0.04); }
-    else if (s.voice === 'step') { burst('lowpass', 0.8, 1500 * vary, 260, 0.75, 0.006, 0.11 * L); burst('bandpass', 0.9, 3200 * vary, 1700, 0.2, 0.012, 0.09 * L); drop(105 * vary, 52, 0.7, 0.1 * L); }
+    else if (s.voice === 'step') { burst('lowpass', 0.8, 1500 * vary, 260, 0.32, 0.006, 0.11 * L); burst('bandpass', 0.8, 2600 * vary, 1100, 0.75, 0.004, 0.075 * L); burst('bandpass', 1.4, 4200 * vary, 2600, 0.3, 0.03, 0.11 * L); drop(190 * vary, 75, 0.22, 0.09 * L); }
     else if (s.voice === 'tick') { burst('bandpass', 5, 3400, 2900, 1, 0.001, 0.055 * L); layer(osc('triangle', f * 4), 0.35, 0.001, 0.045 * L); }
     else if (s.voice === 'swish') { burst('bandpass', 1.1, 500, 2600, 0.9, 0.09 * L, 0.22 * L); }
     else if (s.voice === 'hit') { drop(170, 48, 0.95, 0.24 * L); burst('lowpass', 0.7, 2400, 200, 0.6, 0.002, 0.16 * L); }

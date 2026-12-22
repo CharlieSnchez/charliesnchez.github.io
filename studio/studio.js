@@ -195,7 +195,7 @@ async function boot(slug) {
     setSound(i, patch) { Object.assign(sounds().list[i], patch); touch('sounds'); },
     removeSound(i) { sounds().list.splice(i, 1); touch('sounds', true, true); },
     /** Hear a sound now, at a step of the scale. */
-    async trySound(i, step = 0) { await player.actx.resume(); player.sounds.setDefs(doc.sounds); const d = { ...SOUND_DEFAULTS, ...sounds().list[i], i }, S = player.sounds; if (d.loop) { S._loop({ ...d, noteFn: () => 0.5, gainFn: () => 0.3, panFn: () => 0 }, true, null); setTimeout(() => S._endLoop(i), 1800); return; } player.sounds.play({ ...SOUND_DEFAULTS, ...sounds().list[i], i }, step, 0.35, player.actx.currentTime); },
+    async trySound(i, step = 0) { await player.actx.resume(); player.sounds.setDefs(doc.sounds); const d = { ...SOUND_DEFAULTS, ...sounds().list[i], i }, S = player.sounds; if (d.loop) { S._loop({ ...d, noteFn: () => (d.voice === 'swell' ? -3 : 0.5), gainFn: () => 0.3, panFn: () => 0, toneFn: () => (Number.isFinite(+d.tone) ? +d.tone : 0.7) }, true, null); setTimeout(() => S._endLoop(i), 1800); return; } player.sounds.strike({ ...d, tone: Number.isFinite(+d.tone) ? +d.tone : 0.8, steps: String(d.chord || '').split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite) }, step, 0.35, player.actx.currentTime); },
     // simulation presets
     addSim(p) { doc.simulate.push(p); touch('ui', true); fillSim(); },
     setSim(i, patch) { Object.assign(doc.simulate[i], patch); touch('ui'); fillSim(); },
@@ -568,7 +568,8 @@ async function boot(slug) {
       const [we, wr] = exprInput(String(d.when), (x) => api.setSound(i, { when: x })), [ne, nr] = exprInput(String(d.note), (x) => api.setSound(i, { note: x })), [ge, gr] = exprInput(String(d.gain), (x) => api.setSound(i, { gain: x }));
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', we), wr, row('Note', ne), nr, row('Gain', ge), gr,
         row('Voice', input({ type: 'select', options: VOICES }, d.voice, (v) => api.setSound(i, { voice: v }))), row('Snap', input({ type: 'select', options: Object.keys(SNAPS) }, d.snap, (v) => api.setSound(i, { snap: v }))),
-        row('Lasts while true', input({ type: 'bool' }, !!d.loop, (v) => api.setSound(i, { loop: v }))), row('Pan', exprInput(String(d.pan), (x) => api.setSound(i, { pan: x }))[0]), row('Tone (0–1)', input({ type: 'number', step: 0.05 }, d.tone, (v) => api.setSound(i, { tone: v }))),
+        row('Lasts while true', input({ type: 'bool' }, !!d.loop, (v) => api.setSound(i, { loop: v }))), row('Pan', exprInput(String(d.pan), (x) => api.setSound(i, { pan: x }))[0]), row('Tone (0–1)', exprInput(String(d.tone), (x) => api.setSound(i, { tone: x }))[0]),
+        row('Chord (steps on top)', input({ type: 'text' }, d.chord || '', (v) => api.setSound(i, { chord: v || undefined }))), row('Strum (s)', input({ type: 'number', step: 0.01 }, d.strum, (v) => api.setSound(i, { strum: v }))),
         row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))), row('Song dips (0–1)', input({ type: 'number', step: 0.05 }, d.duck ?? doc.sounds.duck ?? 0.2, (v) => api.setSound(i, { duck: v }))),
         h('button', { class: 'small', onclick: () => api.trySound(i) }, '▶ Listen'), h('button', { class: 'small danger', onclick: () => api.removeSound(i) }, 'Delete sound')));
     });

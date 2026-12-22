@@ -8045,8 +8045,8 @@
     {
       "t": 143.5,
       "title": {
-        "es": "Outro",
-        "en": "Outro"
+        "es": "Colisión",
+        "en": "Collision"
       },
       "call": {
         "es": "Esquiva la limusina",
@@ -8054,6 +8054,14 @@
       },
       "icon": "king",
       "word": 149.5
+    },
+    {
+      "t": 180.4,
+      "title": {
+        "es": "Outro",
+        "en": "Outro"
+      },
+      "icon": "figure"
     }
   ],
   "sounds": {
@@ -8062,36 +8070,40 @@
     "list": [
       {
         "when": "longing.calls",
-        "note": "longing.next",
-        "voice": "mallet",
+        "note": "longing.next - 5",
+        "voice": "glass",
         "gain": "0.16",
         "snap": "beat",
-        "length": 1.2,
+        "length": 0.8,
         "space": 0.8,
         "duck": 0.1,
-        "tone": 0.6
+        "tone": 0.75
       },
       {
         "when": "longing.lit",
-        "note": "longing.next - 1",
-        "voice": "mallet",
-        "gain": "0.25",
-        "snap": "half",
-        "length": 1.2,
+        "note": "longing.next - 6",
+        "voice": "glass",
+        "gain": "0.34",
+        "snap": "quarter",
+        "length": 1.1,
         "space": 0.7,
-        "tone": 0.8,
-        "duck": 0.15
+        "tone": 1,
+        "duck": 0.2,
+        "chord": "0 2 5 7",
+        "strum": 0.035
       },
       {
         "when": "longing.tuned",
-        "note": "longing.next + 4",
-        "voice": "mallet",
-        "gain": "0.1",
-        "snap": "half",
-        "length": 1.3,
-        "space": 0.8,
-        "tone": 0.85,
-        "duck": 0
+        "note": "longing.next - 1",
+        "voice": "glass",
+        "gain": "0.36",
+        "snap": "quarter",
+        "length": 0.8,
+        "space": 0.9,
+        "tone": 1,
+        "duck": 0,
+        "chord": "0 2 4 5",
+        "strum": 0.14
       },
       {
         "when": "longing.bursts",
@@ -8106,30 +8118,34 @@
       },
       {
         "when": "longing.echo",
-        "note": "longing.echo - 1",
-        "voice": "mallet",
-        "gain": "0.2",
+        "note": "longing.echo - 6",
+        "voice": "glass",
+        "gain": "0.3",
         "snap": "half",
-        "length": 1.3,
+        "length": 1.2,
         "space": 0.8,
-        "tone": 0.8,
-        "duck": 0
+        "tone": 1,
+        "duck": 0,
+        "chord": "0 5",
+        "strum": 0.02
       },
       {
-        "when": "longing.charge > 0 ? 1 : 0",
-        "note": "0",
-        "voice": "breath",
-        "gain": "0.3",
+        "when": "longing.charge > 0.02",
+        "note": "longing.next - 5 - 5 * (1 - longing.charge)",
+        "voice": "swell",
+        "gain": "0.06 + 0.2 * longing.charge",
         "snap": "none",
-        "length": 1.2,
-        "space": 0.3,
-        "duck": 0
+        "length": 1,
+        "space": 0.4,
+        "duck": 0,
+        "loop": true,
+        "tone": "0.35 + 0.45 * longing.charge"
       },
       {
         "when": "t >= 16.9 && t < 38.3",
         "note": "t < 18 ? 0.9 : (t < 36.3 ? 0.35 + 0.18 * sin((t - 18) * 0.8) : 0.35 + 0.65 * clamp((t - 36.3) / 1.2, 0, 1))",
         "voice": "engine",
-        "gain": "t < 18 ? 0.5 : (t < 36.3 ? 0.3 + 0.13 * cos((t - 18) * 0.8) : 0.45 * clamp((38.3 - t) / 1.2, 0, 1))",
+        "gain": "t < 18 ? 0.4 : (t < 36.3 ? 0.21 + 0.08 * cos((t - 18) * 0.8) : 0.36 * clamp((38.3 - t) / 1.2, 0, 1))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
@@ -8155,14 +8171,14 @@
         "when": "t >= 37.6 && t < 42.9 ? floor((t - 37.18) / 0.646) : 0",
         "note": "0",
         "voice": "step",
-        "gain": "0.34 * smoothstep(37.4, 39.2, t)",
+        "gain": "0.95 * smoothstep(37, 38, t)",
         "snap": "none",
         "length": 1,
         "space": 0.15,
         "pan": "(floor((t - 37.18) / 0.646) % 2) * 0.3 - 0.15",
         "tone": 1,
         "loop": false,
-        "duck": 0
+        "duck": 0.08
       },
       {
         "when": "active.provocation && provocation.choice < 0 ? floor((beatIndex() + beatPhase()) * ((t - 43.5) > 3 ? 2 : 1)) : 0",
@@ -8179,16 +8195,16 @@
       },
       {
         "when": "provocation.choice >= 0 ? 1 : 0",
-        "note": "3",
-        "voice": "pop",
-        "gain": "0.5",
+        "note": "5",
+        "voice": "message",
+        "gain": "0.85",
         "snap": "none",
         "length": 1,
         "space": 0.3,
         "pan": "provocation.choice == 1 ? 0.4 : -0.4",
         "tone": 1,
         "loop": false,
-        "duck": 0.1
+        "duck": 0.2
       },
       {
         "when": "provocation.choice >= 0 ? 1 : 0",
@@ -8205,22 +8221,22 @@
       },
       {
         "when": "(t >= 43.6 ? 1 : 0) + (t >= 49.2 ? 1 : 0) + (t >= 50.8 ? 1 : 0) + (t >= 52.4 ? 1 : 0)",
-        "note": "0",
-        "voice": "pop",
-        "gain": "t < 60 ? 0.3 : 0",
+        "note": "2",
+        "voice": "message",
+        "gain": "t < 60 ? 0.62 : 0",
         "snap": "none",
         "length": 1,
         "space": 0.4,
         "pan": "0",
-        "tone": 0.8,
+        "tone": 1,
         "loop": false,
-        "duck": 0
+        "duck": 0.12
       },
       {
         "when": "escape.presses",
         "note": "0",
         "voice": "step",
-        "gain": "0.42",
+        "gain": "0.6",
         "snap": "none",
         "length": 1,
         "space": 0.3,
@@ -8246,7 +8262,7 @@
         "when": "t >= 96 && t < 108",
         "note": "clamp((pursuit.spd - 8) / 18, 0, 1.2)",
         "voice": "engine",
-        "gain": "0.3 * smoothstep(96, 97.6, t) * (1 - smoothstep(107.2, 108, t))",
+        "gain": "0.2 * smoothstep(96, 97.6, t) * (1 - smoothstep(107.2, 108, t))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
@@ -8376,7 +8392,7 @@
         "when": "t >= 149 && t < 180.4",
         "note": "clamp((limo.spd - 6) / 22, 0, 1.2)",
         "voice": "engine",
-        "gain": "0.3 * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
+        "gain": "0.18 * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
@@ -8397,6 +8413,21 @@
         "tone": 1,
         "loop": false,
         "duck": 0.25
+      },
+      {
+        "when": "longing.lit",
+        "note": "(longing.next - 1) % 5 - 10",
+        "voice": "bass",
+        "gain": "0.3",
+        "snap": "quarter",
+        "length": 1.1,
+        "space": 0.2,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0
       }
     ],
     "duck": 0.12
