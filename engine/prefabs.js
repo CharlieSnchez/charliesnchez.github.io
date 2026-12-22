@@ -165,18 +165,34 @@ float sandHash(vec2 q){ q = fract(q * vec2(.1031, .1030)); q += dot(q, q.yx + 33
   };
 }
 
+/** "a b c; d e f" → [[a, b, c], [d, e, f]]: short lists of numbers typed by hand. */
+const rows = (t) => String(t || '').split(';').map((l) => l.trim().split(/[\s,]+/).map(Number)).filter((l) => l.length > 1 && l.every(Number.isFinite));
+
+/** Turns a rigged figure's limbs in its rest pose (deg): arms up from hanging, legs apart. Gives a reader of vertex positions. */
+function posedVertex(mesh, armsOut, legsOut) {
+  const pos = mesh.geometry.attributes.position, J = mesh.geometry.attributes.skinIndex, K = mesh.geometry.attributes.skinWeight, sk = mesh.skeleton, limbs = [];
+  if (sk && J && K && (armsOut || legsOut)) for (const [name, deg] of [['LeftArm', armsOut], ['RightArm', armsOut], ['LeftUpLeg', legsOut], ['RightUpLeg', legsOut]]) {
+    const b = sk.bones.find((x) => x.name.endsWith(name)); if (!b || !deg) continue;
+    const own = new Set(); b.traverse((x) => { const i = sk.bones.indexOf(x); if (i >= 0) own.add(i); });
+    const at = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(b)].clone().invert()).applyMatrix4(mesh.bindMatrix.clone().invert()), a = (deg * Math.PI / 180) * Math.sign(at.x || 1); limbs.push({ own, at, c: Math.cos(a), s: Math.sin(a) });
+  }
+  return (j, out) => { let x = pos.getX(j), y = pos.getY(j);
+    for (const l of limbs) { let w = 0; for (let k = 0; k < 4; k++) if (l.own.has(J.getComponent(j, k))) w += K.getComponent(j, k); if (w <= 0) continue; const dx = pos.getX(j) - l.at.x, dy = pos.getY(j) - l.at.y; x += w * (l.at.x + dx * l.c - dy * l.s - pos.getX(j)); y += w * (l.at.y + dx * l.s + dy * l.c - pos.getY(j)); }
+    out[0] = x; out[1] = y; out[2] = pos.getZ(j); return out; };
+}
+
 /** An upright model laid on its back, seen from above: a height (m) for each x / z, as sand would show it. The terrain prefab's `model`. */
 function lyingRelief(root, p) {
   if (!root) return () => 0;
   const tris = [], box = new THREE.Box3(), [w, tall, len] = p.modelSize;
-  root.traverse((n) => { if (n.isMesh) { const g = n.geometry; g.computeBoundingBox(); box.union(g.boundingBox); tris.push(g); } });   // the rest pose, straight from the geometry
+  root.traverse((n) => { if (n.isMesh) { const g = n.geometry; g.computeBoundingBox(); box.union(g.boundingBox); tris.push(n); } });   // the rest pose, straight from the geometry
   const s = box.getSize(new THREE.Vector3()), cell = Math.max(0.5, len / 700), pad = Math.ceil((p.smooth * 3) / cell) + 2;
-  const nx = Math.ceil(w / cell) + 2 * pad + 1, nz = Math.ceil(len / cell) + 2 * pad + 1, mid = (nx - 1) / 2; let H = new Float32Array(nx * nz);
-  for (const g of tris) {
-    const pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, v = [0, 1, 2].map(() => [0, 0, 0]);
+  const nx = Math.ceil((w * (p.armsOut || p.legsOut ? 1.6 : 1)) / cell) + 2 * pad + 1, nz = Math.ceil(len / cell) + 2 * pad + 1, mid = (nx - 1) / 2; let H = new Float32Array(nx * nz);
+  for (const m of tris) {
+    const g = m.geometry, at = posedVertex(m, p.armsOut, p.legsOut), q = [0, 0, 0], pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, v = [0, 1, 2].map(() => [0, 0, 0]);
     for (let i = 0; i < n; i += 3) {
-      for (let k = 0; k < 3; k++) { const j = idx ? idx.getX(i + k) : i + k;   // its up → along z, its front → up, its left stays on the right-hand side
-        v[k][0] = mid - ((pos.getX(j) - (box.min.x + box.max.x) / 2) / s.x) * w / cell; v[k][1] = pad + ((pos.getY(j) - box.min.y) / s.y) * len / cell; v[k][2] = ((pos.getZ(j) - box.min.z) / s.z) * tall; }
+      for (let k = 0; k < 3; k++) { at(idx ? idx.getX(i + k) : i + k, q);   // its up → along z, its front → up, its left stays on the right-hand side
+        v[k][0] = mid - ((q[0] - (box.min.x + box.max.x) / 2) / s.x) * w / cell; v[k][1] = pad + ((q[1] - box.min.y) / s.y) * len / cell; v[k][2] = ((q[2] - box.min.z) / s.z) * tall; }
       const [a, b, c] = v, d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(d) < 1e-6) continue;
       const x1 = Math.min(nx - 1, Math.floor(Math.max(a[0], b[0], c[0]))), z1 = Math.min(nz - 1, Math.floor(Math.max(a[1], b[1], c[1])));
       for (let z = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))); z <= z1; z++) for (let x = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))); x <= x1; x++) {
@@ -205,7 +221,17 @@ function lyingRelief(root, p) {
     const on = H.map((v) => (v > 0 ? 1 : 0)), R = Math.max(1, Math.round(p.detailSize / 2 / cell)), fine = blur(H, Math.round(2 / cell)), mean = blur(H, R), cover = blur(on, R), top = p.modelSize[1] * 0.12;
     H = H.map((v, i) => { if (!on[i] || cover[i] < 0.05) return v; const d = (fine[i] - mean[i] / cover[i]) * p.detail, inside = THREE.MathUtils.smoothstep(cover[i], 0.55, 0.95); return Math.max(0, v + top * Math.tanh(d / top) * inside); });
   }
+  const marks = rows(p.sculpt); if (marks.length) { const was = H.slice(); for (const [mx, mz, rx, rz, up] of marks) for (const sx of mx ? [1, -1] : [1]) {   // pressed or raised by hand, on the figure only
+    const cx = mx * sx / cell + mid, cz = (mz - p.modelAt) / cell + pad, ax = Math.max(0.5, rx) / cell, az = Math.max(0.5, rz) / cell;
+    for (let z = Math.max(0, Math.floor(cz - 2 * az)); z <= Math.min(nz - 1, cz + 2 * az); z++) for (let x = Math.max(0, Math.floor(cx - 2 * ax)); x <= Math.min(nx - 1, cx + 2 * ax); x++) { const i = z * nx + x; if (was[i] > 0) H[i] = Math.max(0.01, H[i] + up * Math.exp(-1.6 * (((x - cx) / ax) ** 2 + ((z - cz) / az) ** 2)) * THREE.MathUtils.smoothstep(was[i], 0, tall * 0.4)); }
+  } }
+  const lane = rows(p.road), soft = lane.length && p.roadWidth > 0 ? blur(H, Math.round(p.roadSmooth / cell)) : null;
   H = blur(H, Math.round(p.smooth / cell));
+  if (soft) for (let z = 0; z < nz; z++) {
+    const m = (z - pad) * cell + p.modelAt; if (m < lane[0][0] || m > lane[lane.length - 1][0]) continue;
+    let k = 0; while (k < lane.length - 2 && m > lane[k + 1][0]) k++; const [z0, x0, w0 = p.roadWidth] = lane[k], [z1, x1, w1 = p.roadWidth] = lane[k + 1] || lane[k], u = THREE.MathUtils.smoothstep(m, z0, z1), line = lerp(x0, x1, u), wide = lerp(w0, w1, u), ends = THREE.MathUtils.smoothstep(m, lane[0][0], lane[0][0] + 20) * (1 - THREE.MathUtils.smoothstep(m, lane[lane.length - 1][0] - 20, lane[lane.length - 1][0]));
+    for (let x = 0; x < nx; x++) { const d = Math.abs((x - mid) * cell - line); if (d < wide) H[z * nx + x] = lerp(H[z * nx + x], soft[z * nx + x], (1 - THREE.MathUtils.smoothstep(d, wide * 0.5, wide)) * ends); }
+  }
   if (p.lift) for (let z = 0; z < nz; z++) {
     const d = ((z - pad) * cell + p.modelAt - p.liftAt) / p.liftOver, k = p.lift * Math.exp(-2 * d * d); if (Math.abs(k) < 0.05) continue;
     for (let x = z * nx, e = x + nx; x < e; x++) if (H[x] > 0) H[x] = Math.max(0, H[x] + k * THREE.MathUtils.smoothstep(H[x], 0, tall * 0.45));
@@ -1866,16 +1892,20 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
     // fill: how much sand fills the gap down its middle (between the legs), up to fillWidth m wide, from fillFrom on (m along z): 0 = a gorge … 1 = level
     // sway: the figure lies curved like an S, this many m to each side, one S every swayLength m, starting at swayFrom (it grows over the first 120 m).
     //   Its middle line, for formulas: sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLength)
+    // armsOut / legsOut: turn a rigged figure's arms up and legs apart (deg) before laying it down
+    // sculpt: bumps and hollows worked by hand into the figure: "x z width length height; …" (m; x off the middle is done on both sides; a negative height presses in)
+    // road: a soft lane through all that detail for whatever drives on it: "z x width; …" (m; the width is optional), roadWidth m to each side, smoothed by roadSmooth m
     // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
     // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
     // cavity: hollows darker and crests lighter, so its shape reads from the driver's seat · cavitySize: how wide a hollow it looks for (m)
+    // polish: evens out the light over this many metres (not the relief): steep sides without streaks
     // reach: the ground goes on this far past its edges (m), as dunes that grow up to farHeight: no visible end. Only to be seen: vehicles still fall at the edge
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
     // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
@@ -1896,13 +1926,18 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
-      if (p.cavity > 0) {   // against the average height around: below it = a hollow
-        const A = nx + 1, B = nz + 1; let y = new Float32Array(A * B), m; for (let i = 0; i < y.length; i++) y[i] = pos.getY(i); m = y;
-        for (const [n1, m1, s1, s2, R] of [[A, B, 1, A, Math.max(1, Math.round((p.cavitySize * nx) / W))], [B, A, A, 1, Math.max(1, Math.round((p.cavitySize * nz) / L))]]) { const o = new Float32Array(m.length);
+      const A = nx + 1, B = nz + 1, spread = (m, metres) => {   // average over that many metres around
+        for (const [n1, m1, s1, s2, R] of [[A, B, 1, A, Math.max(1, Math.round((metres * nx) / W))], [B, A, A, 1, Math.max(1, Math.round((metres * nz) / L))]]) { const o = new Float32Array(m.length);
           for (let j = 0; j < m1; j++) for (let i = 0; i < n1; i++) { let t = 0; for (let k = -R; k <= R; k++) t += m[j * s2 + Math.max(0, Math.min(n1 - 1, i + k)) * s1]; o[j * s2 + i * s1] = t / (2 * R + 1); } m = o; }
-        for (let i = 0; i < y.length; i++) { const k = 1 - 0.45 * p.cavity * Math.max(-0.25, Math.min(1, (m[i] - y[i]) / (p.cavitySize * 0.14))); for (let q = 0; q < 3; q++) col[i * 3 + q] = Math.max(0, col[i * 3 + q] * k); }
+        return m; };
+      if (p.cavity > 0) {   // against the average height around: below it = a hollow
+        const y = new Float32Array(A * B); for (let i = 0; i < y.length; i++) y[i] = pos.getY(i); const m = spread(y, p.cavitySize); let k = new Float32Array(A * B);
+        for (let i = 0; i < y.length; i++) k[i] = 1 - 0.45 * p.cavity * Math.max(-0.25, Math.min(1, (m[i] - y[i]) / (p.cavitySize * 0.14)));
+        if (p.polish > 0) k = spread(k, p.polish);
+        for (let i = 0; i < y.length; i++) for (let q = 0; q < 3; q++) col[i * 3 + q] = Math.max(0, col[i * 3 + q] * k[i]);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+      if (p.polish > 0) { const N = geo.attributes.normal, one = new Float32Array(A * B); for (let q = 0; q < 3; q++) { for (let i = 0; i < one.length; i++) one[i] = N.array[i * 3 + q]; const o = spread(one, p.polish); for (let i = 0; i < one.length; i++) N.array[i * 3 + q] = o[i]; } geo.normalizeNormals(); }
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
       if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);

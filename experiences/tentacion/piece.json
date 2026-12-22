@@ -2133,11 +2133,11 @@
             0
           ],
           "size": [
-            500,
+            620,
             0,
             820
           ],
-          "segments": 420,
+          "segments": 375,
           "height": 9,
           "feature": 46,
           "roundness": 0.95,
@@ -2155,7 +2155,7 @@
             683
           ],
           "modelAt": 30,
-          "smooth": 5,
+          "smooth": 4,
           "castShadow": false,
           "fill": 0.55,
           "fillWidth": 64,
@@ -2163,8 +2163,8 @@
           "sway": 18,
           "swayLength": 560,
           "swayFrom": 120,
-          "detail": 2.3,
-          "detailSize": 52,
+          "detail": 1.8,
+          "detailSize": 46,
           "bare": 0.6,
           "ripples": 0,
           "rippleSize": 2.4,
@@ -2172,13 +2172,20 @@
           "lift": 44,
           "liftAt": 222,
           "liftOver": 92,
-          "folds": 2.5,
+          "folds": 1.4,
           "foldSize": 39,
           "foldAt": 136,
-          "cavity": 1,
+          "cavity": 0.85,
           "cavitySize": 10,
           "reach": 1200,
-          "farHeight": 75
+          "farHeight": 75,
+          "armsOut": 44,
+          "legsOut": 3,
+          "sculpt": "26 508 28 21 12; 0 506 5 26 -5; 26 468 22 10 5; 0 449 26 13 -5; 9 432 8 8 4; 9 414 8 8 4; 0 424 4 14 -3; 36 386 13 16 8; 28 578 22 6 6; 0 584 7 7 -5; 70 562 17 18 8; 39 222 20 24 3; 43 186 18 12 -3; 26 288 10 40 4; 43 272 10 40 4; 44 130 8 46 3; 0 603 26 20 17; 0 655 6 10 9; 12 666 7 6 -6; 0 675 20 5 4; 0 640 9 4 -3; 48 455 12 5 -2; 50 436 12 6 3; 47 418 12 5 -2; 48 400 12 7 3",
+          "road": "105 44 24; 185 44 24; 260 33 24; 300 33 26; 400 0 22; 520 0 24; 590 0 38; 660 0 38",
+          "roadWidth": 24,
+          "roadSmooth": 10,
+          "polish": 4
         }
       },
       {
@@ -5959,7 +5966,8 @@
         "z0": 130,
         "leg": 33,
         "stiff": 500,
-        "soak": 30
+        "soak": 30,
+        "shin": 11
       },
       "vars": {
         "x": 33,
@@ -6026,7 +6034,7 @@
         },
         {
           "set": "c",
-          "expr": "leg * (1 - smoothstep(290, 400, z)) + sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLen)"
+          "expr": "(leg + shin * (1 - smoothstep(185, 260, z))) * (1 - smoothstep(290, 400, z)) + sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLen)"
         },
         {
           "set": "off",
@@ -8644,12 +8652,12 @@
         "when": "t >= 149 && t < 180.4",
         "note": "clamp((limo.spd - 6) / 22 + 0.35 * limo.boost + (limo.air > 0.4 ? 0.4 : 0) + 0.12 * abs(limo.steer), 0, 1.4)",
         "voice": "engine",
-        "gain": "(0.17 + 0.06 * abs(limo.steer) + 0.05 * limo.boost) * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
+        "gain": "(0.075 + 0.025 * abs(limo.steer) + 0.025 * limo.boost) * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
         "snap": "none",
         "length": 1,
         "space": 0.25,
         "pan": "limo.steer * 0.4",
-        "tone": 0.75,
+        "tone": 0.5,
         "loop": true,
         "duck": 0
       },
