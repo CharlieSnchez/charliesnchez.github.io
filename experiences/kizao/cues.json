@@ -246,10 +246,15 @@
   {
     "t": 80.36,
     "type": "shot",
-    "shot": "shopTrack",
+    "shot": "pedSlide",
     "transition": "whip",
     "fade": 0.35,
     "dir": "left"
+  },
+  {
+    "t": 80.83,
+    "type": "shot",
+    "shot": "pedHit"
   },
   {
     "t": 82.05,

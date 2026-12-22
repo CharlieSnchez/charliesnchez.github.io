@@ -6400,6 +6400,264 @@
           "unlit": true,
           "seed": 29
         }
+      },
+      {
+        "id": "ped",
+        "type": "character",
+        "params": {
+          "position": [
+            8000,
+            0,
+            5000
+          ],
+          "model": "assets/models/man.glb",
+          "skin": "#7a4a32",
+          "shirt": "#17181d",
+          "pants": "#1c1d23",
+          "shoes": "#cfccc4",
+          "sleeves": "long",
+          "loose": 0.03,
+          "hat": "hood",
+          "hatColor": "#17181d",
+          "roughness": 0.85,
+          "castShadow": true
+        }
+      },
+      {
+        "id": "pedWaits",
+        "type": "character",
+        "params": {
+          "position": [
+            8001.0,
+            0,
+            5002.95
+          ],
+          "facing": -100,
+          "hold": "cup",
+          "holdOffset": [
+            0,
+            0.085,
+            0.05
+          ],
+          "holdTurn": [
+            0,
+            0,
+            -90
+          ],
+          "model": "assets/models/man.glb",
+          "skin": "#7a4a32",
+          "shirt": "#17181d",
+          "pants": "#1c1d23",
+          "shoes": "#cfccc4",
+          "sleeves": "long",
+          "loose": 0.03,
+          "hat": "hood",
+          "hatColor": "#17181d",
+          "roughness": 0.85,
+          "castShadow": true
+        }
+      },
+      {
+        "id": "pedShop",
+        "type": "shopfront",
+        "params": {
+          "position": [
+            8003.6,
+            0,
+            4992.5
+          ],
+          "width": 8,
+          "floors": 1,
+          "depth": 8,
+          "shops": "graffiti,posters",
+          "wall": "#3d4447",
+          "facade": "iron",
+          "upper": "#4b5254",
+          "roof": "#33302e",
+          "sign": "PARARELL CARD GAMES",
+          "signColor": "#1d2b35",
+          "signInk": "#cfe0e2",
+          "signSize": [
+            7.6,
+            0.75,
+            0
+          ],
+          "signAt": 3.0,
+          "awning": "",
+          "apron": 26,
+          "apronWidth": 60,
+          "pavement": 1.0,
+          "asphalt": "#6a665c",
+          "texSeed": 7,
+          "litWindows": 0.16,
+          "texInk": "#c8201c",
+          "volume": true
+        }
+      },
+      {
+        "id": "pedStairs",
+        "type": "stairway",
+        "params": {
+          "position": [
+            7997.4,
+            0,
+            4992.3
+          ],
+          "width": 3.6,
+          "height": 4.8,
+          "length": 8,
+          "landing": 14,
+          "color": "#6c675f"
+        }
+      },
+      {
+        "id": "pedWall",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            9.4,
+            7,
+            3
+          ],
+          "position": [
+            7990.8,
+            3.5,
+            4990.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#5d6470",
+          "roughness": 0.95,
+          "pattern": "grid",
+          "patternSize": 0.35
+        }
+      },
+      {
+        "id": "pedBooth",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            1.5,
+            2.7,
+            1.3
+          ],
+          "position": [
+            7993.6,
+            1.35,
+            4994.8
+          ],
+          "rotation": [
+            0,
+            12,
+            0
+          ],
+          "color": "#8c1f18",
+          "roughness": 0.6,
+          "bevel": 0.03
+        }
+      },
+      {
+        "id": "pedPosterA",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.5,
+            0.7,
+            0.03
+          ],
+          "position": [
+            7994.0,
+            1.6,
+            4995.5
+          ],
+          "rotation": [
+            0,
+            12,
+            0
+          ],
+          "color": "#d9d4c4",
+          "roughness": 0.8
+        }
+      },
+      {
+        "id": "pedHouse",
+        "type": "shopfront",
+        "params": {
+          "position": [
+            7987,
+            0,
+            4997
+          ],
+          "yaw": 0.15,
+          "width": 7,
+          "floors": 2,
+          "depth": 8,
+          "shops": "doors,shutter",
+          "wall": "#a89a86",
+          "facade": "planks",
+          "upper": "#b9ae9c",
+          "roof": "#4d4440",
+          "apron": 0,
+          "texSeed": 7,
+          "litWindows": 0.16,
+          "texInk": "#c8201c",
+          "volume": true
+        }
+      },
+      {
+        "id": "pedHouseR",
+        "type": "shopfront",
+        "params": {
+          "position": [
+            8013.5,
+            0,
+            4995
+          ],
+          "yaw": -0.08,
+          "width": 11,
+          "floors": 2,
+          "depth": 8,
+          "shops": "mahjong,grocer,doors",
+          "wall": "#8c8274",
+          "facade": "plaster",
+          "upper": "#a59c8c",
+          "roof": "#4d4440",
+          "apron": 0,
+          "texSeed": 7,
+          "litWindows": 0.16,
+          "texInk": "#c8201c",
+          "volume": true
+        }
+      },
+      {
+        "id": "pedSplash",
+        "type": "splash",
+        "params": {
+          "position": [
+            7999.7,
+            1.25,
+            5001.45
+          ],
+          "path": "0 0 0, 0.16 0.16 -0.14, 0.38 0.32 -0.34, 0.68 0.44 -0.5, 1.0 0.42 -0.62",
+          "width": 0.13,
+          "color": "#5a160a",
+          "colorB": "#c4521e",
+          "fingers": 6,
+          "drops": 80,
+          "bits": "cup,lid,cheese,lettuce,patty,tomato,bun,heel,ice,fry,fry",
+          "bitSize": 1.7,
+          "bitsFrom": 0.25,
+          "scatter": 0.12,
+          "seed": 5,
+          "glow": 0.03,
+          "shine": 0.9
+        }
       }
     ]
   },
@@ -6545,39 +6803,6 @@
       "hold": 0,
       "aperture": 0.12,
       "focus": 7
-    },
-    "shopTrack": {
-      "type": "chase",
-      "target": "car",
-      "part": "root",
-      "offset": [
-        3,
-        1.3,
-        0.5
-      ],
-      "lookOffset": [
-        0,
-        1,
-        1.5
-      ],
-      "fov": 50,
-      "roll": 0,
-      "toOffset": [
-        3.2,
-        1.6,
-        -2
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": null,
-      "align": "yaw",
-      "lag": 0,
-      "near": 0.1,
-      "duration": 1.7,
-      "easing": "inOut",
-      "hold": 0,
-      "aperture": 0.6,
-      "focus": 3.98
     },
     "dreamChase": {
       "type": "chase",
@@ -10093,6 +10318,76 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "pedSlide": {
+      "type": "track",
+      "target": "alien",
+      "part": "root",
+      "pos": [
+        8000.3,
+        1.35,
+        5004.6
+      ],
+      "lookOffset": [
+        0,
+        0.6,
+        0
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        8000.35,
+        1.4,
+        5004.4
+      ],
+      "toLookOffset": [
+        0.3,
+        0.75,
+        0
+      ],
+      "toFov": 48,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 0.47,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "pedHit": {
+      "type": "track",
+      "target": "pedShop",
+      "part": "root",
+      "pos": [
+        8000.42,
+        1.62,
+        5002.85
+      ],
+      "lookOffset": [
+        -3.55,
+        1.2,
+        7.5
+      ],
+      "fov": 64,
+      "roll": -0.02,
+      "toPos": [
+        8000.38,
+        1.58,
+        5002.75
+      ],
+      "toLookOffset": [
+        -3.55,
+        1.2,
+        7.5
+      ],
+      "toFov": 62,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 1.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -11474,15 +11769,15 @@
     },
     {
       "target": "alien.z",
-      "expr": "t >= 97.15 && t < 99.55 ? 3000 + (13 + (t < 98.4 ? 0.4 : -1.5)) * sin((t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4))) : ((t >= 101 && t < 105.64) ? car.z + 15 - 1.2 * (t - 101.6) : ((t >= 66 && t < 69.77) ? -40 + keys(t - 66, 0, 4.0, 0.3, 4.5, 0.55, 4.8, 0.8, 4.4, 1.0, 3.9, 1.2, 2.6, 1.36, 0.6, 1.55, -3.4, 1.8, -9, 2.1, -15) : (0 + t >= 110.18 && t < 116.38 ? (34 - 3.2) * sin((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? (fly.lz - max(0, 119.39 - t) * 2.5) - 170 : (active.onfoot ? onfoot.az : (active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10))))))))))))"
+      "expr": "t >= 80.36 && t < 82.05 ? 5000 + (t < 80.83 ? keys(t - 80.36, 0, -1.4, 0.47, -0.3) : keys(t - 80.83, 0, -0.55, 0.08, -0.05, 0.95, 0.12, 1.22, 0.7)) : (t >= 97.15 && t < 99.55 ? 3000 + (13 + (t < 98.4 ? 0.4 : -1.5)) * sin((t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4))) : ((t >= 101 && t < 105.64) ? car.z + 15 - 1.2 * (t - 101.6) : ((t >= 66 && t < 69.77) ? -40 + keys(t - 66, 0, 4.0, 0.3, 4.5, 0.55, 4.8, 0.8, 4.4, 1.0, 3.9, 1.2, 2.6, 1.36, 0.6, 1.55, -3.4, 1.8, -9, 2.1, -15) : (0 + t >= 110.18 && t < 116.38 ? (34 - 3.2) * sin((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? (fly.lz - max(0, 119.39 - t) * 2.5) - 170 : (active.onfoot ? onfoot.az : (active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10)))))))))))))"
     },
     {
       "target": "alien.x",
-      "expr": "t >= 97.15 && t < 99.55 ? 8000 + (13 + (t < 98.4 ? 0.4 : -1.5)) * cos((t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4))) : ((t >= 101 && t < 105.64) ? 5.2 + 0.6 * sin(t * 0.9) : ((t >= 66 && t < 69.77) ? -400 + keys(t - 66, 0, -9.5, 0.3, -3.4, 0.55, 1.6, 0.8, 4.1, 1.0, 3.7, 1.2, 1.7, 1.36, 0.3, 1.5, 0, 2.1, 0.2) : (0 + t >= 110.18 && t < 116.38 ? 9034 - (34 - 3.2) * cos((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + 3.2 : (active.onfoot ? 3000 + onfoot.ax : (active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0)))))))))))"
+      "expr": "t >= 80.36 && t < 82.05 ? 8000 + (t < 80.83 ? keys(t - 80.36, 0, -5.5, 0.47, -0.6) : keys(t - 80.83, 0, -0.35, 0.08, -0.05, 0.95, 0.12, 1.22, 0.75)) : (t >= 97.15 && t < 99.55 ? 8000 + (13 + (t < 98.4 ? 0.4 : -1.5)) * cos((t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4))) : ((t >= 101 && t < 105.64) ? 5.2 + 0.6 * sin(t * 0.9) : ((t >= 66 && t < 69.77) ? -400 + keys(t - 66, 0, -9.5, 0.3, -3.4, 0.55, 1.6, 0.8, 4.1, 1.0, 3.7, 1.2, 1.7, 1.36, 0.3, 1.5, 0, 2.1, 0.2) : (0 + t >= 110.18 && t < 116.38 ? 9034 - (34 - 3.2) * cos((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + 3.2 : (active.onfoot ? 3000 + onfoot.ax : (active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0))))))))))))"
     },
     {
       "target": "alien.visible",
-      "expr": "t >= 97.15 && t < 99.55 ? 1 : (((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : ((t >= 101 && t < 105.64) ? 1 : ((t >= 66 && t < 69.77) ? (t < 68.05 ? 1 : 0) : (0 + t >= 27.9 && t < 28.9 ? 1 : ((t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0)))))"
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : (t >= 97.15 && t < 99.55 ? 1 : (((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : ((t >= 101 && t < 105.64) ? 1 : ((t >= 66 && t < 69.77) ? (t < 68.05 ? 1 : 0) : (0 + t >= 27.9 && t < 28.9 ? 1 : ((t > 37 && t < 57.9) || ((t > 69.5 && t < 99.5) || t > 113) ? 1 : 0))))))"
     },
     {
       "target": "street.knocked",
@@ -11642,7 +11937,7 @@
     },
     {
       "target": "alien.heading",
-      "expr": "t >= 97.15 && t < 99.55 ? -(t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4)) / (2 * PI()) + -0.01 : ((t >= 101 && t < 105.64) ? 0.06 + 0.05 * (t - 101) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.25, 0.3, 0.26, 0.55, 0.4, 0.72, 0.62, 0.9, 0.69, 1.1, 0.64, 1.36, 0.5, 2.1, 0.5) : (0 + t >= 110.18 && t < 116.38 ? ((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) + 0) / (2 * PI()) : (t >= 116.38 && t < 120.58 ? 0 / (2 * PI()) : (active.onfoot ? (t > 195.24 ? min(1.3, (t - 195.24) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0)))))))))"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? keys(t - 80.36, 0, 0.32, 0.2, 0.27, 0.47, 0.2) : keys(t - 80.83, 0, 0.105, 1.22, 0.118)) : (t >= 97.15 && t < 99.55 ? -(t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4)) / (2 * PI()) + -0.01 : ((t >= 101 && t < 105.64) ? 0.06 + 0.05 * (t - 101) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.25, 0.3, 0.26, 0.55, 0.4, 0.72, 0.62, 0.9, 0.69, 1.1, 0.64, 1.36, 0.5, 2.1, 0.5) : (0 + t >= 110.18 && t < 116.38 ? ((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) + 0) / (2 * PI()) : (t >= 116.38 && t < 120.58 ? 0 / (2 * PI()) : (active.onfoot ? (t > 195.24 ? min(1.3, (t - 195.24) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))))))))"
     },
     {
       "target": "frame.shake",
@@ -11866,7 +12161,7 @@
     },
     {
       "target": "alien.tilt",
-      "expr": "t >= 97.15 && t < 99.55 ? 0 : ((t >= 101 && t < 105.64) ? 0.08 * sin(t * 0.7) + 0.05 * (t - 101) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0, 0.3, 0.02, 0.6, 0.06, 0.95, -0.045, 1.25, 0, 1.55, 0.06, 1.8, -0.03, 2.1, 0) : (0 + active.cruise && cruise.wph > -cruise.aim && cruise.wph < 0.6 ? cruise.sgn * 0.045 * sin(PI() * (cruise.wph + cruise.aim) / (cruise.aim + 0.6)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? -0.07 * sin(2 * PI() * (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (active.onfoot ? (t > 195.24 ? min(0.25, (t - 195.24) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0)))))))))"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? keys(t - 80.36, 0, 0.02, 0.47, 0.035) : -0.015) : (t >= 97.15 && t < 99.55 ? 0 : ((t >= 101 && t < 105.64) ? 0.08 * sin(t * 0.7) + 0.05 * (t - 101) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0, 0.3, 0.02, 0.6, 0.06, 0.95, -0.045, 1.25, 0, 1.55, 0.06, 1.8, -0.03, 2.1, 0) : (0 + active.cruise && cruise.wph > -cruise.aim && cruise.wph < 0.6 ? cruise.sgn * 0.045 * sin(PI() * (cruise.wph + cruise.aim) / (cruise.aim + 0.6)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? -0.07 * sin(2 * PI() * (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (active.onfoot ? (t > 195.24 ? min(0.25, (t - 195.24) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))))))))))"
     },
     {
       "target": "alienFire.visible",
@@ -12126,7 +12421,7 @@
     },
     {
       "target": "thug.lift",
-      "expr": "(t >= 66 && t < 69.77) ? 0.2 : (0 + t < 10 ? -0.08 : (t < 191.77 ? 0 : 0.4 + 6 * (t - 191.77) - 9 * (t - 191.77) * (t - 191.77)))"
+      "expr": "t >= 80.36 && t < 80.83 ? 0.2 : ((t >= 66 && t < 69.77) ? 0.2 : (0 + t < 10 ? -0.08 : (t < 191.77 ? 0 : 0.4 + 6 * (t - 191.77) - 9 * (t - 191.77) * (t - 191.77))))"
     },
     {
       "target": "thug.flip",
@@ -12222,7 +12517,7 @@
     },
     {
       "target": "thug.scale",
-      "expr": "(t >= 66 && t < 69.77) ? 0.74 : (0 + 1)"
+      "expr": "t >= 80.36 && t < 80.83 ? 0.74 : ((t >= 66 && t < 69.77) ? 0.74 : (0 + 1))"
     },
     {
       "target": "frame.double",
@@ -13002,11 +13297,11 @@
     },
     {
       "target": "alien.y",
-      "expr": "t >= 97.15 && t < 99.55 ? 5 * (t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4)) / (2 * PI()) : (t > 96 && t < 100.36 ? 7 * clamp((alien.z - 745) / 40, 0, 1) : ((t >= 101 && t < 105.64) ? car.y + 1.6 + 0.8 * sin(t * 0.8) : (((t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))) + (t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 3.0 * sin(PI() * ((alien.z - 208) / 30)) : 0))))"
+      "expr": "t >= 80.36 && t < 82.05 ? 0 : (t >= 97.15 && t < 99.55 ? 5 * (t < 98.4 ? -0.55 + 1.5 * (t - 97.15) : 1.72 + 1.35 * (t - 98.4)) / (2 * PI()) : (t > 96 && t < 100.36 ? 7 * clamp((alien.z - 745) / 40, 0, 1) : ((t >= 101 && t < 105.64) ? car.y + 1.6 + 0.8 * sin(t * 0.8) : (((t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))) + (t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 3.0 * sin(PI() * ((alien.z - 208) / 30)) : 0)))))"
     },
     {
       "target": "alien.pitch",
-      "expr": "t >= 97.15 && t < 99.55 ? 0.0097 : (t > 96 && t < 100.36 ? 0.0276 * smoothstep(743, 748, alien.z) : ((t >= 66 && t < 69.77) ? keys(t - 66, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0))))"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? 0 : 0.006) : (t >= 97.15 && t < 99.55 ? 0.0097 : (t > 96 && t < 100.36 ? 0.0276 * smoothstep(743, 748, alien.z) : ((t >= 66 && t < 69.77) ? keys(t - 66, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0)))))"
     },
     {
       "target": "spiral.visible",
@@ -13150,7 +13445,7 @@
     },
     {
       "target": "alien.jelly",
-      "expr": "(t >= 66 && t < 69.77) ? 1 : (0 + t >= 30.78 && t < 57.9 ? 0.35 : (t >= 57.9 && t < 84.27 && !(t >= 75.75 && t < 76.91) ? 1 : 0))"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? 1 : 0) : ((t >= 66 && t < 69.77) ? 1 : (0 + t >= 30.78 && t < 57.9 ? 0.35 : (t >= 57.9 && t < 84.27 && !(t >= 75.75 && t < 76.91) ? 1 : 0)))"
     },
     {
       "target": "car.arc",
@@ -13174,7 +13469,7 @@
     },
     {
       "target": "alien.arc",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.1, 0.5, -0.15, 0.95, 0.2, 1.2, 0.12, 1.4, -0.5, 1.65, -0.65, 1.9, 0.25, 2.1, 0) : (0 + t >= 75.75 && t < 76.91 ? 0 : (t >= 69.5 && t < 84.27 ? (alien.z > 165 && alien.z < 190 ? -0.6 * sin(PI() * fract((alien.z - 165) / 12.5)) : (alien.z > 208 && alien.z < 238 ? 0.1 - 0.75 * sin(PI() * (alien.z - 208) / 30) : 0.14 * sin(t * 9))) : 0))"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? keys(t - 80.36, 0, -0.1, 0.25, 0.12, 0.47, 0.18) : 0) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.1, 0.5, -0.15, 0.95, 0.2, 1.2, 0.12, 1.4, -0.5, 1.65, -0.65, 1.9, 0.25, 2.1, 0) : (0 + t >= 75.75 && t < 76.91 ? 0 : (t >= 69.5 && t < 84.27 ? (alien.z > 165 && alien.z < 190 ? -0.6 * sin(PI() * fract((alien.z - 165) / 12.5)) : (alien.z > 208 && alien.z < 238 ? 0.1 - 0.75 * sin(PI() * (alien.z - 208) / 30) : 0.14 * sin(t * 9))) : 0)))"
     },
     {
       "target": "tyreSmoke.visible",
@@ -13214,15 +13509,15 @@
     },
     {
       "target": "alien.twist",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 66, 0, 0, 0.6, 0.3, 1.0, -0.35, 1.4, 0.5, 1.7, -0.3, 2.1, 0) : (0 + 0)"
+      "expr": "t >= 80.36 && t < 82.05 ? 0 : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0, 0.6, 0.3, 1.0, -0.35, 1.4, 0.5, 1.7, -0.3, 2.1, 0) : (0 + 0))"
     },
     {
       "target": "alien.stretch",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.12, 0.55, 0, 1.2, -0.08, 1.5, 0.2, 1.9, 0) : (0 + 0)"
+      "expr": "t >= 80.36 && t < 82.05 ? (t < 80.83 ? 0.12 : 0) : ((t >= 66 && t < 69.77) ? keys(t - 66, 0, 0.12, 0.55, 0, 1.2, -0.08, 1.5, 0.2, 1.9, 0) : (0 + 0))"
     },
     {
       "target": "alien.swell",
-      "expr": "(t >= 66 && t < 69.77) ? 0 : (0 + 0)"
+      "expr": "t >= 80.36 && t < 82.05 ? 0 : ((t >= 66 && t < 69.77) ? 0 : (0 + 0))"
     },
     {
       "target": "girl.scale",
@@ -13230,11 +13525,11 @@
     },
     {
       "target": "beanie.lift",
-      "expr": "(t >= 66 && t < 69.77) ? 0.2 : (0 + 0)"
+      "expr": "t >= 80.36 && t < 80.83 ? 0.2 : ((t >= 66 && t < 69.77) ? 0.2 : (0 + 0))"
     },
     {
       "target": "beanie.scale",
-      "expr": "(t >= 66 && t < 69.77) ? 0.74 : (0 + 1)"
+      "expr": "t >= 80.36 && t < 80.83 ? 0.74 : ((t >= 66 && t < 69.77) ? 0.74 : (0 + 1))"
     },
     {
       "target": "car.flip",
@@ -13242,7 +13537,7 @@
     },
     {
       "target": "alien.flip",
-      "expr": "(t >= 101 && t < 105.64) ? (t - 101) * 0.16 : ((t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? keys(((alien.z - 208) / 30), 0.06, 0, 0.5, 0.5, 0.93, 1) : 0))"
+      "expr": "t >= 80.36 && t < 82.05 ? 0 : ((t >= 101 && t < 105.64) ? (t - 101) * 0.16 : ((t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? keys(((alien.z - 208) / 30), 0.06, 0, 0.5, 0.5, 0.93, 1) : 0)))"
     },
     {
       "target": "goldSky.visible",
@@ -13642,7 +13937,139 @@
     },
     {
       "target": "alien.glow",
-      "expr": "t >= 97.15 && t < 99.55 ? 0.3 : 1"
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : (t >= 97.15 && t < 99.55 ? 0.3 : 1)"
+    },
+    {
+      "target": "pedShop.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedStairs.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedWall.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedBooth.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedPosterA.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedHouse.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedSplash.visible",
+      "expr": "t >= 80.86 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedSplash.flow",
+      "expr": "keys(t - 80.83, 0, 0.3, 0.12, 0.9, 0.95, 1)"
+    },
+    {
+      "target": "pedSplash.age",
+      "expr": "keys(t - 80.83, 0, 0, 0.95, 0.25, 1.22, 0.6)"
+    },
+    {
+      "target": "pedSplash.grow",
+      "expr": "keys(t - 80.83, 0, 0.9, 0.92, 1.05, 1.22, 3)"
+    },
+    {
+      "target": "pedSplash.x",
+      "expr": "keys(t - 80.83, 0, 0, 0.92, 0, 1.22, -0.85)"
+    },
+    {
+      "target": "pedSplash.z",
+      "expr": "keys(t - 80.83, 0, 0, 0.92, 0.05, 1.22, 1.85)"
+    },
+    {
+      "target": "pedSplash.y",
+      "expr": "keys(t - 80.83, 0, 0, 0.92, 0.03, 1.22, -0.8)"
+    },
+    {
+      "target": "ped.visible",
+      "expr": "t >= 80.83 && t < 82.05 ? 1 : 0"
+    },
+    {
+      "target": "pedWaits.visible",
+      "expr": "t >= 80.36 && t < 80.83 ? 1 : 0"
+    },
+    {
+      "target": "pedWaits.armR",
+      "expr": "-0.55"
+    },
+    {
+      "target": "pedWaits.armL",
+      "expr": "0.05"
+    },
+    {
+      "target": "pedWaits.look",
+      "expr": "0.35"
+    },
+    {
+      "target": "pedWaits.x",
+      "expr": "keys(t - 80.36, 0, 0.5, 0.47, -0.1)"
+    },
+    {
+      "target": "ped.x",
+      "expr": "keys(t - 80.83, 0, -0.62, 0.95, -0.82, 1.22, -1.35)"
+    },
+    {
+      "target": "ped.z",
+      "expr": "keys(t - 80.83, 0, 1.35, 0.95, 1.35, 1.22, 0.9)"
+    },
+    {
+      "target": "ped.lift",
+      "expr": "keys(t - 80.83, 0, 0.05, 0.95, 0.16, 1.22, 0.3)"
+    },
+    {
+      "target": "ped.turn",
+      "expr": "keys(t - 80.83, 0, 0.6, 0.95, 0.56, 1.22, 0.5)"
+    },
+    {
+      "target": "ped.pitch",
+      "expr": "keys(t - 80.83, 0, -0.18, 0.95, -0.38, 1.22, -0.6)"
+    },
+    {
+      "target": "ped.lean",
+      "expr": "0"
+    },
+    {
+      "target": "ped.legR",
+      "expr": "keys(t - 80.83, 0, 0.7, 0.95, 1.25, 1.22, 1.5)"
+    },
+    {
+      "target": "ped.legL",
+      "expr": "keys(t - 80.83, 0, 0.1, 0.95, 0.45, 1.22, 0.7)"
+    },
+    {
+      "target": "ped.punchL",
+      "expr": "keys(t - 80.83, 0, 0.6, 0.95, 0.85)"
+    },
+    {
+      "target": "ped.punchR",
+      "expr": "keys(t - 80.83, 0, 0.75, 0.95, 0.8)"
+    },
+    {
+      "target": "ped.spread",
+      "expr": "keys(t - 80.83, 0, 0.1, 0.95, 0.3)"
+    },
+    {
+      "target": "ped.bend",
+      "expr": "0.35"
+    },
+    {
+      "target": "ped.run",
+      "expr": "0"
+    },
+    {
+      "target": "pedHouseR.visible",
+      "expr": "t >= 80.36 && t < 82.05 ? 1 : 0"
     }
   ],
   "rules": [

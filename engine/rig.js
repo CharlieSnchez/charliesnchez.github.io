@@ -166,6 +166,15 @@ export class ModelRig {
         col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      if (o.loose > 0) {   // the cloth stands off the body: more on the torso, tapering to the cuffs and the neck, with soft folds
+        const fit = s.skeleton.bones.map((b) => { const q = b.name.replace(/[^A-Za-z0-9]/g, ''); return region(q) !== shirt && region(q) !== pants || /(Head|Neck|Hand|Foot|Toe)/.test(q) ? 0 : /Spine|Hips/.test(q) ? 1.5 : /UpLeg|Shoulder/.test(q) ? 1.1 : 0.85; });
+        const ps = g.attributes.position = g.attributes.position.clone(), nr = g.attributes.normal; g.computeBoundingBox(); const bb = g.boundingBox.getSize(new THREE.Vector3()), m = Math.max(bb.x, bb.y, bb.z) / 1.75;   // model units per metre
+        for (let i = 0; i < n; i++) {
+          let w = 0; for (let k = 0; k < 4; k++) w += sw.getComponent(i, k) * (fit[si.getComponent(i, k)] || 0); if (w <= 0) continue;
+          const x = ps.getX(i) / m, y = ps.getY(i) / m, z = ps.getZ(i) / m, d = o.loose * m * w * (1 + 0.35 * Math.sin(y * 34 + x * 21) * Math.cos(z * 27 - y * 11));
+          ps.setXYZ(i, ps.getX(i) + nr.getX(i) * d, ps.getY(i) + nr.getY(i) * d, ps.getZ(i) + nr.getZ(i) * d);
+        }
+      }
       s.material = mat;
     }
     this.outfitMaterial = mat;

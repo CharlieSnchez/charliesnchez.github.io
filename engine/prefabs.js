@@ -17,6 +17,7 @@ import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
+import { splashPrefab, cupMesh } from './splash.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
@@ -307,6 +308,7 @@ function mergeGeo(list) {
  */
 function heldItem(kind) {
   if (!kind || kind === 'none') return null;
+  if (kind === 'cup') return cupMesh();   // a paper cup of coffee, placed in the hand bone's frame (holdOffset / holdTurn), like the phone
   const metal = new THREE.MeshStandardMaterial({ color: 0x1c1d22, roughness: 0.35, metalness: 0.8 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b3a1e, roughness: 0.6 });
   const by = new Map(), put = (geo, mat, x, y, z, rx = 0) => { geo.rotateX(rx); geo.translate(x, y, z); (by.get(mat) || by.set(mat, []).get(mat)).push(geo); };
   const cyl = (r, len) => new THREE.CylinderGeometry(r, r, len, 10).rotateX(Math.PI / 2);
@@ -484,6 +486,18 @@ function accessories(p) {
       add(new THREE.CylinderGeometry(r * 0.035, r * 0.035, r * 1.3, 5), m, sx * r * 0.98, -r * 1.35, r * 0.05);
       add(new THREE.ConeGeometry(r * 0.12, r * 0.35, 7), m, sx * r * 0.98, -r * 2.05, r * 0.05);
     }
+  } else if (p.hat === 'hood') {   // a sweatshirt's hood, worn up: a soft shell round the head, open at the face, gathered at the neck
+    const m = std(p.hatColor, { roughness: 1, side: THREE.DoubleSide }), g = new THREE.SphereGeometry(r * 1.38, 36, 26), q = g.attributes.position, open = 0.62;
+    for (let i = 0; i < q.count; i++) {
+      let x = q.getX(i) / r, y = q.getY(i) / r, z = q.getZ(i) / r;
+      if (z > open) { const k = Math.hypot(x, y) || 1e-6, w = 1.04; x = x / k * w; y = y / k * w * 1.1; z = open + 0.34 - (1.38 - z) * 0.3; }   // the opening's edge, a little ahead
+      if (z < 0 && y > 0) { y *= 1.04; z *= 1.12; }                                      // the point at the back
+      if (y < 0) y *= 1.5;                                                                // an anime face is long: the opening goes down past the chin
+      if (y < -1.1) { const d = -1.1 - y; x *= 1 + d * 0.5; z = z * (1 + d * 0.3) - d * 0.12; y -= d * 0.5; }   // down to the shoulders
+      const c = 0.025 * Math.sin(Math.atan2(x, z) * 9 + y * 5); q.setXYZ(i, x * r * (1 + c), y * r, z * r * (1 + c));
+    }
+    const ix = [...g.index.array], keep = []; for (let i = 0; i < ix.length; i += 3) { let f = 0; for (let j = 0; j < 3; j++) { const v = ix[i + j]; if (q.getZ(v) / r > open + 0.14) f++; } if (f < 3) keep.push(ix[i], ix[i + 1], ix[i + 2]); }
+    g.setIndex(keep); g.computeVertexNormals(); add(g, m, 0, r * 0.05, -r * 0.1);
   } else if (p.hat === 'cap') {
     const m = std(p.hatColor);
     add(capGeo(1.1, 0.42), m, 0, r * 0.08, 0, -0.15);
@@ -840,16 +854,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { skin: P.color('#d9bfae'), scale: P.num(1, 0.3, 3), headwear: P.select('none', ['none', 'blindfold', 'mask']), headwearColor: P.color('#1a1a1a'),
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
-      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']),
-      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
-      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
+      roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
+      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
+      ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16') },
     // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them) · ponytail: its length in m, hung from the back of the head (needs a model)
     // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
     //   riding (prop): 1 = in ride / seat (default), 2 = in ride2 / seat2 (changing cars), 0 = free (its own position / path: out of the car)
-    // outfit (needs a model): shirt / pants / shoes / gloves colours painted on the body by bone (empty = skin), sleeves long | short | none
+    // outfit (needs a model): shirt / pants / shoes / gloves colours painted on the body by bone (empty = skin), sleeves long | short | none · loose: how far the shirt and trousers stand off the body (m; 0 = skin-tight, 0.03 = a sweatshirt)
     // headScale: head size (anime ≈ 1.15–1.3) · slim 0..1: slimmer neck, waist, arms and legs (needs a model)
     // face anime: big drawn eyes (irisColor, two highlights), brows (browColor) and a mouth line, unlit like a cel; faceDepth: how far out
     //   on the skull they sit (1 = on the head's sphere; more if they sink into the face, less if they float) · eyeSize scales the eyes
@@ -864,7 +878,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
-    // holdOffset (m) / holdTurn (degrees): where a phone sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
+    // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
     // punchL/punchR: that arm thrown forward · crouch: knees bent, hips low · spread: arms wide · pitch: tips forward round the hips (1 = flat, a dive) · flip: turns of a forward somersault
     // shade: skin brightness (1 = as lit, 0 = black: a body fading into the dark while its blindfold still shines)
     // bandGlow: how bright the road paint on the blindfold shines (needs bandLine; 1 = as painted)
@@ -882,7 +896,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const g = p.model && model?.(p.model);
       const dressed = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime' || p.hood || p.glasses === 'sunglasses');
       const acc = dressed ? accessories(p) : null;
-      const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, accessories: acc } : null;
+      const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, loose: p.loose || 0, accessories: acc } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       if (p.glitter > 0) fitGlitter(m.head.material, rig?.model);
       const held = heldItem(p.hold); if (held) m.R.hand.add(held);   // in the right fist (placed on the model's hand bone each frame)
@@ -1914,6 +1928,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   skyline: skylinePrefab(P),
   landmark: landmarkPrefab(P),
   prop: propPrefab(P),
+  splash: splashPrefab(P),
   tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
 
