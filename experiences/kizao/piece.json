@@ -3723,71 +3723,6 @@
         }
       },
       {
-        "id": "aerialGround",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "model": "",
-          "size": [
-            1600,
-            0.2,
-            1600
-          ],
-          "position": [
-            0,
-            -0.4,
-            0
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#56606a",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.9,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
-        }
-      },
-      {
-        "id": "aerialBlocks",
-        "type": "scatter",
-        "params": {
-          "shape": "box",
-          "count": 900,
-          "center": [
-            3000,
-            0,
-            40
-          ],
-          "area": [
-            520,
-            0,
-            760
-          ],
-          "clear": 0,
-          "lane": 24,
-          "facing": "random",
-          "screenColor": "#8ff8ff",
-          "size": [
-            16,
-            22,
-            16
-          ],
-          "sizeJitter": 0.6,
-          "turnJitter": 0,
-          "tiltJitter": 0,
-          "color": "#d4cdbd",
-          "colorB": "#9ba5ae",
-          "roughness": 0.85,
-          "seed": 11,
-          "shadows": false
-        }
-      },
-      {
         "id": "titleSun",
         "type": "primitive",
         "params": {
@@ -4197,6 +4132,451 @@
           "shadows": false,
           "attach": "",
           "bevel": 0
+        }
+      },
+      {
+        "id": "spiral",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 120,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 15,
+          "position": [
+            9000,
+            40,
+            0
+          ],
+          "radius": 34,
+          "climb": -24,
+          "bank": 6,
+          "length": 205,
+          "piers": 36,
+          "pierDepth": 60
+        }
+      },
+      {
+        "id": "spiralRing",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 120,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 13,
+          "position": [
+            8976,
+            72,
+            0
+          ],
+          "radius": 58,
+          "length": 364.4,
+          "piers": 61,
+          "pierDepth": 95
+        }
+      },
+      {
+        "id": "spiralRingB",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 90,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 10,
+          "position": [
+            8890,
+            64,
+            -120
+          ],
+          "radius": 26,
+          "length": 163.3,
+          "piers": 41,
+          "pierDepth": 86
+        }
+      },
+      {
+        "id": "spiralRingC",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 90,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 11,
+          "position": [
+            8870,
+            30,
+            40
+          ],
+          "radius": 30,
+          "length": 188.5,
+          "piers": 47,
+          "pierDepth": 52
+        }
+      },
+      {
+        "id": "spiralRingD",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 90,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 9,
+          "position": [
+            8950,
+            26,
+            72
+          ],
+          "radius": 22,
+          "length": 138.2,
+          "piers": 46,
+          "pierDepth": 48
+        }
+      },
+      {
+        "id": "spiralDeck",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 60,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 15,
+          "position": [
+            8940,
+            50,
+            -420
+          ],
+          "length": 840,
+          "piers": 40,
+          "pierDepth": 72
+        }
+      },
+      {
+        "id": "spiralOver",
+        "type": "road",
+        "params": {
+          "color": "#efece2",
+          "edgeColor": "#e6e2d6",
+          "segments": 20,
+          "fog": true,
+          "asphalt": "#6f6668",
+          "barrierColor": "#cdc6bd",
+          "barrier": 1.0,
+          "deck": 1.8,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.18,
+          "amplitude": 0,
+          "wavelength": 90,
+          "width": 12,
+          "position": [
+            8895,
+            67,
+            -22
+          ],
+          "turn": 78,
+          "length": 100
+        }
+      },
+      {
+        "id": "spiralCity",
+        "type": "skyline",
+        "params": {
+          "position": [
+            9000,
+            -22,
+            -420
+          ],
+          "turn": 0,
+          "length": 840,
+          "side": "both",
+          "near": 100,
+          "far": 260,
+          "rows": 4,
+          "gap": 14,
+          "widthMin": 14,
+          "widthMax": 32,
+          "heightMin": 30,
+          "heightMax": 95,
+          "growth": 1.0,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 0.75,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#dcd6ca,#b4b8b8,#8e9499,#cfc2ab,#e6e2d8,#a39b8e,#7d8186",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 14,
+          "texSeed": 0,
+          "keepClear": ""
+        }
+      },
+      {
+        "id": "spiralBlocks",
+        "type": "skyline",
+        "params": {
+          "position": [
+            8940,
+            -22,
+            -170
+          ],
+          "turn": 0,
+          "length": 340,
+          "side": "both",
+          "near": 9,
+          "far": 48,
+          "rows": 3,
+          "gap": 5,
+          "widthMin": 9,
+          "widthMax": 17,
+          "heightMin": 12,
+          "heightMax": 38,
+          "growth": 1.0,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 1,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#c9b8ae,#8e8794,#a86f68,#d6cdc4,#77788a,#b4b8b8",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 23,
+          "texSeed": 0,
+          "keepClear": ""
+        }
+      },
+      {
+        "id": "spiralGround",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            1200,
+            1,
+            1200
+          ],
+          "position": [
+            9000,
+            -23,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#77707c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "spiralDome",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            46,
+            46,
+            46
+          ],
+          "position": [
+            9034,
+            -8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#9c4a44",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "spiralDomeRing",
+        "type": "primitive",
+        "params": {
+          "shape": "torus",
+          "model": "",
+          "size": [
+            52,
+            52,
+            10
+          ],
+          "position": [
+            9034,
+            -4,
+            0
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "color": "#c23a30",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "spiralMoon",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            300,
+            300,
+            300
+          ],
+          "position": [
+            9080,
+            170,
+            -560
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8a1a26",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": true,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "fog": false
+        }
+      },
+      {
+        "id": "spiralTower",
+        "type": "landmark",
+        "params": {
+          "kind": "lattice",
+          "position": [
+            9034,
+            8,
+            0
+          ],
+          "turn": 20,
+          "height": 88,
+          "width": 17,
+          "color": "#c8382c",
+          "colorB": "#f0ebe2",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": true
+        }
+      },
+      {
+        "id": "spiralSaucer",
+        "type": "landmark",
+        "params": {
+          "kind": "saucer",
+          "position": [
+            9095,
+            -22,
+            -95
+          ],
+          "turn": 0,
+          "height": 96,
+          "width": 30,
+          "color": "#bdb9b1",
+          "colorB": "#dcd8cf",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
+        }
+      },
+      {
+        "id": "spiralFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#c4b6c6",
+          "dawnColor": "#c4b6c6",
+          "nightDensity": 0.0045,
+          "dawnDensity": 0.0045
         }
       }
     ]
@@ -4655,32 +5035,37 @@
       "focus": 0
     },
     "aerial": {
-      "type": "static",
-      "pos": [
-        3000,
-        110,
-        20
-      ],
-      "look": [
-        3000,
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
         0,
-        24
+        10,
+        -13
       ],
-      "fov": 50,
+      "lookOffset": [
+        0,
+        -16,
+        10
+      ],
+      "fov": 66,
       "roll": 0,
-      "toPos": [
-        3000,
-        48,
-        72
-      ],
-      "toLook": [
-        3000,
+      "toOffset": [
         0,
-        76
+        3.4,
+        -8.5
+      ],
+      "toLookOffset": [
+        0,
+        0.2,
+        9
       ],
       "toFov": null,
       "toRoll": null,
-      "duration": 3.4,
+      "align": "yaw",
+      "lag": 0.15,
+      "near": 0.1,
+      "duration": 2.89,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -7580,6 +7965,70 @@
       "hold": 0,
       "aperture": 0.1,
       "focus": 0
+    },
+    "spiralHigh": {
+      "type": "static",
+      "pos": [
+        8982,
+        64,
+        -62
+      ],
+      "look": [
+        9042,
+        18,
+        -8
+      ],
+      "fov": 50,
+      "roll": 0.06,
+      "toPos": [
+        8986,
+        60,
+        -66
+      ],
+      "toLook": [
+        9040,
+        18,
+        -14
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "spiralTowerCam": {
+      "type": "static",
+      "pos": [
+        9006,
+        31,
+        -68
+      ],
+      "look": [
+        9037,
+        33,
+        -8
+      ],
+      "fov": 54,
+      "roll": 0.06,
+      "toPos": [
+        9010,
+        30,
+        -68
+      ],
+      "toLook": [
+        9035,
+        33,
+        -8
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -7909,7 +8358,7 @@
       "params": {
         "speed": 24,
         "wall": 7,
-        "landWall": 9,
+        "landWall": 6.2,
         "maxYaw": 0.5,
         "follow": 5,
         "steerIn": 6,
@@ -8017,7 +8466,7 @@
         },
         {
           "set": "lx",
-          "expr": "land ? clamp(lx + sin(yaw) * speed * dt, -landWall, landWall) : lx"
+          "expr": "land ? (t > touchT + 0.4 ? lx + (-1.5 - lx) * min(1, 2 * dt) : clamp(lx + sin(yaw) * speed * dt, -landWall, landWall)) : lx"
         },
         {
           "set": "ly",
@@ -8050,7 +8499,8 @@
       "auto": {
         "left": "tx - (land ? lx : x) > 0.3",
         "right": "tx - (land ? lx : x) < -0.3"
-      }
+      },
+      "controlTo": 114.0
     },
     {
       "id": "duel",
@@ -8911,31 +9361,31 @@
   "bindings": [
     {
       "target": "car.z",
-      "expr": "t >= 200.16 ? -1330 : (active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z))))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? (34 - fly.lx) * sin(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? fly.lz - 170 : (t >= 200.16 ? -1330 : (active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z))))))))))"
     },
     {
       "target": "car.x",
-      "expr": "t >= 200.16 ? -3000 : (active.cruise ? -3000 + cruise.x : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x))))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? 9034 - (34 - fly.lx) * cos(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + fly.lx : (t >= 200.16 ? -3000 : (active.cruise ? -3000 + cruise.x : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x))))))))))"
     },
     {
       "target": "car.heading",
-      "expr": "t >= 200.16 ? 0.25 : (active.cruise ? cruise.steer * 0.03 + (t > 55.48 ? 0.05 * sin((t - 55.48) * 5) : 0) : (active.climax ? 0 : (active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0)))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? (((fly.lz + 30) / 34) + fly.yaw) / (2 * PI()) : (t >= 116.38 && t < 120.58 ? fly.yaw / (2 * PI()) : (t >= 200.16 ? 0.25 : (active.cruise ? cruise.steer * 0.03 + (t > 55.48 ? 0.05 * sin((t - 55.48) * 5) : 0) : (active.climax ? 0 : (active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0)))))))))"
     },
     {
       "target": "car.y",
-      "expr": "t >= 200.16 ? 0 : (active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0)))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? 40 - 24 * ((fly.lz + 30) / 34) / (2 * PI()) - 0.105 * fly.lx + fly.ly : (t >= 116.38 && t < 120.58 ? 50 + fly.ly : (t >= 200.16 ? 0 : (active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0)))))))))"
     },
     {
       "target": "car.tilt",
-      "expr": "t >= 200.16 ? 0 : (active.cruise ? -cruise.steer * 0.015 + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0)))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (t >= 200.16 ? 0 : (active.cruise ? -cruise.steer * 0.015 + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0)))))))))"
     },
     {
       "target": "alien.z",
-      "expr": "active.onfoot ? onfoot.az : (active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10)))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? (34 - 3.2) * sin((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? (fly.lz - max(0, 119.39 - t) * 2.5) - 170 : (active.onfoot ? onfoot.az : (active.cruise ? cruise.az : (active.climax ? climax.az : (active.shoot ? car.z - shoot.gap + 1.2 * sin(t * 0.7) : (active.duel ? car.z + 0.3 * sin(t * 0.8) : (active.fly && fly.land ? car.z - max(0, 119.39 - t) * 2.5 : car.z - (active.drive ? drive.gap : (active.dream ? dream.gap : 10)))))))))"
     },
     {
       "target": "alien.x",
-      "expr": "active.onfoot ? 3000 + onfoot.ax : (active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0))))))"
+      "expr": "t >= 110.18 && t < 116.38 ? 9034 - (34 - 3.2) * cos((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + 3.2 : (active.onfoot ? 3000 + onfoot.ax : (active.cruise ? -3000 + cruise.ax : (active.climax ? 3000 + climax.ax : (active.shoot ? 3000 + shoot.ax : (active.duel ? car.x + duel.sep : (active.fly && fly.land ? 3003.2 : (alien.z < 390 ? 2.5 * sin(2 * PI() * (alien.z + 100) / 140) : 0))))))))"
     },
     {
       "target": "alien.visible",
@@ -8971,7 +9421,7 @@
     },
     {
       "target": "frame.roll",
-      "expr": "active.cruise ? cruise.steer * 0.05 : (active.climax ? 0 : (active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0))))))"
+      "expr": "t >= 110.18 && t < 120.58 ? 0.35 * fly.steer * 0.1 : (active.cruise ? cruise.steer * 0.05 : (active.climax ? 0 : (active.shoot ? 0 : (active.duel ? duel.steer * 0.04 : (active.drive ? drive.steer * 0.05 : (active.dream ? dream.steer * 0.08 + 0.12 * sin(t * 1.3) * (t > 84.27 && t < 92.06 ? 1 : 0) : (active.fly ? fly.steer * 0.1 : 0)))))))"
     },
     {
       "target": "look.aberration",
@@ -9015,11 +9465,11 @@
     },
     {
       "target": "frame.fisheye",
-      "expr": "1 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.55 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (1 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.55 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0))"
     },
     {
       "target": "frame.zoom",
-      "expr": "1 + 0.7 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.35 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : (1 + 0.7 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + 0.35 * (t > 116.38 && t < 119.39 ? smoothstep(116.38, 116.9, t) * (1 - smoothstep(118.9, 119.39, t)) : 0))"
     },
     {
       "target": "neon0.visible",
@@ -9199,11 +9649,11 @@
     },
     {
       "target": "expressway.visible",
-      "expr": "t > 109 ? 1 : 0"
+      "expr": "t >= 120.58 ? 1 : 0"
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0))"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0)))"
     },
     {
       "target": "dreamFog.visible",
@@ -9211,7 +9661,7 @@
     },
     {
       "target": "alien.heading",
-      "expr": "active.onfoot ? (t > 195.24 ? min(1.3, (t - 195.24) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))"
+      "expr": "t >= 110.18 && t < 116.38 ? ((((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) + 0) / (2 * PI()) : (t >= 116.38 && t < 120.58 ? 0 / (2 * PI()) : (active.onfoot ? (t > 195.24 ? min(1.3, (t - 195.24) * 1.2) * 0.5 : 0) : (active.cruise ? (cruise.wph >= -cruise.aim && cruise.wph < 0 ? -0.025 * cruise.sgn : 0) : (active.climax ? climax.crashT > 0 ? min(1.3, (t - climax.crashT) * 1.4) * 0.5 : 0 : (active.shoot ? 0 : (active.duel ? (duel.ph > -0.28 && duel.ph < 0 ? -0.02 : (duel.ph > -0.85 && duel.ph < -0.28 ? 0.012 : 0)) : 0))))))"
     },
     {
       "target": "frame.shake",
@@ -9435,7 +9885,7 @@
     },
     {
       "target": "alien.tilt",
-      "expr": "active.onfoot ? (t > 195.24 ? min(0.25, (t - 195.24) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))"
+      "expr": "t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (active.onfoot ? (t > 195.24 ? min(0.25, (t - 195.24) * 0.4) : 0) : (active.climax && climax.crashT > 0 ? min(0.25, (t - climax.crashT) * 0.4) : (0))))"
     },
     {
       "target": "alienFire.visible",
@@ -9599,19 +10049,19 @@
     },
     {
       "target": "frame.bend",
-      "expr": "0.6 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 200.16 && t < 209.0 ? -0.08 * smoothstep(200.16, 196, t) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (0.6 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 200.16 && t < 209.0 ? -0.08 * smoothstep(200.16, 196, t) : 0))"
     },
     {
       "target": "frame.coil",
-      "expr": "14 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 7 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (14 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 7 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0))"
     },
     {
       "target": "frame.coilUp",
-      "expr": "8 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 3 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (8 * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (active.duel ? 3 * smoothstep(120.58, 122.3, t) * (1 - smoothstep(138.7, 139.31, t)) : 0))"
     },
     {
       "target": "frame.twist",
-      "expr": "0.25 * sin(t * 0.7) * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 101.6 && t < 110.18 ? 0.35 * sin((t - 101.6) * 0.9) * smoothstep(101.6, 103, t) * (1 - smoothstep(109.5, 110.18, t)) : 0)"
+      "expr": "t >= 110.18 && t < 120.58 ? 0 : (0.25 * sin(t * 0.7) * (t > 110.18 && t < 120.58 ? smoothstep(110.18, 111.5, t) * (1 - smoothstep(120, 120.58, t)) : 0) + (t > 101.6 && t < 110.18 ? 0.35 * sin((t - 101.6) * 0.9) * smoothstep(101.6, 103, t) * (1 - smoothstep(109.5, 110.18, t)) : 0))"
     },
     {
       "target": "frame.coilLen",
@@ -10287,23 +10737,7 @@
     },
     {
       "target": "aerialFog.visible",
-      "expr": "t >= 163.41 && t < 167.51 ? 1 : (t >= 110.18 && t < 116.38 ? 1 : 0)"
-    },
-    {
-      "target": "aerialGround.visible",
-      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
-    },
-    {
-      "target": "aerialGround.x",
-      "expr": "car.x"
-    },
-    {
-      "target": "aerialGround.z",
-      "expr": "car.z"
-    },
-    {
-      "target": "aerialBlocks.visible",
-      "expr": "t >= 110.18 && t < 116.38 ? 1 : 0"
+      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
     },
     {
       "target": "look.void",
@@ -10580,6 +11014,82 @@
     {
       "target": "fallGround.visible",
       "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "car.pitch",
+      "expr": "t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0)"
+    },
+    {
+      "target": "alien.y",
+      "expr": "t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0)"
+    },
+    {
+      "target": "alien.pitch",
+      "expr": "t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0)"
+    },
+    {
+      "target": "spiral.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralRing.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralRingB.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralRingC.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralRingD.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralDeck.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralOver.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralCity.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralBlocks.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralGround.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralDome.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralDomeRing.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralMoon.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralTower.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralSaucer.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
+    },
+    {
+      "target": "spiralFog.visible",
+      "expr": "t >= 110.18 && t < 120.58 ? 1 : 0"
     }
   ],
   "rules": [

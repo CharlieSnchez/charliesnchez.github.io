@@ -352,9 +352,19 @@
     "amount": 1
   },
   {
-    "t": 113.62,
+    "t": 113.07,
     "type": "shot",
     "shot": "landChase"
+  },
+  {
+    "t": 114.2,
+    "type": "shot",
+    "shot": "spiralHigh"
+  },
+  {
+    "t": 115.4,
+    "type": "shot",
+    "shot": "spiralTowerCam"
   },
   {
     "t": 116.38,

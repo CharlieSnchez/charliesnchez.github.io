@@ -1095,7 +1095,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0 },   // grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0 },   // pitch: nose up (turns; negative = down) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1248,7 +1248,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const h = ter.heightAt(x, z), h1 = ter.heightAt(x + fx, z + fz), h0 = ter.heightAt(x - fx, z - fz);
             if (Number.isFinite(h)) { g.position.y = h + props.y; if (Number.isFinite(h1) && Number.isFinite(h0)) pitch = -Math.atan2(h1 - h0, 3.2); }
           }
-          g.rotation.set(pitch, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
+          g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
         },
         step(props) { inst.place(props); },
         update(props) {
@@ -1498,7 +1498,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
       asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01),
       calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), wet: P.num(0, 0, 1, 0.05),
-      turn: P.num(0, -360, 360, 1), barrier: P.num(0, 0, 10, 0.05), deck: P.num(0, 0, 20, 0.1), barrierColor: P.color('#cfc9be') },
+      turn: P.num(0, -360, 360, 1), barrier: P.num(0, 0, 10, 0.05), deck: P.num(0, 0, 20, 0.1), barrierColor: P.color('#cfc9be'),
+      radius: P.num(0, -1000, 1000, 0.5), climb: P.num(0, -200, 200, 0.5), bank: P.num(0, -45, 45, 0.5), piers: P.num(0, 0, 500, 1), pierDepth: P.num(20, 0.5, 300, 0.5) },
+    // radius (m, 0 = the wavy line above): a ring or a spiral instead, turning towards +x (negative: towards −x) · climb: metres it rises each full turn (negative = down) · bank (degrees): the outer edge raised
+    //   After s metres of road, a = s / radius: x = radius·(1 − cos a), z = radius·sin a, y = climb·a / 2π, heading a / 2π turns; o metres across (+x at the start) add x + o·cos a, z − o·sin a, y − o·tan(bank)
+    // piers: a pillar every so many metres under the slab, pierDepth long (0 = none)
     // turn (degrees): the whole road turned about its start · barrier / deck (m): walls along both edges, and the slab's depth under them — an elevated road
     // wet (asphalt only): 0 = matte … 1 = a wet road that catches the lights' glints
     // Its centre line is x = amplitude · sin(2π · z / wavelength), z from 0 to length (from position): use the same formula in a sheet to know where the road is.
@@ -1510,7 +1514,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     create({ scene }, p) {
       const n = Math.max(2, p.segments | 0), calm = (z) => { if (!(p.calmLength > 0)) return 1; const u = Math.min(1, Math.max(0, (z - p.calmFrom) / p.calmLength)); return u * u * (3 - 2 * u); },
         cx = (z) => p.amplitude * calm(z) * Math.sin((2 * Math.PI * z) / p.wavelength);
-      const frameAt = (z) => { const dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx); return { x: cx(z), nx, nz: -dx * nx }; };
+      const bk = Math.tan((p.bank * Math.PI) / 180);
+      const frameAt = (z) => {
+        if (p.radius) { const a = z / p.radius; return { x: p.radius * (1 - Math.cos(a)), y: (p.climb * Math.abs(a)) / (2 * Math.PI), z: p.radius * Math.sin(a), nx: Math.cos(a), nz: -Math.sin(a) }; }
+        const dx = (cx(z + 0.01) - cx(z)) / 0.01, nx = 1 / Math.hypot(1, dx); return { x: cx(z), y: 0, z, nx, nz: -dx * nx };
+      };
       const group = new THREE.Group(), base = v3(p.position); scene.add(group);
       const parts = [];   // { mesh, zs: z of each quad's start (sorted), per: indices per quad }
       // a strip from offset a to b (metres across the road), only where on(z) is true
@@ -1519,7 +1527,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         for (let z = 0; z < p.length - 1e-6; z += step) {
           const z2 = Math.min(p.length, z + step); if (!on(z, z2)) continue;
           const f0 = frameAt(z), f1 = frameAt(z2), m = (a + b) / 2;
-          for (const [f, zz] of [[f0, z], [f1, z2]]) for (const [o, c] of [[a, colA], [m, cMid], [b, colB]]) { pos.push(f.x + f.nx * o, y, zz + f.nz * o); col.push(c.r, c.g, c.b); }
+          for (const f of [f0, f1]) for (const [o, c] of [[a, colA], [m, cMid], [b, colB]]) { pos.push(f.x + f.nx * o, f.y + y - o * bk, f.z + f.nz * o); col.push(c.r, c.g, c.b); }
           idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4, v + 1, v + 4, v + 2, v + 2, v + 4, v + 5); v += 6; zs.push(z);
         }
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
@@ -1541,10 +1549,20 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         const pos = [], idx = [], t = 0.3, y0 = -p.deck, y1 = p.barrier, step = p.length / n; let v = 0;
         for (const s of [-1, 1]) {
           const ring = [[hw, 0], [hw, y1], [hw + t, y1], [hw + t, y0]], start = v;
-          for (let i = 0; i <= n; i++) { const z = Math.min(p.length, i * step), f = frameAt(z); for (const [o, y] of ring) pos.push(f.x + f.nx * o * s, y, z + f.nz * o * s); v += 4; }
+          for (let i = 0; i <= n; i++) { const z = Math.min(p.length, i * step), f = frameAt(z); for (const [o, y] of ring) pos.push(f.x + f.nx * o * s, f.y + y - o * s * bk, f.z + f.nz * o * s); v += 4; }
           for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const a = start + i * 4 + k, b = a + 4; idx.push(...(s > 0 ? [a, a + 1, b, b, a + 1, b + 1] : [a, b, a + 1, b, b + 1, a + 1])); }
         }
+        if (p.deck > 0) {   // the slab's underside, seen from below
+          const start = v; for (let i = 0; i <= n; i++) { const f = frameAt(Math.min(p.length, i * step)); for (const o of [-hw - t, hw + t]) pos.push(f.x + f.nx * o, f.y + y0 - o * bk, f.z + f.nz * o); v += 2; }
+          for (let i = 0; i < n; i++) { const a = start + i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+        }
         let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo = geo.toNonIndexed(); geo.computeVertexNormals();
+        if (p.piers > 0) {
+          const list = [geo];
+          for (let z = p.piers / 2; z < p.length; z += p.piers) { const f = frameAt(z), turnY = Math.atan2(-f.nz, f.nx);
+            for (const [w, hh, d, y] of [[p.width * 0.16, p.pierDepth, p.width * 0.13, y0 - p.pierDepth / 2], [p.width * 0.8, 1.1, p.width * 0.15, y0 - 0.55]]) { const g = new THREE.BoxGeometry(w, hh, d); g.deleteAttribute('uv'); list.push(g.rotateY(turnY).translate(f.x, f.y + y, f.z)); } }
+          geo = mergeGeo(list);
+        }
         const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.barrierColor, roughness: 0.9, side: THREE.DoubleSide, fog: p.fog })); wall.castShadow = wall.receiveShadow = true; group.add(wall);
       }
       group.rotation.y = (p.turn * Math.PI) / 180;

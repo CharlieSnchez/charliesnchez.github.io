@@ -1058,9 +1058,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - **El sueño en ojo de pez** (`dreamLook`): frío y azulado como en el vídeo, sin la ventanilla quemada (`gate` 0) y con el brillo de los bordes en cian.
 - **KIZAO, de 108 a 116 s**:
   - **La esfera roja** sobre las nubes es de un rojo más profundo (`#a8122e`), como en el vídeo.
-  - **La vista aérea de la ciudad** (110,18–116,38 s) lleva su propia niebla, clara y ligera (`aerialFog`).
-  - **Suelo urbano gris** (`aerialGround`): una `primitive` que sigue al coche, para que entre los edificios no se vea el beige del cielo.
-  - **Manzanas de relleno** (`aerialBlocks`, un `scatter` de cajas fuera de la calle): la vista aérea se ve como una ciudad densa y no como una tira de edificios sobre un suelo vacío.
 - **KIZAO, de 120 a 137 s**: la bailarina de cromo ardiendo, como en el vídeo.
   - Tres planos entre embestidas del duelo, nunca durante el aviso ni el golpe: primer plano a 126,3 s, los pies a 133,1 s y entera a 135,35 s.
   - El fuego propio de la bailarina (`dancerBurn`) también arde en este tramo.
@@ -1202,3 +1199,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Pétalos (`motes.shape` = `petal`, motor)**: en vez de motas de luz, pétalos opacos y curvados que giran y aletean. `size` es su largo; conviene `twinkle` 0.
 - **Autopistas elevadas (`road`, motor)**: `turn` gira la carretera sobre su inicio (grados), `barrier` levanta un muro en cada borde y `deck` da grosor al tablero (`barrierColor`).
 - **KIZAO, la caída (163,41–167,51 s)**: plano `girlFall` desde arriba. La chica cae de espaldas sobre un cruce de autopistas propio (`fallRoadA/B/C`, `fallCity`, `fallGround`, `fallPetals`, en x = 6000). Antes hay negro, como en el vídeo (162,12–163,41 s). `climax` lleva `controlFrom` 167,51: hasta ahí no se juega y se ven las bandas.
+
+- **Anillos y espirales (`road`, motor)**: con `radius` (m, 0 = la línea ondulada de siempre) la carretera gira en círculo hacia +x (negativo: hacia −x). `climb` son los metros que sube por vuelta, `bank` el peralte en grados (borde exterior más alto) y `piers` pone un pilar cada tantos metros, de `pierDepth` de alto. Tras `s` metros, con `a = s / radius`: `x = radius·(1 − cos a)`, `z = radius·sin a`, `y = climb·a / 2π`; a `o` metros del centro se suma `o·cos a` a x, `−o·sin a` a z y `−o·tan(bank)` a y. Un coche la recorre con esas mismas fórmulas en sus bindings.
+- **`vehicle.pitch` (motor)**: morro arriba, en vueltas (negativo = abajo), para cuestas.
+- **KIZAO, el cruce de autopistas (110,18–120,58 s)**: el coche cae sobre una espiral que baja alrededor de una torre roja (`spiral`, `spiralTower`, en x = 9000), con anillos por encima (`spiralRing…`), ciudad (`spiralCity`, `spiralBlocks`), sol rojo (`spiralMoon`) y bruma propia (`spiralFog`). Tomas: `aerial` (la cámara cae con el coche), `landChase`, `spiralHigh` (114,2) y `spiralTowerCam` (115,4). Desde 116,38 va por un tablero recto elevado (`spiralDeck`).
+  - `fly.lz` y `fly.lx` siguen siendo los metros recorridos y el desvío lateral; los bindings de `car` y `alien` los pasan a la espiral (`a = (lz + 30) / 34`).
+  - Se conduce hasta aterrizar: `fly` lleva `controlTo` 114, y desde entonces salen las bandas negras y el coche se centra solo. El aterrizaje se juzga igual que antes.
