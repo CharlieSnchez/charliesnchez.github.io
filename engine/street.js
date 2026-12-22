@@ -159,6 +159,16 @@ export function streetTextures(ts, lit, ink, old) {
   });
 }
 
+let CLOSED = null;
+/** The Japanese "road closed" sign (white, red ring and cross, 通行止). Drawn once, shared. */
+function closedSign() {
+  if (CLOSED) return CLOSED;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#c4242c'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#f3f0ea'; x.beginPath(); x.arc(128, 128, 98, 0, 7); x.fill(); x.strokeStyle = '#c4242c'; x.lineWidth = 20; x.beginPath(); x.moveTo(56, 56); x.lineTo(200, 200); x.moveTo(200, 56); x.lineTo(56, 200); x.stroke();
+  x.fillStyle = '#f3f0ea'; x.fillRect(66, 108, 124, 42); x.fillStyle = '#26408c'; x.font = '700 38px "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('通行止', 128, 131);
+  CLOSED = new THREE.CanvasTexture(c); CLOSED.colorSpace = THREE.SRGBColorSpace; CLOSED.anisotropy = 4; return CLOSED;
+}
+
 export function streetPrefab(P) {
   return {
     label: 'Street (Japanese back street: buildings, shops, signs, poles, stairs, obstacles)', category: 'Architecture',
@@ -419,21 +429,19 @@ export function streetPrefab(P) {
       let obst = null, lastMask = -1;   // obst: [{ mesh, at: [obstacle index…], mats }]
       if (N) {
         const ONE = { crate: 0, bin: 1, barrier: 2, cone: 3 }, block = p.obstacleKind === 'roadblock';
-        let geo = null;
-        if (block) {   // unit width (x 1 = obstacleWidth): two posts, a bar striped yellow / black, a round red "no entry" sign on top
-          const b = builder(), W = 1, I = new THREE.Matrix4(), yel = col('#f2c01e'), blk = col('#1c1c1c'), red = col('#d8261e'), wht = col('#f4f1ea');
-          for (const sx of [-0.46, 0.46]) b.box(new THREE.Matrix4().makeTranslation(sx * W, 0, 0), 0.06, 1.05, 0.06, col('#d9d6d0'));
-          for (let k = 0; k < 8; k++) b.box(new THREE.Matrix4().makeTranslation(-0.5 + (k + 0.5) / 8, 0.82, 0), 1 / 8, 0.16, 0.05, k % 2 ? blk : yel);
-          b.box(new THREE.Matrix4().makeTranslation(0, 1.05, 0), 0.03, 0.18, 0.03, col('#d9d6d0'));
-          for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI * 2, a1 = (k + 1) / 10 * Math.PI * 2, c0 = new THREE.Vector3(0, 1.45, 0.03);
-            b.quad(c0, new THREE.Vector3(Math.cos(a0) * 0.22, 1.45 + Math.sin(a0) * 0.22, 0.03), new THREE.Vector3(Math.cos(a1) * 0.22, 1.45 + Math.sin(a1) * 0.22, 0.03), c0.clone(), red); }
-          b.box(new THREE.Matrix4().makeTranslation(0, 1.42, 0.04), 0.3, 0.06, 0.01, wht); void I;
+        let geo = null, disc = null;
+        if (block) {   // unit width (x 1 = obstacleWidth): two trestles, two bars striped yellow / black, a round "road closed" sign on both faces
+          const b = builder(), OW = p.obstacleWidth, yel = col('#e8a51c'), blk = col('#2e2c2a'), T = (x, y, z, rx = 0) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationX(rx));
+          for (const sx of [-0.47, 0.47]) { for (const s of [-1, 1]) b.box(T(sx, 0, s * 0.36, -s * 0.27), 0.11 / OW, 1.32, 0.07, yel); b.box(T(sx, 0.4, 0), 0.07 / OW, 0.07, 0.44, yel); }
+          for (const y of [0.56, 1.1]) for (let k = 0; k < 8; k++) b.box(T(-0.5 + (k + 0.5) / 8, y, 0), 1 / 8, 0.13, 0.13, k % 2 ? blk : yel);
+          const f = new THREE.CircleGeometry(0.5, 28).scale(1 / OW, 1, 1); disc = [f.clone().translate(0, 1.2, 0.1), f.clone().rotateY(Math.PI).translate(0, 1.2, -0.1)];
           geo = b.geometry();
         }
         const kindOf = (i) => p.obstacleKind in ONE ? ONE[p.obstacleKind] : Math.floor(Math.abs(Math.sin(i * 7.31 + p.seed)) * 4) % 4, all = Array.from({ length: N }, (_, i) => i);
         const matO = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, vertexColors: true, side: THREE.DoubleSide });
-        obst = (block ? [[geo, all]] : [0, 1, 2, 3].map((k) => [k, all.filter((i) => kindOf(i) === k)]).filter(([, l]) => l.length).map(([k, l]) => [obstacleGeometry(k, builder), l])).map(([g, list]) => {
-          const mesh = new THREE.InstancedMesh(g, matO, list.length); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh);
+        const matD = disc && new THREE.MeshStandardMaterial({ map: closedSign(), roughness: 0.5 });
+        obst = (block ? [[geo, all], ...disc.map((g) => [g, all, matD])] : [0, 1, 2, 3].map((k) => [k, all.filter((i) => kindOf(i) === k)]).filter(([, l]) => l.length).map(([k, l]) => [obstacleGeometry(k, builder), l])).map(([g, list, m = matO]) => {
+          const mesh = new THREE.InstancedMesh(g, m, list.length); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh);
           return { mesh, list, mats: list.map((i) => { const z = p.obstacleStart + i * p.obstacleGap, k = KINDS[kindOf(i)];
             return new THREE.Matrix4().compose(at(z, obstacleSide(i) * p.obstacleOffset, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (block ? 0 : Math.sin(i * 3.7) * 0.25), 0)), block ? new THREE.Vector3(p.obstacleWidth, 1, 1) : new THREE.Vector3(k[0], k[1], k[2])); }) };
         });

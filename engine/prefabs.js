@@ -15,7 +15,7 @@ import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
-import { roadsidePrefab } from './roadside.js';
+import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -74,10 +74,29 @@ function makeRibbon(scene, { length = 60, width = 0.09, color = '#ffffff', color
   };
 }
 
+const PAVING = {};
+/** Greyscale paving, multiplied by the colour: 4 × 4 tiles of rings pressed in concrete, or plain slabs. Drawn once per kind, shared. */
+function pavingTexture(kind) {
+  if (PAVING[kind]) return PAVING[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); let s = 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280), T = 128;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const v = 205 + r() * 50; x.fillStyle = `rgb(${v},${v * 0.985},${v * 0.96})`; x.fillRect(i * T, j * T, T, T); x.strokeStyle = 'rgba(60,56,52,0.55)'; x.lineWidth = 3; x.strokeRect(i * T, j * T, T, T);
+    if (kind === 'rings') { x.strokeStyle = 'rgba(80,76,72,0.5)'; x.lineWidth = 12; x.beginPath(); x.arc((i + 0.5) * T, (j + 0.5) * T, T * 0.3, 0, 7); x.stroke(); }
+  }
+  for (let k = 0; k < 40; k++) { const a = r() * 512, b = r() * 512, q = 20 + r() * 70, g = x.createRadialGradient(a, b, 0, a, b, q); g.addColorStop(0, 'rgba(50,46,42,0.16)'); g.addColorStop(1, 'rgba(50,46,42,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (PAVING[kind] = t);
+}
+/** Texture coordinates in metres, seen from the side each face looks at (one texture = 4 tiles). */
+function metreUVs(geo, tile) {
+  const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv; if (!N || !U) return;
+  for (let i = 0; i < P.count; i++) { const x = Math.abs(N.getX(i)), y = Math.abs(N.getY(i)), z = Math.abs(N.getZ(i)), q = 1 / (4 * tile);
+    if (y >= x && y >= z) U.setXY(i, P.getX(i) * q, P.getZ(i) * q); else if (x >= z) U.setXY(i, P.getZ(i) * q, P.getY(i) * q); else U.setXY(i, P.getX(i) * q, P.getY(i) * q); }
+}
+
 /** Pieces flying out of a point. update(origin, time): time = seconds since it went off (≤ 0 or ≥ life → hidden). Stateless, so seeking works. */
 function makeBurst(scene, { count = 60, color = '#ff40c0', colorB = null, size = 0.4, speed = 8, life = 1.6, gravity = -4, direction = [0, 0, 0], spread = 1, shape = 'shard', seed = 1, unlit = true }) {
   const geo = ({ shard: () => new THREE.TetrahedronGeometry(0.5), star: () => new THREE.ConeGeometry(0.16, 1.6, 4).translate(0, 0.8, 0),
-    panel: () => new THREE.BoxGeometry(1, 0.75, 0.08), paper: () => new THREE.PlaneGeometry(0.75, 1) }[shape] || (() => new THREE.TetrahedronGeometry(0.5)))();
+    panel: () => new THREE.BoxGeometry(1, 0.75, 0.08), paper: () => new THREE.PlaneGeometry(0.75, 1), pole: () => new THREE.CylinderGeometry(0.09, 0.09, 2, 7) }[shape] || (() => new THREE.TetrahedronGeometry(0.5)))();
   const mat = unlit ? new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true })
     : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.4, side: THREE.DoubleSide, transparent: true });
   const mesh = new THREE.InstancedMesh(geo, mat, count); mesh.frustumCulled = false; scene.add(mesh);
@@ -1064,7 +1083,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
     params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true) },   // bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid']), patternSize: P.num(0.9, 0.05, 50, 0.05) },   // pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities, model }, p) {
@@ -1077,6 +1096,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
         : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
       if (p.fog === false) mat.fog = false;
+      if (p.pattern && p.pattern !== 'none') { mat.map = pavingTexture(p.pattern); metreUVs(geo, p.patternSize); }
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
       const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color), hueC = new THREE.Color();
       const place = (props) => {
@@ -1604,6 +1624,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   cloudbank: cloudbankPrefab(P),
   glints: glintsPrefab(P),
   roadside: roadsidePrefab(P),
+  scaffold: scaffoldPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
@@ -1749,8 +1770,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   burst: {
-    label: 'Burst (shards, star, panels or papers flying out)', category: 'Effects',
-    params: { shape: P.select('shard', ['shard', 'star', 'panel', 'paper']), count: P.num(60, 1, 1000, 1), color: P.color('#ff3fd0'), colorB: P.color('#ffffff'),
+    label: 'Burst (shards, star, panels, papers or poles flying out)', category: 'Effects',
+    params: { shape: P.select('shard', ['shard', 'star', 'panel', 'paper', 'pole']), count: P.num(60, 1, 1000, 1), color: P.color('#ff3fd0'), colorB: P.color('#ffffff'),
       size: P.num(0.4, 0.01, 20, 0.01), speed: P.num(8, 0, 200, 0.1), life: P.num(1.6, 0.1, 20, 0.1), gravity: P.num(-4, -50, 50, 0.1),
       direction: P.vec3([0, 0, 0]), spread: P.num(1, 0, 2, 0.05), position: P.vec3([0, 0, 0]), unlit: P.bool(true), seed: P.num(1, 0, 999, 1) },
     // time: seconds since it went off (≤ 0 = hidden), e.g. t - pursuit.hitT · x/y/z: where (offset from position) · glow: opacity

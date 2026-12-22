@@ -714,12 +714,12 @@
         "id": "smash",
         "type": "burst",
         "params": {
-          "shape": "panel",
-          "count": 60,
-          "color": "#f2c01e",
-          "colorB": "#1c1c1c",
-          "size": 0.45,
-          "speed": 11,
+          "shape": "pole",
+          "count": 34,
+          "color": "#e8a51c",
+          "colorB": "#2e2c2a",
+          "size": 0.42,
+          "speed": 8,
           "life": 1.4,
           "gravity": -9,
           "direction": [
@@ -733,7 +733,7 @@
             0,
             0
           ],
-          "unlit": true,
+          "unlit": false,
           "seed": 1
         }
       },
@@ -5474,6 +5474,665 @@
           "attach": "",
           "bevel": 0
         }
+      },
+      {
+        "id": "runStreet",
+        "type": "street",
+        "params": {
+          "position": [
+            0,
+            0,
+            470
+          ],
+          "length": 275,
+          "width": 13,
+          "sidewalk": 3,
+          "amplitude": 0,
+          "wavelength": 140,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "",
+          "stairSlope": 0.22,
+          "floors": [
+            2,
+            6,
+            0
+          ],
+          "depth": 14,
+          "alleys": 0.12,
+          "asphalt": "#5b5d62",
+          "line": "#d8cfbe",
+          "pavement": "#9a9186",
+          "wallA": "#c4b8a6",
+          "wallB": "#8f9490",
+          "wallC": "#a08a70",
+          "signs": 0.4,
+          "signColors": "#d8322a,#1f5fa8,#f2c230",
+          "windowGlow": "#ffe2bc",
+          "litWindows": 0.16,
+          "poles": 22,
+          "wires": "#1d1f22",
+          "obstacles": 6,
+          "obstacleStart": 152,
+          "obstacleGap": 23,
+          "obstacleOffset": 3.4,
+          "seed": 23,
+          "roof": "#9c3a2e",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.55,
+          "plants": 0.25,
+          "age": 0.75,
+          "ivy": 0.15,
+          "greenery": "#4a7034",
+          "volume": 0.7,
+          "obstacleKind": "roadblock",
+          "obstacleWidth": 4,
+          "texSeed": 7
+        }
+      },
+      {
+        "id": "runRamp",
+        "type": "street",
+        "params": {
+          "position": [
+            0,
+            0,
+            745
+          ],
+          "length": 40,
+          "width": 13,
+          "sidewalk": 0.4,
+          "amplitude": 0,
+          "wavelength": 140,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "profile": "0:0, 40:7",
+          "stairSlope": 0.22,
+          "floors": [
+            0,
+            0,
+            0
+          ],
+          "depth": 14,
+          "alleys": 1,
+          "asphalt": "#8f887d",
+          "line": "#8f887d",
+          "pavement": "#a0988c",
+          "wallA": "#c4b8a6",
+          "wallB": "#8f9490",
+          "wallC": "#a08a70",
+          "signs": 0,
+          "signColors": "#d8322a,#1f5fa8,#f2c230",
+          "windowGlow": "#ffe2bc",
+          "litWindows": 0.16,
+          "poles": 0,
+          "wires": "#1d1f22",
+          "obstacles": 0,
+          "obstacleStart": 152,
+          "obstacleGap": 23,
+          "obstacleOffset": 3.4,
+          "seed": 23,
+          "roof": "#9c3a2e",
+          "signInk": "#c8201c",
+          "whiteSigns": 0.55,
+          "plants": 0,
+          "age": 0,
+          "ivy": 0,
+          "greenery": "#4a7034",
+          "volume": 0,
+          "obstacleKind": "roadblock",
+          "obstacleWidth": 4,
+          "texSeed": 7
+        }
+      },
+      {
+        "id": "runWallL",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.45,
+            1.5,
+            40.6
+          ],
+          "position": [
+            7.1,
+            4.2,
+            765
+          ],
+          "rotation": [
+            -9.93,
+            0,
+            0
+          ],
+          "color": "#938b80",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runWallR",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.45,
+            1.5,
+            40.6
+          ],
+          "position": [
+            -7.1,
+            4.2,
+            765
+          ],
+          "rotation": [
+            -9.93,
+            0,
+            0
+          ],
+          "color": "#938b80",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runColA",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            2.6,
+            17,
+            2.6
+          ],
+          "position": [
+            -10.5,
+            8.5,
+            768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a89c8c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runColB",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            2.2,
+            12,
+            2.2
+          ],
+          "position": [
+            -10.8,
+            6,
+            786
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#988e82",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runRoof",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            11,
+            0.7,
+            34
+          ],
+          "position": [
+            17,
+            9.6,
+            768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8f7a62",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runPost0",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.8,
+            9.6,
+            0.8
+          ],
+          "position": [
+            12.5,
+            4.8,
+            756
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#94897c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runPost1",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.8,
+            9.6,
+            0.8
+          ],
+          "position": [
+            12.5,
+            4.8,
+            768
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#94897c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runPost2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.8,
+            9.6,
+            0.8
+          ],
+          "position": [
+            12.5,
+            4.8,
+            780
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#94897c",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runScafA",
+        "type": "scaffold",
+        "params": {
+          "position": [
+            -17,
+            0,
+            772
+          ],
+          "turn": 78,
+          "size": [
+            26,
+            17,
+            3
+          ],
+          "bay": 2.1,
+          "level": 1.9,
+          "tube": 0.09,
+          "planks": 0.35,
+          "braces": 0.35,
+          "ragged": 0.5,
+          "color": "#8a6248",
+          "plankColor": "#b08c62",
+          "seed": 4
+        }
+      },
+      {
+        "id": "runScafB",
+        "type": "scaffold",
+        "params": {
+          "position": [
+            -14,
+            0,
+            802
+          ],
+          "turn": 20,
+          "size": [
+            18,
+            14,
+            3
+          ],
+          "bay": 2.1,
+          "level": 1.9,
+          "tube": 0.09,
+          "planks": 0.3,
+          "braces": 0.4,
+          "ragged": 0.6,
+          "color": "#8a6248",
+          "plankColor": "#b08c62",
+          "seed": 9
+        }
+      },
+      {
+        "id": "runSpiral",
+        "type": "road",
+        "params": {
+          "position": [
+            13,
+            0.2,
+            792
+          ],
+          "length": 210,
+          "width": 8,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#8f887d",
+          "edgeColor": "#8f887d",
+          "segments": 90,
+          "fog": true,
+          "asphalt": "#8f887d",
+          "dash": 0,
+          "gap": 6,
+          "lineWidth": 0.15,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0,
+          "shaded": true,
+          "barrierColor": "#a59c90",
+          "radius": 17,
+          "climb": 7,
+          "barrier": 1.3,
+          "deck": 0.9,
+          "piers": 0,
+          "turn": 0
+        }
+      },
+      {
+        "id": "runBridge",
+        "type": "road",
+        "params": {
+          "position": [
+            -13,
+            5.6,
+            700
+          ],
+          "length": 26,
+          "width": 3,
+          "amplitude": 0,
+          "wavelength": 90,
+          "color": "#8f887d",
+          "edgeColor": "#8f887d",
+          "segments": 4,
+          "fog": true,
+          "asphalt": "#8f887d",
+          "dash": 0,
+          "gap": 6,
+          "lineWidth": 0.15,
+          "calmFrom": 0,
+          "calmLength": 0,
+          "wet": 0,
+          "shaded": true,
+          "barrierColor": "#8a9a4c",
+          "turn": 90,
+          "barrier": 1.2,
+          "deck": 0.6,
+          "piers": 0
+        }
+      },
+      {
+        "id": "runSkyline",
+        "type": "skyline",
+        "params": {
+          "position": [
+            0,
+            -16,
+            800
+          ],
+          "turn": 0,
+          "length": 1300,
+          "side": "both",
+          "near": 70,
+          "far": 420,
+          "rows": 6,
+          "gap": 10,
+          "widthMin": 12,
+          "widthMax": 30,
+          "heightMin": 8,
+          "heightMax": 30,
+          "growth": 0.4,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 0.75,
+          "masts": 0.3,
+          "signs": 0.2,
+          "colors": "#e6dccd,#c9c0b2,#b0a99e,#d8c9b0,#efe6d8,#a39b8e",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 31,
+          "texSeed": 0,
+          "keepClear": ""
+        }
+      },
+      {
+        "id": "runGround",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            1800,
+            1,
+            1600
+          ],
+          "position": [
+            0,
+            -16.6,
+            1586
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#b0a392",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.95,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "runSky",
+        "type": "cloudscape",
+        "params": {
+          "top": "#7ea9c8",
+          "horizon": "#f2d6cc",
+          "bottom": "#c8b4ac",
+          "lit": "#fff0e4",
+          "shade": "#a6abc0",
+          "cover": 0.38,
+          "size": 1.2,
+          "wisp": 0.5,
+          "sunDirection": [
+            -0.12,
+            0.1,
+            1
+          ],
+          "sunColor": "#ffdcb4",
+          "sunGlow": 0.8,
+          "speed": 0.015,
+          "seed": 17
+        }
+      },
+      {
+        "id": "runFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#e8d0c4",
+          "dawnColor": "#e8d0c4",
+          "nightDensity": 0.0032,
+          "dawnDensity": 0.0032
+        }
+      },
+      {
+        "id": "runLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.75,
+          "bloomRadius": 0.9,
+          "saturation": 0.92,
+          "contrast": 1.08,
+          "shadows": "#a4c4d4",
+          "highlights": "#ffeee2",
+          "grain": 0.25,
+          "vignette": 0.25,
+          "motionBlur": 1,
+          "halation": 0.75,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.5,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.55,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#a3a6bc",
+          "toonRimColor": "#ffd09a",
+          "lift": "#0e181c",
+          "gamma": 1.0,
+          "temperature": -0.06,
+          "outlineAlpha": 0.45,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.22,
+          "softEdges": 0.45,
+          "playBars": 0,
+          "gloss": 0.65,
+          "occlusion": 0.5,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#0c1020",
+          "glossSky": "#8fb0c8",
+          "glossHorizon": "#ffdcae",
+          "glossGround": "#3a3f44",
+          "wear": 0.6,
+          "relief": 0.45,
+          "sheen": 0.35,
+          "sunHaze": 0.55,
+          "sunHazeColor": "#ffd2b4",
+          "sunHazeDir": [
+            -0.12,
+            0.06,
+            1
+          ],
+          "sunHazeDepth": 420,
+          "sunHazeSpread": 12,
+          "sunHazeHeight": 12
+        }
+      },
+      {
+        "id": "runPaving",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            13,
+            0.08,
+            40.7
+          ],
+          "position": [
+            0,
+            3.51,
+            765
+          ],
+          "rotation": [
+            -9.93,
+            0,
+            0
+          ],
+          "color": "#746e64",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": true,
+          "attach": "",
+          "bevel": 0,
+          "pattern": "rings",
+          "patternSize": 0.42
+        }
       }
     ]
   },
@@ -5757,28 +6416,27 @@
       "focus": 0
     },
     "rampLow": {
-      "type": "static",
+      "type": "track",
+      "target": "car",
+      "part": "root",
       "pos": [
-        0.5,
-        0.6,
-        806
+        -2.2,
+        7.35,
+        783.5
       ],
-      "look": [
-        0,
-        6,
-        776
+      "lookOffset": [
+        -0.6,
+        1.6,
+        0
       ],
-      "fov": 55,
+      "fov": 38,
       "roll": 0,
       "toPos": null,
-      "toLook": [
-        0,
-        13,
-        798
-      ],
-      "toFov": null,
+      "toLookOffset": null,
+      "toFov": 46,
       "toRoll": null,
-      "duration": 1.8,
+      "near": 0.1,
+      "duration": 0.95,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -9075,6 +9733,65 @@
       "hold": 0,
       "aperture": 0.12,
       "focus": 0
+    },
+    "barrierCam": {
+      "type": "static",
+      "pos": [
+        4.5,
+        0.62,
+        625.6
+      ],
+      "look": [
+        2.9,
+        1.15,
+        612
+      ],
+      "fov": 52,
+      "roll": 0,
+      "toPos": [
+        4.5,
+        0.7,
+        625.3
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 1.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "rampLeap": {
+      "type": "track",
+      "target": "car",
+      "part": "root",
+      "pos": [
+        -3.2,
+        8.9,
+        775
+      ],
+      "lookOffset": [
+        -2,
+        0.6,
+        2
+      ],
+      "fov": 58,
+      "roll": 0,
+      "toPos": null,
+      "toLookOffset": [
+        -3,
+        -0.6,
+        4
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 0.85,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -9339,7 +10056,7 @@
         },
         {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * spd * dt, -wall, wall)"
+          "expr": "t >= 98.62 ? x + (2.2 - x) * min(1, 2.5 * dt) : (t >= 92.06 && t < 93.25 ? x + ((t < 93 ? 1.6 : 0) - x) * min(1, (t < 93 ? 6 : 7) * dt) : (clamp(x + sin(yaw) * spd * dt, -wall, wall)))"
         },
         {
           "set": "i",
@@ -9403,7 +10120,7 @@
         },
         {
           "set": "y",
-          "expr": "air ? H + lift * (t - tAir) - 0.5 * grav * pow(t - tAir, 2) : 0"
+          "expr": "air ? H + lift * (t - tAir) - 0.5 * grav * pow(t - tAir, 2) : H * clamp((z - (R1 - 40)) / 40, 0, 1)"
         }
       ],
       "outcomes": [
@@ -9420,7 +10137,8 @@
       "auto": {
         "left": "t < flipEnd ? x > 0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x > 0.3",
         "right": "t < flipEnd ? x < -0.4 : (fract(sin((clamp(ceil((z - B0 - 1.6) / G), 0, N - 1) + 1) * 12.9898) * 43758.5453) < 0.5 ? -1 : 1) * off - x < -0.3"
-      }
+      },
+      "watch": "92.06-93.25, 98.62-101.6"
     },
     {
       "id": "fly",
@@ -10450,7 +11168,7 @@
     },
     {
       "target": "car.tilt",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 67.7, 0, 0, 0.3, 0.02, 0.6, 0.06, 0.95, -0.045, 1.25, 0, 1.55, 0.06, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (t >= 200.16 ? 0 : (active.cruise ? (t < 30.78 || (t >= 35.8 && t < 37.48) ? -cruise.steer * 0.015 : (t < 55.48 ? cruise.steer * 0.042 : 0.065 * sin((t - 55.48) * 5))) + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? (drive.hp > 0 ? 0.075 * sin(2 * PI() * drive.hp) * (drive.z > 200 ? 1 : -1) : drive.steer * 0.026) : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0))))))))))"
+      "expr": "active.dream && dream.air && t < 100.36 ? -0.42 * smoothstep(0, 0.5, t - dream.tAir) : ((t >= 66 && t < 69.77) ? keys(t - 67.7, 0, 0, 0.3, 0.02, 0.6, 0.06, 0.95, -0.045, 1.25, 0, 1.55, 0.06, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0167 : (t >= 116.38 && t < 120.58 ? 0 : (t >= 200.16 ? 0 : (active.cruise ? (t < 30.78 || (t >= 35.8 && t < 37.48) ? -cruise.steer * 0.015 : (t < 55.48 ? cruise.steer * 0.042 : 0.065 * sin((t - 55.48) * 5))) + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? (drive.hp > 0 ? 0.075 * sin(2 * PI() * drive.hp) * (drive.z > 200 ? 1 : -1) : drive.steer * 0.026) : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0)))))))))))"
     },
     {
       "target": "alien.z",
@@ -10534,7 +11252,7 @@
     },
     {
       "target": "dreamLook.visible",
-      "expr": "(t >= 92.06 && t < 100.36) || (t >= 107.35 && t < 110.18) ? 1 : 0"
+      "expr": "t >= 107.35 && t < 110.18 ? 1 : 0"
     },
     {
       "target": "frame.fisheye",
@@ -10546,7 +11264,7 @@
     },
     {
       "target": "neon0.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+      "expr": "t > 83.5 && t < 92.06 ? 1 : 0"
     },
     {
       "target": "neon0.glow",
@@ -10554,7 +11272,7 @@
     },
     {
       "target": "neon1.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+      "expr": "t > 83.5 && t < 92.06 ? 1 : 0"
     },
     {
       "target": "neon1.glow",
@@ -10562,7 +11280,7 @@
     },
     {
       "target": "neon2.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+      "expr": "t > 83.5 && t < 92.06 ? 1 : 0"
     },
     {
       "target": "neon2.glow",
@@ -10570,7 +11288,7 @@
     },
     {
       "target": "neon3.visible",
-      "expr": "t > 83.5 && t < 93 ? 1 : 0"
+      "expr": "t > 83.5 && t < 92.06 ? 1 : 0"
     },
     {
       "target": "neon3.glow",
@@ -10590,7 +11308,7 @@
     },
     {
       "target": "clouds.visible",
-      "expr": "t > 99 && t < 100.36 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "floaters.visible",
@@ -10614,11 +11332,11 @@
     },
     {
       "target": "fog.visible",
-      "expr": "t >= 120.58 && t < 200.16 ? 0 : (t >= 110.18 && t < 120.58 ? 0 : (t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0))))"
+      "expr": "t >= 92.06 && t < 100.36 ? 0 : (t >= 120.58 && t < 200.16 ? 0 : (t >= 110.18 && t < 120.58 ? 0 : (t >= 163.41 && t < 167.51 ? 0 : (t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0)))))"
     },
     {
       "target": "dreamFog.visible",
-      "expr": "t >= 99 && t < 100.36 ? 1 : 0"
+      "expr": "0"
     },
     {
       "target": "alien.heading",
@@ -11774,7 +12492,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t >= 84.27 && t < 92.06 ? 0.65 : (t < 6.9 ? 0.3 : (cabin ? 0.3 : -1))"
+      "expr": "t >= 92.06 && t < 100.36 ? 1.25 : (t >= 84.27 && t < 92.06 ? 0.65 : (t < 6.9 ? 0.3 : (cabin ? 0.3 : -1)))"
     },
     {
       "target": "openSun.visible",
@@ -11978,15 +12696,15 @@
     },
     {
       "target": "car.pitch",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 67.7, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0))"
+      "expr": "active.dream && t > 97 ? 0.0276 * (dream.air ? 1 - smoothstep(0.2, 1.6, t - dream.tAir) : smoothstep(dream.R1 - 42, dream.R1 - 37, dream.z)) : ((t >= 66 && t < 69.77) ? keys(t - 67.7, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0)))"
     },
     {
       "target": "alien.y",
-      "expr": "(t >= 101 && t < 105.64) ? car.y + 1.6 + 0.8 * sin(t * 0.8) : (((t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))) + (t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 3.0 * sin(PI() * ((alien.z - 208) / 30)) : 0))"
+      "expr": "t > 96 && t < 100.36 ? 7 * clamp((alien.z - 745) / 40, 0, 1) : ((t >= 101 && t < 105.64) ? car.y + 1.6 + 0.8 * sin(t * 0.8) : (((t >= 66 && t < 69.77) ? keys(t - 66, 1.24, 0, 1.4, 1.1, 1.6, 3.7, 1.78, 5.6, 1.95, 5.5, 2.1, 4.8) : (0 + t >= 69.5 && t < 84.27 && alien.z > 165 && alien.z < 190 ? 2 * fract((alien.z - 165) / 12.5) * (1 - fract((alien.z - 165) / 12.5)) : (t >= 69.5 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 4.4 * ((alien.z - 208) / 30) * (1 - (alien.z - 208) / 30) : (t >= 110.18 && t < 116.38 ? 40 - 24 * (((fly.lz - max(0, 119.39 - t) * 2.5) + 30) / 34) / (2 * PI()) - 0.105 * 3.2 + 0 : (t >= 116.38 && t < 120.58 ? 50 + 0 : 0))))) + (t >= 69.77 && t < 84.27 && alien.z > 208 && alien.z < 238 ? 3.0 * sin(PI() * ((alien.z - 208) / 30)) : 0)))"
     },
     {
       "target": "alien.pitch",
-      "expr": "(t >= 66 && t < 69.77) ? keys(t - 66, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0))"
+      "expr": "t > 96 && t < 100.36 ? 0.0276 * smoothstep(743, 748, alien.z) : ((t >= 66 && t < 69.77) ? keys(t - 66, 1.15, 0, 1.36, 0.075, 1.6, 0.05, 1.8, -0.03, 2.1, 0) : (0 + t >= 110.18 && t < 116.38 ? -0.0178 : (t >= 116.38 && t < 120.58 ? 0 : 0)))"
     },
     {
       "target": "spiral.visible",
@@ -12118,11 +12836,11 @@
     },
     {
       "target": "sun.reach",
-      "expr": "((t >= 57.9 && t < 84.27) || (t >= 118 && t < 178)) && !cabin ? 32 : 8"
+      "expr": "t >= 92.06 && t < 100.36 ? 30 : (((t >= 57.9 && t < 84.27) || (t >= 118 && t < 178)) && !cabin ? 32 : 8)"
     },
     {
       "target": "sun.ahead",
-      "expr": "!cabin ? ((t >= 57.9 && t < 84.27) ? (interactive ? 24 : 4) : ((t >= 118 && t < 178) ? 12 : 0)) : 0"
+      "expr": "t >= 92.06 && t < 100.36 ? 14 : (!cabin ? ((t >= 57.9 && t < 84.27) ? (interactive ? 24 : 4) : ((t >= 118 && t < 178) ? 12 : 0)) : 0)"
     },
     {
       "target": "car.jelly",
@@ -12278,11 +12996,11 @@
     },
     {
       "target": "street.visible",
-      "expr": "t >= 101.6 && t < 110.18 ? 0 : (1)"
+      "expr": "t >= 92.06 && t < 110.18 ? 0 : (1)"
     },
     {
       "target": "avenue.visible",
-      "expr": "t >= 101.6 && t < 110.18 ? 0 : (1)"
+      "expr": "t >= 92.06 && t < 110.18 ? 0 : (1)"
     },
     {
       "target": "rail.visible",
@@ -12411,6 +13129,98 @@
     {
       "target": "car.visible",
       "expr": "((t >= 120.58 && t < 122.34) || (t >= 126.3 && t < 127.15) || (t >= 133.1 && t < 133.95) || (t >= 135.35 && t < 136.2)) ? 0 : (1)"
+    },
+    {
+      "target": "runStreet.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runRamp.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runWallL.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runWallR.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runColA.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runColB.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runRoof.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runPost0.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runPost1.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runPost2.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runScafA.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runScafB.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runSpiral.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runBridge.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runSkyline.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runGround.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runSky.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runFog.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runLook.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "runStreet.knocked",
+      "expr": "active.dream ? dream.knocked : 0"
+    },
+    {
+      "target": "runLook.aberration",
+      "expr": "0.25 * (t > 84.27 && t < 92.06 ? smoothstep(84.27, 85, t) * (1 - smoothstep(91.4, 92.06, t)) : 0) + (active.dream && t - dream.hitT < 0.4 ? 0.7 * (1 - (t - dream.hitT) / 0.4) : 0) + (active.fly && t - fly.hitT < 0.4 ? 0.7 * (1 - (t - fly.hitT) / 0.4) : 0)"
+    },
+    {
+      "target": "runLook.shadow",
+      "expr": "cabin ? 0.55 : 1"
+    },
+    {
+      "target": "runPaving.visible",
+      "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
     }
   ],
   "rules": [

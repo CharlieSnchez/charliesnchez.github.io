@@ -306,16 +306,26 @@
   {
     "t": 92.06,
     "type": "shot",
-    "shot": "blockRun",
+    "shot": "barrierCam",
     "transition": "warp",
-    "fade": 0.5,
+    "fade": 0.3,
     "live": true,
     "amount": 0.8
+  },
+  {
+    "t": 93.25,
+    "type": "shot",
+    "shot": "blockRun"
   },
   {
     "t": 98.62,
     "type": "shot",
     "shot": "rampLow"
+  },
+  {
+    "t": 99.55,
+    "type": "shot",
+    "shot": "rampLeap"
   },
   {
     "t": 100.36,

@@ -104,3 +104,25 @@ export function roadsidePrefab(P) {
     },
   };
 }
+
+export function scaffoldPrefab(P) {
+  return {
+    label: 'Scaffolding (tubes, braces and planks)', category: 'Architecture',
+    params: { position: P.vec3([0, 0, 0]), turn: P.num(0, -180, 180, 1), size: P.vec3([12, 10, 3]), bay: P.num(2, 0.5, 10, 0.1), level: P.num(1.9, 0.5, 10, 0.1), tube: P.num(0.07, 0.01, 1, 0.01), planks: P.num(0.4, 0, 1, 0.01), braces: P.num(0.4, 0, 1, 0.01),
+      ragged: P.num(0.3, 0, 1, 0.01), color: P.color('#9a6a4a'), plankColor: P.color('#a88a64'), seed: P.num(1, 0, 999, 1) },
+    // position: the middle of its foot · size: width, height, depth (m) · bay / level: distance between uprights and between floors · planks, braces: share of bays with them · ragged: how uneven its top is
+    props: { x: 0, y: 0, z: 0 },
+    create({ scene }, p) {
+      const [W, H, D] = p.size, b = solids(), c = new THREE.Color(p.color), cp = new THREE.Color(p.plankColor), nx = Math.max(1, Math.round(W / p.bay)), ny = Math.max(1, Math.round(H / p.level)), t = p.tube, bw = W / nx, bh = H / ny;
+      let s = p.seed * 7919 + 17; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280), top = Array.from({ length: nx + 1 }, () => ny - Math.floor(r() * p.ragged * ny * 0.7));
+      for (let i = 0; i <= nx; i++) for (const z of [-D / 2, D / 2]) { const h = top[i] * bh + 0.9; b.box(-W / 2 + i * bw, h / 2, z, t, h, t, c); }
+      for (let i = 0; i <= nx; i++) for (let j = 1; j <= top[i]; j++) b.box(-W / 2 + i * bw, j * bh, 0, t, t, D, c);
+      for (let i = 0; i < nx; i++) for (let j = 1; j <= Math.min(top[i], top[i + 1]); j++) { const x = -W / 2 + (i + 0.5) * bw;
+        for (const z of [-D / 2, D / 2]) { b.box(x, j * bh, z, bw, t, t, c); b.box(x, j * bh + 0.9 * Math.min(1, bh / 1.9), z, bw, t * 0.8, t * 0.8, c); }
+        if (r() < p.planks) b.box(x, j * bh + t, 0, bw * 0.98, 0.05, D * 0.9, cp);
+        if (r() < p.braces) { const f = r() < 0.5 ? 1 : -1; b.bar(x - (f * bw) / 2, (j - 1) * bh, x + (f * bw) / 2, j * bh, D / 2 + t, t * 0.8, c); } }
+      const mesh = new THREE.Mesh(b.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.2, userData: { noRim: true } })), base = new THREE.Vector3(...p.position); mesh.castShadow = true; mesh.rotation.y = (p.turn * Math.PI) / 180; scene.add(mesh);
+      return { object: mesh, update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); }, anchor: () => mesh.position.clone() };
+    },
+  };
+}
