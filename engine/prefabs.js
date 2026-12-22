@@ -22,6 +22,7 @@ import { tendrilsPrefab } from './tendrils.js';
 import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
 import { Rubber } from './rubber.js';
+import { shapeBody } from './bodywork.js';
 import { glitterMaterial, fitGlitter, Ponytail } from './glitter.js';
 
 const P = {
@@ -283,6 +284,9 @@ function heldItem(kind) {
   for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeo(list), mat); m.castShadow = true; g.add(m); }
   return g;
 }
+
+/** A round wheel arch (side profile, from the front backwards): its feet at heights a (front) and b (back). */
+function arch(z, R, a, b) { const q = R + 0.075, o = []; for (let i = 0; i <= 8; i++) { const t = (i / 8) * Math.PI, y = R + Math.sin(t) * q * 0.98; o.push([z + Math.cos(t) * q, y]); } return [[z + q + 0.01, a], ...o, [z - q - 0.01, b]]; }
 
 /** Replace a group's static child meshes by one merged mesh per material (textured ones are kept as they are). */
 function mergeByMaterial(group) {
@@ -1181,7 +1185,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']), hug: P.num(0, 0, 1, 0.01),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), rubber: P.bool(false) },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), curves: P.num(0, 0, 1.5, 0.01), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), rubber: P.bool(false) },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
@@ -1224,8 +1228,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         if (p.kind === 'sedan' || p.kind === 'coupe') {   // sedan: an 80s three-box saloon (upright glasshouse, quad headlights) · coupe: a 70s fastback (long hood, roof sloping to the tail)
           const cp = p.kind === 'coupe', fr = cp ? 0.06 : 0.13, re = cp ? -0.12 : -0.2, mChrome = new THREE.MeshStandardMaterial({ color: 0xdedfe2, roughness: 0.18, metalness: 0.9 });
           const belt = cp ? 0.84 : 0.9, top = cp ? 1.22 : 1.33;
-          const outline = [[-h, 0.36], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, 0.36],
-            [wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]];
+          const lo = p.curves > 0 ? 0.21 : 0.36, le = p.curves > 0 ? 0.3 : 0.36;   // curves: the sills come down between the wheels, as on a real car
+          const outline = [[-h, le], [-h, cp ? 0.76 : 0.8], [-h + 0.12, belt - 0.02], [L * re - 0.12, belt], [L * fr + 0.42, belt], [h - 0.1, belt - (cp ? 0.1 : 0.06)], [h, cp ? 0.66 : 0.78], [h, le],
+            ...(p.curves > 0 ? [...arch(wz, R, le, lo), ...arch(-wz, R, lo, le)] : [[wz + R + 0.1, 0.36], [wz + R, 0.62], [wz - R, 0.62], [wz - R - 0.1, 0.36], [-wz + R + 0.1, 0.36], [-wz + R, 0.62], [-wz - R, 0.62], [-wz - R - 0.1, 0.36]])];
           const dz0 = L * (re + fr) / 2 + 0.045, dz1 = L * fr + 0.36;   // a front door: from the middle pillar to the windscreen's foot
           const door = (sx) => doors.find((q) => q.sx === sx)?.g;
           if (p.interior && !cp) for (const sx of [-1, 1]) if (p.doors === 'both' || p.doors === (sx > 0 ? 'left' : 'right')) {
@@ -1236,7 +1241,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             for (const sx of [-1, 1]) {
               const x = sx * (W / 2 - wall / 2), dr = door(sx); if (!dr) { ext(outline, wall, mBody, 0.02).position.x = x; continue; }
               ext(clipZ(outline, dz1, 1), wall, mBody, 0.02).position.x = x; ext(clipZ(outline, dz0, -1), wall, mBody, 0.02).position.x = x;   // an opening door: the wall in two, a sill, and the door on its hinge
-              ext([[dz0, 0.36], [dz0, 0.44], [dz1, 0.44], [dz1, 0.36]], wall, mBody, 0.02).position.x = x;
+              ext([[dz0, lo], [dz0, 0.44], [dz1, 0.44], [dz1, lo]], wall, mBody, 0.02).position.x = x;
               const hang = (m) => { m.position.x += x - dr.position.x; m.position.z -= dr.position.z; dr.add(m); return m; };
               hang(ext([[dz0 + 0.012, 0.455], [dz0 + 0.012, belt], [dz1 - 0.012, belt], [dz1 - 0.012, 0.455]], wall, mBody, 0.02));
               hang(box(0.02, belt - 0.54, dz1 - dz0 - 0.12, new THREE.MeshStandardMaterial({ color: p.interior, roughness: 0.85 }), 0, (belt + 0.46) / 2, (dz0 + dz1) / 2)).position.x -= sx * (wall / 2 + 0.008);   // its trim, inside
@@ -1316,6 +1321,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (const o of doors) mergeByMaterial(o.g);
       if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
+      if (!src && p.curves > 0 && (p.kind === 'sedan' || p.kind === 'coupe')) { const cp = p.kind === 'coupe'; shapeBody(body, { L, W, belt: cp ? 0.84 : 0.9, top: cp ? 1.22 : 1.33, wz: L / 2 - 0.85, R: 0.33, cp, k: p.curves }); }
       const rubber = p.rubber ? new Rubber(g, body, { L: L * p.scale, W: W * p.scale, wz: (L / 2 - (p.kind === 'limo' ? 0.95 : 0.85)) * p.scale, R: (p.kind === 'sedan' || p.kind === 'coupe' ? 0.33 : 0.36) * p.scale }) : null;
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);

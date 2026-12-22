@@ -3,7 +3,8 @@
 // two houses), for shots the camera holds on. Same painted textures as the street (shared on the GPU when the texSeed,
 // litWindows and signInk are the same).
 import * as THREE from 'three';
-import { builder, canvas, tex, streetTextures } from './street.js';
+import { storeyVolume, eaveVolume, shopVolume, awningVolume } from './facade.js';
+import { builder, rng, canvas, tex, streetTextures } from './street.js';
 import { OLD_BAYS } from './streetage.js';
 
 /** The shops painted by oldShops(), by name (bay order). */
@@ -36,7 +37,7 @@ export function shopfrontPrefab(P) {
       box: P.text(''), boxColor: P.color('#efe8d8'), boxInk: P.color('#b3261f'), boxAt: P.vec3([0, 4, 0.5]), boxSize: P.vec3([0.9, 1.1, 0.35]),
       board: P.text(''), boardColor: P.color('#cfc8b6'), boardInk: P.color('#2a2826'), boardAt: P.vec3([0, 5, 0.1]), boardSize: P.vec3([5, 1.5, 0]), boardSide: P.select('front', ['front', 'left', 'right']),
       apron: P.num(0, 0, 60, 0.5), apronWidth: P.num(30, 1, 200, 0.5), asphalt: P.color('#5f6163'), pavement: P.num(1.2, 0, 10, 0.1), pavementColor: P.color('#8f897e'),
-      litWindows: P.num(0.16, 0, 1, 0.01), texSeed: P.num(1, 0, 999, 1), texInk: P.color('#262626'),
+      litWindows: P.num(0.16, 0, 1, 0.01), texSeed: P.num(1, 0, 999, 1), texInk: P.color('#262626'), volume: P.bool(false),
     },
     // origin: the middle of the façade at street level · the front looks along +z, turned by yaw (turns)
     // shops: the ground floor from left to right, comma-separated: burst (shutter with a painted star) · doors (sliding doors) · graffiti · grocer · tent (a painted tent) · mahjong (glass door and
@@ -44,6 +45,7 @@ export function shopfrontPrefab(P) {
     // sign: big text over the shops, signSmall before it, signSize [width, height], signAt = its height, signBase = colour of a thin strip under it · box: a box sign sticking out, read downwards
     // board: large lettering painted on a panel (boardSide: on the front, or on the building's left / right wall; boardAt x is then measured along that wall)
     // apron: metres of worn asphalt in front (0 = none), apronWidth wide, with a kerb of `pavement` metres along the house
+    // volume: build the posts, window frames, bars and the tiled eave instead of leaving them painted (engine/facade.js)
     // texSeed / litWindows / texInk: the same as a street's texSeed (or seed) / litWindows / signInk → both share their textures
     props: { glow: 1, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
@@ -59,6 +61,12 @@ export function shopfrontPrefab(P) {
       for (let f = 0; f < p.floors; f++) up.box(at(0, SHOP + f * STORY, -D / 2), W, STORY, D, upper, (k, w, h, d) => k === 'top' ? SOLID : [(f % 4) / 4, 0.752 - mat / 4, (f % 4) / 4 + Math.max(1, Math.round((k === 'front' || k === 'back' ? w : d) / 2.4)) / 4, 0.998 - mat / 4]);
       up.box(at(0, SHOP + p.floors * STORY, -D / 2 + 0.15), W + 0.3, 0.3, D + 0.4, roof, () => SOLID);
       up.box(at(0, SHOP - 0.08, 0.1), W, 0.16, 0.22, wall.clone().multiplyScalar(0.7), () => SOLID);
+      if (p.volume) {
+        const r = rng(Math.round(p.position[0] * 7 + p.position[2] * 13) + 5); shopVolume(up, at, SOLID, { w: W, y: 0, h: SHOP, wall, bays: n });
+        for (let f = 0; f < p.floors; f++) storeyVolume(up, at, SOLID, { w: W, y: SHOP + f * STORY, z: 0, uq: (f % 4) / 4, bays: Math.max(1, Math.round(W / 2.4)), mat, story: STORY, wall: upper, windows: fA.image?.windows, r, k: p.board && p.boardSide === 'front' ? 0 : 1 });
+        eaveVolume(up, at, SOLID, { w: W + 0.4, y: SHOP + p.floors * STORY + 0.4, out: 0.7, back: 1.5, color: roof, r });
+        if (p.awning) awningVolume(up, at(0, SHOP - 0.62, p.awningOut / 2).multiply(new THREE.Matrix4().makeRotationX(0.3)), SOLID, { aw: W * 0.98, out: p.awningOut, stripes: [p.awning] });
+      }
       if (p.awning) { const m = at(0, SHOP - 0.62, p.awningOut / 2).multiply(new THREE.Matrix4().makeRotationX(0.3)), a = col(p.awning); up.box(m, W * 0.98, 0.07, p.awningOut * 1.05, a, () => SOLID); up.box(at(0, SHOP - 1.0, p.awningOut), W * 0.98, 0.28, 0.04, a.clone().multiplyScalar(0.8), () => SOLID); }
       const mesh = (g, m, shadow = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.receiveShadow = true; group.add(o); own.push(g, m); return o; };
       const panel = (map, w, h, d, m, back) => {   // a box whose +z face carries the text
@@ -99,8 +107,8 @@ export function stairwayPrefab(P) {
       if (p.landing > 0) b.quad(V(-w, p.height, -p.length), V(w, p.height, -p.length), V(w, p.height, -p.length - p.landing), V(-w, p.height, -p.length - p.landing), c);
       for (const [s, on] of [[-1, 'left'], [1, 'right']]) if (p.rails === 'both' || p.rails === on) {
         const x = s * (w - 0.12), posts = Math.max(2, Math.round(p.length / 1.6));
-        for (let k = 0; k < p.bars; k++) { const h = 0.95 * (k + 1) / p.bars; b.beam(V(x, h, 0), V(x, p.height + h, -p.length), 0.05, rc); }
-        for (let k = 0; k <= posts; k++) { const q = k / posts; b.beam(V(x, p.height * q, -p.length * q), V(x, p.height * q + 0.97, -p.length * q), 0.05, rc); }
+        for (let k = 0; k < p.bars; k++) { const h = 0.95 * (k + 1) / p.bars; b.tube(V(x, h, 0), V(x, p.height + h, -p.length), 0.03, rc); }
+        for (let k = 0; k <= posts; k++) { const q = k / posts; b.tube(V(x, p.height * q, -p.length * q), V(x, p.height * q + 0.99, -p.length * q), 0.035, rc); }
       }
       const g = b.geometry(), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, userData: { wear: true } }), o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; group.add(o);
       const inst = { object: group, update(props) { group.position.set(base.x + props.x, base.y + props.y, base.z + props.z); group.rotation.y = p.yaw * Math.PI * 2; }, anchor: () => group.position.clone(), dispose() { g.dispose(); m.dispose(); } };

@@ -9,10 +9,13 @@
 // so a sheet can use the same formulas to know where the street and the obstacles are.
 
 import * as THREE from 'three';
+import { storeyVolume, eaveVolume, shopVolume, awningVolume, railingVolume, wiringVolume } from './facade.js';
 import { oldFacade, oldShops, oldGround, bushGeometry, obstacleGeometry, OLD_BAYS } from './streetage.js';
 
 const rng = (seed) => { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const obstacleSide = (i) => { const s = Math.sin((i + 1) * 12.9898) * 43758.5453; return s - Math.floor(s) < 0.5 ? -1 : 1; };
+
+const FINE = 70;   // m: how near the small volume of a façade is drawn
 
 /** Triangles with colour + uv, built face by face (one draw per material). */
 function builder() {
@@ -38,10 +41,25 @@ function builder() {
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
       api.box(new THREE.Matrix4().compose(p0, q, new THREE.Vector3(1, 1, 1)), s, len, s, color, t ? () => t : undefined);
     },
+    /** A round tube between two points (6 sides, open ends). */
+    tube(p0, p1, rad, color, t = [0, 0, 1, 1], n = 6) {
+      const d = new THREE.Vector3().subVectors(p1, p0); if (d.length() < 1e-4) return; d.normalize();
+      const a = new THREE.Vector3(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0).cross(d).normalize(), c = new THREE.Vector3().crossVectors(d, a);
+      const P = (o, i) => o.clone().addScaledVector(a, Math.cos(i / n * Math.PI * 2) * rad).addScaledVector(c, Math.sin(i / n * Math.PI * 2) * rad);
+      for (let i = 0; i < n; i++) api.quad(P(p0, i), P(p0, i + 1), P(p1, i + 1), P(p1, i), color, t);
+    },
     geometry() {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       g.computeVertexNormals(); return g;
+    },
+    /** The same triangles in pieces `len` m long (z), so the camera and the shadows only draw the stretch they see. */
+    pieces(len) {
+      const by = new Map(), full = api.geometry(), n = full.attributes.normal.array;
+      for (let i = 0; i < pos.length; i += 9) { const k = Math.floor((pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3 / len); (by.get(k) || by.set(k, []).get(k)).push(i / 9); }
+      return [...by.values()].map((list) => { const g = new THREE.BufferGeometry();
+        for (const [name, src, w] of [['position', pos, 3], ['normal', n, 3], ['color', col, 3], ['uv', uv, 2]]) { const a = new Float32Array(list.length * 3 * w); list.forEach((t, j) => { for (let q = 0; q < 3 * w; q++) a[j * 3 * w + q] = src[t * 3 * w + q]; }); g.setAttribute(name, new THREE.BufferAttribute(a, w)); }
+        return g; });
     },
     get empty() { return pos.length === 0; },
   };
@@ -153,7 +171,7 @@ export function streetPrefab(P) {
       wallA: P.color('#e2d8c8'), wallB: P.color('#9c9892'), wallC: P.color('#c08a6a'),
       signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'), signInk: P.color('#262626'), whiteSigns: P.num(0.5, 0, 1, 0.01),
       roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
-      age: P.num(0, 0, 1, 0.01), ivy: P.num(0, 0, 1, 0.01),
+      age: P.num(0, 0, 1, 0.01), ivy: P.num(0, 0, 1, 0.01), volume: P.num(0, 0, 1, 0.01),
       windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
       neon: P.text(''), neonHeight: P.num(0.3, 0.02, 2, 0.01), neonEvery: P.num(60, 1, 1000, 1), neonTail: P.num(0.5, 0.05, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
@@ -167,6 +185,8 @@ export function streetPrefab(P) {
     // roof: colour of eaves, parapets and awnings' roofs (empty = a darker wall) · plants: potted plants and bushes by the shops and along the stairs (0..1) · greenery: their green
     // age: an old, lived-in street (0 = as new): share of buildings of planks, corrugated iron and brick, with painted shutters, sliding doors, posters, drainpipes, striped awnings,
     //   worn asphalt and three-bar handrails on the stairs · ivy: share of buildings (and stair walls) with ivy
+    // volume: how much of the old façades is built instead of painted (0 = none, 1 = all; needs age): window frames, sills, bars and little roofs, battens, tiled eaves,
+    //   shop posts, awning valances, barred balconies, cables and meters, round handrails and poles (engine/facade.js). The layout stays the same with or without it
     // obstacleKind: mixed (crates, bins, barriers, cones) or one kind · roadblock = a Japanese road-closed barrier (striped bar on posts + round red sign) across obstacleWidth
     // obstacles: how many (crates, bins, barriers) on the road; see the formulas at the top of engine/street.js · props.knocked: bit i set = obstacle i is gone
     // glow: windows, shops and signs brightness · x/y/z offset
@@ -201,7 +221,7 @@ export function streetPrefab(P) {
           } else for (z = z0; z < z1 - 1e-6; z += Math.min(2, z1 - z)) rows.push({ z, y: hy(z), s: 0 });
         }
         rows.push({ z: L, y: hy(L), s: 0 }); }
-      const ground = builder(), old = p.age > 0, r2 = rng(p.seed + 501);   // r2: what age and ivy add, so the street's layout never changes with them
+      const ground = builder(), old = p.age > 0, r2 = rng(p.seed + 501), r3 = rng(p.seed + 902), vol = old ? p.volume || 0 : 0;   // r2: what age and ivy add, so the street's layout never changes with them
       const bands = [[-hw - sw, -hw, 0.15, cPave], [-hw, -hw + 0.14, 0, cLine], [-hw + 0.14, hw - 0.14, 0, cAsph], [hw - 0.14, hw, 0, cLine], [hw, hw + sw, 0.15, cPave]];
       const rowPt = (rw, o) => { const f = frame(rw.z); return new THREE.Vector3(f.x + f.nx * o, rw.y, rw.z + f.nz * o); };
       for (let i = 0; i < rows.length - 1; i++) {
@@ -225,7 +245,7 @@ export function streetPrefab(P) {
       const [fA, fE, sA, sE, signT, groundT] = texSet.list, BAYS = old ? OLD_BAYS : 4;
       if (groundT) groundMesh.material.map = groundT;
       const neonC = String(p.neon || '').split(',').map((s) => s.trim()).filter(Boolean).map(col), nPos = [], nCol = [], nAt = []; let nB = 0;
-      const upper = builder(), shops = builder(), signs = builder();
+      const upper = builder(), shops = builder(), signs = builder(), fine = builder();   // fine: small volume, drawn only from near and without a shadow of its own
       const SOLID = [0.005, 0.995, 0.02, 0.999], SIGN_SOLID = [0.1, 0.992, 0.4, 0.999];
       const roofC = p.roof ? col(p.roof) : null, walls = [col(p.wallA), col(p.wallB), col(p.wallC)], signCols = String(p.signColors || '#ffffff').split(',').map((s) => col(s.trim() || '#ffffff'));
       const [fMin, fMax] = [Math.max(0, p.floors[0] | 0), Math.max(0, p.floors[1] | 0)];
@@ -238,6 +258,7 @@ export function streetPrefab(P) {
         const q = new THREE.Vector3(0, ph + size * 0.75, 0).applyMatrix4(mm);
         blobs.push([q, size * (0.9 + r() * 0.5), cGreen.clone().multiplyScalar(0.7 + r() * 0.6).lerp(col('#7a8a3a'), r() * 0.4)]);
       };
+      const WINS = fA.image?.windows;
       for (const side of [-1, 1]) {
         let z = -6 - r() * 4;
         while (z < L + 6) {
@@ -256,18 +277,21 @@ export function streetPrefab(P) {
           const shopH = yc + SHOP - ylo, uS = r(), uShop = Math.floor((old ? r2() : uS) * BAYS) / BAYS;
           shops.box(local(0, ylo, -d / 2), w, shopH, d, old ? wall.clone().lerp(col('#ffffff'), 0.6) : wall, (k, bw, bh) => (k === 'front' || k === 'back') ? [uShop, 1 - shopH / SHOP, uShop + (old ? Math.max(1, Math.round(bw / 3.2)) : bw / BAY) / BAYS, 1] : null);
           upper.box(local(0, ylo, -d / 2), w - 0.02, shopH - 0.02, d - 0.02, wall, (k) => (k === 'front' || k === 'back') ? null : SOLID);
-          const fh = floors * STORY;
+          const fh = floors * STORY, built = vol > 0 && r3() < vol;
+          if (built) shopVolume(upper, local, SOLID, { w, y: yc, h: SHOP, wall, bays: Math.max(1, Math.round(w / 3.2)) });
           if (floors > 0) {
             const inset = r() < 0.3 ? -0.35 : 0;
             if (old) for (let fl = 0; fl < floors; fl++) { const uq = Math.floor(r2() * 4) / 4;   // storey by storey: each stays in its material's row
-              upper.box(local(0, yc + SHOP + fl * STORY, -d / 2 + inset / 2), w, STORY, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uq, 0.752 - mat / 4, uq + Math.max(1, Math.round((k === 'front' || k === 'back' ? bw : bd) / BAY)) / 4, 0.998 - mat / 4]); }
+              upper.box(local(0, yc + SHOP + fl * STORY, -d / 2 + inset / 2), w, STORY, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uq, 0.752 - mat / 4, uq + Math.max(1, Math.round((k === 'front' || k === 'back' ? bw : bd) / BAY)) / 4, 0.998 - mat / 4]);
+              if (built) storeyVolume(fine, local, SOLID, { w, y: yc + SHOP + fl * STORY, z: inset, uq, bays: Math.max(1, Math.round(w / BAY)), mat, story: STORY, wall, windows: WINS, r: r3 }); }
             else upper.box(local(0, yc + SHOP, -d / 2 + inset / 2), w, fh, d + inset, wall, (k, bw, bh, bd) => k === 'top' ? SOLID : [uo, vo, uo + (k === 'front' || k === 'back' ? bw : bd) / (4 * BAY), vo + bh / (4 * STORY)]);
             for (let fl = 0; fl < floors; fl++) {
               const y = yc + SHOP + fl * STORY;
               if (r() < 0.22) {   // balcony: slab + railing
                 const bw2 = w * (0.4 + r() * 0.5), bx = (r() - 0.5) * (w - bw2);
                 upper.box(local(bx, y, 0.45), bw2, 0.12, 0.9, wall.clone().multiplyScalar(0.9), () => SOLID);
-                upper.box(local(bx, y + 0.12, 0.88), bw2, 0.95, 0.05, col('#c9c6c0'), () => SOLID);
+                if (built) railingVolume(fine, local, SOLID, { x: bx, y: y + 0.12, w: bw2, z0: 0.05, z1: 0.86, color: r3() < 0.5 ? '#7d8786' : '#4c4a46' });
+                else upper.box(local(bx, y + 0.12, 0.88), bw2, 0.95, 0.05, col('#c9c6c0'), () => SOLID);
               }
               if (r() < 0.3) upper.box(local((r() - 0.5) * (w - 1), y + 0.4, 0.2), 0.8, 0.6, 0.35, col('#d9d7d2'), () => SOLID);   // AC unit
             }
@@ -284,14 +308,19 @@ export function streetPrefab(P) {
           }
           const top = yc + SHOP + fh;
           upper.box(local(0, top, -d / 2), w + 0.1, 0.35, d + 0.1, roofC ? roofC.clone().multiplyScalar(0.85 + r() * 0.3) : wall.clone().multiplyScalar(0.8), () => SOLID);   // parapet / eave
+          if (built) {
+            const rc = (roofC && r3() < 0.45 ? roofC.clone() : col(['#4c5054', '#5b5148', '#6d6f6c'][(r3() * 3) | 0])).multiplyScalar(0.8 + r3() * 0.35);
+            eaveVolume(upper, local, SOLID, { w: w + 0.3, y: top + 0.42, out: 0.6 + r3() * 0.25, back: 1.5, color: rc, r: r3, fine });
+            if (r3() < 0.75) wiringVolume(fine, local, SOLID, { w, y: yc + SHOP + (floors ? 0.55 : -0.5), top, r: r3 });
+          }
           if (roofC && r() < 0.5) { const em = local(0, yc + SHOP - 0.15, 0.35); em.multiply(new THREE.Matrix4().makeRotationX(0.25)); upper.box(em, w, 0.1, 0.9, roofC, () => SOLID); }   // tiled eave over the shop
           if (r() < 0.35) upper.box(local((r() - 0.5) * w * 0.5, top + 0.35, -d * (0.3 + r() * 0.4)), 1.2 + r(), 1 + r() * 1.2, 1.2 + r(), col('#b9b6b0'), () => SOLID);   // rooftop tank
           // awning over the shop
           if (r() < 0.45) {
             const ac = signCols[(r() * signCols.length) | 0].clone().lerp(col('#ffffff'), 0.35), aw = w * (0.6 + r() * 0.35);
             const pm = local((r() - 0.5) * (w - aw), yc + SHOP - 0.55, 0.55); pm.multiply(new THREE.Matrix4().makeRotationX(0.35));
-            if (old && r2() < 0.6) { const n = Math.round(aw / 0.4), cs = r2() < 0.5 ? ['#efe9dc', '#b83226', '#efe9dc', '#2c4f86'] : ['#efe9dc', '#a8382c']; for (let k = 0; k < n; k++) upper.box(pm.clone().multiply(new THREE.Matrix4().makeTranslation(-aw / 2 + (k + 0.5) * aw / n, 0, 0)), aw / n, 0.06, 1.2, col(cs[k % cs.length]), () => SOLID); }
-            else upper.box(pm, aw, 0.06, 1.2, old ? ac.lerp(col('#6a4a3c'), 0.35) : ac, () => SOLID);
+            if (old && r2() < 0.6) { const n = Math.round(aw / 0.4), cs = r2() < 0.5 ? ['#efe9dc', '#b83226', '#efe9dc', '#2c4f86'] : ['#efe9dc', '#a8382c']; for (let k = 0; k < n; k++) upper.box(pm.clone().multiply(new THREE.Matrix4().makeTranslation(-aw / 2 + (k + 0.5) * aw / n, 0, 0)), aw / n, 0.06, 1.2, col(cs[k % cs.length]), () => SOLID); if (built) awningVolume(upper, pm, SOLID, { aw, stripes: cs }); }
+            else { const c1 = old ? ac.lerp(col('#6a4a3c'), 0.35) : ac; upper.box(pm, aw, 0.06, 1.2, c1, () => SOLID); if (built) awningVolume(upper, pm, SOLID, { aw, stripes: ['#' + c1.getHexString()] }); }
           }
           // signs: a vertical sign sticking out (seen along the street) + a signboard over the shop
           if (r() < p.signs) {
@@ -323,7 +352,7 @@ export function streetPrefab(P) {
       // stairs: handrails and posts
       if (old) for (const [z0, z1] of stairSegs) for (const s of [-1, 1]) {   // old stairs: three-bar rails on both sides, none in the middle, on low concrete walls
         const o = s * (hw + 0.12), steel = col('#8f9ba0'), n = Math.ceil((z1 - z0) / 2.6);
-        for (let k = 0; k < n; k++) { const a = z0 + (z1 - z0) * k / n, b = z0 + (z1 - z0) * (k + 1) / n; for (const h of [0.45, 0.75, 1.05]) upper.beam(at(a, o, h), at(b, o, h), 0.07, steel, SOLID); upper.beam(at(a, o, -0.1), at(a, o, 1.1), 0.09, steel, SOLID); }
+        for (let k = 0; k < n; k++) { const a = z0 + (z1 - z0) * k / n, b = z0 + (z1 - z0) * (k + 1) / n; if (vol > 0) { for (const h of [0.45, 0.75, 1.05]) upper.tube(at(a, o, h), at(b, o, h), 0.035, steel, SOLID); upper.tube(at(a, o, -0.1), at(a, o, 1.12), 0.045, steel, SOLID); continue; } for (const h of [0.45, 0.75, 1.05]) upper.beam(at(a, o, h), at(b, o, h), 0.07, steel, SOLID); upper.beam(at(a, o, -0.1), at(a, o, 1.1), 0.09, steel, SOLID); }
         upper.beam(at(z1, o, -0.1), at(z1, o, 1.1), 0.09, steel, SOLID);
         if (p.ivy > 0) for (let z = z0; z < z1; z += 0.5) if (r2() < p.ivy) ivy.push([at(z, s * (hw + sw - 0.1), 0.15 + r2() * 0.5), 0.25 + r2() * 0.3, 0]);
       }
@@ -340,7 +369,7 @@ export function streetPrefab(P) {
         let prev = null;
         for (let z = 4 + r() * 4; z < L; z += p.poles * (0.85 + r() * 0.3)) {
           const o = (hw + 0.35), b0 = at(z, o, 0.15), b1 = at(z, o, 9.2);
-          upper.beam(b0, b1, 0.3, col('#b4b0a8'), SOLID);
+          if (vol > 0) { upper.tube(b0, b1, 0.15, col('#a8a49b'), SOLID, 8); for (const q of [0.28, 0.45, 0.62]) upper.tube(b0.clone().lerp(b1, q), b0.clone().lerp(b1, q + 0.008), 0.17, col('#6b6d6c'), SOLID, 8); } else upper.beam(b0, b1, 0.3, col('#b4b0a8'), SOLID);
           const f = frame(z), across = new THREE.Vector3(f.nx, 0, f.nz);
           upper.beam(b1.clone().addScaledVector(across, -1.1).setY(b1.y - 0.4), b1.clone().addScaledVector(across, 0.6).setY(b1.y - 0.4), 0.12, col('#8a8680'), SOLID);
           if (r() < 0.4) upper.box(new THREE.Matrix4().makeTranslation(b1.x - across.x * 0.3, b1.y - 2.2, b1.z - across.z * 0.3), 0.5, 0.8, 0.5, col('#9a978f'), () => SOLID);   // transformer
@@ -360,7 +389,11 @@ export function streetPrefab(P) {
       const mUpper = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: 0.6, vertexColors: true, roughness: 0.85, userData: { wear: true } });
       const mShop = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: glowC, emissiveIntensity: 0.8, vertexColors: true, roughness: 0.8, userData: { wear: true } });
       const mSign = new THREE.MeshBasicMaterial({ map: signT, vertexColors: true });
-      const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).map(([b, m]) => { const me = new THREE.Mesh(b.geometry(), m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
+      const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).flatMap(([b, m]) => (vol > 0 && b !== signs ? b.pieces(35) : [b.geometry()]).map((g) => [g, m])).map(([g, m]) => { const me = new THREE.Mesh(g, m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
+      if (!fine.empty) for (const g of fine.pieces(25)) {   // each stretch appears within FINE metres of whichever camera draws it
+        g.computeBoundingSphere(); const c = g.boundingSphere.center.clone(); g.translate(-c.x, -c.y, -c.z);
+        const me = new THREE.Mesh(g, mUpper), lod = new THREE.LOD(); me.receiveShadow = true; lod.position.copy(c); lod.addLevel(me, 0); lod.addLevel(new THREE.Object3D(), FINE); group.add(lod);
+      }
       void meshes; void frameAtZ;
 
       let neon = null;

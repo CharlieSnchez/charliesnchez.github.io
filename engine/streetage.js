@@ -19,7 +19,7 @@ function glyphs(g, r, x, y, size, n, color, row = false) {
 
 /** Upper floors, 4 bays wide; each row is one material: 0 planks · 1 corrugated iron · 2 stained plaster · 3 brick / tile. Returns [albedo, emissive] canvases. */
 export function oldFacade(r, canvas, litShare) {
-  const S = 1024, [c, g] = canvas(S, S), [e, ge] = canvas(S, S), B = S / 4;
+  const S = 1024, [c, g] = canvas(S, S), [e, ge] = canvas(S, S), B = S / 4; c.windows = [];   // windows: where each one is (0..1 of its bay, from the top left), for facade.js
   ge.fillStyle = '#000'; ge.fillRect(0, 0, S, S);
   for (let row = 0; row < 4; row++) {
     const y0 = row * B;
@@ -36,12 +36,13 @@ export function oldFacade(r, canvas, litShare) {
     for (let b = 0; b < 4; b++) {
       const k = r(); if ((row === 0 && b === 0) || k < 0.22) continue;
       const ww = B * between(r, 0.46, 0.76), wh = B * (k < 0.4 ? 0.3 : 0.44), wx = b * B + (B - ww) / 2, wy = y0 + B * 0.2, lit = r() < litShare;
+      const spot = { row, bay: b, x: (wx - b * B) / B, y: (wy - y0) / B, w: ww / B, h: wh / B, bars: false }; c.windows.push(spot);
       g.fillStyle = '#4e4a45'; g.fillRect(wx - 7, wy - 7, ww + 14, wh + 14);
       if (k > 0.86) { for (let y = 0; y < wh; y += 9) { g.fillStyle = y % 18 ? '#8f877a' : '#6f685d'; g.fillRect(wx, wy + y, ww, 9); } }   // storm shutter
       else { const gr = g.createLinearGradient(wx, wy, wx + ww, wy + wh); gr.addColorStop(0, lit ? '#f6d295' : '#5a6a70'); gr.addColorStop(1, lit ? '#b57a3e' : '#141b1f'); g.fillStyle = gr; g.fillRect(wx, wy, ww, wh);
         if (r() < 0.45) { g.fillStyle = lit ? 'rgba(255,236,205,.7)' : 'rgba(190,182,160,.65)'; g.fillRect(wx, wy, ww * between(r, 0.25, 0.6), wh); }
         g.fillStyle = '#4e4a45'; g.fillRect(wx + ww / 2 - 3, wy, 6, wh); if (lit) { ge.fillStyle = '#ffc98a'; ge.fillRect(wx, wy, ww, wh); } }
-      if (r() < 0.45) { g.strokeStyle = '#2b2a28'; g.lineWidth = 3; for (let x = wx - 6; x <= wx + ww + 6; x += 13) { g.beginPath(); g.moveTo(x, wy + wh * 0.55); g.lineTo(x, wy + wh + 14); g.stroke(); } g.strokeRect(wx - 8, wy + wh * 0.55, ww + 16, wh * 0.45 + 14); }   // window railing
+      if (r() < 0.45) { spot.bars = true; g.strokeStyle = '#2b2a28'; g.lineWidth = 3; for (let x = wx - 6; x <= wx + ww + 6; x += 13) { g.beginPath(); g.moveTo(x, wy + wh * 0.55); g.lineTo(x, wy + wh + 14); g.stroke(); } g.strokeRect(wx - 8, wy + wh * 0.55, ww + 16, wh * 0.45 + 14); }   // window railing
       grime(g, r, wx - 6, wy + wh + 8, ww + 12, B * 0.3, 6, 0.4);
     }
     g.restore();

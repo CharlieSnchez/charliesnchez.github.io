@@ -111,7 +111,8 @@
           "plants": 0.6,
           "age": 0.8,
           "ivy": 0.4,
-          "greenery": "#4a7034"
+          "greenery": "#4a7034",
+          "volume": 0.85
         },
         "props": {
           "glow": 0.55
@@ -150,7 +151,8 @@
           "seatCover": "#f3eee4",
           "rearSeat": "#b08a60",
           "doors": "right",
-          "rubber": true
+          "rubber": true,
+          "curves": 1
         },
         "props": {
           "trail": 0
@@ -185,7 +187,8 @@
           "glass": 0.3,
           "wheelSide": "right",
           "detail": true,
-          "rubber": true
+          "rubber": true,
+          "curves": 1
         },
         "props": {
           "trail": 0
@@ -813,7 +816,8 @@
           "model": "",
           "bodyGlow": "",
           "metalness": 0.5,
-          "roughness": 0.25
+          "roughness": 0.25,
+          "curves": 1
         },
         "props": {
           "trail": 0,
@@ -969,7 +973,8 @@
           "model": "",
           "bodyGlow": "",
           "metalness": 0.5,
-          "roughness": 0.25
+          "roughness": 0.25,
+          "curves": 1
         },
         "props": {
           "trail": 0
@@ -3484,7 +3489,8 @@
           "model": "",
           "bodyGlow": "",
           "metalness": 0.5,
-          "roughness": 0.25
+          "roughness": 0.25,
+          "curves": 1
         },
         "props": {
           "trail": 0
@@ -4526,7 +4532,8 @@
           "asphalt": "#55585a",
           "texSeed": 7,
           "litWindows": 0.16,
-          "texInk": "#c8201c"
+          "texInk": "#c8201c",
+          "volume": true
         }
       },
       {
@@ -4572,7 +4579,8 @@
           ],
           "texSeed": 7,
           "litWindows": 0.16,
-          "texInk": "#c8201c"
+          "texInk": "#c8201c",
+          "volume": true
         }
       },
       {
@@ -4594,7 +4602,8 @@
           "roof": "#40464a",
           "texSeed": 7,
           "litWindows": 0.16,
-          "texInk": "#c8201c"
+          "texInk": "#c8201c",
+          "volume": true
         }
       },
       {
@@ -4616,7 +4625,8 @@
           "roof": "#7d3a30",
           "texSeed": 7,
           "litWindows": 0.16,
-          "texInk": "#c8201c"
+          "texInk": "#c8201c",
+          "volume": true
         }
       },
       {
