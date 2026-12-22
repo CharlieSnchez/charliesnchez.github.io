@@ -1541,6 +1541,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   dust: dustPrefab(P),
   tracks: tracksPrefab(P),
+  buggy: buggyPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
@@ -1548,7 +1549,6 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       color: P.color('#bfefff'), clear: P.num(2.5, 0, 50, 0.1), seed: P.num(1, 0, 999, 1), blend: P.select('add', ['add', 'normal']) },   // blend: add = light (dark worlds) · normal = paint (bright worlds)
     // In the target's frame (turns with it): area = width × height × depth (from behind it to ahead); clear = empty corridor (m) around it
     // speed: m/s they rush back at (e.g. the car's speed) · glow: opacity (0 = off) · stretch: length multiplier
-  buggy: buggyPrefab(P),
     props: { speed: 20, glow: 1, stretch: 1 },
     create({ scene, entities }, p) {
       const n = p.count | 0, geo = new THREE.BoxGeometry(1, 1, 1);
@@ -1851,6 +1851,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // fill: how much sand fills the gap down its middle (between the legs), up to fillWidth m wide, from fillFrom on (m along z): 0 = a gorge … 1 = level
     // sway: the figure lies curved like an S, this many m to each side, one S every swayLength m, starting at swayFrom (it grows over the first 120 m).
     //   Its middle line, for formulas: sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLength)
+    // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
+    // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
     // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
     // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
@@ -1858,14 +1860,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
     props: { x: 0, y: 0, z: 0, breathe: 0 },
-    // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
-    // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
     create({ scene, model }, p) {
       const [W, , L] = p.size, relief = p.model ? lyingRelief(model?.(p.model)?.scene, p) : () => 0;
       const n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
       const seed = p.seed * 13.37, hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + seed) * 43758.5453; return s - Math.floor(s); };
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
+      const fold = (x, z) => { const u = ((z - p.foldAt + 5 * Math.sin(x * 0.045) + 0.0016 * x * x) / p.foldSize) * Math.PI * 2, m = 0.75 + 0.5 * vnoise(x * 0.03 + 9, z * 0.02); return p.folds * m * (0.5 + 0.5 * Math.cos(u + 0.47 - 0.55 * Math.cos(u + 0.47))); };
       const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
         const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const lying = relief(x, z), body = lying + (p.folds > 0 && lying > 0 ? fold(x, z) * THREE.MathUtils.smoothstep(lying, p.modelSize[1] * 0.2, p.modelSize[1] * 0.5) : 0); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
@@ -1873,7 +1874,6 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
-      const fold = (x, z) => { const u = ((z - p.foldAt + 5 * Math.sin(x * 0.045) + 0.0016 * x * x) / p.foldSize) * Math.PI * 2, m = 0.75 + 0.5 * vnoise(x * 0.03 + 9, z * 0.02); return p.folds * m * (0.5 + 0.5 * Math.cos(u + 0.47 - 0.55 * Math.cos(u + 0.47))); };
       if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
