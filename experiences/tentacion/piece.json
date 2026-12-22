@@ -2141,8 +2141,8 @@
           "height": 9,
           "feature": 46,
           "roundness": 0.95,
-          "color": "#efebe4",
-          "colorB": "#4f4b47",
+          "color": "#f1efec",
+          "colorB": "#6f6561",
           "roughness": 0.95,
           "seed": 5,
           "calmFrom": 370,
@@ -2155,30 +2155,36 @@
             683
           ],
           "modelAt": 30,
-          "smooth": 2.4,
+          "smooth": 2.8,
           "castShadow": false,
           "fill": 0.55,
           "fillWidth": 64,
-          "fillFrom": 120,
+          "fillFrom": 330,
           "sway": 18,
           "swayLength": 560,
           "swayFrom": 120,
-          "detail": 2.6,
-          "detailSize": 46,
+          "detail": 2.8,
+          "detailSize": 52,
           "bare": 0.6,
-          "ripples": 0.55,
+          "ripples": 0,
           "rippleSize": 2.4,
-          "grain": 0.6
+          "grain": 0,
+          "lift": 44,
+          "liftAt": 222,
+          "liftOver": 92,
+          "folds": 2.4,
+          "foldSize": 39,
+          "foldAt": 136
         }
       },
       {
         "id": "outSky",
         "type": "sky",
         "params": {
-          "nightTop": "#3a3a3c",
-          "nightHorizon": "#f4f4f2",
-          "dawnTop": "#050304",
-          "dawnHorizon": "#8c140a",
+          "nightTop": "#2c2a2a",
+          "nightHorizon": "#f1f0ee",
+          "dawnTop": "#030303",
+          "dawnHorizon": "#f3f3f2",
           "sunColor": "#000000",
           "sunDirection": [
             0,
@@ -2192,10 +2198,10 @@
         "id": "outFog",
         "type": "fog",
         "params": {
-          "nightColor": "#dcdad6",
-          "dawnColor": "#260806",
-          "nightDensity": 0.0019,
-          "dawnDensity": 0.0019
+          "nightColor": "#dddad7",
+          "dawnColor": "#d6d6d6",
+          "nightDensity": 0.0031,
+          "dawnDensity": 0.0022
         }
       },
       {
@@ -2208,34 +2214,12 @@
         }
       },
       {
-        "id": "outCar",
-        "type": "vehicle",
-        "params": {
-          "kind": "car",
-          "color": "#2c2c2e",
-          "windowColor": "#d8d8d8",
-          "trailColor": "#ffffff",
-          "lightColor": "#ffffff",
-          "lightIntensity": 0,
-          "position": [
-            12000,
-            0,
-            20
-          ],
-          "scale": 1,
-          "trailLength": 0,
-          "trailWidth": 0.09,
-          "ground": "bodyTerrain",
-          "hug": 0.85
-        }
-      },
-      {
         "id": "outKey",
         "type": "moonLight",
         "params": {
           "target": "outCar",
           "nightColor": "#ffffff",
-          "dawnColor": "#ff6a4a",
+          "dawnColor": "#ffffff",
           "nightIntensity": 2.7,
           "dawnIntensity": 3,
           "nightOffset": [
@@ -2244,9 +2228,9 @@
             14
           ],
           "dawnOffset": [
-            40,
-            16,
-            14
+            34,
+            15,
+            10
           ],
           "shadows": true
         }
@@ -2632,25 +2616,6 @@
           "color": "#bff6ff",
           "clear": 2.8,
           "seed": 4
-        }
-      },
-      {
-        "id": "outStreaks",
-        "type": "streaks",
-        "params": {
-          "target": "outCar",
-          "count": 140,
-          "area": [
-            30,
-            10,
-            120
-          ],
-          "length": 5,
-          "width": 0.05,
-          "color": "#ffffff",
-          "clear": 3,
-          "seed": 9,
-          "blend": "normal"
         }
       },
       {
@@ -3410,7 +3375,7 @@
             0,
             20
           ],
-          "scale": 1.45,
+          "scale": 1.25,
           "trailLength": 0,
           "trailWidth": 0.09,
           "ground": "bodyTerrain",
@@ -3437,19 +3402,19 @@
         "params": {
           "target": "outCar",
           "offset": [
-            0.8,
-            0.1,
-            -1.7
+            0.5,
+            0.08,
+            -0.85
           ],
           "color": "#f0eeea",
           "count": 900,
-          "size": 1.5,
-          "life": 1.5,
-          "back": 4,
-          "up": 3.4,
-          "spread": 1.6,
+          "size": 0.75,
+          "life": 1.1,
+          "back": 2.6,
+          "up": 2,
+          "spread": 0.9,
           "gravity": -5,
-          "puffCount": 90,
+          "puffCount": 80,
           "seed": 1
         }
       },
@@ -3459,11 +3424,31 @@
         "params": {
           "target": "outCar",
           "ground": "bodyTerrain",
-          "gauge": 1.5,
-          "width": 0.32,
-          "length": 170,
-          "step": 0.8,
-          "color": "#6a655f"
+          "gauge": 0.98,
+          "width": 0.19,
+          "length": 80,
+          "step": 0.45,
+          "color": "#8a847f"
+        }
+      },
+      {
+        "id": "outCar",
+        "type": "buggy",
+        "params": {
+          "ground": "bodyTerrain",
+          "position": [
+            12000,
+            0,
+            20
+          ],
+          "scale": 0.55,
+          "color": "#7d7d82",
+          "wheelColor": "#4a4a4e",
+          "lampColor": "#fff4e0",
+          "stiffness": 11,
+          "damping": 0.32,
+          "travel": 0.34,
+          "lean": 1
         }
       }
     ]
@@ -4526,13 +4511,13 @@
       "roll": 0,
       "toPos": [
         12033,
-        104,
-        62
+        128,
+        78
       ],
       "toLook": [
         12033,
-        50,
-        230
+        62,
+        200
       ],
       "toFov": null,
       "toRoll": null,
@@ -4543,9 +4528,17 @@
       "type": "chase",
       "target": "outCar",
       "part": "root",
-      "offset": [0, 7.8, -24],
-      "lookOffset": [0, -1.8, 20],
-      "fov": 62,
+      "offset": [
+        0,
+        4.6,
+        -11.5
+      ],
+      "lookOffset": [
+        0,
+        0.9,
+        14
+      ],
+      "fov": 55,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -4553,9 +4546,10 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.4,
+      "lag": 0.35,
       "ground": "bodyTerrain",
-      "clearance": 2.5
+      "clearance": 1.4,
+      "heave": 0.16
     },
     "fallTop": {
       "type": "follow",
@@ -5903,11 +5897,11 @@
       "color": "#f2ece6",
       "params": {
         "x0": 12000,
-        "speed": 19.6,
+        "speed": 18.8,
         "climb": 0.15,
         "grav": 8,
         "grip": 2.2,
-        "weight": 11,
+        "weight": 14,
         "edge": 0.42,
         "wide": 80,
         "hurt": 0.2,
@@ -5916,12 +5910,12 @@
         "steerOut": 10,
         "accel": 2.4,
         "dive": 0.55,
-        "pace": 17.7,
-        "turn": 1.15,
-        "counter": 1.8,
+        "pace": 16.9,
+        "turn": 1.5,
+        "counter": 2,
         "straighten": 0.4,
-        "maxYaw": 0.85,
-        "tyres": 3.5,
+        "maxYaw": 0.95,
+        "tyres": 4.2,
         "sway": 18,
         "swayLen": 560,
         "swayFrom": 120,
@@ -5961,7 +5955,8 @@
         "c": 33,
         "off": 0,
         "boost": 0,
-        "gee": 0
+        "gee": 0,
+        "bank": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5980,7 +5975,7 @@
         },
         {
           "set": "dir",
-          "expr": "dir + (yaw - dir) * min(1, tyres * dt)"
+          "expr": "dir + (yaw - dir) * min(1, tyres * (air > 0.3 ? 0.15 : 1) * dt)"
         },
         {
           "set": "slip",
@@ -5988,7 +5983,7 @@
         },
         {
           "set": "boost",
-          "expr": "clamp(boost + (abs(slip) > 0.05 && air < 0.3 ? 1.8 : -0.35) * dt, 0, 1)"
+          "expr": "clamp(boost + (abs(slip) > 0.05 && air < 0.3 ? 1.8 : -0.35) * dt + impact * 0.8, 0, 1)"
         },
         {
           "set": "c",
@@ -6093,6 +6088,10 @@
         {
           "set": "thump",
           "expr": "max(impact, thump - 2.6 * dt)"
+        },
+        {
+          "set": "bank",
+          "expr": "bank + (clamp(slopeX, -1, 1) - bank) * min(1, 2.2 * dt)"
         }
       ],
       "outcomes": [
@@ -7032,12 +7031,12 @@
     },
     {
       "target": "outCar.tilt",
-      "expr": "-limo.slip * 0.13 - limo.steer * 0.012 + (limo.air > 0.4 ? 0.02 * sin(t * 7) : 0)",
-      "smooth": 9
+      "expr": "limo.air > 0.4 ? -limo.steer * 0.03 : 0",
+      "smooth": 5
     },
     {
       "target": "outCar.y",
-      "expr": "limo.air + 0.02 + limo.sus"
+      "expr": "limo.air"
     },
     {
       "target": "beachSand.visible",
@@ -7257,20 +7256,8 @@
     },
     {
       "target": "frame.roll",
-      "expr": "active.pursuit ? pursuit.steer * 0.07 : (active.limo ? limo.steer * 0.05 + limo.slip * 0.12 : 0)",
+      "expr": "active.pursuit ? pursuit.steer * 0.07 : (active.limo ? limo.bank * 0.35 + limo.slip * 0.1 : 0)",
       "smooth": 6
-    },
-    {
-      "target": "outStreaks.visible",
-      "expr": "active.limo ? 1 : 0"
-    },
-    {
-      "target": "outStreaks.speed",
-      "expr": "limo.spd * 1.6"
-    },
-    {
-      "target": "outStreaks.glow",
-      "expr": "clamp((limo.spd - 10) / 14, 0, 1)"
     },
     {
       "target": "stoneChat.visible",
@@ -7744,8 +7731,8 @@
     },
     {
       "target": "outCar.pitch",
-      "expr": "active.limo ? (limo.air > 0.3 ? 0.8 * atan2(limo.vy, limo.spd) / (2 * PI()) + 0.012 : 0) + limo.sus * 0.05 + 0.02 * limo.boost : 0",
-      "smooth": 8
+      "expr": "limo.air > 0.3 ? 0.7 * atan2(limo.vy, limo.spd) / (2 * PI()) : 0.012 * limo.boost",
+      "smooth": 7
     },
     {
       "target": "outDust.visible",
@@ -7757,11 +7744,11 @@
     },
     {
       "target": "outDust.rate",
-      "expr": "active.limo && limo.air < 0.3 ? 28 + 420 * abs(limo.slip) + 8 * abs(limo.slide) : 0"
+      "expr": "active.limo && limo.air < 0.3 ? 34 + 520 * abs(limo.slip) + 10 * abs(limo.slide) : 0"
     },
     {
       "target": "outDust.side",
-      "expr": "-limo.slip * 20"
+      "expr": "-limo.slip * 9"
     },
     {
       "target": "outDust.puff",
@@ -7781,15 +7768,15 @@
     },
     {
       "target": "outTracks.opacity",
-      "expr": "0.6 - 0.2 * smoothstep(168.6, 170.3, t)"
+      "expr": "0.5"
     },
     {
       "target": "bodyTerrain.breathe",
       "expr": "0.022 * sin((t - 150) * 2 * PI() / 4.482) * (1 + 1.2 * smoothstep(166.8, 168, t) * (1 - smoothstep(170, 171, t)))"
     },
     {
-      "target": "outCar.trail",
-      "expr": "0"
+      "target": "outCar.steer",
+      "expr": "active.limo ? limo.steer * 0.5 - limo.slip * 0.9 : 0"
     }
   ],
   "rules": [
@@ -8799,7 +8786,7 @@
       },
       {
         "note": "0",
-        "gain": "0.7",
+        "gain": "0.3 + 0.5 * limo.thump",
         "snap": "none",
         "length": 0.8,
         "space": 0.3,

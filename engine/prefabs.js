@@ -12,6 +12,7 @@ import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
 import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
+import { buggyPrefab } from './buggy.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -203,6 +204,10 @@ function lyingRelief(root, p) {
     H = H.map((v, i) => { if (!on[i] || cover[i] < 0.05) return v; const d = (fine[i] - mean[i] / cover[i]) * p.detail, inside = THREE.MathUtils.smoothstep(cover[i], 0.55, 0.95); return Math.max(0, v + top * Math.tanh(d / top) * inside); });
   }
   H = blur(H, Math.round(p.smooth / cell));
+  if (p.lift) for (let z = 0; z < nz; z++) {
+    const d = ((z - pad) * cell + p.modelAt - p.liftAt) / p.liftOver, k = p.lift * Math.exp(-2 * d * d); if (Math.abs(k) < 0.05) continue;
+    for (let x = z * nx, e = x + nx; x < e; x++) if (H[x] > 0) H[x] = Math.max(0, H[x] + k * THREE.MathUtils.smoothstep(H[x], 0, tall * 0.45));
+  }
   return (x, z) => {
     if (p.sway) x -= p.sway * THREE.MathUtils.smoothstep(z, p.swayFrom, p.swayFrom + 120) * Math.sin((2 * Math.PI * (z - p.swayFrom)) / p.swayLength);
     const fx = x / cell + mid, fz = (z - p.modelAt) / cell + pad, xi = Math.floor(fx), zi = Math.floor(fz); if (xi < 0 || zi < 0 || xi >= nx - 1 || zi >= nz - 1) return 0;
@@ -1543,6 +1548,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       color: P.color('#bfefff'), clear: P.num(2.5, 0, 50, 0.1), seed: P.num(1, 0, 999, 1), blend: P.select('add', ['add', 'normal']) },   // blend: add = light (dark worlds) · normal = paint (bright worlds)
     // In the target's frame (turns with it): area = width × height × depth (from behind it to ahead); clear = empty corridor (m) around it
     // speed: m/s they rush back at (e.g. the car's speed) · glow: opacity (0 = off) · stretch: length multiplier
+  buggy: buggyPrefab(P),
     props: { speed: 20, glow: 1, stretch: 1 },
     create({ scene, entities }, p) {
       const n = p.count | 0, geo = new THREE.BoxGeometry(1, 1, 1);
@@ -1838,7 +1844,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
@@ -1852,6 +1858,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
     props: { x: 0, y: 0, z: 0, breathe: 0 },
+    // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
+    // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
     create({ scene, model }, p) {
       const [W, , L] = p.size, relief = p.model ? lyingRelief(model?.(p.model)?.scene, p) : () => 0;
       const n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
@@ -1859,12 +1867,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
       const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
-        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const body = relief(x, z); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const lying = relief(x, z), body = lying + (p.folds > 0 && lying > 0 ? fold(x, z) * THREE.MathUtils.smoothstep(lying, p.modelSize[1] * 0.2, p.modelSize[1] * 0.5) : 0); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
+      const fold = (x, z) => { const u = ((z - p.foldAt + 5 * Math.sin(x * 0.045) + 0.0016 * x * x) / p.foldSize) * Math.PI * 2, m = 0.75 + 0.5 * vnoise(x * 0.03 + 9, z * 0.02); return p.folds * m * (0.5 + 0.5 * Math.cos(u + 0.47 - 0.55 * Math.cos(u + 0.47))); };
       if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area

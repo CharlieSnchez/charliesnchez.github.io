@@ -67,8 +67,9 @@ export const SHOT_TYPES = {
     // align: "yaw" turns with its heading only · "full" also tilts with it (its own "up": a car riding on a wall, on a head…)
     // ground: a terrain the camera stays above (by clearance, m) and that never hides the target: it rises over the dune behind a car going down
     // lag: seconds the camera takes to swing round when the target turns (racing-game feel: the car slides in the frame)
+    // heave: seconds the camera takes to follow it up and down (its jumps rise in the frame, its landings drop)
     fields: { target: F.entity(), part: PART, offset: F.vec3([0, 3, -7]), lookOffset: F.vec3([0, 1, 8]), fov: F.num(50, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
-      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), near: NEAR, ...ANIM },
+      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), heave: F.num(0, 0, 2, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), near: NEAR, ...ANIM },
     resolve(s, k, ctx) {
       const base = ctx.anchor(s.target, s.part || 'root'), e = progress(s, k);
       if (!base) return null;
@@ -86,6 +87,10 @@ export const SHOT_TYPES = {
         const c = Math.cos(yaw), sn = Math.sin(yaw); turn = (v) => [v[0] * c + v[2] * sn, v[1], -v[0] * sn + v[2] * c];
       }
       const o = turn(pick(s.offset, s.toOffset, e)), lo = turn(pick(s.lookOffset, s.toLookOffset, e));
+      if (s.heave > 0 && ctx.mem) {   // m.d: how far the camera is behind it, up or down
+        const m = ctx.mem['heave:' + s.target] ||= { y: base.y, x: base.x, z: base.z, d: 0 }, near = Math.hypot(base.x - m.x, base.z - m.z) < 12 && ctx.dt < 0.25;
+        m.d = !near ? 0 : ctx.dt > 0 ? (m.d + m.y - base.y) * Math.exp(-ctx.dt / s.heave) : m.d; m.x = base.x; m.y = base.y; m.z = base.z; o[1] += m.d; lo[1] += m.d;
+      }
       if (s.ground && ctx.ground) {
         const c = s.clearance ?? 1.5, at = (f) => ctx.ground(s.ground, base.x + o[0] * (1 - f), base.z + o[2] * (1 - f)), own = at(0); let need = own == null ? -1e9 : own + c;
         for (const f of [0.2, 0.4, 0.6, 0.8]) { const g = at(f); if (g != null) need = Math.max(need, (g + 0.4 * c - (base.y + 1) * f) / (1 - f)); }   // the line of sight to the target
