@@ -13,6 +13,7 @@ import { streetPrefab } from './street.js';
 import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
+import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -512,20 +513,26 @@ export const PREFABS = {
   sky: {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
     params: { nightTop: P.color('#010305'), nightHorizon: P.color('#05101a'), dawnTop: P.color('#1a1229'), dawnHorizon: P.color('#d95c38'),
-      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05), reflections: P.num(0, 0, 3, 0.05) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
+      sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05), reflections: P.num(0, 0, 3, 0.05),
+      clouds: P.num(0, 0, 1, 0.01), cloudColor: P.color('#ffffff'), cloudShade: P.color('#77777c'), cloudSize: P.num(1, 0.1, 10, 0.05), cloudSpeed: P.num(0.02, -1, 1, 0.005) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
+    // clouds: how much of the sky they cover (0 = none) · cloudColor / cloudShade: lit and dark parts · cloudSize · cloudSpeed: wind
     // reflections: the sky is also mirrored by every lit surface (chrome, glass, wet paint) with this strength (0 = off)
     props: { dawn: 0 },
     create({ scene, renderer }, p) {
       const u = { dawn: { value: 0 }, sunDir: { value: v3(p.sunDirection).normalize() }, nT: { value: new THREE.Color(p.nightTop) }, nH: { value: new THREE.Color(p.nightHorizon) },
-        dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) }, sunK: { value: 900 / Math.max(0.01, p.sunSize * p.sunSize) }, halo: { value: p.sunHalo } };
+        dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) }, sunK: { value: 900 / Math.max(0.01, p.sunSize * p.sunSize) }, halo: { value: p.sunHalo },
+        cl: { value: new THREE.Vector4(p.clouds, 1 / p.cloudSize, 0, 0) }, clC: { value: new THREE.Color(p.cloudColor) }, clS: { value: new THREE.Color(p.cloudShade) } };
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
         side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
         vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; uniform float sunK, halo; varying vec3 vDir;
+        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; uniform float sunK, halo; varying vec3 vDir; uniform vec4 cl; uniform vec3 clC, clS; ${p.clouds > 0 ? CLOUD_NOISE : ''}
           void main(){ float h = clamp(vDir.y, 0.0, 1.0);
             vec3 c = mix(mix(nH, dH, dawn), mix(nT, dT, dawn), pow(h, 0.45));
             float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
             c += sun * (pow(s, sunK) * 6.0 + pow(s, 24.0) * 0.5 * halo) * dawn;
+            ${p.clouds > 0 ? `vec3 dv = normalize(vDir); if (dv.y > 0.0) { vec2 q = dv.xz / (dv.y + .16) * 1.5 * cl.y + vec2(cl.z, cl.z * .4);
+              float n = clFbm(q + .8 * clNoise(q * .6 + 3.), 5), up = clFbm(q * 1.03 + vec2(.12, .16), 4), a = smoothstep(.72 - .6 * cl.x, 1.05 - .5 * cl.x, n + .16);
+              c = mix(c, mix(clS, clC, clamp(.5 + 3.2 * (n - up), 0., 1.)), a * smoothstep(0., .1, dv.y) * .92); }` : ''}
             gl_FragColor = vec4(c, 1.0); }`,
       }));
       mesh.frustumCulled = false;
@@ -536,8 +543,8 @@ export const PREFABS = {
       let pmrem = null, env = null, envDawn = -1; const envScene = new THREE.Scene();
       if (p.reflections > 0 && renderer) { pmrem = new THREE.PMREMGenerator(renderer); envScene.add(new THREE.Mesh(mesh.geometry, mesh.material)); }
       return { object: mesh, sunDir: () => u.sunDir.value,   // where the sun is (a key light can follow it)
-        update(props) {
-          u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
+        update(props, dt = 0) {
+          if (dt > 0 && dt < 0.5) u.cl.value.z += dt * p.cloudSpeed; u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
           if (pmrem && props.visible > 0.5) {
             if (Math.abs(props.dawn - envDawn) > 0.05) { env?.dispose(); env = pmrem.fromScene(envScene, 0, 1, 1000); envDawn = props.dawn; }
             scene.environment = env.texture; scene.environmentIntensity = p.reflections;
@@ -1549,6 +1556,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   dust: dustPrefab(P),
   tracks: tracksPrefab(P),
   buggy: buggyPrefab(P),
+  mist: mistPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
@@ -1852,7 +1860,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
@@ -1861,6 +1869,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   Its middle line, for formulas: sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLength)
     // lift: raises (m) a stretch of the figure around liftAt (m along z), fading out over liftOver m each way: knees bent upwards, a raised chest
     // folds: soft folds across the figure, like cloth over it: this high (m), one every foldSize m, a crest at foldAt (m along z). A long way up and a short way down: ramps
+    // cavity: hollows darker and crests lighter, so its shape reads from the driver's seat · cavitySize: how wide a hollow it looks for (m)
+    // reach: the ground goes on this far past its edges (m), as dunes that grow up to farHeight: no visible end. Only to be seen: vehicles still fall at the edge
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
     // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
     // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
@@ -1880,13 +1890,31 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
       for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
+      if (p.cavity > 0) {   // against the average height around: below it = a hollow
+        const A = nx + 1, B = nz + 1; let y = new Float32Array(A * B), m; for (let i = 0; i < y.length; i++) y[i] = pos.getY(i); m = y;
+        for (const [n1, m1, s1, s2, R] of [[A, B, 1, A, Math.max(1, Math.round((p.cavitySize * nx) / W))], [B, A, A, 1, Math.max(1, Math.round((p.cavitySize * nz) / L))]]) { const o = new Float32Array(m.length);
+          for (let j = 0; j < m1; j++) for (let i = 0; i < n1; i++) { let t = 0; for (let k = -R; k <= R; k++) t += m[j * s2 + Math.max(0, Math.min(n1 - 1, i + k)) * s1]; o[j * s2 + i * s1] = t / (2 * R + 1); } m = o; }
+        for (let i = 0; i < y.length; i++) { const k = 1 - 0.45 * p.cavity * Math.max(-0.25, Math.min(1, (m[i] - y[i]) / (p.cavitySize * 0.14))); for (let q = 0; q < 3; q++) col[i * 3 + q] = Math.max(0, col[i * 3 + q] * k); }
+      }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
       if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
       const base = v3(p.position);
+      // past the edges: rings of the same outline, each one further out
+      const farAt = (x, z) => { const q = Math.max(1, Math.abs(x) / (W / 2), Math.abs(z - L / 2) / (L / 2)), ex = x / q, ez = L / 2 + (z - L / 2) / q, d = Math.hypot(x - ex, z - ez), r = 0.65 * vnoise(x / (p.feature * 4) + 31, z / (p.feature * 4)) + 0.35 * vnoise(x / (p.feature * 1.7), z / (p.feature * 1.7) + 17);
+        return lerp(h(ex, ez), p.height * 0.5 + p.farHeight * r * THREE.MathUtils.smoothstep(d, 40, p.reach * 0.45), THREE.MathUtils.smoothstep(d, 0, 90)); };
+      if (p.reach > 0) {
+        const rim = [], K = 26, step = 14; for (let x = -W / 2; x < W / 2; x += step) rim.push([x, 0]); for (let z = 0; z < L; z += step) rim.push([W / 2, z]); for (let x = W / 2; x > -W / 2; x -= step) rim.push([x, L]); for (let z = L; z > 0; z -= step) rim.push([-W / 2, z]);
+        const M = rim.length, v = new Float32Array(M * (K + 1) * 3), cc = new Float32Array(v.length), id = [], half = Math.min(W, L) / 2;
+        for (let k = 0; k <= K; k++) for (let i = 0; i < M; i++) { const q = 1 + (p.reach / half) * (k / K) ** 2.2, x = rim[i][0] * q, z = L / 2 + (rim[i][1] - L / 2) * q, o = (k * M + i) * 3; v.set([x, k ? farAt(x, z) : h(x, z), z], o); cc.set([cb.r, cb.g, cb.b], o); if (k < K) { const a = k * M + i, b = k * M + ((i + 1) % M); id.push(a, b, a + M, b, b + M, a + M); } }
+        const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(v, 3)); fg.setAttribute('color', new THREE.BufferAttribute(cc, 3)); fg.setIndex(id); fg.computeVertexNormals();
+        const far = new THREE.Mesh(fg, mat); far.frustumCulled = false; mesh.add(far);
+      }
       const inst = { object: mesh,
+        /** The ground as it is seen, also past the edges (world y). */
+        groundAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; return mesh.position.y + (Math.abs(lx) > W / 2 || lz < 0 || lz > L ? (p.reach > 0 ? farAt(lx, lz) : NaN) : h(lx, lz)) * mesh.scale.y; },
         update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mesh.scale.y = 1 + (props.breathe || 0); },
         /** Ground height (world y) at world x/z, or NaN off the edge. */
         heightAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; if (Math.abs(lx) > W / 2 || lz < 0 || lz > L) return NaN; return mesh.position.y + h(lx, lz) * mesh.scale.y; },

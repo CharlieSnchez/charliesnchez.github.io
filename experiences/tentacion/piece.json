@@ -2155,7 +2155,7 @@
             683
           ],
           "modelAt": 30,
-          "smooth": 2.8,
+          "smooth": 5,
           "castShadow": false,
           "fill": 0.55,
           "fillWidth": 64,
@@ -2163,7 +2163,7 @@
           "sway": 18,
           "swayLength": 560,
           "swayFrom": 120,
-          "detail": 2.8,
+          "detail": 2.3,
           "detailSize": 52,
           "bare": 0.6,
           "ripples": 0,
@@ -2172,9 +2172,13 @@
           "lift": 44,
           "liftAt": 222,
           "liftOver": 92,
-          "folds": 2.4,
+          "folds": 2.5,
           "foldSize": 39,
-          "foldAt": 136
+          "foldAt": 136,
+          "cavity": 1,
+          "cavitySize": 10,
+          "reach": 1200,
+          "farHeight": 75
         }
       },
       {
@@ -2182,26 +2186,31 @@
         "type": "sky",
         "params": {
           "nightTop": "#2c2a2a",
-          "nightHorizon": "#f1f0ee",
+          "nightHorizon": "#eceae7",
           "dawnTop": "#030303",
-          "dawnHorizon": "#f3f3f2",
+          "dawnHorizon": "#eeeeed",
           "sunColor": "#000000",
           "sunDirection": [
             0,
             0.02,
             -1
           ],
-          "sunRise": 0.05
+          "sunRise": 0.05,
+          "clouds": 0.56,
+          "cloudColor": "#ffffff",
+          "cloudShade": "#807e7e",
+          "cloudSize": 2.1,
+          "cloudSpeed": 0.03
         }
       },
       {
         "id": "outFog",
         "type": "fog",
         "params": {
-          "nightColor": "#dddad7",
-          "dawnColor": "#d6d6d6",
-          "nightDensity": 0.0031,
-          "dawnDensity": 0.0022
+          "nightColor": "#e6e4e1",
+          "dawnColor": "#e8e8e7",
+          "nightDensity": 0.0019,
+          "dawnDensity": 0.0019
         }
       },
       {
@@ -3449,6 +3458,33 @@
           "damping": 0.32,
           "travel": 0.34,
           "lean": 1
+        }
+      },
+      {
+        "id": "outMist",
+        "type": "mist",
+        "params": {
+          "ground": "bodyTerrain",
+          "position": [
+            12000,
+            0,
+            410
+          ],
+          "size": [
+            2400,
+            0,
+            2600
+          ],
+          "low": 7,
+          "high": 30,
+          "layers": 4,
+          "soft": 14,
+          "feature": 80,
+          "cover": 0.66,
+          "color": "#e2dfdb",
+          "shade": "#8f8a86",
+          "speed": 5,
+          "seed": 1
         }
       }
     ]
@@ -5902,7 +5938,7 @@
         "grav": 8,
         "grip": 2.2,
         "weight": 14,
-        "edge": 0.42,
+        "edge": 0.5,
         "wide": 80,
         "hurt": 0.2,
         "drain": 0.006,
@@ -5921,7 +5957,9 @@
         "swayFrom": 120,
         "surge": 0.22,
         "z0": 130,
-        "leg": 33
+        "leg": 33,
+        "stiff": 500,
+        "soak": 30
       },
       "vars": {
         "x": 33,
@@ -5956,7 +5994,8 @@
         "off": 0,
         "boost": 0,
         "gee": 0,
-        "bank": 0
+        "bank": 0,
+        "gv": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5971,11 +6010,11 @@
         },
         {
           "set": "yaw",
-          "expr": "clamp(yaw + (steer * turn * (steer * yaw < 0 ? counter : 1) - (t - hitT < 1.3 ? 1.1 : (input == 0 ? straighten : 0)) * yaw) * dt, -maxYaw, maxYaw)"
+          "expr": "hit ? 0 : clamp(yaw + (steer * turn * (steer * yaw < 0 ? counter : 1) - (input == 0 ? straighten : 0) * yaw) * dt, -maxYaw, maxYaw)"
         },
         {
           "set": "dir",
-          "expr": "dir + (yaw - dir) * min(1, tyres * (air > 0.3 ? 0.15 : 1) * dt)"
+          "expr": "hit ? 0 : dir + (yaw - dir) * min(1, tyres * (air > 0.3 ? 0.15 : 1) * dt)"
         },
         {
           "set": "slip",
@@ -6003,7 +6042,7 @@
         },
         {
           "set": "slide",
-          "expr": "t - hitT < 2.6 && abs(off) > 22 ? slide + (-14 * sign(off) - slide) * min(1, 1.8 * dt) : slide + (-clamp(slopeX, -1.3, 1.3) * grav * (input * slopeX > 0 ? 0.4 : 1) - slide * grip) * dt"
+          "expr": "hit ? 0 : slide + (-clamp(slopeX, -1.3, 1.3) * grav * (air > 0.3 ? 0 : 1) * (input * slopeX > 0 ? 0.4 : 1) - slide * grip) * dt"
         },
         {
           "set": "spd",
@@ -6015,11 +6054,15 @@
         },
         {
           "set": "x",
-          "expr": "clamp(x + sideX * dt, -230, 230)"
+          "expr": "hit ? c : clamp(x + sideX * dt, -230, 230)"
         },
         {
           "set": "z",
           "expr": "z + cos(dir) * spd * dt"
+        },
+        {
+          "set": "gv",
+          "expr": "clamp((ground(\"bodyTerrain\", x0 + x, z) - g) / max(dt, 0.004), -30, 30)"
         },
         {
           "set": "g",
@@ -6027,15 +6070,15 @@
         },
         {
           "set": "fall",
-          "expr": "vy - weight * dt"
+          "expr": "vy"
         },
         {
           "set": "land",
-          "expr": "h + fall * dt <= g"
+          "expr": "h + vy * dt <= g"
         },
         {
           "set": "impact",
-          "expr": "land && top > 0.5 ? clamp(-fall / 11, 0.25, 1) : 0"
+          "expr": "land && top > 0.5 ? clamp((gv - fall) / 13, 0.25, 1) : 0"
         },
         {
           "set": "lands",
@@ -6043,15 +6086,15 @@
         },
         {
           "set": "vy",
-          "expr": "land ? clamp((g - h) / max(dt, 0.004), -14, 9) : fall"
+          "expr": "hit ? 0 : (land ? min(12, (vy + dt * (-weight + stiff * (g - h) + soak * gv)) / (1 + soak * dt + stiff * dt * dt)) : vy - weight * dt)"
         },
         {
           "set": "h",
-          "expr": "land ? g : h + vy * dt"
+          "expr": "hit ? g + 3 : max(h + vy * dt, g - 0.35)"
         },
         {
           "set": "air",
-          "expr": "h - g"
+          "expr": "max(0, h - g)"
         },
         {
           "set": "top",
@@ -6059,7 +6102,7 @@
         },
         {
           "set": "hit",
-          "expr": "t - hitT > 3 && (abs(off) > wide || (abs(off) > 12 && g < edge * ground(\"bodyTerrain\", x0 + c, z)))"
+          "expr": "t - hitT > 1.5 && abs(off) > 12 && h < edge * ground(\"bodyTerrain\", x0 + c, z)"
         },
         {
           "set": "hits",
@@ -7777,6 +7820,10 @@
     {
       "target": "outCar.steer",
       "expr": "active.limo ? limo.steer * 0.5 - limo.slip * 0.9 : 0"
+    },
+    {
+      "target": "outMist.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
     }
   ],
   "rules": [
