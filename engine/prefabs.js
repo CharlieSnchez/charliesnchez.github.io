@@ -14,6 +14,7 @@ import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
+import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -1062,12 +1063,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
     params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), fog: P.bool(true) },   // bevel: rounds a box's edges (m) · fog off: far away but never fogged (a sun, a moon)
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true) },   // bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities, model }, p) {
       const [w, h, d] = p.size;
-      const geo = { box: () => (p.bevel > 0 ? roundedBox(w, h, d, p.bevel) : new THREE.BoxGeometry(w, h, d)), sphere: () => new THREE.SphereGeometry(w / 2, 24, 16), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
+      const geo = { box: () => (p.bevel > 0 ? roundedBox(w, h, d, p.bevel) : new THREE.BoxGeometry(w, h, d)), sphere: () => new THREE.SphereGeometry(w / 2, p.detail | 0 || 24, Math.max(2, Math.round((p.detail | 0 || 24) * 2 / 3))), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
         cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h),
         heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d),
         // model: the .glb's meshes merged into one shape, centred and fitted into size (painted with this entity's colours)
@@ -1598,6 +1599,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   tracks: tracksPrefab(P),
   buggy: buggyPrefab(P),
   mist: mistPrefab(P),
+  cloudscape: cloudscapePrefab(P),
+  cloudbank: cloudbankPrefab(P),
+  glints: glintsPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',

@@ -9,11 +9,14 @@ import * as THREE from 'three';
 
 const hash = (i, k) => { const s = Math.sin((i + 1) * k) * 43758.5453; return s - Math.floor(s); };
 
-function carGeometry() {   // a toy-like 70s car: body + cabin, unit length along z
-  const a = new THREE.BoxGeometry(1.8, 0.6, 4.4).translate(0, 0.55, 0), b = new THREE.BoxGeometry(1.55, 0.5, 2.2).translate(0, 1.1, -0.2);
-  const w = [];
-  for (const sx of [-0.9, 0.9]) for (const sz of [-1.4, 1.4]) w.push(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 10).rotateZ(Math.PI / 2).translate(sx, 0.33, sz));
-  return merge([a, b, ...w], [0, 1, 2, 2, 2, 2]);
+function carGeometry() {   // a simple 70s car, unit length along z: body with narrower ends, dark glass under a slim roof, bumpers, lamps, tyres
+  const taper = (g, fn) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = fn(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v[0], v[1], v[2]); } g.computeVertexNormals(); return g; };
+  const body = taper(new THREE.BoxGeometry(1.8, 0.52, 4.4, 1, 1, 6).translate(0, 0.6, 0), (x, y, z) => { const e = Math.abs(z) / 2.2; return [x * (1 - 0.1 * e * e) * (y > 0.6 ? 0.95 : 1), y > 0.6 ? y - 0.1 * e * e : y + 0.08 * e * e, z]; });
+  const cab = taper(new THREE.BoxGeometry(1.6, 0.42, 2.3).translate(0, 1.05, -0.25), (x, y, z) => (y > 1.05 ? [x * 0.82, y, -0.3 + (z + 0.25) * 0.62] : [x, y, z]));
+  const roof = new THREE.BoxGeometry(1.34, 0.06, 1.46).translate(0, 1.28, -0.3), parts = [body, cab, roof], kind = [0, 2, 0];
+  for (const s of [-1, 1]) { parts.push(new THREE.BoxGeometry(1.66, 0.14, 0.12).translate(0, 0.45, s * 2.2)); kind.push(2); for (const x of [-0.58, 0.58]) { parts.push(new THREE.BoxGeometry(0.36, 0.14, 0.06).translate(x, 0.66, s * 2.2)); kind.push(1); } }
+  for (const sx of [-0.84, 0.84]) for (const sz of [-1.4, 1.4]) { parts.push(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 12).rotateZ(Math.PI / 2).translate(sx, 0.34, sz)); kind.push(2); }
+  return merge(parts, kind);
 }
 function coneGeometry() { return merge([new THREE.ConeGeometry(0.35, 0.9, 12).translate(0, 0.55, 0), new THREE.BoxGeometry(0.75, 0.08, 0.75).translate(0, 0.04, 0), new THREE.CylinderGeometry(0.255, 0.3, 0.14, 12).translate(0, 0.5, 0)], [0, 0, 1]); }
 function crateGeometry() { return merge([new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)], [0]); }
@@ -37,9 +40,10 @@ export function debrisPrefab(P) {
     params: {
       position: P.vec3([0, 10, 0]), count: P.num(8, 1, 60, 1), start: P.num(40, -1000, 5000, 0.5), gap: P.num(25, 0.5, 500, 0.5), offset: P.num(2, 0, 50, 0.05), ySpread: P.num(1.5, 0, 50, 0.1),
       kinds: P.text('car,cone,crate,cone,car,panel'), colors: P.text('#e9e4da,#d8261e,#f2a01e,#5f8fb8,#c9c6c0'), size: P.num(1, 0.1, 10, 0.05),
-      tumble: P.num(0.25, 0, 3, 0.01), wobble: P.num(0.4, 0, 5, 0.05), upright: P.bool(false), seed: P.num(1, 0, 999, 1),
+      spread: P.num(0, 0, 200, 0.5), tumble: P.num(0.25, 0, 3, 0.01), wobble: P.num(0.4, 0, 5, 0.05), upright: P.bool(false), seed: P.num(1, 0, 999, 1),
     },
     // kinds: the cycle of shapes (car, cone, crate, panel) · colors: main colours, cycled (cones are always orange-red with a white band)
+    // spread: up to this many metres further out, each item its own (0 = all in the two lines of `offset`): scenery around the way, not obstacles
     // upright: no tumbling or bobbing, every item faces +z (e.g. traffic on a road; move it with z = speed · t)
     // tumble: turns per second (each item its own axis) · wobble: how far they bob (m) · the formulas for where item i sits are at the top of engine/debris.js
     // knocked: bit i set = item i is hit: the last one hit flies off spinning (kickTime = seconds since that hit), earlier ones are gone · x/y/z offset
@@ -64,7 +68,7 @@ export function debrisPrefab(P) {
         const c = kind === 'cone' ? new THREE.Color('#ff4a1a') : colors[i % colors.length];
         const axis = new THREE.Vector3(hash(i, 3.1) - 0.5, hash(i, 5.7) - 0.5, hash(i, 9.3) - 0.5).normalize();
         return { kind, k, c, axis, phase: hash(i, 2.3) * 6.28,
-          home: new THREE.Vector3((hash(i, 12.9898) < 0.5 ? -1 : 1) * p.offset, (hash(i, 78.233) - 0.5) * p.ySpread, p.start + i * p.gap) };
+          home: new THREE.Vector3((hash(i, 12.9898) < 0.5 ? -1 : 1) * (p.offset + hash(i, 41.17) * p.spread), (hash(i, 78.233) - 0.5) * p.ySpread, p.start + i * p.gap) };
       });
       for (const m of Object.values(meshes)) {
         m.inst = new THREE.InstancedMesh(m.geo, m.mat, m.list.length); m.inst.castShadow = true; m.inst.frustumCulled = false; group.add(m.inst);
