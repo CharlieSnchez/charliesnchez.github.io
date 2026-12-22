@@ -2159,7 +2159,10 @@
           "castShadow": false,
           "fill": 0.8,
           "fillWidth": 64,
-          "fillFrom": 215
+          "fillFrom": 215,
+          "sway": 22,
+          "swayLength": 300,
+          "swayFrom": 225
         }
       },
       {
@@ -4552,7 +4555,7 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.22,
+      "lag": 0.4,
       "ground": "bodyTerrain",
       "clearance": 2.5
     },
@@ -4971,12 +4974,12 @@
       "doubleMode": "screen"
     },
     "outCrane": {
-      "type": "chase",
+      "type": "follow",
       "target": "outCar",
       "part": "root",
       "offset": [
         0,
-        62,
+        66,
         -92
       ],
       "lookOffset": [
@@ -4990,10 +4993,6 @@
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
-      "align": "yaw",
-      "lag": 0.6,
-      "ground": "bodyTerrain",
-      "clearance": 6,
       "near": 0.1,
       "duration": 0,
       "easing": "inOut",
@@ -5908,28 +5907,33 @@
         "x0": 12000,
         "speed": 19,
         "climb": 0.15,
-        "maxYaw": 0.62,
-        "follow": 8,
-        "drift": 1,
-        "grav": 10,
+        "grav": 8,
         "grip": 2.2,
         "weight": 12,
         "edge": 0.4,
         "wide": 60,
         "hurt": 0.2,
         "drain": 0.006,
-        "steerIn": 10,
-        "steerOut": 7,
+        "steerIn": 11,
+        "steerOut": 10,
         "accel": 2.4,
         "dive": 0.55,
-        "pace": 17.9
+        "pace": 17.9,
+        "turn": 1.15,
+        "counter": 1.8,
+        "straighten": 0.4,
+        "maxYaw": 0.85,
+        "tyres": 4.2,
+        "sway": 22,
+        "swayLen": 300,
+        "swayFrom": 225,
+        "surge": 0.16
       },
       "vars": {
         "x": 0,
         "z": 235,
         "yaw": 0,
         "steer": 0,
-        "push": 0,
         "slide": 0,
         "sideX": 0,
         "slopeX": 0,
@@ -5951,7 +5955,12 @@
         "impact": 0,
         "sus": 0,
         "susV": 0,
-        "thump": 0
+        "thump": 0,
+        "dir": 0,
+        "slip": 0,
+        "c": 0,
+        "off": 0,
+        "boost": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5965,12 +5974,28 @@
           "expr": "steer + (input - steer) * min(1, (input != 0 ? steerIn : steerOut) * dt)"
         },
         {
-          "set": "push",
-          "expr": "drift * (sin(since * 0.5) + 0.6 * sin(since * 1.3 + 1))"
+          "set": "yaw",
+          "expr": "clamp(yaw + (steer * turn * (steer * yaw < 0 ? counter : 1) - (t - hitT < 1.3 ? 1.1 : (input == 0 ? straighten : 0)) * yaw) * dt, -maxYaw, maxYaw)"
         },
         {
-          "set": "yaw",
-          "expr": "yaw + (clamp(steer * maxYaw + push * 0.35, -1, 1) - yaw) * min(1, follow * dt)"
+          "set": "dir",
+          "expr": "dir + (yaw - dir) * min(1, tyres * dt)"
+        },
+        {
+          "set": "slip",
+          "expr": "yaw - dir"
+        },
+        {
+          "set": "boost",
+          "expr": "clamp(boost + (abs(slip) > 0.1 && air < 0.3 ? 1.1 : -0.55) * dt, 0, 1)"
+        },
+        {
+          "set": "c",
+          "expr": "sway * smoothstep(swayFrom, swayFrom + 120, z) * sin(2 * PI() * (z - swayFrom) / swayLen)"
+        },
+        {
+          "set": "off",
+          "expr": "x - c"
         },
         {
           "set": "slopeX",
@@ -5982,15 +6007,15 @@
         },
         {
           "set": "slide",
-          "expr": "t - hitT < 1 ? slide + (-15 * sign(x) - slide) * min(1, 5 * dt) : slide + (-clamp(slopeX, -1.3, 1.3) * grav * (input * slopeX > 0 ? 0.45 : 1) - slide * grip) * dt"
+          "expr": "t - hitT < 1.3 ? slide + (-9 * sign(off) - slide) * min(1, 1.5 * dt) : slide + (-clamp(slopeX, -1.3, 1.3) * grav * (input * slopeX > 0 ? 0.4 : 1) - slide * grip) * dt"
         },
         {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.5 ? 0.8 : 1) * speed * (1 + clamp((235 + since * pace - z) / 90, -0.18, 0.18)) * (1 - (slopeZ > 0 ? climb : dive) * clamp(slopeZ, -1, 1)) - spd) * min(1, accel * dt)"
+          "expr": "spd + ((t - hitT < 0.5 ? 0.8 : 1) * speed * (1 + surge * boost) * (1 + clamp((235 + since * pace - z) / 90, -0.18, 0.18)) * (1 - (slopeZ > 0 ? climb : dive) * clamp(slopeZ, -1, 1)) - spd) * min(1, accel * dt)"
         },
         {
           "set": "sideX",
-          "expr": "sin(yaw) * spd + slide"
+          "expr": "sin(dir) * spd + slide"
         },
         {
           "set": "x",
@@ -5998,7 +6023,7 @@
         },
         {
           "set": "z",
-          "expr": "z + cos(yaw) * spd * dt"
+          "expr": "z + cos(dir) * spd * dt"
         },
         {
           "set": "g",
@@ -6038,7 +6063,7 @@
         },
         {
           "set": "hit",
-          "expr": "t - hitT > 1.6 && (abs(x) > wide || (abs(x) > 12 && g < edge * ground(\"bodyTerrain\", x0 + 0, z)))"
+          "expr": "t - hitT > 1.8 && (abs(off) > wide || (abs(off) > 12 && g < edge * ground(\"bodyTerrain\", x0 + c, z)))"
         },
         {
           "set": "hits",
@@ -6073,8 +6098,8 @@
       ],
       "default": "hit",
       "auto": {
-        "left": "x + 0.7 * sideX < -2",
-        "right": "x + 0.7 * sideX > 2"
+        "left": "x + 0.9 * sideX - sway * smoothstep(swayFrom, swayFrom + 120, (z + 20)) * sin(2 * PI() * ((z + 20) - swayFrom) / swayLen) < -2",
+        "right": "x + 0.9 * sideX - sway * smoothstep(swayFrom, swayFrom + 120, (z + 20)) * sin(2 * PI() * ((z + 20) - swayFrom) / swayLen) > 2"
       },
       "assist": {
         "while": "since < 1.6"
@@ -6998,11 +7023,11 @@
     },
     {
       "target": "outCar.heading",
-      "expr": "(limo.yaw + limo.steer * 0.2) / (2 * PI())"
+      "expr": "(limo.yaw + limo.slip * 0.6) / (2 * PI())"
     },
     {
       "target": "outCar.tilt",
-      "expr": "-limo.steer * 0.02"
+      "expr": "-limo.slip * 0.05"
     },
     {
       "target": "outCar.y",
@@ -7726,11 +7751,11 @@
     },
     {
       "target": "outDust.rate",
-      "expr": "active.limo && limo.air < 0.3 ? 14 + 70 * abs(limo.steer) + 6 * abs(limo.slide) : 0"
+      "expr": "active.limo && limo.air < 0.3 ? 12 + 260 * abs(limo.slip) + 5 * abs(limo.slide) : 0"
     },
     {
       "target": "outDust.side",
-      "expr": "-limo.steer * 5"
+      "expr": "-limo.slip * 14"
     },
     {
       "target": "outDust.puff",
