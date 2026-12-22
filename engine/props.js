@@ -7,6 +7,7 @@
 //   stool     a low padded stool covered with a lace doily (origin: on the floor).
 
 import * as THREE from 'three';
+import { laceTexture } from './lace.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -16,19 +17,6 @@ function roundedBoxGeo(w, h, d, r) {   // a box with rounded vertical edges (ext
   s.lineTo(-x, d / 2); s.quadraticCurveTo(-w / 2, d / 2, -w / 2, z); s.lineTo(-w / 2, -z); s.quadraticCurveTo(-w / 2, -d / 2, -x, -d / 2);
   const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: r * 0.6, bevelSize: r * 0.6, bevelSegments: 3, curveSegments: 6 });
   g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); return g;
-}
-
-let LACE_DOILY = null;
-function doilyTexture() {   // a round lace doily on transparency: scalloped rim, rings of holes, a rosette
-  if (LACE_DOILY) return LACE_DOILY;
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), c = S / 2;
-  g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = c * (0.93 + 0.06 * Math.cos(a * 24)); g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.fill();
-  g.globalCompositeOperation = 'destination-out';
-  for (const [rr, n, hs] of [[0.82, 40, 0.035], [0.68, 32, 0.045], [0.52, 24, 0.05], [0.36, 16, 0.05], [0.2, 8, 0.05]]) for (let i = 0; i < n; i++) {
-    const a = (i + (n % 16 ? 0.5 : 0)) / n * Math.PI * 2; g.beginPath(); g.arc(c + Math.cos(a) * c * rr, c + Math.sin(a) * c * rr, c * hs, 0, 7); g.fill();
-  }
-  g.globalCompositeOperation = 'source-over';
-  LACE_DOILY = new THREE.CanvasTexture(cv); LACE_DOILY.colorSpace = THREE.SRGBColorSpace; return LACE_DOILY;
 }
 
 export function propPrefab(P) {
@@ -79,10 +67,9 @@ export function propPrefab(P) {
         for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; add(new THREE.CylinderGeometry(0.012, 0.009, 0.16, 8), wood, Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12); }
         add(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 28), wood, 0, 0.175, 0);
         add(new THREE.CylinderGeometry(0.165, 0.175, 0.08, 28), cush, 0, 0.23, 0);
-        const lace = new THREE.MeshStandardMaterial({ color: p.colorB, map: doilyTexture(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 });
-        const top = add(new THREE.CircleGeometry(0.19, 48), lace, 0, 0.272, 0); top.rotation.x = -Math.PI / 2;
-        const skirt = add(new THREE.CylinderGeometry(0.19, 0.2, 0.07, 48, 1, true), new THREE.MeshStandardMaterial({ color: p.colorB, map: (() => { const t = doilyTexture().clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 0.4); t.offset.set(0, 0.55); return t; })(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 }), 0, 0.235, 0);
-        void skirt;
+        const lace = (shape) => new THREE.MeshStandardMaterial({ map: laceTexture(p.colorB, p.color, shape), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });
+        add(new THREE.CircleGeometry(0.182, 48), lace('round'), 0, 0.272, 0).rotation.x = -Math.PI / 2;
+        add(new THREE.CylinderGeometry(0.18, 0.19, 0.1, 48, 1, true), lace('band'), 0, 0.222, 0);   // hanging round the side
       }
       const base = new THREE.Vector3(...p.position), rot = new THREE.Euler(...p.rotation.map((d) => d * Math.PI / 180)), qLocal = new THREE.Quaternion().setFromEuler(rot);
       root.scale.setScalar(p.scale);

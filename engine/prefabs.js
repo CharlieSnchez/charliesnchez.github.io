@@ -14,6 +14,7 @@ import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
 import { propPrefab } from './props.js';
+import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
 
 const P = {
@@ -219,8 +220,7 @@ function mergeByMaterial(group) {
   for (const [mat, e] of by) { const m = new THREE.Mesh(mergeGeo(e.geos), mat); m.castShadow = e.shadow; m.receiveShadow = e.receive; group.add(m); }
 }
 
-const PLATES = new Map();
-let LACE = null;
+const PLATES = new Map();   // plate textures, shared by every car with the same text
 /** Pleated upholstery (padded bands with dark stitched seams), white so the material's colour tints it — shared by every car. */
 let PLEAT = null;
 function pleatTexture() {
@@ -231,21 +231,6 @@ function pleatTexture() {
   c.fillStyle = '#5a5a5a'; for (let y = 0; y < 128; y += 32) c.fillRect(0, y, 16, 2);
   PLEAT = new THREE.CanvasTexture(cv); PLEAT.colorSpace = THREE.SRGBColorSpace; PLEAT.wrapS = PLEAT.wrapT = THREE.RepeatWrapping; return PLEAT;
 }
-
-/** A white lace pattern (rosettes, scallops and holes) on transparency, tiled — shared by every car. */
-function laceTexture() {
-  if (LACE) return LACE;
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
-  c.fillStyle = '#fff'; c.strokeStyle = '#fff';
-  c.lineWidth = 3; for (let i = 0; i <= 128; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 128); c.moveTo(0, i); c.lineTo(128, i); c.stroke(); }   // the net
-  for (const [x, y] of [[32, 32], [96, 96], [96, 32], [32, 96]]) {   // rosettes
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; c.beginPath(); c.ellipse(x + Math.cos(a) * 11, y + Math.sin(a) * 11, 8, 4.5, a, 0, Math.PI * 2); c.fill(); }
-    c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill();
-  }
-  c.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[64, 64], [0, 64], [64, 0], [0, 0], [128, 128], [128, 0], [0, 128], [128, 64], [64, 128]]) { c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); }
-  LACE = new THREE.CanvasTexture(cv); LACE.wrapS = LACE.wrapT = THREE.RepeatWrapping; LACE.repeat.set(3, 2); LACE.colorSpace = THREE.SRGBColorSpace;
-  return LACE;
-}   // plate textures, shared by every car with the same text
 
 /** The small parts that make a sedan / coupe read as a real car (front = +z, driver's side = +x). */
 function carDetail({ body, cp, h, W, L, belt, top, fr, re, wz, R, mChrome, mLamp, plate, plateColor }) {
@@ -1125,10 +1110,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const rz = cp ? -0.62 : -0.78;                                                                         // back bench
             let mRear = mIn; if (p.rearSeat) { const tx = pleatTexture().clone(); tx.needsUpdate = true; tx.repeat.set(1, 1.6); mRear = new THREE.MeshStandardMaterial({ color: p.rearSeat, map: tx, roughness: 0.78 }); }
             box(W - wall * 2 - 0.04, 0.12, 0.48, mRear, 0, 0.42, rz); box(W - wall * 2 - 0.04, 0.56, 0.12, mRear, 0, 0.72, rz - 0.3).rotation.x = -0.22;
-            if (p.seatCover) {   // lace covers draped over the tops of the front backs (as in the video; the bench stays plain, it shows through the rear window) (one shared lace texture, cut out)
-              const lace = new THREE.MeshStandardMaterial({ color: p.seatCover, map: laceTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), list = [];
-              const cover = (w, hgt, x, y, z, rx) => { const gg = new THREE.BoxGeometry(w, hgt, 0.15); gg.rotateX(rx); gg.translate(x, y, z); list.push(gg); };
-              for (const sx of [-1, 1]) cover(W * 0.38, cp ? 0.26 : 0.36, sx * W * 0.22, cp ? 0.78 : 0.93, -0.18 - 0.02, -0.18);
+            if (p.seatCover) {   // lace covers draped over the tops of the front backs (as in the video; the bench stays plain, it shows through the rear window) (engine/lace.js)
+              const lace = new THREE.MeshStandardMaterial({ map: laceTexture(p.seatCover, p.interior), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }), list = [];
+              const bh = cp ? 0.44 : 0.62, by = cp ? 0.66 : 0.75;   // the front backs (as built above); the cloth is hung in their axes
+              for (const sx of [-1, 1]) list.push(drapeGeometry(W * 0.375, cp ? 0.27 : 0.4, 0.145).translate(0, bh / 2 + 0.012, 0).rotateX(-0.18).translate(sx * W * 0.22, by, -0.18));
               const lm = new THREE.Mesh(mergeGeo(list), lace); lm.castShadow = false; body.add(lm);
             }
             const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
