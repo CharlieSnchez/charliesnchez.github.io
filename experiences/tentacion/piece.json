@@ -4931,10 +4931,11 @@
         "startGap": 3,
         "maxGap": 10,
         "catchDistance": 0.55,
-        "secretWindow": 3,
-        "inertiaFade": 1.6,
+        "secretWindow": 8,
+        "inertiaFade": 3,
         "pressBoost": 0.55,
-        "chaserRamp": 1.5
+        "chaserRamp": 3,
+        "grace": 1.8
       },
       "vars": {
         "runnerSpeed": "runnerIdle",
@@ -4952,7 +4953,7 @@
       "onPress": [
         {
           "set": "presses",
-          "expr": "presses + 1"
+          "expr": "assist ? presses : presses + 1"
         },
         {
           "set": "stumble",
@@ -4979,7 +4980,7 @@
         },
         {
           "set": "target",
-          "expr": "caught ? 0 : max(runnerIdle * max(0, 1 - since / inertiaFade), runnerMax * rawEffort) * (1 - stumble * 0.5)"
+          "expr": "caught ? 0 : max(runnerIdle * clamp(1 - (since - grace) / inertiaFade, 0, 1), runnerMax * rawEffort) * (1 - stumble * 0.5)"
         },
         {
           "set": "runnerSpeed",
@@ -4991,7 +4992,7 @@
         },
         {
           "set": "gap",
-          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - lerp(runnerIdle, chaserSpeed, min(1, since / chaserRamp))) * dt)"
+          "expr": "caught ? catchDistance : min(maxGap, gap + (runnerSpeed - lerp(runnerIdle, chaserSpeed, clamp((since - grace) / chaserRamp, 0, 1))) * dt)"
         },
         {
           "set": "caughtAt",
@@ -5020,6 +5021,11 @@
       "auto": {
         "left": "floor(since * 8) % 2 == 0",
         "right": "floor(since * 8) % 2 == 1"
+      },
+      "assist": {
+        "while": "since < grace",
+        "left": "fract(since * 2.5) < 0.4",
+        "right": "fract(since * 2.5 + 0.5) < 0.4"
       }
     },
     {
@@ -5152,6 +5158,9 @@
       "auto": {
         "left": "lean > 0.12 && fract(since * 5) < 0.5",
         "right": "lean < -0.12 && fract(since * 5) < 0.5"
+      },
+      "assist": {
+        "while": "since < 1.6"
       }
     },
     {
@@ -5186,7 +5195,8 @@
         "inTime": false,
         "echo": 0,
         "hb": -1,
-        "pre": -1
+        "pre": -1,
+        "demo": 0
       },
       "onPress": [],
       "onRelease": [
@@ -5217,6 +5227,10 @@
         {
           "set": "next",
           "expr": "good ? next + 1 : next"
+        },
+        {
+          "set": "demo",
+          "expr": "assist && good ? demo + 1 : demo"
         },
         {
           "set": "charge",
@@ -5292,7 +5306,7 @@
       "outcomes": [
         {
           "id": "burst",
-          "when": "bursts >= levels"
+          "when": "bursts + demo >= levels"
         },
         {
           "id": "lit",
@@ -5303,6 +5317,9 @@
       "auto": {
         "left": "next < levels && floor(beatIndex() / 2) * 2 == beatIndex()",
         "right": "next < levels && floor(beatIndex() / 2) * 2 == beatIndex()"
+      },
+      "assist": {
+        "while": "lit < 1 && since < 2.4"
       }
     },
     {
@@ -5500,6 +5517,11 @@
       "auto": {
         "left": "hx - x > 0.5",
         "right": "hx - x < -0.5"
+      },
+      "assist": {
+        "while": "since < 3.4",
+        "left": "roadX - x > 0.4",
+        "right": "roadX - x < -0.4"
       }
     },
     {
@@ -5546,7 +5568,7 @@
       "onPress": [
         {
           "set": "presses",
-          "expr": "presses + 1"
+          "expr": "assist ? presses : presses + 1"
         }
       ],
       "onRelease": [],
@@ -5674,6 +5696,9 @@
       "auto": {
         "left": "bx < paddle - 0.05",
         "right": "bx > paddle + 0.05"
+      },
+      "assist": {
+        "while": "hits < 1 && since < 2"
       }
     },
     {
@@ -5779,6 +5804,9 @@
       "auto": {
         "left": "!bit(carved, slab) || depth > 0",
         "right": "held(0) && !bit(carved, slab)"
+      },
+      "assist": {
+        "while": "bits(carved) < 2 && since < 1.6"
       }
     },
     {
@@ -5895,6 +5923,9 @@
       "auto": {
         "left": "gapP - gapN > 2",
         "right": "gapN - gapP > 2"
+      },
+      "assist": {
+        "while": "since < 1.6"
       }
     }
   ],
@@ -8001,7 +8032,7 @@
         "en": "Alternate to run"
       },
       "icon": "mortar",
-      "word": 75.8
+      "word": 75.2
     },
     {
       "t": 93.6,
@@ -8027,7 +8058,7 @@
         "en": "Break the wall"
       },
       "icon": "burger",
-      "word": 112.6
+      "word": 111.2
     },
     {
       "t": 130,

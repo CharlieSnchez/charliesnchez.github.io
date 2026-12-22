@@ -111,6 +111,7 @@ export async function createPlayer({ container = document.body, base = location.
     return e.fresh?.has(k) || !e.last || !(k in e.last) ? e.props[k] : e.last[k];
   };
   sheets = new SheetRunner({ world, scope, fns: audioFns });
+  sheets.onAssist = (l, on) => { if (simulating) return; if (on) ui.flash(l, false); ui.hold(l, on); };   // the assisted start shows its presses
   const bindings = new Bindings(), rules = new Rules();
   const env = { get: scope, fn: (n) => audioFns[n] };
   const cues = new CueTrack(cueList, onCue);
@@ -216,7 +217,7 @@ export async function createPlayer({ container = document.body, base = location.
   }
 
   function step(t, dt) {
-    live.t = t; live.dt = dt;
+    live.t = t; live.dt = dt; sheets.noAssist = simPreset === 'auto';
     cues.update(t);
     if (simPreset) botStep(t);
     sheets.update(t, dt);
@@ -481,7 +482,7 @@ export async function createPlayer({ container = document.body, base = location.
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
     onPress: (lane, ts) => {
       if (!running && !cd && !paused && !STUDIO && !VIS && ui.startShown && ui.onPlay) { ui.onPlay(); return; }   // any game key starts from the title screen
-      if (!running || simPreset) return; ui.flash(lane); ui.hold(lane, true); sheets.press(lane, clock.input(ts)); },
+      if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); ui.hold(lane, true); },
     onRelease: (lane, ts) => { ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
     onOtherKey: (e) => {
       if (STUDIO || VIS) return;

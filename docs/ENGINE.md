@@ -613,6 +613,14 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - Player sounds go through a limiter.
 - Tentación's last part is now two chapters: Collision (143.5) and Outro (180.4).
 
+## Assisted start: the mechanic shows how it is played
+
+- Sheet field `assist: { while, left, right }` (Studio -> Sheets: "Plays itself while"): while the formula is true the sheet presses its own buttons (empty = the autoplay formulas), lighting the side indicators. The player's first press takes over for good. Skipped if a button is already held, and in the `auto` simulation.
+- `assist` inside the sheet's formulas = it is playing itself now. Use it so its presses don't count towards secrets (`assist ? presses : presses + 1`).
+- Not for choices (Provocation): it would choose for the player.
+- Tentación: all but Provocation, 1 to 3.4 s. Escape also has `grace` (1.8 s at an easy pace) and a slower chaser ramp: starting to press 3 s late can still be won.
+- Put the big word before the mechanic, so it doesn't cover the example.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

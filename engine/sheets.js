@@ -11,6 +11,10 @@
 //   "outcomes": [ { "id": "caught", "when": "caught" } ],   first true wins at the end…
 //   "default": "escaped",                                    …otherwise this one
 //   "auto": { "left": "floor(t * 14) % 2 == 0", "right": "..." }  visualizer: when the ghost player holds each button
+//   "assist": { "while": "since < 1.5", "left": "…", "right": "…" }   an assisted start: while the formula holds, the sheet plays itself
+//                                                           (left/right: when each button is held; empty = the "auto" ones), so the player sees what
+//                                                           to do. Their first press takes over for good. "assist" in the sheet's formulas = it is
+//                                                           playing itself now (e.g. so its presses don't count: "assist ? presses : presses + 1")
 //   "controlTo": 200                                       song time the player loses it again (the sheet keeps running on its own)
 //   "controlFrom": 16                                      song time the player takes control (input sheets): before it the sheet
 //                                                           runs on its own (a watch-only intro), held()/rates read nothing, no presses
@@ -59,11 +63,12 @@ export class SheetRunner {
       for (const sec of ['onPress', 'onRelease', 'update']) (d[sec] || []).forEach((f, i) => c[sec].push({ set: f.set, fn: comp(`${sec}.${i}`, f.expr) }));
       (d.outcomes || []).forEach((o, i) => c.outcomes.push({ id: o.id, fn: comp(`outcomes.${i}`, o.when) }));
       c.auto = d.auto && (d.auto.left || d.auto.right) ? [comp('auto.left', d.auto.left || 'false'), comp('auto.right', d.auto.right || 'false')] : null;
+      const as = d.assist; c.assist = as?.while ? { on: comp('assist.while', as.while), lanes: [comp('assist.left', as.left || d.auto?.left || 'false'), comp('assist.right', as.right || d.auto?.right || 'false')] } : null;
       this.compiled.set(d.id, c);
     }
   }
 
-  reset() { this.state = new Map(); this.active = new Map(); this.outcomes = {}; this.grammar.reset(); }
+  reset() { this.helping = new Map(); this.state = new Map(); this.active = new Map(); this.outcomes = {}; this.grammar.reset(); }
 
   _env(id, extra) {
     const d = this.defs.get(id), s = this.state.get(id);
@@ -77,6 +82,7 @@ export class SheetRunner {
     return {
       get: (name) => {
         if (name in extra) return extra[name];
+        if (name === 'assist') return this.helping.has(id);
         if (s && name in s) return s[name];
         if (d.params && name in d.params) return d.params[name];
         return this.scope(name);
@@ -96,7 +102,8 @@ export class SheetRunner {
     const env = this._env(id, { t, dt: 0, since: 0 });
     for (const [k, fn] of Object.entries(c.vars)) s[k] = fn(env);
     this.active.set(id, t);
-    delete this.outcomes[id];
+    delete this.outcomes[id]; this.helping.delete(id);
+    if (c.assist && !this.noAssist && !this.grammar.isHeld(0) && !this.grammar.isHeld(1)) this.helping.set(id, [false, false]);   // already holding: already playing
   }
 
   _run(id, list, extra) {
@@ -104,16 +111,34 @@ export class SheetRunner {
     for (const f of list) s[f.set] = f.fn(env);
   }
 
-  press(lane, t) {
+  /** The assisted start: the sheet's own presses, until its formula says so or the player presses. */
+  _assist(id, t0, t, dt) {
+    const held = this.helping.get(id); if (!held || !this.controls(id, t)) return;
+    const c = this.compiled.get(id), env = this._env(id, { t, dt, since: t - t0 });
+    if (!c.assist || !c.assist.on(env)) { this._endAssist(id, t); return; }
+    c.assist.lanes.forEach((fn, l) => {
+      const on = !!fn(env); if (on === held[l]) return; held[l] = on;
+      if (on) this._press(l, t); else this._release(l, t); this.onAssist?.(l, on);
+    });
+  }
+  _endAssist(id, t) {   // its last releases still count as its own
+    const held = this.helping.get(id); if (!held) return;
+    held.forEach((on, l) => { if (on) { this._release(l, t); this.onAssist?.(l, false); } }); this.helping.delete(id);
+  }
+
+  press(lane, t) { for (const id of [...this.helping.keys()]) if (this.controls(id, t)) this._endAssist(id, t); this._press(lane, t); }
+  release(lane, t) { for (const h of this.helping.values()) if (h[lane]) return; this._release(lane, t); }
+  _press(lane, t) {
     this.grammar.press(lane, t);   // always tracked, so a sheet that starts while it is held sees it
     for (const [id, t0] of this.active) if (this.controls(id, t)) this._run(id, this.compiled.get(id).onPress, { t, dt: 0, since: t - t0, lane });
   }
-  release(lane, t) {
+  _release(lane, t) {
     this.grammar.release(lane, t);
     for (const [id, t0] of this.active) if (this.controls(id, t)) this._run(id, this.compiled.get(id).onRelease, { t, dt: 0, since: t - t0, lane });
   }
 
   update(t, dt) {
+    if (this.helping.size) for (const [id, t0] of this.active) this._assist(id, t0, t, dt);
     for (const [id, t0] of this.active) this._run(id, this.compiled.get(id).update, { t, dt, since: t - t0 });
   }
 
@@ -122,7 +147,7 @@ export class SheetRunner {
     if (!this.active.has(id)) return null;
     const d = this.defs.get(id), c = this.compiled.get(id), t0 = this.active.get(id);
     const env = this._env(id, { t, dt: 0, since: t - t0 });
-    let outcome = d.default ?? null;
+    this._endAssist(id, t); let outcome = d.default ?? null;
     for (const o of c.outcomes) if (o.fn(env)) { outcome = o.id; break; }
     this.active.delete(id);
     this.outcomes[id] = outcome;

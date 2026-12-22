@@ -498,6 +498,10 @@ async function boot(slug) {
       ...(s.input ? [h('h3', {}, 'Autoplay (visualizer)'), h('p', { class: 'hint' }, 'When the ghost player holds each button. True = held. E.g. alternate: floor(since * 14) % 2 == 0 · tap on the beat: beatPhase() < 0.08'),
         row('Hold left when', exprInput(s.auto?.left || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), left: x }))[0]),
         row('Hold right when', exprInput(s.auto?.right || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), right: x }))[0])] : []),
+      ...(s.input ? [h('p', { class: 'hint' }, 'Assisted start: it plays itself while this is true (e.g. since < 1.5), showing the buttons; the player\'s first press takes over. Empty buttons = the autoplay ones. "assist" in the formulas tells when.'),
+        row('Plays itself while', exprInput(s.assist?.while || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), while: x }))[0]),
+        row('… holding left when', exprInput(s.assist?.left || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), left: x }))[0]),
+        row('… holding right when', exprInput(s.assist?.right || '', (x) => api.setSheet(s.id, 'assist', { ...(s.assist || {}), right: x }))[0])] : []),
       row('Colour', input({ type: 'color' }, s.color, (v) => api.setSheet(s.id, 'color', v))));
 
     // params
