@@ -1243,3 +1243,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Tomas: `dreamHead` (84,27, la nuca), `dreamChase` (85, desde arriba; `frame.roll` da una vuelta entera hasta 89,5), `dreamSelfie` (89,55, de frente), `dreamWings` (91, los cables `dreamCables` abiertos) y `dreamFace` (91,6).
   - Tiene su propio acabado, `neonLook`, con el brillo de borde neutro para que el asfalto quede gris; `dreamLook` empieza ahora en 92,06.
   - El juego no cambia: los mandos siguen al revés hasta 92,06. Ya no se usan el coche gigante ni 14 de las 18 cintas de neón.
+- **Rótulos a pincel (`ui.cards[].brush`, `engine/brush.js`)**: el título de una tarjeta pintado con una brocha medio seca en vez de con una tipografía.
+  - Un trazo por línea, con puntos `x,y,ancho` (x de 0 a 100 a lo ancho del rótulo; y en la misma unidad, hacia abajo). `dry 0.8` al final de la línea deja ese trazo más seco.
+  - `brushDry` (lo seca que va la brocha) y `brushRough` (lo rotos que quedan los extremos), de 0 a 1. `title` se conserva como nombre para lectores de pantalla.
+  - Las tarjetas con pincel miden el título, el contorno y el `gap` sobre el mayor marco 16:9 que cabe en la pantalla, así que conservan su composición en cualquier tamaño.
+  - Para cualquier tarjeta: `color`, `outlineColor` y `outlineWidth` (× el grosor de la línea).
+  - En el Studio, todo esto está en UI → *Title and credit cards*. KIZAO lo usa en キザオ (200,16–209 s).

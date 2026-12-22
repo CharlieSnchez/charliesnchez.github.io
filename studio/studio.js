@@ -207,6 +207,10 @@ async function boot(slug) {
     setReport(i, patch) { Object.assign(doc.ui.end.report[i], patch); touch('ui'); },
     removeReport(i) { doc.ui.end.report.splice(i, 1); if (!doc.ui.end.report.length) delete doc.ui.end.report; touch('ui', true); },
     addSecret(id, name, icon) { (doc.ui.secrets ||= []).push({ id, name, ...(icon ? { icon } : {}) }); touch('ui', true); },
+    // title / credit cards (shown by the ui.card binding)
+    addCard(c) { (doc.ui.cards ||= []).push(c || { title: 'TITLE' }); touch('ui', true); },
+    setCard(i, patch) { const c = doc.ui.cards[i]; for (const [k, v] of Object.entries(patch)) if (v === undefined || v === '') delete c[k]; else c[k] = v; player.ui._card = undefined; touch('ui'); },
+    removeCard(i) { doc.ui.cards.splice(i, 1); player.ui._card = undefined; touch('ui', true); },
     // chapters (player timeline split in parts)
     /** list: [{ t, title (text or { es, en }), icon? (ICON_LIBRARY name, shown by the trio HUD) }] */
     setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.call && (typeof c.call !== 'object' || Object.values(c.call).some(Boolean)) ? { call: c.call } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.word >= 0 && c.word !== '' && c.word != null ? { word: +c.word, ...(c.wordColor ? { wordColor: c.wordColor } : {}) } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
@@ -650,6 +654,22 @@ async function boot(slug) {
         h('td', {}, input({ type: 'number', step: 0.1, title: 'Word at (s)' }, c.word ?? '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, word: v === '' || Number.isNaN(v) ? null : v }; api.setChapters(L); })),
         h('td', {}, input({ type: 'color' }, c.wordColor || u.wordColor || u.accentHi || '#ff3048', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, wordColor: v }; api.setChapters(L); })),
         h('td', {}, h('button', { onclick: () => { api.setChapters(doc.chapters.filter((_, j) => j !== i)); render(); } }, '×'))))),
+      h('h3', {}, 'Title and credit cards', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addCard(); render(); } }, '+ Card')),
+      h('p', { class: 'hint' }, 'The ui.card binding shows one of them by its number (−1 = none). Brush strokes paint the title instead of a font: one stroke per line, points "x,y,width" (x 0..100 across the lettering), and "dry 0.8" at the end for a drier one.'),
+      ...(u.cards || []).map((c, i) => {
+        const num = (label, k, def, min, max, step) => row(label, input({ type: 'number', min, max, step }, c[k] ?? def, (v) => api.setCard(i, { [k]: v === def || Number.isNaN(v) ? undefined : v })));
+        const colour = (label, k) => row(label, h('span', {}, input({ type: 'color' }, c[k] || u.accentHi || '#ff3048', (v) => api.setCard(i, { [k]: v })), h('button', { class: 'small', title: 'Back to the default', onclick: () => { api.setCard(i, { [k]: undefined }); render(); } }, '×')));
+        const brush = h('textarea', { rows: 5, class: 'mono', placeholder: '18,4,1 24,8,7 38,26,8' }, c.brush || ''); brush.onchange = () => { api.setCard(i, { brush: brush.value.trim() || undefined }); render(); };
+        return h('details', { open: state.openCard === i, ontoggle: (e) => { if (e.target.open) state.openCard = i; else if (state.openCard === i) state.openCard = null; } }, h('summary', {}, `${i} · ${[c.title, c.outline, c.lines?.[0]].map((v) => (v && typeof v === 'object' ? v[state.lang] ?? v.en : v)).filter(Boolean).join(' / ').slice(0, 48) || 'card'}`),
+          row('Title', lt(c.title, (v) => api.setCard(i, { title: v }))), row('Brush strokes', brush),
+          ...(c.brush ? [num('Brush: dryness', 'brushDry', 0.35, 0, 1, 0.05), num('Brush: ragged ends', 'brushRough', 0.5, 0, 1, 0.05)] : []),
+          colour('Title colour', 'color'), row('Title shadow (colour, empty = none)', input({ type: 'text' }, c.shadow || '', (v) => api.setCard(i, { shadow: v }))), num('Title size', 'titleSize', 1, 0.1, 3, 0.02),
+          row('Outlined letters', lt(c.outline, (v) => api.setCard(i, { outline: v }))), colour('Outline colour', 'outlineColor'), num('Outline size', 'outlineSize', 1, 0.1, 3, 0.02), num('Outline line', 'outlineWidth', 1, 0.2, 6, 0.1),
+          num('Gap between both (% of the height)', 'gap', 0, -50, 80, 0.5), num('Lower the card (% of the height)', 'y', 0, -50, 50, 0.5), row('On black', input({ type: 'bool' }, !!c.dark, (v) => api.setCard(i, { dark: v || undefined }))),
+          ...(c.lines || []).map((l, j) => row(`Line ${j + 1}`, lt(l, (v) => { const L = c.lines.slice(); L[j] = v; api.setCard(i, { lines: L }); }))),
+          row('', h('span', {}, h('button', { class: 'small', onclick: () => { api.setCard(i, { lines: [...(c.lines || []), ''] }); render(); } }, '+ Line'), c.lines?.length ? h('button', { class: 'small', onclick: () => { const L = c.lines.slice(0, -1); api.setCard(i, { lines: L.length ? L : undefined }); render(); } }, '− Line') : '',
+            h('button', { class: 'small danger', onclick: () => { api.removeCard(i); render(); } }, 'Remove card'))));
+      }),
       h('h3', {}, 'Message choice (ui.choice)'),
       row('Left message', lt(u.choices?.left, (v) => api.setUI('choices.left', v))),
       row('Right message', lt(u.choices?.right, (v) => api.setUI('choices.right', v))),

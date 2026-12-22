@@ -17,6 +17,8 @@
 //   ui.cards [ { title, outline, lines: ["…"], dark } ]: full-screen title / credit cards shown by the ui.card binding (index, −1 = none):
 //     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black;
 //     titleSize / outlineSize (× their size) gap (between both) and y (+ down; % of the screen's height) fit them round what the picture shows; shadow = colour of a hard offset shadow under the title
+//     brush: the title painted by a dry brush instead of a font (strokes as text, see engine/brush.js; title stays as its spoken name), brushDry / brushRough 0..1;
+//     color / outlineColor: the title's and the outline's own colours (default ui.accentHi), outlineWidth: × its line
 //   chapters[].word (song time): the chapter's title, huge across the picture, landing on the first kick (else beat) after that time and
 //     gone ui.wordHold seconds later (default 0.8) · chapters[].call: the word's own text, e.g. what to do (default: the title); long ones break in lines · chapters[].wordColor, ui.wordColor: its colour (default ui.accentHi)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
@@ -34,6 +36,8 @@
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
 //   alternate · single · together · hold · holdTap · breathe
+
+import { parseStrokes, drawBrush } from './brush.js';
 
 export const LANG = ((typeof navigator !== 'undefined' && navigator.language) || 'en').slice(0, 2).toLowerCase();
 /** Localised text: "text" or { es, en, … } → string in the visitor's language. */
@@ -141,7 +145,10 @@ const CSS = `
 .bx-card { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; padding: 4vh 4vw; }
 .bx-card.dark { background: #000; }
 .bx-card .ct { font-family: var(--bx-title-font, Georgia, serif); font-weight: 900; font-size: calc(clamp(80px, 19vw, 300px) * var(--card-ts, 1)); line-height: .9; color: var(--accent-hi); text-shadow: .035em .035em 0 var(--card-shadow, transparent), 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent); transform: skewX(-8deg); }
-.bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: calc(clamp(70px, 18vw, 280px) * var(--card-os, 1)); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: calc(var(--card-gap, 0vh) - .12em); }
+.bx-card .ct.brush { font-size: 0; transform: none; width: calc(var(--card-u) * 92 * var(--card-ts, 1)); } .bx-card .ct.brush canvas { display: block; width: 100%; }
+.bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: calc(clamp(70px, 18vw, 280px) * var(--card-os, 1)); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: calc(clamp(1px, .25vw, 3px) * var(--card-ow, 1)) var(--card-oc, var(--accent-hi)); margin-top: calc(var(--card-gap, 0vh) - .12em); }
+/* painted cards keep their layout at any size: everything measured on the largest 16:9 frame that fits (--card-u = 1% of its width) */
+.bx-card.brushed { --card-u: min(1vw, 1.778vh); } .bx-card.brushed .co { font-size: calc(var(--card-u) * 17.5 * var(--card-os, 1)); }
 .bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
 .bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
 .bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: pre; text-align: center; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
@@ -526,10 +533,12 @@ export class PieceUI {
       this._card = ci; const el = this.q('.bx-card');
       if (card) {
         const esc = (v) => tr(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-        el.className = 'bx-card' + (card.dark ? ' dark' : '');
-        el.style.setProperty('--card-ts', card.titleSize ?? 1); el.style.setProperty('--card-os', card.outlineSize ?? 1); el.style.setProperty('--card-shadow', card.shadow || 'transparent'); el.style.setProperty('--card-gap', `${card.gap || 0}vh`); el.style.translate = card.y ? `0 ${card.y}vh` : '';
-        el.innerHTML = (card.title ? `<div class="ct">${esc(card.title)}</div>` : '') + (card.outline ? `<div class="co">${esc(card.outline)}</div>` : '')
+        el.className = 'bx-card' + (card.dark ? ' dark' : '') + (card.brush ? ' brushed' : '');
+        el.style.setProperty('--card-ts', card.titleSize ?? 1); el.style.setProperty('--card-os', card.outlineSize ?? 1); el.style.setProperty('--card-shadow', card.shadow || 'transparent'); el.style.setProperty('--card-gap', card.brush ? `calc(var(--card-u) * ${(card.gap || 0) * 0.5625})` : `${card.gap || 0}vh`); el.style.setProperty('--card-oc', card.outlineColor || 'var(--accent-hi)'); el.style.setProperty('--card-ow', card.outlineWidth ?? 1); el.style.translate = card.y ? `0 ${card.y}vh` : '';
+        const strokes = card.brush ? parseStrokes(card.brush) : [];
+        el.innerHTML = (strokes.length ? `<div class="ct brush" role="img" aria-label="${esc(card.title || '').replace(/"/g, '&quot;')}"><canvas></canvas></div>` : card.title ? `<div class="ct"${card.color ? ` style="color:${esc(card.color)}"` : ''}>${esc(card.title)}</div>` : '') + (card.outline ? `<div class="co">${esc(card.outline)}</div>` : '')
           + (card.lines?.length ? `<div class="cl">${card.lines.map((l) => esc(l).replace(/^(.*?) — /, '<b>$1</b> — ')).join('<br>')}</div>` : '');
+        if (strokes.length) { const cv = el.querySelector('canvas'); drawBrush(cv, strokes, Math.min(2400, Math.max(600, cv.clientWidth * Math.min(2, devicePixelRatio || 1))), { color: card.color || getComputedStyle(el).getPropertyValue('--accent-hi').trim() || '#c8102e', shadow: card.shadow || '', dry: card.brushDry ?? 0.35, rough: card.brushRough ?? 0.5 }); }
       }
       el.style.opacity = card ? 1 : 0;
     }
