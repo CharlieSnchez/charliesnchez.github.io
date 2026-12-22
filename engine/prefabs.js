@@ -1275,7 +1275,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (const o of doors) mergeByMaterial(o.g);
       if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
-      const rubber = p.rubber ? new Rubber(g, body, { L: L * p.scale, W: W * p.scale, wz: (L / 2 - 0.85) * p.scale }) : null;
+      const rubber = p.rubber ? new Rubber(g, body, { L: L * p.scale, W: W * p.scale, wz: (L / 2 - (p.kind === 'limo' ? 0.95 : 0.85)) * p.scale, R: (p.kind === 'sedan' || p.kind === 'coupe' ? 0.33 : 0.36) * p.scale }) : null;
       const light = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * p.scale, 1.6); light.position.set(0, 2, 0); body.add(light);
       body.scale.setScalar(p.scale);
       // light trails: two flat ribbons following the tail lights
@@ -1313,6 +1313,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             if (Number.isFinite(h)) { g.position.y = h + props.y; if (Number.isFinite(h1) && Number.isFinite(h0)) pitch = -Math.atan2(h1 - h0, 3.2); }
             if (p.hug > 0) { const near = Math.max(0, 1 - Math.max(0, props.y) / 1.2), hl = ter.heightAt(x + fz, z - fx), hr = ter.heightAt(x - fz, z + fx); pitch *= near; if (Number.isFinite(hl) && Number.isFinite(hr)) roll = Math.atan2(hl - hr, 3.2) * p.hug * near; }
           }
+          if (rubber && props.jelly > 0) g.position.y += Math.abs(Math.sin(props.tilt * Math.PI * 2)) * W * 0.45 * p.scale;   // leaning, it stands on two wheels instead of sinking
           g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2 + roll, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
         },
         step(props, dt) {

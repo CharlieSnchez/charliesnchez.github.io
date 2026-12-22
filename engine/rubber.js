@@ -9,13 +9,20 @@
 // The mesh is bent on the graphics card (its shadow too); carry() does the same sums here, so whoever rides inside stays on the seat.
 // On top of the props, springs answer to the driving: turns bend and twist it, the ground's slope arches it, braking and speeding up
 // squeeze and stretch it, a landing flattens it, and all of it overshoots and wobbles before it settles.
+// The wheels turn with the road (slower than real ones, or they would seem to stand still) and the front ones steer.
 // The springs move in the simulation's fixed steps, so a seek or a replay gives the same shape.
 
 import * as THREE from 'three';
 
 const DECL = /* glsl */`
-uniform float uRubOn; uniform mat4 uRubInv; uniform vec4 uRubA, uRubB, uRubC;
+uniform float uRubOn; uniform mat4 uRubInv; uniform vec4 uRubA, uRubB, uRubC, uRubW; uniform float uRubA2;   // W: wheels' turn, front wheels' steering (rad), radius, axle z
+attribute float rubWheel;
 vec3 rubBend(vec3 p) {   // A: arc nose, arc tail, snake nose, snake tail (rad/m) · B: twist (rad/m), stretch z, x, y · C: swell, axis height, lift, half length
+  if (rubWheel > 0.5) {
+    float az = p.z < 0.0 ? -uRubW.w : uRubW.w, wx = sign(p.x) * uRubA2, c = cos(uRubW.x), n = sin(uRubW.x); vec2 q = vec2(p.y - uRubW.z, p.z - az); q = vec2(q.x * c - q.y * n, q.x * n + q.y * c);
+    float e = p.x - wx; if (az > 0.0) { c = cos(uRubW.y); n = sin(uRubW.y); float e2 = e * c + q.y * n; q.y = q.y * c - e * n; e = e2; }
+    p = vec3(wx + e, q.x + uRubW.z, az + q.y);
+  }
   float g = 1.0 + uRubC.x * clamp(p.z / uRubC.w, -1.3, 1.3), s = p.z * uRubB.y, X = p.x * uRubB.z * g, Y = p.y * uRubB.w * g - uRubC.y;
   float a = uRubB.x * s, ca = cos(a), sa = sin(a); vec2 r = vec2(X * ca - Y * sa, X * sa + Y * ca);
   float d = s < 0.0 ? -1.0 : 1.0, k = s < 0.0 ? uRubA.y : uRubA.x; if (abs(k) < 1e-3) k = 1e-3;
@@ -34,8 +41,11 @@ const POSITION = /* glsl */`#include <begin_vertex>
 if (uRubOn > 0.5) { mat4 rq = uRubInv * modelMatrix; transformed = inverse(mat3(rq)) * (rubBend((rq * vec4(transformed, 1.0)).xyz) - rq[3].xyz); }`;
 
 /** Cuts long triangles along z, so a flat panel can curve. A shared edge is cut the same way from both sides: no cracks. */
-function sliceZ(geo, limit) {
-  const g = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(g.attributes), at = names.map((n) => g.attributes[n]), w = at.map((a) => a.itemSize);
+function sliceZ(geo, limit, isWheel) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const n0 = g.attributes.position.count, wheel = new Float32Array(n0), pa = g.attributes.position; for (let i = 0; i < n0; i += 3) if (isWheel(pa, i) && isWheel(pa, i + 1) && isWheel(pa, i + 2)) wheel.fill(1, i, i + 3);
+  g.setAttribute('rubWheel', new THREE.BufferAttribute(wheel, 1));
+  const names = Object.keys(g.attributes), at = names.map((n) => g.attributes[n]), w = at.map((a) => a.itemSize);
   const out = names.map(() => []), P = names.indexOf('position');
   const mid = (a, b) => a.map((v, i) => v.map((q, j) => (q + b[i][j]) / 2));
   const cut = (a, b, c, n) => {
@@ -53,13 +63,14 @@ const clamp = (v, a) => Math.max(-a, Math.min(a, v));
 
 export class Rubber {
   /** body: the finished car (its meshes) · g: the group the car is moved with · L, W: its length and width · wz: where its axles are */
-  constructor(g, body, { L, W, wz }) {
-    this.g = g; this.h = L / 2; this.W = W; this.wz = wz;
-    this.u = { uRubOn: { value: 0 }, uRubInv: { value: new THREE.Matrix4() }, uRubA: { value: new THREE.Vector4() }, uRubB: { value: new THREE.Vector4(0, 1, 1, 1) }, uRubC: { value: new THREE.Vector4(0, 0.45, 0, L / 2) } };
+  constructor(g, body, { L, W, wz, R }) {
+    this.g = g; this.h = L / 2; this.W = W; this.wz = wz; this.R = R; const k = body.scale.x, wx = W * 0.43;
+    const isWheel = (a, i) => { const x = Math.abs(a.getX(i) * k), y = a.getY(i) * k - R, z = Math.abs(a.getZ(i) * k) - wz; return x > wx - 0.15 * k && x < wx + 0.128 * k && y * y + z * z < (R + 0.02 * k) ** 2; };
+    this.u = { uRubOn: { value: 0 }, uRubInv: { value: new THREE.Matrix4() }, uRubA: { value: new THREE.Vector4() }, uRubB: { value: new THREE.Vector4(0, 1, 1, 1) }, uRubC: { value: new THREE.Vector4(0, 0.45, 0, L / 2) }, uRubW: { value: new THREE.Vector4(0, 0, R, wz) }, uRubA2: { value: wx } };
     const seen = new Set(), depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); this._patch(depth);
     body.traverse((m) => {
       if (!m.isMesh || !m.geometry.attributes.normal) return;
-      m.geometry = sliceZ(m.geometry, 0.3 / Math.max(1e-6, m.scale.z)); m.customDepthMaterial = depth;
+      m.geometry = sliceZ(m.geometry, 0.3 / Math.max(1e-6, m.scale.z), m.parent === body ? isWheel : () => false); m.customDepthMaterial = depth;
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) if (!seen.has(mat)) { seen.add(mat); this._patch(mat); }
     });
     this.v = new THREE.Vector3(); this.reset();
@@ -74,7 +85,7 @@ export class Rubber {
     m.customProgramCacheKey = () => key + '|rubber';
   }
 
-  reset() { this.s = {}; for (const k of ['nose', 'tail', 'snake', 'twist', 'stretch', 'squash']) this.s[k] = { x: 0, v: 0 }; this.last = null; }
+  reset() { this.s = {}; for (const k of ['nose', 'tail', 'snake', 'twist', 'stretch', 'squash']) this.s[k] = { x: 0, v: 0 }; this.last = null; this.spin = 0; }
 
   _spring(k, to, dt, hz, damp) {
     const s = this.s[k], w = hz * Math.PI * 2, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
@@ -92,6 +103,7 @@ export class Rubber {
     if (!fresh) { L.a += ((f - L.f) / dt - L.a) * k; const jolt = vy - L.vy;
       if (jolt > 2.5) { const j = Math.min(9, jolt); this.s.squash.v += j * 1.1; this.s.nose.v += j * 0.9; this.s.tail.v += j * 0.9; } }   // it landed: flat, with both ends still going up… then down
     L.w += (w - L.w) * k; L.f = f; L.vy = vy; L.p.copy(p); L.e = e;
+    this.spin = (this.spin + Math.max(-15, Math.min(15, f / this.R)) * dt) % (Math.PI * 2);
     const up = slope(3.6), dn = slope(-3.6);
     this._spring('nose', clamp(up * 0.55, 0.7), dt, 2.6, 0.3); this._spring('tail', clamp(dn * 0.55, 0.7), dt, 2.3, 0.28);
     this._spring('snake', clamp(L.w * 0.42, 0.75), dt, 2.0, 0.26); this._spring('twist', clamp(L.w * 0.4, 0.8), dt, 1.8, 0.22);
@@ -104,7 +116,8 @@ export class Rubber {
     const nose = clamp(s.nose.x * j + (q.arc || 0) + (q.nose || 0), 1.5), tail = clamp(s.tail.x * j + (q.arc || 0) + (q.tail || 0), 1.5);
     const snake = clamp(s.snake.x * j + (q.snake || 0), 1.4), twist = clamp(s.twist.x * j + (q.twist || 0), 2.5);
     const len = Math.exp(clamp(s.stretch.x * j + (q.stretch || 0), 0.8)), sq = Math.exp(-clamp(s.squash.x * j + (q.squash || 0), 0.5));
-    const swell = clamp(q.swell || 0, 0.7), on = Math.abs(nose) + Math.abs(tail) + Math.abs(snake) + Math.abs(twist) + Math.abs(len - 1) + Math.abs(sq - 1) + Math.abs(swell) > 2e-3;
+    const swell = clamp(q.swell || 0, 0.7), on = Math.abs(nose) + Math.abs(tail) + Math.abs(snake) + Math.abs(twist) + Math.abs(len - 1) + Math.abs(sq - 1) + Math.abs(swell) > 2e-3 || Math.abs(this.last?.f || 0) > 0.5;
+    this.u.uRubW.value.x = this.spin; this.u.uRubW.value.y = clamp((this.last?.w || 0) * 0.22, 0.5);
     this.on = on; this.u.uRubOn.value = on ? 1 : 0; if (!on) return;
     const hl = h * len; A.set(nose / hl, tail / hl, snake / hl, snake / hl); B.set(twist / (2 * hl), len, 1 / Math.sqrt(len * sq), sq / Math.sqrt(len)); C.set(swell, 0.45, 0, h);
     let low = 1e3; const v = this.v;                                             // the lowest of the wheels (and of the floor between them) touches the ground

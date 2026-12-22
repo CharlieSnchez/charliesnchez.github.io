@@ -1285,3 +1285,6 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Para posarla a mano (se suma a lo anterior): `arc` (plátano visto de lado: + con las puntas arriba, − abajo; radianes en cada punta), `nose` y `tail` (una sola punta), `snake` (plátano visto desde arriba), `twist` (el morro contra la cola), `stretch`, `squash` y `swell` (+ morro grande, − cola grande).
   - Solo los coches con `rubber` tienen la malla más dividida y pagan el coste.
 - **KIZAO, coches de goma en el callejón (57,9–84,27 s)**: `car` y `alien`. En las escaleras el coche salta (`drive.hp` = 0..1 en cada salto) y `drive.rush` lo frena delante de la cámara y lo acelera antes y después. En los planos de caras va rígido, para no mover el encuadre.
+  - Las ruedas de un coche con `rubber` giran con la marcha (más despacio que las de verdad, para que se note) y las de delante se orientan en los giros. Al ladearse (`tilt`) se apoya en dos ruedas en vez de hundirse en el suelo.
+- **KIZAO, los coches según el tramo**: como en el vídeo, rígidos hasta 30,78 s. En la persecución por la autopista (30,78–57,9 s) casi no se deforman (`jelly` 0,35), pero se ladean hasta ponerse a dos ruedas. En el callejón son de goma y se ladean en los saltos.
+  - Humo: `driftSmoke` en el derrape (55,48–57,85 s) y al entrar en el callejón; `tyreSmoke` en los giros fuertes y al aterrizar.
