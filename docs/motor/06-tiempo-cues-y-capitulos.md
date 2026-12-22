@@ -26,7 +26,7 @@ Ejemplos reales:
 
 ```json
 { "t": 62.34, "type": "mechanic.start", "id": "drive" },
-{ "t": 80.36, "type": "shot", "shot": "shopTrack", "transition": "whip", "fade": 0.35, "dir": "left" },
+{ "t": 80.36, "type": "shot", "shot": "pedSlide", "transition": "whip", "fade": 0.35, "dir": "left" },
 { "t": 84.27, "type": "shot", "shot": "dreamChase", "transition": "warp", "fade": 0.6, "live": true, "amount": 1 },
 { "t": 36.3,  "type": "shot", "shot": "elusUp", "blend": 0.7 },
 { "t": 220.6, "type": "end" }
