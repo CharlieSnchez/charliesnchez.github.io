@@ -641,6 +641,14 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - Tentación, Collision (sheet `limo`, 151-179.8 s): the pursuer lies as a 790 m white landscape; the car enters between the thighs and climbs belly, chest, neck and head. No obstacles: the slope drags the car down (`grav`, `grip`), crests make it jump (`weight`, `air`, `lands`), and below `edge` x the crest's height it falls (a hit) and climbs back. The only limousine comes over the forehead at the end: the crash.
 - Longing's sounds are now one version: the choir (Voz) with the hum and switches of the lights (Luces). The other versions are in git (commit 6bd6bb4).
 
+## Driving feel on sand
+
+- Vehicle `hug` (0-1): it rolls with the slope it drives across; in the air it lets go of the ground's shape (then `pitch` can follow the jump).
+- `dust` (engine/sand.js): puffs behind a target. `rate` per second, `side`, `light`, `opacity`; `puff` is a counter that fires a burst each time it grows (landings).
+- `tracks` (engine/sand.js): tyre marks on a terrain; `press` 0 while in the air.
+- Terrain `fill` / `fillWidth` / `fillFrom`: sand fills the gap down the middle of a lying figure (otherwise the gap between the legs is a gorge no car can leave). `breathe` (prop): the relief swells and everything on it rises.
+- Tentación, Collision: steering uphill keeps its grip (gravity x0.45), landings press a spring (`sus`) and shake (`thump`), `pace` keeps the crash over the head; in the song's pause `outCrane` rises to show the whole body.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

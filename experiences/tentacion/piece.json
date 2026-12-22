@@ -2139,10 +2139,10 @@
           ],
           "segments": 520,
           "height": 9,
-          "feature": 46,
+          "feature": 42,
           "roundness": 0.95,
-          "color": "#d6d2cb",
-          "colorB": "#6e6a64",
+          "color": "#efebe4",
+          "colorB": "#4f4b47",
           "roughness": 0.95,
           "seed": 5,
           "calmFrom": 370,
@@ -2155,8 +2155,11 @@
             790
           ],
           "modelAt": 36,
-          "smooth": 4,
-          "castShadow": false
+          "smooth": 3.6,
+          "castShadow": false,
+          "fill": 0.8,
+          "fillWidth": 64,
+          "fillFrom": 215
         }
       },
       {
@@ -2213,7 +2216,8 @@
           "scale": 1,
           "trailLength": 0,
           "trailWidth": 0.09,
-          "ground": "bodyTerrain"
+          "ground": "bodyTerrain",
+          "hug": 0.85
         }
       },
       {
@@ -2223,17 +2227,17 @@
           "target": "outCar",
           "nightColor": "#ffffff",
           "dawnColor": "#ff6a4a",
-          "nightIntensity": 1.9,
-          "dawnIntensity": 2.4,
+          "nightIntensity": 2.7,
+          "dawnIntensity": 3,
           "nightOffset": [
-            34,
-            26,
-            22
+            40,
+            15,
+            14
           ],
           "dawnOffset": [
-            34,
-            20,
-            22
+            40,
+            16,
+            14
           ],
           "shadows": true
         }
@@ -3417,6 +3421,41 @@
           "seatCover": "",
           "rearSeat": ""
         }
+      },
+      {
+        "id": "outDust",
+        "type": "dust",
+        "params": {
+          "target": "outCar",
+          "offset": [
+            0.8,
+            0.1,
+            -1.7
+          ],
+          "color": "#f3efe8",
+          "count": 420,
+          "size": 1.1,
+          "life": 1,
+          "back": 4,
+          "up": 2.6,
+          "spread": 1.3,
+          "gravity": -5,
+          "puffCount": 50,
+          "seed": 1
+        }
+      },
+      {
+        "id": "outTracks",
+        "type": "tracks",
+        "params": {
+          "target": "outCar",
+          "ground": "bodyTerrain",
+          "gauge": 1.5,
+          "width": 0.32,
+          "length": 170,
+          "step": 0.8,
+          "color": "#6a655f"
+        }
       }
     ]
   },
@@ -4497,15 +4536,15 @@
       "part": "root",
       "offset": [
         0,
-        6,
-        -18
+        8.5,
+        -26
       ],
       "lookOffset": [
         0,
-        2.5,
-        24
+        -0.5,
+        26
       ],
-      "fov": 54,
+      "fov": 60,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -4513,7 +4552,7 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.32,
+      "lag": 0.22,
       "ground": "bodyTerrain",
       "clearance": 2.5
     },
@@ -4923,6 +4962,40 @@
       "toFov": null,
       "toRoll": null,
       "duration": 3,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen"
+    },
+    "outCrane": {
+      "type": "chase",
+      "target": "outCar",
+      "part": "root",
+      "offset": [
+        0,
+        62,
+        -92
+      ],
+      "lookOffset": [
+        0,
+        -6,
+        95
+      ],
+      "fov": 56,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.6,
+      "ground": "bodyTerrain",
+      "clearance": 6,
+      "near": 0.1,
+      "duration": 0,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0,
@@ -5833,21 +5906,23 @@
       "color": "#f2ece6",
       "params": {
         "x0": 12000,
-        "speed": 19.3,
-        "climb": 0.3,
-        "maxYaw": 0.45,
-        "follow": 5,
+        "speed": 19,
+        "climb": 0.15,
+        "maxYaw": 0.62,
+        "follow": 8,
         "drift": 1,
-        "grav": 17,
-        "grip": 1.4,
-        "weight": 11,
-        "edge": 0.5,
-        "wide": 52,
+        "grav": 10,
+        "grip": 2.2,
+        "weight": 12,
+        "edge": 0.4,
+        "wide": 60,
         "hurt": 0.2,
         "drain": 0.006,
-        "steerIn": 6,
-        "steerOut": 5,
-        "accel": 1.6
+        "steerIn": 10,
+        "steerOut": 7,
+        "accel": 2.4,
+        "dive": 0.55,
+        "pace": 17.9
       },
       "vars": {
         "x": 0,
@@ -5872,7 +5947,11 @@
         "hitT": -10,
         "spd": 16,
         "input": 0,
-        "top": 0
+        "top": 0,
+        "impact": 0,
+        "sus": 0,
+        "susV": 0,
+        "thump": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5895,7 +5974,7 @@
         },
         {
           "set": "slopeX",
-          "expr": "(ground(\"bodyTerrain\", x0 + x + 2, z) - ground(\"bodyTerrain\", x0 + x - 2, z)) / 4"
+          "expr": "(ground(\"bodyTerrain\", x0 + x + 3, z) - ground(\"bodyTerrain\", x0 + x - 3, z)) / 6"
         },
         {
           "set": "slopeZ",
@@ -5903,11 +5982,11 @@
         },
         {
           "set": "slide",
-          "expr": "t - hitT < 1.1 ? slide + (-16 * sign(x) - slide) * min(1, 4 * dt) : slide + (-slopeX * grav - slide * grip) * dt"
+          "expr": "t - hitT < 1 ? slide + (-15 * sign(x) - slide) * min(1, 5 * dt) : slide + (-clamp(slopeX, -1.3, 1.3) * grav * (input * slopeX > 0 ? 0.45 : 1) - slide * grip) * dt"
         },
         {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.6 ? 0.7 : 1) * speed * (1 - climb * clamp(slopeZ, -1, 1)) - spd) * min(1, accel * dt)"
+          "expr": "spd + ((t - hitT < 0.5 ? 0.8 : 1) * speed * (1 + clamp((235 + since * pace - z) / 90, -0.18, 0.18)) * (1 - (slopeZ > 0 ? climb : dive) * clamp(slopeZ, -1, 1)) - spd) * min(1, accel * dt)"
         },
         {
           "set": "sideX",
@@ -5932,6 +6011,10 @@
         {
           "set": "land",
           "expr": "h + fall * dt <= g"
+        },
+        {
+          "set": "impact",
+          "expr": "land && top > 0.5 ? clamp(-fall / 11, 0.25, 1) : 0"
         },
         {
           "set": "lands",
@@ -5968,6 +6051,18 @@
         {
           "set": "health",
           "expr": "clamp(health - drain * dt - (hit ? hurt : 0), 0, 1)"
+        },
+        {
+          "set": "susV",
+          "expr": "susV + (-sus * 170 - susV * 11) * dt - impact * 3.2 - (hit ? 1.5 : 0)"
+        },
+        {
+          "set": "sus",
+          "expr": "clamp(sus + susV * dt, -0.35, 0.35)"
+        },
+        {
+          "set": "thump",
+          "expr": "max(impact, thump - 2.6 * dt)"
         }
       ],
       "outcomes": [
@@ -6063,7 +6158,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? 0.02 + (t - limo.hitT < 0.5 ? 0.07 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? 0.008 + 0.09 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
     },
     {
       "target": "frame.fade",
@@ -6903,15 +6998,15 @@
     },
     {
       "target": "outCar.heading",
-      "expr": "(limo.yaw + limo.steer * 0.1) / (2 * PI())"
+      "expr": "(limo.yaw + limo.steer * 0.2) / (2 * PI())"
     },
     {
       "target": "outCar.tilt",
-      "expr": "-limo.steer * 0.025 + (t - limo.hitT < 0.5 ? 0.03 * sin(t * 50) : 0)"
+      "expr": "-limo.steer * 0.02"
     },
     {
       "target": "outCar.y",
-      "expr": "limo.air + 0.05 + 0.03 * sin(t * 13)"
+      "expr": "limo.air + 0.02 + limo.sus"
     },
     {
       "target": "beachSand.visible",
@@ -7126,7 +7221,7 @@
     },
     {
       "target": "frame.zoom",
-      "expr": "active.pursuit ? 1 + 0.16 * clamp((pursuit.spd - 14) / 10, 0, 1) : (active.limo ? 1 + 0.14 * clamp((limo.spd - 14) / 10, 0, 1) : 1)",
+      "expr": "active.pursuit ? 1 + 0.16 * clamp((pursuit.spd - 14) / 10, 0, 1) : (active.limo ? 1 + 0.02 * clamp(limo.spd - 14, 0, 12) : 1)",
       "smooth": 4
     },
     {
@@ -7570,23 +7665,23 @@
     },
     {
       "target": "outSky.dawn",
-      "expr": "smoothstep(167.1, 169.2, t)"
+      "expr": "smoothstep(168.6, 170.3, t)"
     },
     {
       "target": "outFog.dawn",
-      "expr": "smoothstep(167.1, 169.2, t)"
+      "expr": "smoothstep(168.6, 170.3, t)"
     },
     {
       "target": "outKey.dawn",
-      "expr": "smoothstep(167.1, 169.2, t)"
+      "expr": "smoothstep(168.6, 170.3, t)"
     },
     {
       "target": "outKey.power",
-      "expr": "1 - 0.72 * smoothstep(167.1, 169.2, t)"
+      "expr": "1 - 0.35 * smoothstep(168.6, 170.3, t)"
     },
     {
       "target": "outAmb.intensity",
-      "expr": "1.15 - 0.85 * smoothstep(167.1, 169.2, t)"
+      "expr": "0.62 - 0.3 * smoothstep(168.6, 170.3, t)"
     },
     {
       "target": "outLook.bloom",
@@ -7615,6 +7710,55 @@
     {
       "target": "outLimoA.y",
       "expr": "t < 177.6 ? -200 : 0"
+    },
+    {
+      "target": "outCar.pitch",
+      "expr": "active.limo ? (limo.air > 0.3 ? 0.7 * atan2(limo.vy, limo.spd) / (2 * PI()) : 0) + limo.sus * 0.03 : 0",
+      "smooth": 7
+    },
+    {
+      "target": "outDust.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outTracks.visible",
+      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+    },
+    {
+      "target": "outDust.rate",
+      "expr": "active.limo && limo.air < 0.3 ? 14 + 70 * abs(limo.steer) + 6 * abs(limo.slide) : 0"
+    },
+    {
+      "target": "outDust.side",
+      "expr": "-limo.steer * 5"
+    },
+    {
+      "target": "outDust.puff",
+      "expr": "limo.lands + limo.hits"
+    },
+    {
+      "target": "outDust.light",
+      "expr": "1 - 0.3 * smoothstep(168.6, 170.3, t)"
+    },
+    {
+      "target": "outDust.opacity",
+      "expr": "0.42 - 0.2 * smoothstep(168.6, 170.3, t)"
+    },
+    {
+      "target": "outTracks.press",
+      "expr": "limo.air < 0.3 ? 1 : 0"
+    },
+    {
+      "target": "outTracks.opacity",
+      "expr": "0.6 - 0.2 * smoothstep(168.6, 170.3, t)"
+    },
+    {
+      "target": "bodyTerrain.breathe",
+      "expr": "0.022 * sin((t - 150) * 2 * PI() / 4.482) * (1 + 1.2 * smoothstep(166.8, 168, t) * (1 - smoothstep(170, 171, t)))"
+    },
+    {
+      "target": "outCar.trail",
+      "expr": "0"
     }
   ],
   "rules": [

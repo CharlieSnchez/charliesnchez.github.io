@@ -10,6 +10,7 @@ import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
+import { dustPrefab, tracksPrefab } from './sand.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -165,6 +166,14 @@ function lyingRelief(root, p) {
         const h = a[2] + u * (b[2] - a[2]) + t * (c[2] - a[2]); if (h > H[z * nx + x]) H[z * nx + x] = h;
       }
     }
+  }
+  const F = Math.round(p.fillWidth / 2 / cell);
+  if (p.fill > 0 && F > 0) for (let z = 0; z < nz; z++) {   // across the middle only: the ground rises to its banks (widen, then narrow back)
+    const amt = p.fill * THREE.MathUtils.smoothstep((z - pad) * cell + p.modelAt, p.fillFrom - 25, p.fillFrom + 25); if (amt <= 0) continue;
+    const row = H.subarray(z * nx, (z + 1) * nx), up = new Float32Array(nx), lo = Math.max(0, Math.floor(mid - 2 * F)), hi = Math.min(nx - 1, Math.ceil(mid + 2 * F));
+    for (let x = lo; x <= hi; x++) { let m = 0; for (let k = Math.max(0, x - F); k <= Math.min(nx - 1, x + F); k++) m = Math.max(m, row[k]); up[x] = m; }
+    const out = []; for (let x = Math.ceil(mid - F); x <= mid + F; x++) { let m = Infinity; for (let k = Math.max(lo, x - F); k <= Math.min(hi, x + F); k++) m = Math.min(m, up[k]); out.push([x, Math.max(row[x], lerp(row[x], m, amt))]); }
+    for (const [x, v] of out) row[x] = v;
   }
   const R = Math.round(p.smooth / cell);   // three box blurs ≈ a gaussian: no cliffs, no creases
   if (R > 0) for (let k = 0; k < 3; k++) for (const [n, m, sn, sm] of [[nx, nz, 1, nx], [nz, nx, nx, 1]]) {
@@ -1130,7 +1139,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   vehicle: {
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
-      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']),
+      lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']), hug: P.num(0, 0, 1, 0.01),
       attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), rubber: P.bool(false) },   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
@@ -1138,6 +1147,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // doors: which front doors can open (left = +x, right = −x; needs an interior) · door (prop): how open they are (0 = shut, 1 = wide open, 70°)
     // detail (sedan / coupe): chrome grille and trim, lamp clusters, indicators, plates, hubcaps, handles, exhaust — merged into a few meshes
     //   (≈ 6 draw calls) · plate: text on the rear plate (empty = a plain plate), lit in plateColor ('PUT ME ON')
+    // hug: how much it rolls with the slope it drives across (0 = always upright, 1 = all four wheels on the ground); in the air it lets go of the ground's shape
     // x/y/z: offset (m) · heading: direction (turns, 0 = +z) · glow: body/window brightness (0..) · trail: light-trail opacity (0..1) · tilt: roll (turns)
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
@@ -1296,13 +1306,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             const e = g.matrix.elements, fw = tmp.set(e[8], e[9], e[10]).normalize(), up = side.set(e[4], e[5], e[6]), rt = new THREE.Vector3().crossVectors(up, fw).normalize();
             up.crossVectors(fw, rt); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, up, fw)); return;
           }
-          let pitch = 0; const ter = p.ground && entities.get(p.ground)?.inst;
+          let pitch = 0, roll = 0; const ter = p.ground && entities.get(p.ground)?.inst;
           if (ter?.heightAt) {   // on the terrain: its height (+ y) and the slope ahead; off its edges it keeps y (falls)
             const a = props.heading * Math.PI * 2, fx = Math.sin(a) * 1.6, fz = Math.cos(a) * 1.6, x = g.position.x, z = g.position.z;
             const h = ter.heightAt(x, z), h1 = ter.heightAt(x + fx, z + fz), h0 = ter.heightAt(x - fx, z - fz);
             if (Number.isFinite(h)) { g.position.y = h + props.y; if (Number.isFinite(h1) && Number.isFinite(h0)) pitch = -Math.atan2(h1 - h0, 3.2); }
+            if (p.hug > 0) { const near = Math.max(0, 1 - Math.max(0, props.y) / 1.2), hl = ter.heightAt(x + fz, z - fx), hr = ter.heightAt(x - fz, z + fx); pitch *= near; if (Number.isFinite(hl) && Number.isFinite(hr)) roll = Math.atan2(hl - hr, 3.2) * p.hug * near; }
           }
-          g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
+          g.rotation.set(pitch - (props.pitch || 0) * Math.PI * 2, props.heading * Math.PI * 2, props.tilt * Math.PI * 2 + roll, 'YXZ'); g.scale.setScalar(Math.max(0.01, props.grow ?? 1));
         },
         step(props, dt) {
           inst.place(props); if (!rubber) return;
@@ -1496,6 +1507,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       };
     },
   },
+
+  dust: dustPrefab(P),
+  tracks: tracksPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
@@ -1796,13 +1810,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
+    // fill: how much sand fills the gap down its middle (between the legs), up to fillWidth m wide, from fillFrom on (m along z): 0 = a gorge … 1 = level
+    // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
     // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
-    props: { x: 0, y: 0, z: 0 },
+    props: { x: 0, y: 0, z: 0, breathe: 0 },
     create({ scene, model }, p) {
       const [W, , L] = p.size, relief = p.model ? lyingRelief(model?.(p.model)?.scene, p) : () => 0;
       const n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
@@ -1813,15 +1829,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; return relief(x, z) + p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
-      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? Math.min(1, y / (p.modelSize[1] * 0.6)) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
+      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide }));
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
       const base = v3(p.position);
       const inst = { object: mesh,
-        update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); },
+        update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mesh.scale.y = 1 + (props.breathe || 0); },
         /** Ground height (world y) at world x/z, or NaN off the edge. */
-        heightAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; if (Math.abs(lx) > W / 2 || lz < 0 || lz > L) return NaN; return mesh.position.y + h(lx, lz); },
+        heightAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; if (Math.abs(lx) > W / 2 || lz < 0 || lz > L) return NaN; return mesh.position.y + h(lx, lz) * mesh.scale.y; },
         anchor: () => mesh.position.clone() };
       inst.step = inst.update;
       return inst;

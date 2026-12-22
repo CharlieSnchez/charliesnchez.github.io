@@ -327,6 +327,19 @@
     "blend": 1.4
   },
   {
+    "t": 166.6,
+    "type": "shot",
+    "shot": "outCrane",
+    "blend": 1.9,
+    "note": "The song falls silent: the whole body"
+  },
+  {
+    "t": 169.3,
+    "type": "shot",
+    "shot": "outChase",
+    "blend": 1.3
+  },
+  {
     "t": 179.8,
     "type": "mechanic.end",
     "id": "limo"
