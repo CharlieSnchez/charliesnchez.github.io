@@ -88,7 +88,7 @@
           ],
           "depth": 10,
           "alleys": 0.18,
-          "asphalt": "#5f6163",
+          "asphalt": "#6c6f73",
           "line": "#b9b3a4",
           "pavement": "#8f897e",
           "wallA": "#b3a996",
@@ -161,7 +161,7 @@
         "type": "vehicle",
         "params": {
           "kind": "coupe",
-          "color": "#e8ecef",
+          "color": "#8f9aa3",
           "windowColor": "#1a2026",
           "trailColor": "#7fefff",
           "lightColor": "#7fefff",
@@ -179,7 +179,7 @@
           "attachPart": "head",
           "model": "",
           "bodyGlow": "#000000",
-          "metalness": 0.8,
+          "metalness": 0.55,
           "roughness": 0.22,
           "interior": "#4a1418",
           "glass": 0.3,
@@ -272,7 +272,17 @@
           "sunHazeDepth": 420,
           "sunHazeSpread": 18,
           "sunHazeHeight": 10,
-          "playBars": 0
+          "playBars": 0,
+          "gloss": 0.65,
+          "glossSky": "#7fa6d6",
+          "glossHorizon": "#ffe9cc",
+          "glossGround": "#43474e",
+          "wear": 0.55,
+          "relief": 0.45,
+          "sheen": 0.35,
+          "occlusion": 0.7,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#10141c"
         }
       },
       {
@@ -294,7 +304,7 @@
           "gate": 0.18,
           "toon": 1,
           "toonSteps": 1,
-          "toonShadow": 0.86,
+          "toonShadow": 1.0,
           "toonSoft": 0.07,
           "outline": 0.8,
           "toonGradient": 0.45,
@@ -323,7 +333,20 @@
           "sunHazeDepth": 170,
           "sunHazeSpread": 1.5,
           "sunHazeHeight": 1.2,
-          "playBars": 0
+          "playBars": 0,
+          "gloss": 0.8,
+          "glossSky": "#9fb8cc",
+          "glossHorizon": "#f4e4c4",
+          "glossGround": "#2c3130",
+          "glossWalls": 1.3,
+          "wear": 0.9,
+          "relief": 0.6,
+          "sheen": 0.6,
+          "dapple": 0.9,
+          "dappleSize": 3.4,
+          "occlusion": 0.8,
+          "occlusionSize": 0.7,
+          "occlusionColor": "#0a1412"
         }
       },
       {
@@ -374,7 +397,17 @@
           "sunHazeDepth": 420,
           "sunHazeSpread": 10,
           "sunHazeHeight": 12,
-          "playBars": 0
+          "playBars": 0,
+          "gloss": 0.65,
+          "glossSky": "#7fa6d6",
+          "glossHorizon": "#ffe9cc",
+          "glossGround": "#43474e",
+          "wear": 0.55,
+          "relief": 0.45,
+          "sheen": 0.35,
+          "occlusion": 0.7,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#10141c"
         }
       },
       {
@@ -622,7 +655,11 @@
           "grainColor": 0.5,
           "diffusion": 0.22,
           "softEdges": 0.45,
-          "playBars": 0
+          "playBars": 0,
+          "gloss": 0.4,
+          "occlusion": 0.5,
+          "occlusionSize": 0.6,
+          "occlusionColor": "#0c1020"
         }
       },
       {
@@ -663,7 +700,11 @@
           "grainColor": 0.5,
           "diffusion": 0.22,
           "softEdges": 0.45,
-          "playBars": 0
+          "playBars": 0,
+          "gloss": 0.4,
+          "occlusion": 0.5,
+          "occlusionSize": 0.6,
+          "occlusionColor": "#0c1020"
         }
       },
       {
@@ -1603,13 +1644,14 @@
           "edgeColor": "#d6d2c8",
           "segments": 60,
           "fog": true,
-          "asphalt": "#66696b",
+          "asphalt": "#5f666f",
           "dash": 3,
           "gap": 6,
           "lineWidth": 0.15,
           "calmFrom": 0,
           "calmLength": 0,
-          "wet": 0
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -3793,7 +3835,9 @@
           "segments": 70,
           "fog": true,
           "asphalt": "#77757c",
-          "barrierColor": "#cfc8c0"
+          "barrierColor": "#cfc8c0",
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -3820,7 +3864,9 @@
           "segments": 70,
           "fog": true,
           "asphalt": "#77757c",
-          "barrierColor": "#cfc8c0"
+          "barrierColor": "#cfc8c0",
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -3847,7 +3893,9 @@
           "segments": 70,
           "fog": true,
           "asphalt": "#77757c",
-          "barrierColor": "#cfc8c0"
+          "barrierColor": "#cfc8c0",
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -3968,7 +4016,9 @@
           "bank": 6,
           "length": 205,
           "piers": 36,
-          "pierDepth": 60
+          "pierDepth": 60,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -3997,7 +4047,9 @@
           "radius": 58,
           "length": 364.4,
           "piers": 61,
-          "pierDepth": 95
+          "pierDepth": 95,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -4026,7 +4078,9 @@
           "radius": 26,
           "length": 163.3,
           "piers": 41,
-          "pierDepth": 86
+          "pierDepth": 86,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -4055,7 +4109,9 @@
           "radius": 30,
           "length": 188.5,
           "piers": 47,
-          "pierDepth": 52
+          "pierDepth": 52,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -4084,7 +4140,9 @@
           "radius": 22,
           "length": 138.2,
           "piers": 46,
-          "pierDepth": 48
+          "pierDepth": 48,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -4112,7 +4170,9 @@
           ],
           "length": 840,
           "piers": 40,
-          "pierDepth": 72
+          "pierDepth": 72,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -4139,7 +4199,9 @@
             -22
           ],
           "turn": 78,
-          "length": 100
+          "length": 100,
+          "wet": 0,
+          "shaded": true
         }
       },
       {
@@ -11243,11 +11305,11 @@
     },
     {
       "target": "sun.reach",
-      "expr": "(t >= 57.9 && t < 84.27) && !cabin ? 32 : 8"
+      "expr": "((t >= 57.9 && t < 84.27) || (t >= 118 && t < 178)) && !cabin ? 32 : 8"
     },
     {
       "target": "sun.ahead",
-      "expr": "(t >= 57.9 && t < 84.27) && !cabin ? (interactive ? 24 : 4) : 0"
+      "expr": "!cabin ? ((t >= 57.9 && t < 84.27) ? (interactive ? 24 : 4) : ((t >= 118 && t < 178) ? 12 : 0)) : 0"
     },
     {
       "target": "car.jelly",

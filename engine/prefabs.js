@@ -612,6 +612,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       grain: P.num(0, 0, 1, 0.01), vignette: P.num(0, 0, 1, 0.01), motionBlur: P.num(0, 0, 2, 0.05),
       halation: P.num(0, 0, 1, 0.01), weave: P.num(0, 0, 1, 0.01), gate: P.num(0, 0, 1, 0.01),
       toon: P.num(0, 0, 1, 0.01), toonSteps: P.num(2, 1, 6, 1), toonShadow: P.num(0.45, 0, 1, 0.01), toonSoft: P.num(0.04, 0, 0.5, 0.01), toonShadeColor: P.color('#ffffff'), toonGradient: P.num(0, 0, 1, 0.01), toonRim: P.num(0, 0, 2, 0.01), toonRimColor: P.color('#ffffff'), toonSpecular: P.num(0, 0, 1, 0.01),
+      gloss: P.num(0, 0, 1.5, 0.01), glossSky: P.color('#8fb4dc'), glossHorizon: P.color('#f2e6d0'), glossGround: P.color('#3a3c40'), glossWalls: P.num(0, 0, 4, 0.05),
+      wear: P.num(0, 0, 1.5, 0.01), relief: P.num(0, 0, 2, 0.01), sheen: P.num(0, 0, 2, 0.01), dapple: P.num(0, 0, 1, 0.01), dappleSize: P.num(2, 0.1, 20, 0.1),
+      occlusion: P.num(0, 0, 1.5, 0.01), occlusionSize: P.num(0.6, 0.05, 5, 0.05), occlusionColor: P.color('#0a1012'),
       outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
       voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1),
       letterbox: P.num(0, 0, 3, 0.01), playBars: P.num(1, 0, 1, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01),
@@ -624,13 +627,17 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     //   light parts haze softly over their surroundings · softEdges: the lens goes soft and smeared towards the corners
     // voidColor / voidDepth: with the void prop, everything further than voidDepth (m) from the camera — sky included — becomes flat voidColor
     //   (a character on a white page; needs the depth buffer)
+    // gloss: car paint mirrors the place (needs toon) — glossSky / glossHorizon / glossGround: its colours · glossWalls: how high the walls on both sides stand (0 = open road, ~1.5 = an alley)
+    // wear: stains, rain streaks and grit on buildings and streets · relief: their bumps in the light · sheen: worn floors catching the sky at grazing angles (all need toon)
+    // dapple: the sun broken up on them, as through leaves and cables · dappleSize: metres per patch
+    // occlusion: contact shadows where things meet (corners, under eaves and cars; needs depth) · occlusionSize: their reach (m) · occlusionColor: what they darken to
     // toon: cel shading (0..1) — the light cut into toonSteps flat bands, the darkest at toonShadow of the colour, toonSoft: band edges
     // toonShadeColor: the shadows' hue · toonGradient: real gradient kept in the bands · toonRim / toonRimColor: rim light · toonSpecular: hard highlights
     // outlineTint: 0 = lines in outlineColor (ink), 1 = a darker shade of what they outline (modern CG lines) · outlineAlpha: how strongly the lines are drawn (0..1)
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, shadow: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
     // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
       const look = { p, props: null };
@@ -1184,7 +1191,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
-      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 });
+      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 }); mBody.userData.paint = true;   // look.gloss mirrors the place in it
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
       const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = []; let wheelOnly = null;
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
@@ -1604,7 +1611,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { position: P.vec3([0, 0, 0]), length: P.num(200, 1, 5000, 1), width: P.num(1.2, 0.05, 50, 0.05), amplitude: P.num(4, 0, 200, 0.1), wavelength: P.num(90, 1, 2000, 1),
       color: P.color('#f2f6ff'), edgeColor: P.color('#7fb8ff'), segments: P.num(300, 8, 3000, 1), fog: P.bool(true),
       asphalt: P.color(''), dash: P.num(0, 0, 50, 0.05), gap: P.num(0.7, 0, 50, 0.05), lineWidth: P.num(0.2, 0.01, 5, 0.01),
-      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), wet: P.num(0, 0, 1, 0.05),
+      calmFrom: P.num(0, 0, 5000, 1), calmLength: P.num(0, 0, 5000, 1), shaded: P.bool(false), wet: P.num(0, 0, 1, 0.05),
+    // shaded: the asphalt takes the scene's light and the shadows of what drives over it (off: a flat colour)
       turn: P.num(0, -360, 360, 1), barrier: P.num(0, 0, 10, 0.05), deck: P.num(0, 0, 20, 0.1), barrierColor: P.color('#cfc9be'),
       radius: P.num(0, -1000, 1000, 0.5), climb: P.num(0, -200, 200, 0.5), bank: P.num(0, -45, 45, 0.5), piers: P.num(0, 0, 500, 1), pierDepth: P.num(20, 0.5, 300, 0.5) },
     // radius (m, 0 = the wavy line above): a ring or a spiral instead, turning towards +x (negative: towards −x) · climb: metres it rises each full turn (negative = down) · bank (degrees): the outer edge raised
@@ -1638,10 +1646,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4, v + 1, v + 4, v + 2, v + 2, v + 4, v + 5); v += 6; zs.push(z);
         }
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-        const lit = parts.length === 0 && p.asphalt && p.wet > 0;   // the wet asphalt is lit (glints); the paint keeps glowing
-        const mat = new (lit ? THREE.MeshStandardMaterial : THREE.MeshBasicMaterial)({ vertexColors: true, side: THREE.DoubleSide, fog: p.fog, polygonOffset: true, polygonOffsetFactor: -parts.length, polygonOffsetUnits: -parts.length,
-          ...(lit ? { roughness: 1 - 0.82 * p.wet, metalness: 0 } : {}) });
-        const mesh = new THREE.Mesh(geo, mat); group.add(mesh); parts.push({ mesh, mat, zs }); return mesh;
+        const lit = parts.length === 0 && p.asphalt && (p.wet > 0 || p.shaded);   // the wet asphalt is lit (glints); the paint keeps glowing
+        const mat = new (lit ? THREE.MeshStandardMaterial : THREE.MeshBasicMaterial)({ userData: { wear: !!lit, noRim: true }, vertexColors: true, side: THREE.DoubleSide, fog: p.fog, polygonOffset: true, polygonOffsetFactor: -parts.length, polygonOffsetUnits: -parts.length,
+          ...(lit ? { roughness: 1 - 0.82 * (p.wet || 0), metalness: 0 } : {}) });
+        const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = !!(lit && p.shaded); if (lit && p.shaded) geo.computeVertexNormals(); group.add(mesh); parts.push({ mesh, mat, zs }); return mesh;
       };
       const mid = new THREE.Color(p.color), edge = new THREE.Color(p.edgeColor), hw = p.width / 2;
       if (!p.asphalt) strip(-hw, hw, 0, edge, edge, mid);
@@ -1670,7 +1678,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             for (const [w, hh, d, y] of [[p.width * 0.16, p.pierDepth, p.width * 0.13, y0 - p.pierDepth / 2], [p.width * 0.8, 1.1, p.width * 0.15, y0 - 0.55]]) { const g = new THREE.BoxGeometry(w, hh, d); g.deleteAttribute('uv'); list.push(g.rotateY(turnY).translate(f.x, f.y + y, f.z)); } }
           geo = mergeGeo(list);
         }
-        const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.barrierColor, roughness: 0.9, side: THREE.DoubleSide, fog: p.fog })); wall.castShadow = wall.receiveShadow = true; group.add(wall);
+        const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.barrierColor, roughness: 0.9, side: THREE.DoubleSide, fog: p.fog, userData: { wear: true } })); wall.castShadow = wall.receiveShadow = true; group.add(wall);
       }
       group.rotation.y = (p.turn * Math.PI) / 180;
       return { object: group, update(props) {

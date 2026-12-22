@@ -188,9 +188,9 @@ export function skylinePrefab(P) {
         }
       }
       const glowC = col(p.glow);
-      const mRes = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: p.litWindows > 0 ? 0.6 : 0, vertexColors: true, roughness: 0.85 });
+      const mRes = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: p.litWindows > 0 ? 0.6 : 0, vertexColors: true, roughness: 0.85, userData: { wear: true } });
       const mOff = new THREE.MeshStandardMaterial({ map: oA, vertexColors: true, roughness: 0.55, metalness: 0.15 });
-      const mApt = new THREE.MeshStandardMaterial({ map: aA, vertexColors: true, roughness: 0.85 }), mConc = new THREE.MeshStandardMaterial({ map: cA, vertexColors: true, roughness: 0.9 });
+      const mApt = new THREE.MeshStandardMaterial({ map: aA, vertexColors: true, roughness: 0.85, userData: { wear: true } }), mConc = new THREE.MeshStandardMaterial({ map: cA, vertexColors: true, roughness: 0.9, userData: { wear: true } });
       const mSign = new THREE.MeshStandardMaterial({ map: signT, vertexColors: true, roughness: 0.7 });
       for (const [b, m] of [[res, mRes], [off, mOff], [apt, mApt], [conc, mConc], [signs, mSign]]) if (!b.empty) { const me = new THREE.Mesh(b.geometry(), m); me.receiveShadow = true; group.add(me); }
       return { object: group, update() {}, dispose() { texSet.release(); } };

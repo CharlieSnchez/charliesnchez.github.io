@@ -74,7 +74,26 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
     float a = max(smoothstep(0.5, 2.0, rc / pxY), clamp(fg / n * 3.0, 0.0, 1.0));
     gl_FragColor = vec4(sum / wsum, a);
   }`;
-const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
+// contact shadows (ambient occlusion) from the depth alone, half resolution: how much of the space round each point is
+// taken up by something nearer. r = how much light is left (1 = open).
+const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform float radius, scale, aspect; uniform vec2 px; varying vec2 vUv;
+  vec3 at(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+  void main() {
+    vec3 P = at(vUv); float z = -P.z;
+    vec3 ax = at(vUv + vec2(px.x, 0.0)) - P, bx = P - at(vUv - vec2(px.x, 0.0)), ay = at(vUv + vec2(0.0, px.y)) - P, by = P - at(vUv - vec2(0.0, px.y));
+    vec3 N = normalize(cross(abs(ax.z) < abs(bx.z) ? ax : bx, abs(ay.z) < abs(by.z) ? ay : by)); if (dot(N, P) > 0.0) N = -N;   // the flatter side: no dashes along edges
+    float r = min(radius * scale / max(z, 0.05), 0.14), sum = 0.0;
+    float rot = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) * 6.2832;
+    for (int i = 0; i < 12; i++) {
+      float a = float(i) * 2.39996 + rot, k = sqrt((float(i) + 0.5) / 12.0);
+      vec3 v = at(clamp(vUv + vec2(cos(a) / aspect, sin(a)) * k * r, 0.0, 1.0)) - P;
+      float d = dot(v, v), w = max(1.0 - d / (radius * radius), 0.0);
+      sum += w * max(dot(v, N) - 0.004 * z - 0.06 * radius, 0.0) / (sqrt(d) + 1e-3);   // small steps (trims, seams) leave no shadow
+    }
+    float ao = clamp(1.0 - sum / 12.0 * 2.6, 0.0, 1.0);
+    gl_FragColor = vec4(vec3(mix(ao, 1.0, smoothstep(60.0, 140.0, z))), 1.0);
+  }`;
+const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
   uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
@@ -131,6 +150,11 @@ const COMPOSITE = /* glsl */`uniform sampler2D tScene, tBloom, tPrev, tDepth, tB
           c = s / 9.0; }
       }
       if (aperture > 0.0) { vec4 df = texture2D(tBlur, uv); c = mix(c, df.rgb, df.a); }   // depth of field (DOF pass)
+    }
+    if (occlusion > 0.0 && useDepth > 0.5) {   // contact shadows (AO pass), smoothed over its own dither
+      vec2 o = texel * 2.0; float ao = 0.0;
+      for (int i = 0; i < 9; i++) ao += texture2D(tAO, uv + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * o).r;
+      c *= mix(vec3(1.0), occlusionColor, clamp((1.0 - ao / 9.0) * occlusion, 0.0, 1.0));
     }
     if (sunHaze > 0.0 && useDepth > 0.5) {   // haze lit by the sun: the further away and the closer to the sun's direction, the more the air glows
       vec3 vp = viewAt(uv); float dist = length(vp); vec3 rd = normalize((viewInv * vec4(vp / max(dist, 1e-4), 0.0)).xyz);
@@ -229,6 +253,8 @@ export class PostFX {
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
     };
+    Object.assign(this.u, { tAO: { value: null }, occlusion: { value: 0 }, occlusionColor: { value: new THREE.Color(0, 0, 0) } });
+    this.mAo = mat(AO, { tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, radius: { value: 0.6 }, scale: { value: 1 }, aspect: { value: 1 }, px: { value: new THREE.Vector2() } });
     this.mComp = mat(COMPOSITE, this.u);
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
     this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
@@ -243,12 +269,13 @@ export class PostFX {
 
   _ensure(w, h) {
     if (this.target && this.target.width === w && this.target.height === h) return;
-    [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || [])].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
+    [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || []), this.ao].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.target = new THREE.WebGLRenderTarget(w, h, { samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.target.isXRRenderTarget = true; this.target.texture.colorSpace = THREE.SRGBColorSpace; this.target.texture.internalFormat = 'RGBA8';
     this.target.depthTexture = new THREE.DepthTexture(w, h); this.target.depthTexture.type = THREE.UnsignedIntType;   // depth of field + motion blur read it
     this.prev = new THREE.WebGLRenderTarget(w, h, o); this.prev.texture.internalFormat = 'RGBA8'; this.r.initRenderTarget(this.prev);   // the outgoing shot's last frame
+    this.ao = null;
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
     this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));
@@ -300,7 +327,7 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    const fx = look && (look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
+    const fx = look && (look.p.occlusion > 0 || look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
     if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -313,7 +340,7 @@ export class PostFX {
 
   /** Remember this frame's camera (motion blur compares the next frame with it). */
   /** Textures the post targets hold (the perf meter leaves them out of the content budget). */
-  get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length : 0; }
+  get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length + (this.ao ? 1 : 0) : 0; }
 
   _keepCam(camera) {
     // motionFrame: an object the camera rides inside (a car's cabin). The blur then follows the camera's movement in its frame, not
@@ -353,6 +380,14 @@ export class PostFX {
       du.aperture.value = aperture; du.focusDist.value = Math.max(0.001, lens?.focus || 10); du.aspect.value = this.target.width / this.target.height; du.pxY.value = 1 / b.height;
       this._pass(this.mDof, b);
     }
+    const occ = depth && full ? Math.max(0, p.occlusion || 0) * Math.max(0, props.occlusion ?? 1) : 0;
+    if (occ > 0) {
+      this.ao ||= new THREE.WebGLRenderTarget(Math.max(1, this.target.width >> 1), Math.max(1, this.target.height >> 1), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      const a = this.mAo.uniforms; a.tDepth.value = this.target.depthTexture; a.projInv.value.copy(camera.projectionMatrixInverse); a.radius.value = p.occlusionSize || 0.6;
+      a.scale.value = camera.projectionMatrix.elements[5] * 0.5; a.aspect.value = this.target.width / this.target.height; a.px.value.set(1 / this.ao.width, 1 / this.ao.height); this._pass(this.mAo, this.ao);
+      u.tAO.value = this.ao.texture; u.occlusionColor.value.set(p.occlusionColor || '#0a1012').convertLinearToSRGB();
+    }
+    u.occlusion.value = occ;
     // motion blur: only for the camera's own movement within a shot (a cut or a jump does not smear)
     let mb = 0;
     if (motion && depth && full && p.motionBlur > 0 && this.prevCam) {
@@ -368,7 +403,7 @@ export class PostFX {
     const vk = depth ? Math.max(0, props.void || 0) : 0; u.voidK.value = vk; u.voidDepth.value = props.voidAt > 0 ? props.voidAt : (p.voidDepth || 3); u.voidColor.value.set(p.voidColor || '#ffffff').convertLinearToSRGB();
     const sh = depth ? Math.max(0, p.sunHaze || 0) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;
     u.sunHazeColor.value.set(p.sunHazeColor || '#ffe2b0').convertLinearToSRGB(); u.sunHazeDir.value.set(...(p.sunHazeDir || [0, 0, -1])).normalize();
-    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || sh > 0) ? 1 : 0;
+    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || sh > 0 || occ > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control

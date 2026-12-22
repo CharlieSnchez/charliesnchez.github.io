@@ -217,7 +217,7 @@ export function streetPrefab(P) {
           if (s < 0) ground.quad(B, A, A2, B2, cCurb); else ground.quad(A, B, B2, A2, cCurb);
         }
       }
-      const groundMesh = new THREE.Mesh(ground.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }));
+      const groundMesh = new THREE.Mesh(ground.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, userData: { wear: true, noRim: true } }));
       groundMesh.receiveShadow = true; group.add(groundMesh);
 
       /* buildings */
@@ -357,8 +357,8 @@ export function streetPrefab(P) {
       const wires = new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: p.wires })); group.add(wires);
 
       const glowC = new THREE.Color(p.windowGlow);
-      const mUpper = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: 0.6, vertexColors: true, roughness: 0.85 });
-      const mShop = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: glowC, emissiveIntensity: 0.8, vertexColors: true, roughness: 0.8 });
+      const mUpper = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: glowC, emissiveIntensity: 0.6, vertexColors: true, roughness: 0.85, userData: { wear: true } });
+      const mShop = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: glowC, emissiveIntensity: 0.8, vertexColors: true, roughness: 0.8, userData: { wear: true } });
       const mSign = new THREE.MeshBasicMaterial({ map: signT, vertexColors: true });
       const meshes = [[upper, mUpper], [shops, mShop], [signs, mSign]].filter(([b]) => !b.empty).map(([b, m]) => { const me = new THREE.Mesh(b.geometry(), m); me.castShadow = m !== mSign; me.receiveShadow = true; group.add(me); return me; });
       void meshes; void frameAtZ;

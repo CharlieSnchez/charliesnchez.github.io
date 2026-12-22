@@ -1305,3 +1305,11 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, al recuperar el volante** en el callejón los choques no cuentan durante `handBack` segundos: el corte podía caer con el coche ya encima de un obstáculo.
 - **`flip` en los vehículos**: vueltas de campana hacia delante, en vueltas completas (negativo = hacia atrás). El coche gira por el centro de la carrocería, no por las ruedas, y sus pasajeros giran con él. Hay que darle altura con `y` para que no roce el suelo.
 - **KIZAO, las volteretas** (72,48–74,62 s, no interactivo): los dos coches bajan la escalera dando una vuelta completa, en un solo plano de frente (`stairsFront`). El giro va con el avance por la escalera (`drive.z` y `alien.z` de 208 a 238), así que siempre acaba al tocar el suelo.
+- **Materiales del `look`** (con `toon` activo; todo a 0 = como antes):
+  - `gloss`: la pintura de los coches refleja el sitio, más fuerte de refilón. `glossSky`, `glossHorizon` y `glossGround` son sus colores; `glossWalls`, la altura de las paredes a los lados (0 = carretera abierta, ~1,3 = callejón).
+  - `wear`: manchas, chorretones y grano en edificios y suelos. `relief`: sus bultos a la luz. `sheen`: el suelo gastado recoge el cielo de refilón.
+  - `dapple`: el sol llega a manchas, como entre hojas y cables, solo sobre edificios y suelos. `dappleSize`: metros por mancha.
+  - Los reciben los materiales marcados con `material.userData.paint` (carrocerías) o `material.userData.wear` (`street`, `shopfront`, `skyline`, asfalto y barreras de `road`). `userData.noRim` quita la luz de contorno, que en un suelo rasante lo lavaba entero.
+- **Sombras de contacto** (`occlusion`, `occlusionSize`, `occlusionColor` en el `look`): oscurecen esquinas, aleros y bajos a partir de la profundidad, a media resolución. El medidor de rendimiento las quita primero en equipos lentos.
+- **`shaded` en `road`**: el asfalto recibe la luz de la escena y la sombra de los coches (apagado = color plano).
+- Las props `gloss`, `dapple` y `occlusion` del `look` multiplican su parámetro, para subirlas o bajarlas por plano.

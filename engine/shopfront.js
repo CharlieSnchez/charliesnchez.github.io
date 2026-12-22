@@ -69,12 +69,12 @@ export function shopfrontPrefab(P) {
       if (p.sign) { const [w, h] = p.signSize, m = at(0, p.signAt + h / 2, 0.16); lit.push(panel(signCanvas({ text: p.sign, small: p.signSmall, w, h, color: p.signColor, ink: p.signInk, serif: p.signSerif }), w, h, 0.24, m, p.signColor)); if (p.signBase) up.box(at(0, p.signAt - 0.2, 0.16), w, 0.2, 0.24, col(p.signBase), () => SOLID); }
       if (p.box) { const [w, h, d] = p.boxSize; lit.push(panel(signCanvas({ text: p.box, w, h, color: p.boxColor, ink: p.boxInk, vertical: true }), w, h, Math.max(0.05, d), at(...p.boxAt), p.boxColor)); }
       if (p.board) { const [w, h] = p.boardSize, [x, y, z] = p.boardAt, m = p.boardSide === 'front' ? at(x, y, z) : (p.boardSide === 'right' ? at(W / 2 + z, y, x) : at(-W / 2 - z, y, x)).multiply(new THREE.Matrix4().makeRotationY(p.boardSide === 'right' ? Math.PI / 2 : -Math.PI / 2)); panel(signCanvas({ text: p.board, w, h, color: p.boardColor, ink: p.boardInk, border: false }), w, h, 0.06, m, p.boardColor); }
-      const mUp = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: '#ffffff', vertexColors: true, roughness: 0.9 }), mSh = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: '#ffffff', vertexColors: true, roughness: 0.85 });
+      const mUp = new THREE.MeshStandardMaterial({ map: fA, emissiveMap: fE, emissive: '#ffffff', vertexColors: true, roughness: 0.9, userData: { wear: true } }), mSh = new THREE.MeshStandardMaterial({ map: sA, emissiveMap: sE, emissive: '#ffffff', vertexColors: true, roughness: 0.85, userData: { wear: true } });
       mesh(up.geometry(), mUp); mesh(sh.geometry(), mSh);
       if (p.apron > 0) {
         const gr = builder(), a = p.apronWidth / 2, k = p.pavement, quad = (z0, z1, y, c) => { const v = (x, z) => new THREE.Vector3(x, y, z); gr.quad(v(-a, z1), v(a, z1), v(a, z0), v(-a, z0), c, [-a / 16, z1 / 16, a / 16, z0 / 16]); };
         if (k > 0) { quad(-0.6, k, 0.12, col(p.pavementColor)); gr.quad(new THREE.Vector3(-a, 0, k), new THREE.Vector3(a, 0, k), new THREE.Vector3(a, 0.12, k), new THREE.Vector3(-a, 0.12, k), col(p.pavementColor).multiplyScalar(0.75), [0, 0, 1, 0.01]); }
-        quad(k, p.apron, 0, col(p.asphalt)); mesh(gr.geometry(), new THREE.MeshStandardMaterial({ map: groundT, vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), false);
+        quad(k, p.apron, 0, col(p.asphalt)); mesh(gr.geometry(), new THREE.MeshStandardMaterial({ map: groundT, vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, userData: { wear: true, noRim: true } }), false);
       }
       const inst = {
         object: group,
@@ -102,7 +102,7 @@ export function stairwayPrefab(P) {
         for (let k = 0; k < p.bars; k++) { const h = 0.95 * (k + 1) / p.bars; b.beam(V(x, h, 0), V(x, p.height + h, -p.length), 0.05, rc); }
         for (let k = 0; k <= posts; k++) { const q = k / posts; b.beam(V(x, p.height * q, -p.length * q), V(x, p.height * q + 0.97, -p.length * q), 0.05, rc); }
       }
-      const g = b.geometry(), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; group.add(o);
+      const g = b.geometry(), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, userData: { wear: true } }), o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; group.add(o);
       const inst = { object: group, update(props) { group.position.set(base.x + props.x, base.y + props.y, base.z + props.z); group.rotation.y = p.yaw * Math.PI * 2; }, anchor: () => group.position.clone(), dispose() { g.dispose(); m.dispose(); } };
       inst.step = inst.update; return inst;
     },
