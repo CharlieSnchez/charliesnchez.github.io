@@ -13,7 +13,8 @@
 //   ui.barArt { icon, color }: pictures tiled in the black aspect bars, shown by the ui.barArt binding (0..1)
 //   ui.captionStyle "subtitle" | "credit" (big bold uppercase names, as a video's opening credits; \n breaks lines), placed by the ui.captionAt binding
 //   ui.cards [ { title, outline, lines: ["…"], dark } ]: full-screen title / credit cards shown by the ui.card binding (index, −1 = none):
-//     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black
+//     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black;
+//     titleSize / outlineSize (× their size) gap (between both) and y (+ down; % of the screen's height) fit them round what the picture shows; shadow = colour of a hard offset shadow under the title
 //   chapters[].word (song time): the chapter's title, huge across the picture, landing on the first kick (else beat) after that time and
 //     gone ui.wordHold seconds later (default 0.8) · chapters[].wordColor, ui.wordColor: its colour (default ui.accentHi)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
@@ -112,8 +113,8 @@ const CSS = `
 .bx-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bx-card { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; padding: 4vh 4vw; }
 .bx-card.dark { background: #000; }
-.bx-card .ct { font-family: var(--bx-title-font, Georgia, serif); font-weight: 900; font-size: clamp(80px, 19vw, 300px); line-height: .9; color: var(--accent-hi); text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent); transform: skewX(-8deg); }
-.bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: clamp(70px, 18vw, 280px); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: -.12em; }
+.bx-card .ct { font-family: var(--bx-title-font, Georgia, serif); font-weight: 900; font-size: calc(clamp(80px, 19vw, 300px) * var(--card-ts, 1)); line-height: .9; color: var(--accent-hi); text-shadow: .035em .035em 0 var(--card-shadow, transparent), 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent); transform: skewX(-8deg); }
+.bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: calc(clamp(70px, 18vw, 280px) * var(--card-os, 1)); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: calc(var(--card-gap, 0vh) - .12em); }
 .bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
 .bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
 .bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: nowrap; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
@@ -476,6 +477,7 @@ export class PieceUI {
       if (card) {
         const esc = (v) => tr(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         el.className = 'bx-card' + (card.dark ? ' dark' : '');
+        el.style.setProperty('--card-ts', card.titleSize ?? 1); el.style.setProperty('--card-os', card.outlineSize ?? 1); el.style.setProperty('--card-shadow', card.shadow || 'transparent'); el.style.setProperty('--card-gap', `${card.gap || 0}vh`); el.style.translate = card.y ? `0 ${card.y}vh` : '';
         el.innerHTML = (card.title ? `<div class="ct">${esc(card.title)}</div>` : '') + (card.outline ? `<div class="co">${esc(card.outline)}</div>` : '')
           + (card.lines?.length ? `<div class="cl">${card.lines.map((l) => esc(l).replace(/^(.*?) — /, '<b>$1</b> — ')).join('<br>')}</div>` : '');
       }

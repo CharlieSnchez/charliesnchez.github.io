@@ -3784,6 +3784,191 @@
           "seed": 11,
           "shadows": false
         }
+      },
+      {
+        "id": "titleSun",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            640,
+            640,
+            640
+          ],
+          "position": [
+            -3000,
+            590,
+            -2180
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8a2038",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.8,
+          "unlit": true,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "fog": false
+        }
+      },
+      {
+        "id": "titleFireL",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3003.6,
+            0,
+            -1330
+          ],
+          "attach": "",
+          "area": [
+            4,
+            0.2,
+            3.4
+          ],
+          "height": 2.3,
+          "count": 22,
+          "size": 1.5,
+          "rise": 3.5,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 51,
+          "style": "flames",
+          "opacity": 0.9
+        }
+      },
+      {
+        "id": "titleFireR",
+        "type": "fire",
+        "params": {
+          "position": [
+            -2996.4,
+            0,
+            -1330
+          ],
+          "attach": "",
+          "area": [
+            4,
+            0.2,
+            3.4
+          ],
+          "height": 2.3,
+          "count": 22,
+          "size": 1.5,
+          "rise": 3.5,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 52,
+          "style": "flames",
+          "opacity": 0.9
+        }
+      },
+      {
+        "id": "titleFireF",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3000,
+            0,
+            -1328.6
+          ],
+          "attach": "",
+          "area": [
+            4.6,
+            0.1,
+            0.5
+          ],
+          "height": 0.9,
+          "count": 20,
+          "size": 0.9,
+          "rise": 2.2,
+          "sway": 0.5,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 53,
+          "style": "flames",
+          "opacity": 0.9
+        }
+      },
+      {
+        "id": "titleSmoke",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3000,
+            0,
+            -1337
+          ],
+          "attach": "",
+          "area": [
+            18,
+            1,
+            3
+          ],
+          "height": 8,
+          "count": 20,
+          "size": 6,
+          "rise": 1.2,
+          "sway": 0.5,
+          "core": "#dfe4ee",
+          "body": "#a3a9bb",
+          "tip": "#6d7388",
+          "seed": 54,
+          "style": "smoke",
+          "opacity": 0.6
+        }
+      },
+      {
+        "id": "titleSparks",
+        "type": "fire",
+        "params": {
+          "position": [
+            -3000,
+            0.3,
+            -1329
+          ],
+          "attach": "",
+          "area": [
+            12,
+            0.4,
+            4
+          ],
+          "height": 6,
+          "count": 90,
+          "size": 0.05,
+          "rise": 3,
+          "sway": 0.5,
+          "core": "#fff6d0",
+          "body": "#ffd27a",
+          "tip": "#ff8a3a",
+          "seed": 55,
+          "style": "sprites",
+          "opacity": 0.9
+        }
+      },
+      {
+        "id": "titleGlow",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -3000,
+            1.4,
+            -1326.5
+          ],
+          "color": "#ff8a3a",
+          "intensity": 30,
+          "distance": 14
+        }
       }
     ]
   },
@@ -4991,25 +5176,6 @@
       "lag": 0.3,
       "near": 0.1,
       "duration": 0,
-      "easing": "inOut",
-      "hold": 0,
-      "aperture": 0.2,
-      "focus": 0
-    },
-    "titleOrbit": {
-      "type": "orbit",
-      "target": "car",
-      "part": "root",
-      "radius": 9,
-      "height": -2.4,
-      "lookHeight": 2.4,
-      "angle": -25,
-      "toAngle": 30,
-      "toRadius": 10.5,
-      "toHeight": -3.6,
-      "fov": 50,
-      "roll": 0,
-      "duration": 9.3,
       "easing": "inOut",
       "hold": 0,
       "aperture": 0.2,
@@ -7148,6 +7314,39 @@
       "hold": 0,
       "aperture": 1.0,
       "focus": 0.58
+    },
+    "titleBurn": {
+      "type": "chase",
+      "target": "car",
+      "part": "root",
+      "offset": [
+        -9,
+        0.85,
+        0
+      ],
+      "lookOffset": [
+        0,
+        2.25,
+        0
+      ],
+      "fov": 41,
+      "roll": 0,
+      "toOffset": [
+        -8.5,
+        0.85,
+        0
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 9,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.1,
+      "focus": 0
     }
   },
   "sheets": [
@@ -8098,7 +8297,8 @@
       "auto": {
         "left": "t >= A1 && t < A2 && fract(t * 4) < 0.5",
         "right": "t >= A1 && t < A2 && fract(t * 4) >= 0.5"
-      }
+      },
+      "controlTo": 200.16
     },
     {
       "id": "cruise",
@@ -8470,29 +8670,30 @@
       "auto": {
         "left": "(ph == 2 && t < J - 0.35 && bal > 0.12) || (abs(t - J) < 0.06) || (abs(t - S2) < 0.06) || ((ph == 5 && gx > hx + 0.15) || (ph == 6 && cx > hx + 0.15))",
         "right": "(ph == 2 && t < J - 0.35 && bal < -0.12) || (abs(t - S1) < 0.06) || (abs(t - S3) < 0.06) || ((ph == 5 && gx < hx - 0.15) || (ph == 6 && cx < hx - 0.15))"
-      }
+      },
+      "controlTo": 200.16
     }
   ],
   "bindings": [
     {
       "target": "car.z",
-      "expr": "active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z)))))))"
+      "expr": "t >= 200.16 ? -1330 : (active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z))))))))"
     },
     {
       "target": "car.x",
-      "expr": "active.cruise ? -3000 + cruise.x : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x)))))))"
+      "expr": "t >= 200.16 ? -3000 : (active.cruise ? -3000 + cruise.x : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x))))))))"
     },
     {
       "target": "car.heading",
-      "expr": "active.cruise ? cruise.steer * 0.03 + (t > 55.48 ? 0.05 * sin((t - 55.48) * 5) : 0) : (active.climax ? 0 : (active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0))))))"
+      "expr": "t >= 200.16 ? 0.25 : (active.cruise ? cruise.steer * 0.03 + (t > 55.48 ? 0.05 * sin((t - 55.48) * 5) : 0) : (active.climax ? 0 : (active.shoot ? shoot.steer * 0.025 : (active.duel ? (duel.vx * 0.006 + 0.012 * duel.steer) : (active.drive ? drive.yaw / (2 * PI()) : (active.dream ? dream.yaw / (2 * PI()) : (active.fly ? fly.yaw / (2 * PI()) : 0)))))))"
     },
     {
       "target": "car.y",
-      "expr": "active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0))))))"
+      "expr": "t >= 200.16 ? 0 : (active.cruise ? 0 : (active.climax ? climax.y : (active.shoot ? 0 : (active.duel ? 0 : (active.drive ? drive.bump : (active.dream ? dream.y : (active.fly ? (fly.land ? fly.ly : fly.y) : 0)))))))"
     },
     {
       "target": "car.tilt",
-      "expr": "active.cruise ? -cruise.steer * 0.015 + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0))))))"
+      "expr": "t >= 200.16 ? 0 : (active.cruise ? -cruise.steer * 0.015 + (t - cruise.hitT < 0.4 ? 0.03 * sin((t - cruise.hitT) * 40) : 0) : (active.climax ? (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.012 * sin(t * 31) : 0) + (climax.air ? -0.02 * (t - climax.tAir) : 0) : (active.shoot ? (-shoot.steer * 0.015 + (t - shoot.boomT < 0.5 && shoot.hits > 0 && shoot.boomX == shoot.x ? 0.03 * sin((t - shoot.boomT) * 40) : 0)) : (active.duel ? (-duel.steer * 0.012 + (t - duel.hitT < 0.4 ? 0.02 * sin((t - duel.hitT) * 40) * (1 - (t - duel.hitT) / 0.4) : 0)) : (active.drive ? -drive.steer * 0.012 : (active.dream ? -dream.steer * 0.015 : (active.fly ? -fly.steer * 0.05 : 0)))))))"
     },
     {
       "target": "alien.z",
@@ -8532,7 +8733,7 @@
     },
     {
       "target": "speed.glow",
-      "expr": "(active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) || (active.fly && !fly.land) || (active.fly && t > 113.62) || active.duel || (active.climax && (t < 163.49 || t > 166.39)) || (active.cruise && t > 18.24) ? 0.25 : 0"
+      "expr": "t >= 200.16 ? 0 : ((active.drive && !(t > 69.77 && t < 71.48) && !(t > 72.48 && t < 74.62)) || (active.dream && t > 92.06 && t < 98.09) || (active.fly && !fly.land) || (active.fly && t > 113.62) || active.duel || (active.climax && (t < 163.49 || t > 166.39)) || (active.cruise && t > 18.24) ? 0.25 : 0)"
     },
     {
       "target": "frame.roll",
@@ -8548,7 +8749,7 @@
     },
     {
       "target": "frame.flash",
-      "expr": "active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.65 ? 0.85 * (1 - (t - 195.24) / 0.41) : 0) : (t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 199.54 && t < 200.16 ? smoothstep(199.54, 200.16, t) : (t >= 200.16 && t < 195 ? 1 - smoothstep(200.16, 195, t) : 0))))))))))"
+      "expr": "active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.65 ? 0.85 * (1 - (t - 195.24) / 0.41) : 0) : (t > 100.9 && t < 101.6 ? smoothstep(100.9, 101.6, t) : (t >= 101.6 && t < 102.4 ? 1 - smoothstep(101.6, 102.4, t) : (t > 138.71 && t < 139.31 ? smoothstep(138.71, 139.31, t) * 0.85 : (t >= 139.31 && t < 140.4 ? 0.85 * (1 - smoothstep(139.31, 140.4, t)) : (t > 157.63 && t < 158.5 ? 1 - smoothstep(157.8, 158.5, t) : (active.shoot && t - shoot.bulletT < 0.4 ? 0.7 * (1 - (t - shoot.bulletT) / 0.4) : (t > 160.38 && t < 161 ? 0.8 * (1 - (t - 160.38) / 0.6) : (active.climax && t - climax.crashT < 0.3 ? 0.5 : (t > 199.54 && t < 200.16 ? smoothstep(199.54, 200.16, t) : (t >= 200.16 && t < 201 ? 1 - smoothstep(200.16, 201, t) : 0))))))))))"
     },
     {
       "target": "avenue.knocked",
@@ -8768,7 +8969,7 @@
     },
     {
       "target": "fog.visible",
-      "expr": "((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0"
+      "expr": "t >= 200.16 ? 0 : (((t >= 57.9 && t < 99) || t >= 110.18) && !(t >= 110.18 && t < 116.38) ? 1 : 0)"
     },
     {
       "target": "dreamFog.visible",
@@ -8868,7 +9069,7 @@
     },
     {
       "target": "petals.visible",
-      "expr": "(t >= 138.7 && t < 142.5) || (t > 162.35 && t < 167.51) || (t > 194 && t < 209.0) ? 1 : 0"
+      "expr": "t >= 200.16 ? 0 : ((t >= 138.7 && t < 142.5) || (t > 162.35 && t < 167.51) || (t > 194 && t < 209.0) ? 1 : 0)"
     },
     {
       "target": "rocket.x",
@@ -9064,7 +9265,7 @@
     },
     {
       "target": "nitro.visible",
-      "expr": "active.onfoot ? (t >= 198.07 ? 1 : 0) : (active.climax && t >= 181.15 ? 1 : 0)"
+      "expr": "t >= 200.16 ? 0 : (active.onfoot ? (t >= 198.07 ? 1 : 0) : (active.climax && t >= 181.15 ? 1 : 0))"
     },
     {
       "target": "nitro.scale",
@@ -9132,19 +9333,19 @@
     },
     {
       "target": "hwRoad.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "hwWallL.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "hwWallR.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "hwCity.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "introSun.visible",
@@ -9152,7 +9353,7 @@
     },
     {
       "target": "hwFog.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "frame.fade",
@@ -9188,19 +9389,19 @@
     },
     {
       "target": "hero.x",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx)"
+      "expr": "t >= 200.16 ? -6000.2 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx))"
     },
     {
       "target": "hero.z",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? ((t >= 185.77 && t < 195.24) ? 0.15 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) : (onfoot.hz)"
+      "expr": "t >= 200.16 ? -1330 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? ((t >= 185.77 && t < 195.24) ? 0.15 * (onfoot.ph == 4 && onfoot.nOk > 0 ? smoothstep(onfoot.punchT + 0.1, onfoot.punchT + 0.3, t) * (1 - smoothstep(onfoot.punchT + 0.45, onfoot.punchT + 0.8, t)) : 0) : 0) : (onfoot.hz))"
     },
     {
       "target": "hero.lift",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hy)"
+      "expr": "t >= 200.16 ? 1.45 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hy))"
     },
     {
       "target": "hero.turn",
-      "expr": "(t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.ph == 0 ? -0.5 * smoothstep(181.15, 181.35, t) + smoothstep(181.75, 182.25, t) : (onfoot.ph == 1 ? 0.5 - smoothstep(182.33, 182.78, t) : ((onfoot.ph == 2 || onfoot.ph == 3) ? -0.5 : 0)))"
+      "expr": "t >= 200.16 ? 0 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.ph == 0 ? -0.5 * smoothstep(181.15, 181.35, t) + smoothstep(181.75, 182.25, t) : (onfoot.ph == 1 ? 0.5 - smoothstep(182.33, 182.78, t) : ((onfoot.ph == 2 || onfoot.ph == 3) ? -0.5 : 0))))"
     },
     {
       "target": "hero.lean",
@@ -9228,15 +9429,15 @@
     },
     {
       "target": "girl.x",
-      "expr": "t < 195.24 ? 0 : (onfoot.gx)"
+      "expr": "t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx))"
     },
     {
       "target": "girl.z",
-      "expr": "t < 195.24 ? 0 : (onfoot.gz)"
+      "expr": "t >= 200.16 ? -1329.7 : (t < 195.24 ? 0 : (onfoot.gz))"
     },
     {
       "target": "girl.lift",
-      "expr": "t < 195.24 ? 0 : (onfoot.gy)"
+      "expr": "t >= 200.16 ? 2.07 : (t < 195.24 ? 0 : (onfoot.gy))"
     },
     {
       "target": "girl.flip",
@@ -9244,7 +9445,7 @@
     },
     {
       "target": "girl.turn",
-      "expr": "t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.5 : 0)"
+      "expr": "t >= 200.16 ? 0.7 : (t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.7 : 0))"
     },
     {
       "target": "thug.visible",
@@ -9388,7 +9589,7 @@
     },
     {
       "target": "frame.timeScale",
-      "expr": "active.climax ? max(0.12, climax.slow) : 1"
+      "expr": "t >= 200.16 ? 1 : (active.climax ? max(0.12, climax.slow) : 1)"
     },
     {
       "target": "car.grow",
@@ -9500,15 +9701,15 @@
     },
     {
       "target": "hero.s5",
-      "expr": "onfoot.ph >= 6 && onfoot.caught ? 1 : 0"
+      "expr": "t >= 200.16 ? 1 : (onfoot.ph >= 6 && onfoot.caught ? 1 : 0)"
     },
     {
       "target": "hero.s5t",
-      "expr": "-1"
+      "expr": "0.555 + 0.008 * sin(t * 1.7)"
     },
     {
       "target": "hero.s6",
-      "expr": "onfoot.ph == 7 && !onfoot.caught ? 1 : 0"
+      "expr": "t >= 200.16 ? 0 : (onfoot.ph == 7 && !onfoot.caught ? 1 : 0)"
     },
     {
       "target": "hero.s6t",
@@ -9548,15 +9749,15 @@
     },
     {
       "target": "girl.s3",
-      "expr": "t >= 196.96 && onfoot.caught ? 1 : 0"
+      "expr": "t >= 200.16 ? 1 : (t >= 196.96 && onfoot.caught ? 1 : 0)"
     },
     {
       "target": "girl.s3t",
-      "expr": "-1"
+      "expr": "0.555 + 0.008 * sin(t * 1.7)"
     },
     {
       "target": "girl.s4",
-      "expr": "t >= 197.9 && !onfoot.caught ? 1 : 0"
+      "expr": "t >= 200.16 ? 0 : (t >= 197.9 && !onfoot.caught ? 1 : 0)"
     },
     {
       "target": "girl.s4t",
@@ -9668,7 +9869,7 @@
     },
     {
       "target": "lampPoles.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "introSun.y",
@@ -9676,59 +9877,59 @@
     },
     {
       "target": "cloudL0.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudL1.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudL2.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudL3.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudL4.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudR0.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudR1.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudR2.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudR3.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudC0.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudC1.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "cloudC2.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "fenceRail.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "fencePosts.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "sunCore.visible",
@@ -9740,7 +9941,7 @@
     },
     {
       "target": "fenceRailMid.visible",
-      "expr": "t < 6.9 ? 1 : 0"
+      "expr": "t < 6.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "thug.pitch",
@@ -9884,35 +10085,35 @@
     },
     {
       "target": "hwSkyline.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmSaucer.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmLatticeL.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmLatticeL2.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmControl.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmSpire.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmBoard.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "lmCrane.visible",
-      "expr": "t < 57.9 ? 1 : 0"
+      "expr": "t < 57.9 || t >= 200.16 ? 1 : 0"
     },
     {
       "target": "syringe.visible",
@@ -9952,7 +10153,7 @@
     },
     {
       "target": "sun.alt",
-      "expr": "cabin ? 1 : 0"
+      "expr": "t >= 200.16 ? 0.8 : (cabin ? 1 : 0)"
     },
     {
       "target": "frame.exposure",
@@ -9997,6 +10198,62 @@
     {
       "target": "flipFire.glow",
       "expr": "1.05"
+    },
+    {
+      "target": "titleFireL.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleFireR.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleFireF.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleSmoke.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleSparks.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleSun.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
+    },
+    {
+      "target": "titleSparks.glow",
+      "expr": "3"
+    },
+    {
+      "target": "titleFireL.scale",
+      "expr": "0.35 + 0.65 * smoothstep(200.16, 201.8, t)"
+    },
+    {
+      "target": "titleFireL.glow",
+      "expr": "1.1 + 0.2 * kick(4)"
+    },
+    {
+      "target": "titleFireR.scale",
+      "expr": "0.35 + 0.65 * smoothstep(200.16, 201.8, t)"
+    },
+    {
+      "target": "titleFireR.glow",
+      "expr": "1.1 + 0.2 * kick(4)"
+    },
+    {
+      "target": "titleFireF.scale",
+      "expr": "0.35 + 0.65 * smoothstep(200.16, 201.8, t)"
+    },
+    {
+      "target": "titleFireF.glow",
+      "expr": "1.1 + 0.2 * kick(4)"
+    },
+    {
+      "target": "titleGlow.visible",
+      "expr": "t >= 200.16 && t < 209 ? 1 : 0"
     }
   ],
   "rules": [
@@ -10230,7 +10487,12 @@
     "cards": [
       {
         "title": "キザオ",
-        "outline": "KIZAO"
+        "outline": "KIZAO",
+        "titleSize": 0.66,
+        "outlineSize": 1.12,
+        "y": -1,
+        "gap": 25,
+        "shadow": "#f6efe6"
       },
       {
         "dark": true,

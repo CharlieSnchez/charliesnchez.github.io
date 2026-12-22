@@ -11,6 +11,7 @@
 //   "outcomes": [ { "id": "caught", "when": "caught" } ],   first true wins at the end…
 //   "default": "escaped",                                    …otherwise this one
 //   "auto": { "left": "floor(t * 14) % 2 == 0", "right": "..." }  visualizer: when the ghost player holds each button
+//   "controlTo": 200                                       song time the player loses it again (the sheet keeps running on its own)
 //   "controlFrom": 16                                      song time the player takes control (input sheets): before it the sheet
 //                                                           runs on its own (a watch-only intro), held()/rates read nothing, no presses
 // }
@@ -140,8 +141,8 @@ export class SheetRunner {
   }
 
   isActive(id) { return this.active.has(id); }
-  /** Whether the player steers this sheet at time t (an input sheet, past its controlFrom). */
-  controls(id, t) { const d = this.defs.get(id); return !!d?.input && !(t < d.controlFrom); }
+  /** Whether the player steers this sheet at time t (an input sheet, between its controlFrom and controlTo). */
+  controls(id, t) { const d = this.defs.get(id); return !!d?.input && !(t < d.controlFrom) && !(t >= d.controlTo); }
   /** Whether the player has control now (some active sheet takes input). */
   playable(t) { for (const id of this.active.keys()) if (this.controls(id, t)) return true; return false; }
   value(id, name) { const s = this.state.get(id); return s && name in s ? s[name] : this.defs.get(id)?.params?.[name]; }   // vars, else params
