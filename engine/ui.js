@@ -14,6 +14,8 @@
 //   ui.captionStyle "subtitle" | "credit" (big bold uppercase names, as a video's opening credits; \n breaks lines), placed by the ui.captionAt binding
 //   ui.cards [ { title, outline, lines: ["…"], dark } ]: full-screen title / credit cards shown by the ui.card binding (index, −1 = none):
 //     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black
+//   chapters[].word (song time): the chapter's title, huge across the picture, landing on the first kick (else beat) after that time and
+//     gone ui.wordHold seconds later (default 0.8) · chapters[].wordColor, ui.wordColor: its colour (default ui.accentHi)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
@@ -35,6 +37,7 @@ export const LANG = ((typeof navigator !== 'undefined' && navigator.language) ||
 export const tr = (v) => (v == null ? '' : typeof v === 'object' && !Array.isArray(v) ? (v[LANG] ?? v.en ?? Object.values(v)[0] ?? '') : String(v));
 
 // Outline icons (44×44, stroke = currentColor) for phases and collectibles.
+export const WORD_OUT = 0.35;   // seconds a chapter word takes to leave
 export const ICON_LIBRARY = {
   wine: '<path d="M14 7 H30 C30 17 27 22 22 22 C17 22 14 17 14 7 Z M22 22 V35 M15 37 H29"/>',
   shuriken: '<path d="M22 4 L25 17 L38 14 L28 23 L35 36 L22 29 L9 36 L16 23 L6 14 L19 17 Z"/><circle cx="22" cy="21" r="3"/>',
@@ -113,6 +116,7 @@ const CSS = `
 .bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: clamp(70px, 18vw, 280px); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: -.12em; }
 .bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
 .bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
+.bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: nowrap; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
 .bx-toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
 .bx-toast.show { opacity: 1; }
 .bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
@@ -206,7 +210,7 @@ img.ic.img { width: 100%; height: 100%; object-fit: contain; display: block; poi
 .poster .p-panel .grid div { display: grid; justify-items: center; gap: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .poster .p-panel .grid div.got { color: var(--accent-hi); } .poster .p-panel svg { width: 44px; height: 44px; }
 /* preview (visualizer: Archive cards, home banner): only the picture, no game interface */
-.bx-ui.preview :is(.bx-grain, .bx-hud, .bx-chapters, .bx-screen, .bx-count, .bx-pause, .bx-toast, .bx-bar, .bx-edge) { display: none !important; }
+.bx-ui.preview :is(.bx-word, .bx-grain, .bx-hud, .bx-chapters, .bx-screen, .bx-count, .bx-pause, .bx-toast, .bx-bar, .bx-edge) { display: none !important; }
 `;
 
 export class PieceUI {
@@ -216,7 +220,7 @@ export class PieceUI {
     this.root.innerHTML = `<div class="bx-grain"></div><div class="bx-vignette"></div>
       <div class="bx-bar" data-b="l" style="left:0;top:0;bottom:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="r" style="right:0;top:0;bottom:0"><i class="bx-art"></i></div>
       <div class="bx-bar" data-b="t" style="left:0;right:0;top:0"><i class="bx-art"></i></div><div class="bx-bar" data-b="b" style="left:0;right:0;bottom:0"><i class="bx-art"></i></div>
-      <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-card"></div><div class="bx-flash"></div>
+      <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-word" aria-hidden="true"></div><div class="bx-card"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
         <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div><div class="bx-ring l"></div><div class="bx-ring r"></div><div class="bx-bal"><i></i></div></div>
@@ -370,6 +374,23 @@ export class PieceUI {
     c.el.classList.toggle('on', always || performance.now() - c.idleAt < 2500);
   }
 
+  /** A chapter word: w = { text, color, age: seconds since it landed, hold } (null = none). A pure function of age, so seeking is safe. */
+  word(w) {
+    const el = this.q('.bx-word');
+    if (!w) { if (this._word) { el.style.display = 'none'; this._word = ''; } return; }
+    const text = tr(w.text), a = this.aspect || 0, W = innerWidth, H = innerHeight, pw = a > 0 ? Math.min(W, H * a) : W, ph = a > 0 ? Math.min(H, W / a) : H;
+    const key = [text, w.color, pw, ph, document.fonts?.status].join('|');
+    if (key !== this._word) {   // as wide as the picture allows, whatever the word's length
+      this._word = key; el.textContent = text; el.style.display = 'block'; el.style.color = w.color || this.cfg?.wordColor || '';
+      el.style.fontSize = '100px'; el.style.transform = 'none'; el.style.left = el.style.top = '50%';
+      el.style.fontSize = `${Math.min(100 * pw * 0.88 / Math.max(1, el.offsetWidth), ph * 0.5).toFixed(1)}px`;
+    }
+    const hit = Math.min(1, w.age / 0.1), out = Math.max(0, Math.min(1, (w.age - w.hold) / WORD_OUT));
+    const s = 1 + 0.16 * (1 - hit) ** 2 + 0.02 * w.age;
+    el.style.opacity = (Math.min(1, 0.35 + 0.65 * hit) * (1 - out) ** 2).toFixed(3);
+    el.style.transform = `translate(-50%, -50%) scale(${s.toFixed(4)})`;
+  }
+
   hideEnd() { this.q('[data-s=end]').classList.add('bx-hidden'); }
 
   /** The pause button is shown while the piece plays. */
@@ -470,7 +491,7 @@ export class PieceUI {
     if (bv >= -2) { const c = Math.max(-1, Math.min(1, bv)); bal.firstElementChild.style.left = `${(50 + 50 * c).toFixed(1)}%`; bal.classList.toggle('warn', Math.abs(c) > 0.76); }
     const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
     cap.classList.toggle('credit', this.cfg?.captionStyle === 'credit'); cap.dataset.at = String(Math.round(u.captionAt ?? 0));   // ui.captionAt: 0 bottom centre · 1 bottom right · 2 top left · 3 centre
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = innerHeight; this.aspect = aspect;
     const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';
     this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px';

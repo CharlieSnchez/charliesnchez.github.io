@@ -165,6 +165,11 @@ export class AudioFeatures {
     while (lo <= hi) { const m = (lo + hi) >> 1; if (o[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; }
     return r < 0 ? null : o[r];
   }
+  /** The first hit at or after song time t: a drum hit within `within` seconds, else the first beat, else t itself. */
+  hitAfter(t, within = 1.2) {
+    const next = (list) => list?.find((x) => x >= t - 1e-3 && x <= t + within);
+    return next(this.onsets) ?? next(this.beats) ?? t;
+  }
   /** Functions exposed to formulas. */
   fns() {
     const T = () => this.getT();

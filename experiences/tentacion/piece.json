@@ -7293,7 +7293,8 @@
     },
     "cue": "#6ff4ff",
     "cueHi": "#c8fbff",
-    "cueIcons": true
+    "cueIcons": true,
+    "wordColor": "#f4efe8"
   },
   "chapters": [
     {
@@ -7309,7 +7310,8 @@
         "es": "Elusión",
         "en": "Elusion"
       },
-      "icon": "wine"
+      "icon": "wine",
+      "word": 18
     },
     {
       "t": 37.5,
@@ -7317,7 +7319,8 @@
         "es": "Provocación",
         "en": "Provocation"
       },
-      "icon": "shuriken"
+      "icon": "shuriken",
+      "word": 37.9
     },
     {
       "t": 58,
@@ -7325,7 +7328,8 @@
         "es": "Anhelo",
         "en": "Longing"
       },
-      "icon": "ashtray"
+      "icon": "ashtray",
+      "word": 58.3
     },
     {
       "t": 75.8,
@@ -7333,7 +7337,8 @@
         "es": "Huida",
         "en": "Escape"
       },
-      "icon": "mortar"
+      "icon": "mortar",
+      "word": 75.8
     },
     {
       "t": 93.6,
@@ -7341,7 +7346,8 @@
         "es": "Persecución",
         "en": "Pursuit"
       },
-      "icon": "clock"
+      "icon": "clock",
+      "word": 95
     },
     {
       "t": 112.5,
@@ -7349,7 +7355,8 @@
         "es": "Constricción",
         "en": "Constriction"
       },
-      "icon": "burger"
+      "icon": "burger",
+      "word": 112.6
     },
     {
       "t": 130,
@@ -7357,7 +7364,8 @@
         "es": "Riesgo",
         "en": "Risk"
       },
-      "icon": "skull"
+      "icon": "skull",
+      "word": 120.9
     },
     {
       "t": 143.5,

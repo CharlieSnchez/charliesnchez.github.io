@@ -501,6 +501,12 @@ The look has a `chroma` prop that multiplies its `saturation` (1 = as graded, 0 
 
 In Tentación the old TV over the ocean loses its colour from 113.8 to 118.3 s (`crtLook.chroma` = `1 - 0.9 * smoothstep(113.8, 118.3, t)`) and Risk's red desert arrives at 120.5 s. It is there and not before the final chorus (151 s) because that chorus is already black and white, as in the original video. Pure red turns into a dark grey, so while the colour drains `crt.tint` goes most of the way back to the amber palette, which is brighter: the bricks and the ball stay readable while the player still has control.
 
+### Chapter words (one huge word on the first hit)
+
+A chapter with a `word` time shows its title across the picture. `word` is not when it appears but from when to look: it lands on the first kick within 1.2 s, else on the first beat, else at that very time (`audio.hitAfter`). It snaps in (0.1 s), holds for `ui.wordHold` seconds (0.8) and fades out in 0.35 s. It is always as wide as the picture allows, whatever the language or the screen, sits under the HUD and does not take clicks. Colour: `chapters[].wordColor`, else `ui.wordColor`, else `ui.accentHi`. In Ludo Studio: UI panel → *Chapters* (the time and the colour in each row) and *Chapter word*.
+
+Tentación has seven, in off-white (red vanished on the red skies of Longing and Risk). A word waits for its world to be on screen, so three start well after their chapter mark or before it: Longing on the drop (59.19), Pursuit once the blindfold has become the road (95.17, so nothing covers the one-take move) and Risk when the red desert is in (121.26; its chapter mark, 130, is where the game starts). Intro and Outro have none.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

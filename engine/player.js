@@ -19,7 +19,7 @@ import { SheetRunner, Bindings, Rules, makeScope } from './sheets.js';
 import { SceneKit, PREFABS } from './prefabs.js';
 import { Assets } from './assets.js';
 import { resolveShot, blendPose, easeInOut } from './shots.js';
-import { PieceUI, tr } from './ui.js';
+import { PieceUI, tr, WORD_OUT } from './ui.js';
 import { PerfMeter, resolveBudget } from './perf.js';
 import { createDirector } from './director.js';
 import { PostFX, TRANSITION_TYPES } from './post.js';
@@ -113,6 +113,15 @@ export async function createPlayer({ container = document.body, base = location.
   const env = { get: scope, fn: (n) => audioFns[n] };
   const cues = new CueTrack(cueList, onCue);
 
+  /** The chapter word on screen at song time t (chapters[].word: from when; it lands on the first kick, or beat, after that). */
+  function chapterWord(t) {
+    const hold = doc.ui?.wordHold ?? 0.8;
+    for (const c of doc.chapters || []) {
+      if (c.word == null || !(c.word >= 0) || t < c.word || t > c.word + 2 + hold) continue;
+      const age = t - audio.hitAfter(c.word); if (age >= 0 && age < hold + WORD_OUT) return { text: c.title, color: c.wordColor, age, hold };
+    }
+    return null;
+  }
   function applyAll() {
     kit.build(doc.scene?.entities || []);
     sheets.setDefs(doc.sheets || []); bindings.setDefs(doc.bindings || []); rules.setDefs(doc.rules || []);
@@ -523,6 +532,7 @@ export async function createPlayer({ container = document.body, base = location.
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);
+    ui.word(idle ? null : chapterWord(t));
     ui.indicators(playable());
     transitionState(t);
     if (outgoing && !(post?.trans && live.shot?.cue === outgoing.cue)) outgoing = null;

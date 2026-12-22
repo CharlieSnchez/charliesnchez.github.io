@@ -195,7 +195,7 @@ async function boot(slug) {
     addSecret(id, name, icon) { (doc.ui.secrets ||= []).push({ id, name, ...(icon ? { icon } : {}) }); touch('ui', true); },
     // chapters (player timeline split in parts)
     /** list: [{ t, title (text or { es, en }), icon? (ICON_LIBRARY name, shown by the trio HUD) }] */
-    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.icon ? { icon: c.icon } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
+    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.icon ? { icon: c.icon } : {}), ...(c.word >= 0 && c.word !== '' && c.word != null ? { word: +c.word, ...(c.wordColor ? { wordColor: c.wordColor } : {}) } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
     addChapter(t, title) { api.setChapters([...(doc.chapters || []), { t, title }]); },
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
@@ -589,6 +589,8 @@ async function boot(slug) {
       row('Cue colour (press cues; empty = accent)', input({ type: 'color' }, u.cue || u.accent || '#c8102e', (v) => api.setUI('cue', v))),
       row('Cue colour (bright)', input({ type: 'color' }, u.cueHi || u.cue || u.accentHi || '#ff3048', (v) => api.setUI('cueHi', v))),
       row('Paint HUD pictures in the cue colour', input({ type: 'bool' }, !!u.cueIcons, (v) => api.setUI('cueIcons', v || undefined))),
+      row('Chapter word: seconds on screen', input({ type: 'number', min: 0.2, max: 4, step: 0.05 }, u.wordHold ?? 0.8, (v) => api.setUI('wordHold', v))),
+      row('Chapter word: colour', input({ type: 'color' }, u.wordColor || u.accentHi || '#ff3048', (v) => api.setUI('wordColor', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
       row('Vibrate on press', input({ type: 'bool' }, u.haptics !== false, (v) => api.setUI('haptics', v))),
       h('h3', {}, 'Icon images (instead of the outline icons; paths relative to the piece)'),
@@ -601,11 +603,13 @@ async function boot(slug) {
         h('button', { title: 'Saves the visualizer’s first frame as cover.jpg: the Archive / home poster, which then turns into the live preview without a jump. Save the piece first.', onclick: (e) => captureCover(slug, e.currentTarget) }, 'Capture cover (first frame)')),
       h('p', { class: 'hint' }, 'Previews start from the cover: capture it again after changing the start time or the opening scene. In catalog.json, point the piece’s cover.image to experiences/' + slug + '/cover.jpg.'),
       h('h3', {}, 'Chapters (timeline)', h('span', { class: 'grow' }), h('button', { onclick: () => { api.addChapter(Math.round(player.t * 10) / 10, 'New part'); render(); } }, '+ At playhead')),
-      h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there. The icon is shown by the trio HUD during that part.'),
+      h('p', { class: 'hint' }, 'The player shows a timeline split in these parts; clicking one jumps there. The icon is shown by the trio HUD during that part. Word at (s): the title fills the picture on the first kick, or beat, after that time (empty = no word), in the colour beside it.'),
       h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},
         h('td', {}, input({ type: 'number', step: 0.1 }, c.t, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, t: v }; api.setChapters(L); })),
         h('td', {}, lt(c.title, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, title: v }; api.setChapters(L); })),
         h('td', {}, input({ type: 'select', options: icons }, c.icon || '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, icon: v }; api.setChapters(L); })),
+        h('td', {}, input({ type: 'number', step: 0.1, title: 'Word at (s)' }, c.word ?? '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, word: v === '' || Number.isNaN(v) ? null : v }; api.setChapters(L); })),
+        h('td', {}, input({ type: 'color' }, c.wordColor || u.wordColor || u.accentHi || '#ff3048', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, wordColor: v }; api.setChapters(L); })),
         h('td', {}, h('button', { onclick: () => { api.setChapters(doc.chapters.filter((_, j) => j !== i)); render(); } }, '×'))))),
       h('h3', {}, 'Message choice (ui.choice)'),
       row('Left message', lt(u.choices?.left, (v) => api.setUI('choices.left', v))),
