@@ -18,6 +18,13 @@ const FUNCS = {
   step: (edge, x) => (x >= edge ? 1 : 0),
   smoothstep: (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a || 1))); return k * k * (3 - 2 * k); },
   ease: (k) => { k = Math.min(1, Math.max(0, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
+  // a value through key points: keys(x, x0, v0, x1, v1, ...) — a smooth curve that stops at the peaks (never overshoots); before the first / after the last it holds
+  keys: (x, ...k) => {
+    const n = k.length >> 1, X = (i) => k[2 * i], V = (i) => k[2 * i + 1]; if (!n) return 0; if (x <= X(0)) return V(0); if (x >= X(n - 1)) return V(n - 1);
+    let i = 0; while (x >= X(i + 1)) i++;
+    const h = X(i + 1) - X(i), d = (j) => (V(j + 1) - V(j)) / (X(j + 1) - X(j) || 1), m = (j) => { if (j <= 0) return d(0); if (j >= n - 1) return d(n - 2); const a = d(j - 1), b = d(j); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
+    const u = (x - X(i)) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * V(i) + (u3 - 2 * u2 + u) * h * m(i) + (3 * u2 - 2 * u3) * V(i + 1) + (u3 - u2) * h * m(i + 1);
+  },
   noise: (x) => Math.sin(x * 12.9898) * 0.5 + Math.sin(x * 4.1414 + 1.7) * 0.5,
   between: (x, a, b) => x >= a && x < b,
   hypot: Math.hypot,

@@ -131,6 +131,7 @@ def main():
     if subprocess.run([sys.executable, str(ROOT / "tools" / "build.py")]).returncode:
         print("!! build failed (see above) — serving anyway; fix catalog.json and restart", file=sys.stderr)
     socketserver.TCPServer.allow_reuse_address = True
+    socketserver.TCPServer.request_queue_size = 128   # the Studio asks for dozens of modules at once; the default (5) refuses some and it hangs on "Loading"
     with socketserver.ThreadingTCPServer(("127.0.0.1", port), Handler) as httpd:
         print(f"Serving {ROOT} on http://localhost:{port}")
         httpd.serve_forever()

@@ -132,6 +132,15 @@ function signTexture(seed, ink = '#262626') {
   const t = tex(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
 }
 
+/** The textures of a street (or of a single building: shopfront.js): [facade, its glow, shops, their glow, signs, worn ground (old only)]. */
+export function streetTextures(ts, lit, ink, old) {
+  return sharedTextures(`${ts}|${lit}|${ink}|${old ? 'old' : ''}`, () => {
+    const ro = rng(ts + 71);
+    return old ? [...oldFacade(ro, canvas, lit).map((c) => tex(c)), ...oldShops(ro, canvas).map((c) => tex(c)), signTexture(ts, ink), tex(oldGround(ro, canvas))]
+      : [...facadeTextures(ts, lit), ...shopTextures(ts, lit), signTexture(ts, ink)];
+  });
+}
+
 export function streetPrefab(P) {
   return {
     label: 'Street (Japanese back street: buildings, shops, signs, poles, stairs, obstacles)', category: 'Architecture',
@@ -212,8 +221,7 @@ export function streetPrefab(P) {
       groundMesh.receiveShadow = true; group.add(groundMesh);
 
       /* buildings */
-      const texKey = `${p.texSeed || p.seed}|${p.litWindows}|${p.signInk}|${old ? 'old' : ''}`, texSet = sharedTextures(texKey, () => { const ts = p.texSeed || p.seed; const ro = rng(ts + 71); return old ? [...oldFacade(ro, canvas, p.litWindows).map((c) => tex(c)), ...oldShops(ro, canvas).map((c) => tex(c)), signTexture(ts, p.signInk), tex(oldGround(ro, canvas))]
-        : [...facadeTextures(ts, p.litWindows), ...shopTextures(ts, p.litWindows), signTexture(ts, p.signInk)]; });
+      const texSet = streetTextures(p.texSeed || p.seed, p.litWindows, p.signInk, old);
       const [fA, fE, sA, sE, signT, groundT] = texSet.list, BAYS = old ? OLD_BAYS : 4;
       if (groundT) groundMesh.material.map = groundT;
       const neonC = String(p.neon || '').split(',').map((s) => s.trim()).filter(Boolean).map(col), nPos = [], nCol = [], nAt = []; let nB = 0;

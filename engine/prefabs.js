@@ -10,6 +10,7 @@ import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
+import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
@@ -1800,6 +1801,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   },
 
   street: streetPrefab(P),
+  shopfront: shopfrontPrefab(P),
+  stairway: stairwayPrefab(P),
   avatar: avatarPrefab(P, { heldItem, accessories }),
   debris: debrisPrefab(P),
   skyline: skylinePrefab(P),
