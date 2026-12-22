@@ -568,7 +568,7 @@ async function boot(slug) {
       const [we, wr] = exprInput(String(d.when), (x) => api.setSound(i, { when: x })), [ne, nr] = exprInput(String(d.note), (x) => api.setSound(i, { note: x })), [ge, gr] = exprInput(String(d.gain), (x) => api.setSound(i, { gain: x }));
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', we), wr, row('Note', ne), nr, row('Gain', ge), gr,
         row('Voice', input({ type: 'select', options: VOICES }, d.voice, (v) => api.setSound(i, { voice: v }))), row('Snap', input({ type: 'select', options: Object.keys(SNAPS) }, d.snap, (v) => api.setSound(i, { snap: v }))),
-        row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))),
+        row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))), row('Song dips (0–1)', input({ type: 'number', step: 0.05 }, d.duck ?? doc.sounds.duck ?? 0.2, (v) => api.setSound(i, { duck: v }))),
         h('button', { class: 'small', onclick: () => api.trySound(i) }, '▶ Listen'), h('button', { class: 'small danger', onclick: () => api.removeSound(i) }, 'Delete sound')));
     });
     b.append(h('div', { class: 'add' }, h('button', { onclick: () => api.addSound() }, '+ Sound')));
@@ -665,6 +665,7 @@ async function boot(slug) {
     });
     const rs = input({ type: 'select', options: doc.sheets.map((s) => s.id).filter((id) => !(u.end.report || []).some((r) => r.sheet === id)) }, '', () => {});
     b.append(h('div', { class: 'add' }, rs, h('button', { onclick: () => { if (rs.value) { api.addReport({ sheet: rs.value }); render(); } } }, '+ Scene')));
+    b.append(row('Ask before replaying a scene', input({ type: 'bool' }, !!u.end.confirm, (v) => api.setUI('end.confirm', v))), row('Unfolds in (s, 0 = at once)', input({ type: 'number', step: 0.1 }, u.end.reveal || 0, (v) => api.setUI('end.reveal', v))));
     b.append(row('Replay label', lt(u.end.replay, (v) => api.setUI('end.replay', v))),
       row('Replay-from label', lt(u.end.replayFrom?.label, (v) => api.setUI('end.replayFrom.label', v))),
       row('Replay-from (s)', input({ type: 'number', step: 0.1 }, u.end.replayFrom?.t, (v) => api.setUI('end.replayFrom.t', v))),

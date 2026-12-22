@@ -4,6 +4,7 @@
 //   ui.phaseIcon   "diamond" | "heart" | "none"  — or ui.phaseIconSvg: "<svg …>" (paste your own)
 //   ui.end     { kicker, sheet: "escape", outcomes: { escaped: { title, text }, … }, replay, replayFrom: { label, t },
 //                report: [{ sheet, marks (formula, 0..3), text: { <outcome>: "… {formula} …" } }] }  a row per scene: icon (the secret, lit if found), title, what happened, its marks; click = replay from there
+//                reveal: seconds the end screen takes to unfold, line by line (0 = at once) · confirm: true asks before replaying a scene
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
 //   ui.cue, ui.cueHi: colour of the input cues (HUD icon, side buttons, prompt rings, press glow, bars, gauge); default accent / accentHi.
 //     Pick one that reads against the piece's dominant colour (e.g. cyan on a red sky) and keep accent for titles and branding
@@ -121,6 +122,21 @@ const CSS = `
 @media (max-width: 640px) { .bx-report { grid-template-columns: 1fr; gap: 4px; } .bx-report button { padding: 5px 10px; } .bx-report b { font-size: 18px; } .bx-report small { font-size: 14px; } .bx-screen.report { justify-content: safe center; overflow-y: auto; gap: 8px; padding: 14px 12px; } }
 @media (max-height: 520px) { .bx-screen.report { justify-content: safe center; overflow-y: auto; gap: 4px; padding: 6px 10px 22px; } .bx-screen.report .bx-kicker { display: none; } .bx-screen.report .bx-outcome { font-size: 30px; } .bx-screen.report .bx-hint, .bx-total { font-size: 15px; } .bx-report { grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 2px 0 4px; } .bx-report button { padding: 2px 10px; } .bx-report .ic { width: 24px; height: 24px; } .bx-report b { font-size: 17px; } .bx-report small { font-size: 13px; } .bx-screen.report .bx-btn { font-size: 18px; padding: 7px 24px 4px; } }
 .bx-screen.report .bx-hint { margin: 0; }
+.bx-screen.report { overflow-x: hidden !important; }
+/* the end screen unfolds: --rv = seconds in all, --i = 0..1 its place in line */
+@keyframes bxRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bxTitle { from { opacity: 0; letter-spacing: .22em; filter: blur(10px); } to { opacity: 1; letter-spacing: normal; filter: none; } }
+@keyframes bxMark { from { opacity: 0; transform: rotate(45deg) scale(0); } 60% { opacity: 1; transform: rotate(45deg) scale(1.35); } to { opacity: 1; transform: rotate(45deg) scale(1); } }
+@keyframes bxIn { from { opacity: 0; } to { opacity: 1; } }
+.bx-screen.reveal { animation: bxIn calc(var(--rv) * .3) ease-out both; }
+.bx-screen.reveal [data-i] { animation: bxRise calc(var(--rv) * .28) cubic-bezier(.2,.7,.2,1) calc(var(--rv) * .72 * var(--i)) both; }
+.bx-screen.reveal .bx-outcome[data-i] { animation-name: bxTitle; animation-duration: calc(var(--rv) * .42); }
+.bx-screen.reveal .mk i.on { animation: bxMark .45s ease-out calc(var(--rv) * (.72 * var(--i) + .16) + var(--k) * .09s) both; }
+.bx-ask { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.72); animation: bxIn .22s ease-out both; }
+.bx-ask > div { width: min(420px, 100%); box-sizing: border-box; padding: 26px 24px 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; background: #0b090a; border: 1px solid rgba(242,236,230,.22); animation: bxRise .32s cubic-bezier(.2,.7,.2,1) both; }
+.bx-ask h2 { margin: 0; font: inherit; font-size: 32px; line-height: 1.1; color: var(--fg); } .bx-ask p { margin: 0 0 6px; font-size: 18px; line-height: 1.35; letter-spacing: .03em; color: #b9b3ad; }
+.bx-ask .bx-btn { font-size: 20px; padding: 9px 22px 6px; border: 1px solid transparent; } .bx-ask .bx-btn.ghost { border-color: rgba(242,236,230,.35); } .bx-ask .bx-btn:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .bx-screen.reveal, .bx-screen.reveal [data-i], .bx-screen.reveal .mk i.on, .bx-ask, .bx-ask > div { animation: none; } }
 .bx-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bx-card { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; padding: 4vh 4vw; }
 .bx-card.dark { background: #000; }
@@ -347,17 +363,32 @@ export class PieceUI {
   showEnd(outcome, { onReplay, onReplayFrom, report = [] }) {
     const e = this.cfg.end || {}, o = (e.outcomes || {})[outcome] || { title: outcome || '—', text: '' };
     const secrets = (this.cfg.secrets || []).map((s) => `<i class="${this.secretsHave(s.id) ? 'got' : ''}${iconImg(s.icon) ? ' img' : ''}" title="${esc(this.secretsHave(s.id) ? tr(s.name) : '?')}">${iconImg(s.icon) ? icon44(s.icon, this.secretsHave(s.id) ? 'full' : 'empty') : ''}</i>`).join('');
-    const el = this.q('[data-s=end]'); el.classList.toggle('report', !!report.length);
+    const el = this.q('[data-s=end]'), rv = Math.max(0, +e.reveal || 0); el.classList.toggle('report', !!report.length);
+    let line = 0; const lines = 4 + report.length, at = () => `data-i style="--i:${(line++ / lines).toFixed(3)}"`;   // each line's place in the reveal
+    const head = [at(), at(), at(), at()];
     const rows = report.map((r, i) => { const got = r.icon && this.secretsHave(r.icon);
-      return `<button data-r="${i}" aria-label="${esc(tr(r.title))}: ${r.marks}/3. ${esc(tr({ en: 'Replay from here', es: 'Repetir desde aquí' }))}"><span class="med${got ? ' got' : ''}">${r.icon ? icon44(r.icon, got ? 'full' : 'empty') : ''}</span><span><b>${esc(tr(r.title))}</b><small>${esc(r.text)}</small></span><span class="mk">${[1, 2, 3].map((k) => `<i class="${r.marks >= k ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
-    el.innerHTML = `${e.kicker ? `<div class="bx-kicker">${esc(tr(e.kicker))}</div>` : ''}<div class="bx-outcome">${esc(tr(o.title))}</div>
-      <p class="bx-hint">${esc(tr(o.text))}</p>${rows ? `<div class="bx-total">${report.reduce((a, r) => a + r.marks, 0)} / ${report.length * 3}</div><div class="bx-report">${rows}</div>` : secrets ? `<div class="bx-secrets">${secrets}</div>` : ''}
-      <div class="bx-row"><button class="bx-btn" data-a="again">${esc(tr(e.replay) || 'Again')}</button>
+      return `<button data-r="${i}" ${at()} aria-label="${esc(tr(r.title))}: ${r.marks}/3. ${esc(tr({ en: 'Replay from here', es: 'Repetir desde aquí' }))}"><span class="med${got ? ' got' : ''}">${r.icon ? icon44(r.icon, got ? 'full' : 'empty') : ''}</span><span><b>${esc(tr(r.title))}</b><small>${esc(r.text)}</small></span><span class="mk">${[1, 2, 3].map((k) => `<i class="${r.marks >= k ? 'on' : ''}" style="--k:${k}"></i>`).join('')}</span></button>`; }).join('');
+    el.innerHTML = `${e.kicker ? `<div class="bx-kicker" ${head[0]}>${esc(tr(e.kicker))}</div>` : ''}<div class="bx-outcome" ${head[1]}>${esc(tr(o.title))}</div>
+      <p class="bx-hint" ${head[2]}>${esc(tr(o.text))}</p>${rows ? `<div class="bx-total" ${head[3]}>${report.reduce((a, r) => a + r.marks, 0)} / ${report.length * 3}</div><div class="bx-report">${rows}</div>` : secrets ? `<div class="bx-secrets" ${head[3]}>${secrets}</div>` : ''}
+      <div class="bx-row" ${at()}><button class="bx-btn" data-a="again">${esc(tr(e.replay) || 'Again')}</button>
       ${e.replayFrom ? `<button class="bx-btn ghost" data-a="from">${esc(tr(e.replayFrom.label))}</button>` : ''}</div>`;
     el.querySelector('[data-a=again]').onclick = onReplay;
-    el.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => onReplayFrom(report[+b.dataset.r].t); });
+    el.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { const r = report[+b.dataset.r], go = () => onReplayFrom(r.t); if (e.confirm) this.ask(el, b, r.title, go); else go(); }; });
     el.querySelector('[data-a=from]')?.addEventListener('click', () => onReplayFrom(e.replayFrom.t));
+    el.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation(); };   // the buttons keep their own keys
+    el.style.setProperty('--rv', `${rv}s`); el.classList.toggle('reveal', rv > 0);
     el.classList.remove('bx-hidden');
+  }
+  /** "Replay this scene?" over the end screen. Esc, Cancel or a click outside closes it. */
+  ask(el, from, title, onYes) {
+    const box = document.createElement('div'); box.className = 'bx-ask';
+    box.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="bx-ask-t" aria-describedby="bx-ask-d"><h2 id="bx-ask-t">${esc(tr({ en: 'Replay', es: '¿Repetir' }))} ${esc(tr(title))}?</h2>
+      <p id="bx-ask-d">${esc(tr({ en: 'You will play from this scene to the end. The scenes before it stay as they are.', es: 'Jugarás desde esta escena hasta el final. Las anteriores se quedan como están.' }))}</p>
+      <div class="bx-row"><button class="bx-btn" data-a="yes">${esc(tr({ en: 'Replay', es: 'Repetir' }))}</button><button class="bx-btn ghost" data-a="no">${esc(tr({ en: 'Cancel', es: 'Cancelar' }))}</button></div></div>`;
+    const yes = box.querySelector('[data-a=yes]'), no = box.querySelector('[data-a=no]'), close = () => { box.remove(); from.focus({ preventScroll: true }); };
+    yes.onclick = () => { box.remove(); onYes(); }; no.onclick = close; box.onclick = (ev) => { if (ev.target === box) close(); };
+    box.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') close(); else if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === yes ? no : yes).focus(); } };
+    el.append(box); yes.focus({ preventScroll: true });
   }
   /**
    * Chapter timeline (YouTube-like, split in parts): click a part to jump there.

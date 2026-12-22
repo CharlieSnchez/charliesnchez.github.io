@@ -8,7 +8,8 @@
 //   snap    none | beat | half | quarter: waits for the next beat (or half, or quarter of one), so what the player does lands in time.
 //           Just after one (SNAP_LATE), it plays at once.
 //   length  how long it rings, × the voice's own (1) · space 0..1: how much room (reverb) it has
-//   duck (of the whole block, 0..1, default 0.2): how much the song dips under each sound, so the two together don't clip
+//   duck (of the whole block, 0..1, default 0.2): how much the song dips under each sound, so the two together don't clip.
+//           A sound can have its own duck (0 = the song stays as it is)
 // Everything is synthesised: nothing to download. Silent while the piece is being simulated (jumps, scrubbing) or muted.
 
 import { compile } from './expr.js';
@@ -81,7 +82,7 @@ export class Sounds {
     const t0 = Math.max(c.currentTime + 0.005, when), L = Math.max(0.05, +s.length || 1), f = pitch(this.def.root, this.def.scale, step), g = c.createGain(), src = [];
     g.gain.value = Math.min(1, gain); g.connect(this.out);
     if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; g.connect(w).connect(this._room()); }
-    this.onPlay?.(this.def.duck ?? 0.2, t0);
+    this.onPlay?.(+(s.duck ?? this.def.duck ?? 0.2), t0);
     let end = t0;
     // one layer: an oscillator (or a noise) with its own attack and decay
     const layer = (node, level, attack, decay, dest = g) => {

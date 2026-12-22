@@ -579,11 +579,19 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - A click replays from that chapter and **keeps the scenes before it**: their outcomes and values come from the playthrough that just ended, so the final verdict is still right. The scenes from there on are played again.
 - In Tentación each mark rewards resisting: silence in Provocation is worth 3, any answer 1; going after the heart in Pursuit, 1 at most.
 
+### End screen: unfolding and asking first; louder sounds
+
+- **`ui.end.reveal`** (seconds, 0 = at once): the end screen unfolds line by line: title, text, total, each scene and its marks. With reduced motion set in the system it appears at once.
+- **`ui.end.confirm`**: a click on a scene asks before replaying it. Esc, Cancel or a click outside closes the dialog.
+- **`duck` per sound** (`sounds.list[].duck`): how much the song dips under that sound; without it, the block's own `duck`.
+- **Check a sound against the song, not alone.** In Tentación the tower's call played at −30 dB under a song at −11 dB, in the same register, and could not be heard. It is now a pluck from A4 up, at −13 dB, and the song dips 0.3 under it. Holding both buttons starts a breath of air.
+- The piece ends one second later (205.7): the fade runs from 203.8 to 205.3.
+
 ### A quiet closing shot (`frame.open`, `frame.grain`)
 
 - **`frame.open`** (0..1, binding): opens the black bars of `frame.aspect` to the whole screen, at any screen shape. Lowering `frame.aspect` itself would close the picture from the sides on a wide screen.
 - **`frame.grain`** (binding, default 1): multiplies `ui.grain`, the grain laid over everything. The look's own `grain` is separate.
-- In Tentación (197.6 → 204.6) the sparks, ash and embers go out over the last bars of the dance. In the pause between phrases (200.55) it cuts to `quiet`: only sand, horizon, the sun right behind her and her shadow, with its own look (`quietLook`: no grain, no vignette, little bloom). She lowers her arms and stands still.
+- In Tentación (197.6 → 205.7) the sparks, ash and embers go out over the last bars of the dance. In the pause between phrases (200.55) it cuts to `quiet`: only sand, horizon, the sun right behind her and her shadow, with its own look (`quietLook`: no grain, no vignette, little bloom). She lowers her arms and stands still.
 - The light follows the verdict (`verdict.score`): the sun stays with "Libre", dims with "Entre dos aguas" and night falls with "El bucle".
 - `dance` now focuses on her (`focus` 3.4). A static shot with `focus` 0 focuses on the point it looks at, which here was 20 m behind her.
 
