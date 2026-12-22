@@ -521,6 +521,14 @@ In Tentación's Pursuit the front starts at the car on the first beat and leaps 
 
 A faster car must still fit the road: the longest run ends at z ≈ 325, short of the camera of the next shot (336).
 
+### Two layers (Tentación's Provocation: the betrayal behind the chat)
+
+While the player answers the chat on the gravestone, the enemy (`betrayA`, the executioner in his red mask) comes out from behind it, texting, walks up to another woman (`betrayB`) and embraces her, phone still in his hand. No cue, no sound and no camera move points at it. It is made only of two characters and bindings.
+
+- **Timing**: she waits from 42.8 s; he starts at 45.1, comes into view at about 46.5, arrives at 47.7 and holds her from about 49.5, as his reply lands in the chat. Night turns them into a silhouette, and they go at 54.3.
+- **Walk to kiss**: `clip` (`texting-walk`, on the distance clock) fades into `clip2` (`kiss-executioner`) with `clipMix` / `clip2Mix`. He has no path: `x` moves him, and `speed` only feeds the walk's clock, so keep the two at the same metres per second.
+- **Room for both screen shapes**: a shot keeps its vertical field of view, so a phone held upright sees far less to the sides. The couple stands close to the stone's edge: inside the picture upright (up to 0.92 of the width) and left of the right-hand button in 16:9. Upright, that button covers them until the choice ends (48.5); the embrace comes after.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

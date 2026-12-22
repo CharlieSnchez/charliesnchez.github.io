@@ -3167,6 +3167,187 @@
           "twinkle": 0.5,
           "seed": 3
         }
+      },
+      {
+        "id": "betrayA",
+        "type": "character",
+        "params": {
+          "skin": "#5a4a48",
+          "scale": 1,
+          "headwear": "mask",
+          "headwearColor": "#8c1016",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            -0.6,
+            0,
+            2988
+          ],
+          "facing": 90,
+          "castShadow": true,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/executioner.glb",
+          "shirt": "",
+          "pants": "",
+          "shoes": "",
+          "gloves": "",
+          "sleeves": "short",
+          "hair": "none",
+          "hairColor": "#1b1512",
+          "hat": "none",
+          "glasses": "none",
+          "hood": false,
+          "hoodColor": "#8a8a90",
+          "hatColor": "#e0b21c",
+          "ride": "",
+          "seat": [
+            0.38,
+            0.42,
+            0.1
+          ],
+          "ride2": "",
+          "seat2": [
+            -0.38,
+            0.42,
+            0.1
+          ],
+          "earrings": false,
+          "chain": false,
+          "chainColor": "#d8b04a",
+          "eye": "normal",
+          "eyeSize": 1,
+          "face": "none",
+          "headScale": 1,
+          "slim": 0,
+          "irisColor": "#5a3320",
+          "faceDepth": 1,
+          "browColor": "#1b1512",
+          "clip": "assets/clips/texting-walk.glb",
+          "clipClock": "distance",
+          "clipRoot": "inPlace",
+          "clip2": "assets/clips/kiss-executioner.glb",
+          "modelHeadwear": "model",
+          "hold": "phone",
+          "holdOffset": [
+            0.002,
+            0.04,
+            0.066
+          ],
+          "holdTurn": [
+            90,
+            72.5,
+            -25.2
+          ],
+          "rimColor": "#bfe9ff",
+          "rimStrength": 0.5,
+          "scatter": 0.2,
+          "glitter": 0,
+          "glitterColor": "#dcecff",
+          "glitterColorB": "#ffe08a",
+          "ponytail": 0,
+          "ponytailColor": "#0d0f16"
+        },
+        "props": {
+          "clipSpeed": 1.22,
+          "clip2Speed": 0.6,
+          "clip2Offset": -93.7,
+          "alive": 0.35
+        }
+      },
+      {
+        "id": "betrayB",
+        "type": "character",
+        "params": {
+          "skin": "#d6b49a",
+          "scale": 1.16,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            2.42,
+            0,
+            2988
+          ],
+          "facing": -90,
+          "castShadow": true,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/martyr.glb",
+          "shirt": "",
+          "pants": "",
+          "shoes": "",
+          "gloves": "",
+          "sleeves": "short",
+          "hair": "none",
+          "hairColor": "#1b1512",
+          "hat": "none",
+          "glasses": "none",
+          "hood": false,
+          "hoodColor": "#8a8a90",
+          "hatColor": "#e0b21c",
+          "ride": "",
+          "seat": [
+            0.38,
+            0.42,
+            0.1
+          ],
+          "ride2": "",
+          "seat2": [
+            -0.38,
+            0.42,
+            0.1
+          ],
+          "earrings": false,
+          "chain": false,
+          "chainColor": "#d8b04a",
+          "eye": "normal",
+          "eyeSize": 1,
+          "face": "none",
+          "headScale": 1,
+          "slim": 0,
+          "irisColor": "#5a3320",
+          "faceDepth": 1,
+          "browColor": "#1b1512",
+          "clip": "assets/clips/idle.glb",
+          "clipClock": "song",
+          "clipRoot": "inPlace",
+          "clip2": "assets/clips/kiss.glb",
+          "modelHeadwear": "model",
+          "hold": "none",
+          "holdOffset": [
+            0,
+            0,
+            0
+          ],
+          "holdTurn": [
+            0,
+            0,
+            0
+          ],
+          "rimColor": "#bfe9ff",
+          "rimStrength": 0.5,
+          "scatter": 0.2,
+          "glitter": 0,
+          "glitterColor": "#dcecff",
+          "glitterColorB": "#ffe08a",
+          "ponytail": 0,
+          "ponytailColor": "#0d0f16"
+        },
+        "props": {
+          "clip2Speed": 0.6,
+          "clip2Offset": -93.7,
+          "alive": 0.35
+        }
       }
     ]
   },
@@ -7086,6 +7267,42 @@
     {
       "target": "frame.bendStart",
       "expr": "20"
+    },
+    {
+      "target": "betrayA.visible",
+      "expr": "t >= 42.8 && t < 54.3 ? 1 : 0"
+    },
+    {
+      "target": "betrayB.visible",
+      "expr": "t >= 42.8 && t < 54.3 ? 1 : 0"
+    },
+    {
+      "target": "betrayA.x",
+      "expr": "2.14 * clamp((t - 45.1) / 2.6, 0, 1) + 0.5 * smoothstep(47.9, 49.3, t)"
+    },
+    {
+      "target": "betrayA.speed",
+      "expr": "t >= 45.1 && t < 47.7 ? 0.82 : 0"
+    },
+    {
+      "target": "betrayA.clipMix",
+      "expr": "1 - smoothstep(47.6, 48.6, t)"
+    },
+    {
+      "target": "betrayB.clipMix",
+      "expr": "1 - smoothstep(48, 49, t)"
+    },
+    {
+      "target": "betrayA.clip2Mix",
+      "expr": "smoothstep(47.6, 48.6, t)"
+    },
+    {
+      "target": "betrayB.clip2Mix",
+      "expr": "smoothstep(48, 49, t)"
+    },
+    {
+      "target": "betrayA.headPitch",
+      "expr": "0.38 * (1 - smoothstep(46.8, 47.7, t))"
     }
   ],
   "rules": [
