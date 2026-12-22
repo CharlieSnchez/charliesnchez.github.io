@@ -2133,13 +2133,13 @@
             0
           ],
           "size": [
-            62,
+            270,
             0,
-            760
+            940
           ],
-          "segments": 390,
-          "height": 20,
-          "feature": 55,
+          "segments": 520,
+          "height": 9,
+          "feature": 46,
           "roundness": 0.95,
           "color": "#d6d2cb",
           "colorB": "#6e6a64",
@@ -2147,7 +2147,16 @@
           "seed": 5,
           "calmFrom": 370,
           "calmOver": 90,
-          "calm": 0.18
+          "calm": 1,
+          "model": "assets/models/executioner.glb",
+          "modelSize": [
+            262,
+            62,
+            790
+          ],
+          "modelAt": 36,
+          "smooth": 4,
+          "castShadow": false
         }
       },
       {
@@ -2173,8 +2182,8 @@
         "params": {
           "nightColor": "#dcdad6",
           "dawnColor": "#260806",
-          "nightDensity": 0.0075,
-          "dawnDensity": 0.0075
+          "nightDensity": 0.0036,
+          "dawnDensity": 0.0036
         }
       },
       {
@@ -2182,8 +2191,8 @@
         "type": "hemiLight",
         "params": {
           "sky": "#ffffff",
-          "ground": "#8a8884",
-          "intensity": 0.5
+          "ground": "#a9a6a2",
+          "intensity": 1.15
         }
       },
       {
@@ -2214,57 +2223,19 @@
           "target": "outCar",
           "nightColor": "#ffffff",
           "dawnColor": "#ff6a4a",
-          "nightIntensity": 2.4,
+          "nightIntensity": 1.9,
           "dawnIntensity": 2.4,
           "nightOffset": [
-            35,
-            12,
-            20
+            34,
+            26,
+            22
           ],
           "dawnOffset": [
-            35,
-            12,
-            20
+            34,
+            20,
+            22
           ],
           "shadows": true
-        }
-      },
-      {
-        "id": "outSnakeL",
-        "type": "snake",
-        "params": {
-          "start": [
-            11973,
-            1.5,
-            0
-          ],
-          "length": 760,
-          "radius": 5,
-          "amplitude": 4,
-          "wavelength": 70,
-          "color": "#9a9792",
-          "colorB": "#4a4844",
-          "segments": 420,
-          "headAt": "end"
-        }
-      },
-      {
-        "id": "outSnakeR",
-        "type": "snake",
-        "params": {
-          "start": [
-            12027,
-            1.5,
-            0
-          ],
-          "length": 760,
-          "radius": 5,
-          "amplitude": 4,
-          "wavelength": 70,
-          "color": "#9a9792",
-          "colorB": "#4a4844",
-          "segments": 420,
-          "headAt": "end"
         }
       },
       {
@@ -3446,42 +3417,6 @@
           "seatCover": "",
           "rearSeat": ""
         }
-      },
-      {
-        "id": "outLimoB",
-        "type": "vehicle",
-        "params": {
-          "kind": "limo",
-          "color": "#f4efe8",
-          "windowColor": "#ff2a1a",
-          "trailColor": "#ff2a1a",
-          "lightColor": "#ffd9b0",
-          "lightIntensity": 260,
-          "position": [
-            12000,
-            0,
-            20
-          ],
-          "scale": 1.45,
-          "trailLength": 0,
-          "trailWidth": 0.09,
-          "ground": "bodyTerrain",
-          "attach": "",
-          "attachPart": "head",
-          "model": "assets/models/limo.glb",
-          "bodyGlow": "#fff4ea",
-          "metalness": 0.2,
-          "roughness": 0.35,
-          "interior": "",
-          "glass": 1,
-          "detail": true,
-          "wheelSide": "left",
-          "doors": "none",
-          "plate": "",
-          "plateColor": "#ff2a3a",
-          "seatCover": "",
-          "rearSeat": ""
-        }
       }
     ]
   },
@@ -4531,22 +4466,26 @@
       "type": "static",
       "pos": [
         12000,
-        34,
-        -24
+        150,
+        -120
       ],
       "look": [
         12000,
-        0,
-        70
+        28,
+        380
       ],
       "fov": 50,
       "roll": 0,
       "toPos": [
         12000,
-        20,
-        -6
+        52,
+        120
       ],
-      "toLook": null,
+      "toLook": [
+        12000,
+        18,
+        330
+      ],
       "toFov": null,
       "toRoll": null,
       "duration": 2.6,
@@ -4558,13 +4497,13 @@
       "part": "root",
       "offset": [
         0,
-        4.5,
-        -20
+        6,
+        -18
       ],
       "lookOffset": [
         0,
-        1.5,
-        22
+        2.5,
+        24
       ],
       "fov": 54,
       "roll": 0,
@@ -5888,53 +5827,52 @@
     },
     {
       "id": "limo",
-      "label": "Limusina",
+      "label": "Colisión: conducir por su cuerpo",
       "input": true,
       "teach": "hold",
       "color": "#f2ece6",
       "params": {
-        "speed": 24,
+        "x0": 12000,
+        "speed": 19.3,
+        "climb": 0.3,
         "maxYaw": 0.45,
         "follow": 5,
-        "drift": 0.55,
-        "z0": 20,
-        "sx": 27,
-        "amp": 4,
-        "wave": 70,
-        "slither": 0.08,
-        "narrow": 8,
-        "sr": 5.5,
-        "hurt": 0.25,
+        "drift": 1,
+        "grav": 17,
+        "grip": 1.4,
+        "weight": 11,
+        "edge": 0.5,
+        "wide": 52,
+        "hurt": 0.2,
         "drain": 0.006,
         "steerIn": 6,
         "steerOut": 5,
-        "accel": 1.6,
-        "t2": 169.97,
-        "gapT": 1.6807,
-        "lane": 7,
-        "width": 2.6
+        "accel": 1.6
       },
       "vars": {
         "x": 0,
-        "z": 0,
+        "z": 235,
         "yaw": 0,
         "steer": 0,
         "push": 0,
+        "slide": 0,
+        "sideX": 0,
+        "slopeX": 0,
+        "slopeZ": 0,
+        "g": 0,
+        "h": 8,
+        "vy": 0,
+        "fall": 0,
+        "land": true,
+        "air": 0,
+        "lands": 0,
         "health": 1,
         "hits": 0,
         "hit": false,
         "hitT": -10,
-        "sxNow": 27,
-        "gapP": 27,
-        "gapN": 27,
-        "spd": 14,
+        "spd": 16,
         "input": 0,
-        "lxA": 0,
-        "lxB": 0,
-        "wave": -1,
-        "last": -1,
-        "fresh": false,
-        "struck": false
+        "top": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5956,60 +5894,68 @@
           "expr": "yaw + (clamp(steer * maxYaw + push * 0.35, -1, 1) - yaw) * min(1, follow * dt)"
         },
         {
+          "set": "slopeX",
+          "expr": "(ground(\"bodyTerrain\", x0 + x + 2, z) - ground(\"bodyTerrain\", x0 + x - 2, z)) / 4"
+        },
+        {
+          "set": "slopeZ",
+          "expr": "(ground(\"bodyTerrain\", x0 + x, z + 3) - ground(\"bodyTerrain\", x0 + x, z - 3)) / 6"
+        },
+        {
+          "set": "slide",
+          "expr": "t - hitT < 1.1 ? slide + (-16 * sign(x) - slide) * min(1, 4 * dt) : slide + (-slopeX * grav - slide * grip) * dt"
+        },
+        {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.6 ? 0.6 : 1) * speed * (t > 167.2 && t < 169.7 ? 0.45 : 1) * (1 - 0.1 * abs(steer)) - spd) * min(1, (t > 169.7 && t < 171 ? 5 : accel) * dt)"
+          "expr": "spd + ((t - hitT < 0.6 ? 0.7 : 1) * speed * (1 - climb * clamp(slopeZ, -1, 1)) - spd) * min(1, accel * dt)"
+        },
+        {
+          "set": "sideX",
+          "expr": "sin(yaw) * spd + slide"
         },
         {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * spd * dt, -sxNow + 1, sxNow - 1)"
+          "expr": "clamp(x + sideX * dt, -100, 100)"
         },
         {
           "set": "z",
           "expr": "z + cos(yaw) * spd * dt"
         },
         {
-          "set": "sxNow",
-          "expr": "sx - narrow * smoothstep(150, 167, t)"
+          "set": "g",
+          "expr": "ground(\"bodyTerrain\", x0 + x, z)"
         },
         {
-          "set": "gapP",
-          "expr": "sxNow + amp * sin(2 * PI() * (z + z0) / wave + 2 * PI() * slither * t) - x"
+          "set": "fall",
+          "expr": "vy - weight * dt"
         },
         {
-          "set": "gapN",
-          "expr": "x - (-sxNow + amp * sin(2 * PI() * (z + z0) / wave + 2 * PI() * slither * t))"
+          "set": "land",
+          "expr": "h + fall * dt <= g"
         },
         {
-          "set": "wave",
-          "expr": "t < t2 ? -1 : min(5, floor((t - t2) / gapT))"
+          "set": "lands",
+          "expr": "land && top > 0.5 ? lands + 1 : lands"
         },
         {
-          "set": "fresh",
-          "expr": "wave != last"
+          "set": "vy",
+          "expr": "land ? clamp((g - h) / max(dt, 0.004), -14, 9) : fall"
         },
         {
-          "set": "struck",
-          "expr": "fresh && wave >= 1 && abs((mod(wave, 2) == 0 ? lxB : lxA) - x) < width"
+          "set": "h",
+          "expr": "land ? g : h + vy * dt"
         },
         {
-          "set": "lxA",
-          "expr": "fresh && mod(wave, 2) == 0 ? clamp(x, -lane, lane) : lxA"
+          "set": "air",
+          "expr": "h - g"
         },
         {
-          "set": "lxB",
-          "expr": "wave == 5 ? x : (fresh && wave >= 0 && mod(wave, 2) == 1 ? clamp(x, -lane, lane) : lxB)"
-        },
-        {
-          "set": "last",
-          "expr": "wave"
+          "set": "top",
+          "expr": "land ? 0 : max(top, air)"
         },
         {
           "set": "hit",
-          "expr": "t - hitT > 1 && (min(gapP, gapN) < sr || struck)"
-        },
-        {
-          "set": "steer",
-          "expr": "hit ? (gapP < gapN ? -0.8 : 0.8) : steer"
+          "expr": "t - hitT > 1.6 && (abs(x) > wide || (abs(x) > 12 && g < edge * ground(\"bodyTerrain\", x0 + 0, z)))"
         },
         {
           "set": "hits",
@@ -6032,8 +5978,8 @@
       ],
       "default": "hit",
       "auto": {
-        "left": "wave >= 0 && wave < 5 && abs((mod(wave, 2) == 0 ? lxA : lxB) - x) < 3.8 ? (mod(wave, 2) == 0 ? lxA : lxB) <= 0 : gapP - gapN > 2",
-        "right": "wave >= 0 && wave < 5 && abs((mod(wave, 2) == 0 ? lxA : lxB) - x) < 3.8 ? (mod(wave, 2) == 0 ? lxA : lxB) > 0 : gapN - gapP > 2"
+        "left": "x + 0.7 * sideX < -2",
+        "right": "x + 0.7 * sideX > 2"
       },
       "assist": {
         "while": "since < 1.6"
@@ -6948,20 +6894,12 @@
       "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
     },
     {
-      "target": "outSnakeL.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
-    },
-    {
-      "target": "outSnakeR.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
-    },
-    {
       "target": "outCar.x",
       "expr": "limo.x"
     },
     {
       "target": "outCar.z",
-      "expr": "active.limo ? limo.z : (t < 151 ? (t - 151) * 24 : limo.z + (t - 179.8) * 24)"
+      "expr": "active.limo ? limo.z : (t < 151 ? 235 + (t - 151) * 16 : limo.z + (t - 179.8) * 20)"
     },
     {
       "target": "outCar.heading",
@@ -6973,31 +6911,7 @@
     },
     {
       "target": "outCar.y",
-      "expr": "0.25 + 0.06 * sin(t * 13)"
-    },
-    {
-      "target": "outSnakeL.slither",
-      "expr": "t * 0.08"
-    },
-    {
-      "target": "outSnakeR.slither",
-      "expr": "t * 0.08"
-    },
-    {
-      "target": "outSnakeL.x",
-      "expr": "limo.sx - limo.sxNow"
-    },
-    {
-      "target": "outSnakeR.x",
-      "expr": "-(limo.sx - limo.sxNow)"
-    },
-    {
-      "target": "outSnakeL.glow",
-      "expr": "1 + 2 * clamp(1 - (t - limo.hitT) / 0.6, 0, 1)"
-    },
-    {
-      "target": "outSnakeR.glow",
-      "expr": "outSnakeL.glow"
+      "expr": "limo.air + 0.05 + 0.03 * sin(t * 13)"
     },
     {
       "target": "beachSand.visible",
@@ -7672,7 +7586,7 @@
     },
     {
       "target": "outAmb.intensity",
-      "expr": "0.5 - 0.34 * smoothstep(167.1, 169.2, t)"
+      "expr": "1.15 - 0.85 * smoothstep(167.1, 169.2, t)"
     },
     {
       "target": "outLook.bloom",
@@ -7680,7 +7594,7 @@
     },
     {
       "target": "outLimoA.x",
-      "expr": "t >= 169.97 && outLimoA.z - outCar.z > -40 ? limo.lxA : 4000"
+      "expr": "outCar.x"
     },
     {
       "target": "outLimoA.heading",
@@ -7691,32 +7605,16 @@
       "expr": "1.3"
     },
     {
-      "target": "outLimoB.x",
-      "expr": "t >= 171.65 && outLimoB.z - outCar.z > -40 ? limo.lxB : 4000"
-    },
-    {
-      "target": "outLimoB.heading",
-      "expr": "0.5"
-    },
-    {
-      "target": "outLimoB.glow",
-      "expr": "1.3"
-    },
-    {
       "target": "outLimoA.z",
-      "expr": "outCar.z + 100 * (1 - (t - 169.97) / 1.6807 + 2 * min(2, floor((t - 169.97) / 1.6807 / 2)))"
-    },
-    {
-      "target": "outLimoB.z",
-      "expr": "outCar.z + (t < 178.37 ? 100 * (1 - (t - 169.97) / 1.6807 + 2 * floor(((t - 169.97) / 1.6807 - 1) / 2) + 1) : 100 * (1 - (t - 178.37) / 2.08))"
+      "expr": "outCar.z + 130 * (1 - (t - 177.6) / 2.85)"
     },
     {
       "target": "outLimoA.visible",
       "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
     },
     {
-      "target": "outLimoB.visible",
-      "expr": "t >= 148.6 && t < 180.5 ? 1 : 0"
+      "target": "outLimoA.y",
+      "expr": "t < 177.6 ? -200 : 0"
     }
   ],
   "rules": [
@@ -7994,19 +7892,15 @@
           "marks": "3 - min(3, limo.hits)",
           "text": {
             "dodged": {
-              "es": "Nada te tocó hasta el final.",
-              "en": "Nothing touched you until the end."
+              "es": "Recorriste su cuerpo sin caerte.",
+              "en": "You crossed his body without falling."
             },
             "hit": {
-              "es": "Golpes recibidos: {limo.hits}.",
-              "en": "Hits taken: {limo.hits}."
+              "es": "Caídas: {limo.hits}.",
+              "en": "Falls: {limo.hits}."
             }
           },
-          "sheet": "limo",
-          "title": {
-            "es": "Colisión",
-            "en": "Collision"
-          }
+          "sheet": "limo"
         }
       ],
       "reveal": 2.4,
@@ -8255,28 +8149,16 @@
     {
       "t": 143.5,
       "title": {
-        "es": "Serpientes",
-        "en": "Snakes"
-      },
-      "call": {
-        "es": "Esquiva las serpientes",
-        "en": "Dodge the snakes"
-      },
-      "icon": "snake",
-      "word": 149.5
-    },
-    {
-      "t": 167,
-      "title": {
         "es": "Colisión",
         "en": "Collision"
       },
       "call": {
-        "es": "Esquiva la limusina",
-        "en": "Dodge the limousine"
+        "es": "Mantente sobre su cuerpo",
+        "en": "Stay on his body"
       },
       "icon": "king",
-      "word": 167.9
+      "word": 149.5,
+      "wordColor": "#14100f"
     },
     {
       "t": 180.4,
@@ -8292,46 +8174,6 @@
     "scale": "major pentatonic",
     "list": [
       {
-        "when": "longing.calls",
-        "note": "longing.next - 5",
-        "voice": "glass",
-        "gain": "0.16",
-        "snap": "beat",
-        "length": 0.8,
-        "space": 0.8,
-        "duck": 0.1,
-        "tone": 0.75,
-        "take": "Cristal"
-      },
-      {
-        "when": "longing.lit",
-        "note": "longing.next - 6",
-        "voice": "glass",
-        "gain": "0.34",
-        "snap": "quarter",
-        "length": 1.1,
-        "space": 0.7,
-        "tone": 1,
-        "duck": 0.2,
-        "chord": "0 2 5 7",
-        "strum": 0.035,
-        "take": "Cristal"
-      },
-      {
-        "when": "longing.tuned",
-        "note": "longing.next - 1",
-        "voice": "glass",
-        "gain": "0.36",
-        "snap": "quarter",
-        "length": 0.8,
-        "space": 0.9,
-        "tone": 1,
-        "duck": 0,
-        "chord": "0 2 4 5",
-        "strum": 0.14,
-        "take": "Cristal"
-      },
-      {
         "when": "longing.bursts",
         "note": "(longing.next - 1) % 5 - 10",
         "voice": "bass",
@@ -8341,33 +8183,6 @@
         "space": 0.2,
         "tone": 0.6,
         "duck": 0.15
-      },
-      {
-        "when": "longing.echo",
-        "note": "longing.echo - 6",
-        "voice": "glass",
-        "gain": "0.3",
-        "snap": "half",
-        "length": 1.2,
-        "space": 0.8,
-        "tone": 1,
-        "duck": 0,
-        "chord": "0 5",
-        "strum": 0.02,
-        "take": "Cristal"
-      },
-      {
-        "when": "longing.charge > 0.02",
-        "note": "longing.next - 5 - 5 * (1 - longing.charge)",
-        "voice": "swell",
-        "gain": "0.06 + 0.2 * longing.charge",
-        "snap": "none",
-        "length": 1,
-        "space": 0.4,
-        "duck": 0,
-        "loop": true,
-        "tone": "0.35 + 0.45 * longing.charge",
-        "take": "Cristal"
       },
       {
         "when": "t >= 16.9 && t < 38.3",
@@ -8643,421 +8458,6 @@
         "duck": 0.25
       },
       {
-        "when": "longing.lit",
-        "note": "(longing.next - 1) % 5 - 10",
-        "voice": "bass",
-        "gain": "0.3",
-        "snap": "quarter",
-        "length": 1.1,
-        "space": 0.2,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "duck": 0,
-        "take": "Cristal"
-      },
-      {
-        "when": "longing.calls",
-        "note": "longing.next - 5",
-        "voice": "nylon",
-        "gain": "0.4",
-        "snap": "beat",
-        "length": 0.5,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 0.8,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Guitarra",
-        "duck": 0
-      },
-      {
-        "when": "longing.charge > 0.02 ? 1 : 0",
-        "note": "(longing.next % 5) - 10",
-        "voice": "nylon",
-        "gain": "0.45",
-        "snap": "none",
-        "length": 1,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Guitarra",
-        "duck": 0
-      },
-      {
-        "when": "longing.lit",
-        "note": "longing.next - 6",
-        "voice": "nylon",
-        "gain": "0.85",
-        "snap": "none",
-        "length": 1.1,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 -5 2 3 5",
-        "strum": 0.02,
-        "loop": false,
-        "take": "Guitarra",
-        "duck": 0.15
-      },
-      {
-        "when": "longing.tuned",
-        "note": "longing.next - 1",
-        "voice": "nylon",
-        "gain": "0.5",
-        "snap": "quarter",
-        "length": 0.7,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 1 2 3",
-        "strum": 0.07,
-        "loop": false,
-        "take": "Guitarra",
-        "duck": 0
-      },
-      {
-        "when": "longing.echo",
-        "note": "longing.echo - 6",
-        "voice": "nylon",
-        "gain": "0.7",
-        "snap": "half",
-        "length": 1,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 -5 3",
-        "strum": 0.015,
-        "loop": false,
-        "take": "Guitarra",
-        "duck": 0
-      },
-      {
-        "when": "longing.calls",
-        "note": "0",
-        "voice": "breath",
-        "gain": "0.35",
-        "snap": "beat",
-        "length": 0.8,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Voz",
-        "duck": 0
-      },
-      {
-        "when": "longing.charge > 0.02",
-        "note": "longing.next - 6 - 0.4 * (1 - longing.charge)",
-        "voice": "choir",
-        "gain": "0.05 + 0.22 * longing.charge",
-        "snap": "none",
-        "length": 1,
-        "space": 0.7,
-        "pan": "0",
-        "tone": "longing.charge",
-        "chord": "",
-        "strum": 0.03,
-        "loop": true,
-        "take": "Voz",
-        "duck": 0
-      },
-      {
-        "when": "longing.lit",
-        "note": "longing.next - 6",
-        "voice": "choir",
-        "gain": "0.55",
-        "snap": "none",
-        "length": 1.2,
-        "space": 0.9,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 2 5",
-        "strum": 0.015,
-        "loop": false,
-        "take": "Voz",
-        "duck": 0.15
-      },
-      {
-        "when": "longing.lit",
-        "note": "(longing.next - 1) % 5 - 10",
-        "voice": "bass",
-        "gain": "0.3",
-        "snap": "none",
-        "length": 1.2,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Voz",
-        "duck": 0
-      },
-      {
-        "when": "longing.tuned",
-        "note": "longing.next - 1",
-        "voice": "choir",
-        "gain": "0.3",
-        "snap": "quarter",
-        "length": 0.9,
-        "space": 1,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 2",
-        "strum": 0.12,
-        "loop": false,
-        "take": "Voz",
-        "duck": 0
-      },
-      {
-        "when": "longing.echo",
-        "note": "longing.echo - 6",
-        "voice": "choir",
-        "gain": "0.45",
-        "snap": "half",
-        "length": 0.8,
-        "space": 0.9,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 5",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Voz",
-        "duck": 0
-      },
-      {
-        "when": "longing.calls",
-        "note": "0",
-        "voice": "tick",
-        "gain": "0.5",
-        "snap": "beat",
-        "length": 1,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 0.9,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.charge > 0.02",
-        "note": "0.15 + 0.85 * longing.charge",
-        "voice": "hum",
-        "gain": "0.06 + 0.24 * longing.charge",
-        "snap": "none",
-        "length": 1,
-        "space": 0.2,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": true,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.lit",
-        "note": "0",
-        "voice": "switch",
-        "gain": "0.6",
-        "snap": "none",
-        "length": 1.2,
-        "space": 0.5,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0.15
-      },
-      {
-        "when": "longing.lit",
-        "note": "-10",
-        "voice": "bass",
-        "gain": "0.3",
-        "snap": "none",
-        "length": 0.8,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.lit",
-        "note": "longing.next - 6",
-        "voice": "pad",
-        "gain": "0.5",
-        "snap": "none",
-        "length": 0.7,
-        "space": 0.6,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 2 5",
-        "strum": 0,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.tuned",
-        "note": "0",
-        "voice": "switch",
-        "gain": "0.45",
-        "snap": "quarter",
-        "length": 0.5,
-        "space": 0.6,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 0 0",
-        "strum": 0.07,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.echo",
-        "note": "0",
-        "voice": "switch",
-        "gain": "0.6",
-        "snap": "half",
-        "length": 1,
-        "space": 0.6,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Luces",
-        "duck": 0
-      },
-      {
-        "when": "longing.charge > 0.02 ? 1 + floor(longing.charge * 2.9) : 0",
-        "note": "0",
-        "voice": "heart",
-        "gain": "0.4 + 0.45 * longing.charge",
-        "snap": "none",
-        "length": 0.8,
-        "space": 0.15,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0
-      },
-      {
-        "when": "longing.charge > 0.02 ? 1 : 0",
-        "note": "0",
-        "voice": "breath",
-        "gain": "0.4",
-        "snap": "none",
-        "length": 1.3,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0
-      },
-      {
-        "when": "longing.lit",
-        "note": "0",
-        "voice": "hit",
-        "gain": "0.8",
-        "snap": "none",
-        "length": 2,
-        "space": 0.7,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0.3
-      },
-      {
-        "when": "longing.lit",
-        "note": "0",
-        "voice": "breath",
-        "gain": "0.85",
-        "snap": "none",
-        "length": 1.6,
-        "space": 0.8,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0
-      },
-      {
-        "when": "longing.tuned",
-        "note": "-5",
-        "voice": "choir",
-        "gain": "0.35",
-        "snap": "none",
-        "length": 1,
-        "space": 1,
-        "pan": "0",
-        "tone": 1,
-        "chord": "0 2",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0
-      },
-      {
-        "when": "longing.echo",
-        "note": "0",
-        "voice": "heart",
-        "gain": "0.8",
-        "snap": "half",
-        "length": 1,
-        "space": 0.4,
-        "pan": "0",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "take": "Latido",
-        "duck": 0
-      },
-      {
-        "when": "limo.wave > 0 ? limo.wave : 0",
-        "note": "0",
-        "voice": "swish",
-        "gain": "0.75",
-        "snap": "none",
-        "length": 1.5,
-        "space": 0.4,
-        "pan": "clamp(((mod(limo.wave, 2) == 0 ? limo.lxB : limo.lxA) - limo.x) * -0.2, -0.9, 0.9)",
-        "tone": 1,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false,
-        "duck": 0
-      },
-      {
         "when": "t >= 180.42 ? 1 : 0",
         "note": "0",
         "voice": "crash",
@@ -9073,22 +8473,186 @@
         "duck": 0.3
       },
       {
-        "when": "limo.wave >= 0 ? 1 : 0",
         "note": "0",
-        "voice": "hit",
-        "gain": "0.6",
-        "snap": "none",
-        "length": 1.6,
+        "gain": "0.3",
+        "snap": "beat",
+        "length": 0.8,
         "space": 0.4,
         "pan": "0",
         "tone": 1,
         "chord": "",
         "strum": 0.03,
         "loop": false,
-        "duck": 0.1
+        "duck": 0,
+        "when": "longing.calls",
+        "voice": "breath"
+      },
+      {
+        "note": "longing.next - 6 - 0.4 * (1 - longing.charge)",
+        "gain": "0.05 + 0.2 * longing.charge",
+        "snap": "none",
+        "length": 1,
+        "space": 0.7,
+        "pan": "0",
+        "tone": "longing.charge",
+        "chord": "",
+        "strum": 0.03,
+        "loop": true,
+        "duck": 0,
+        "when": "longing.charge > 0.02",
+        "voice": "choir"
+      },
+      {
+        "note": "0.15 + 0.85 * longing.charge",
+        "gain": "0.03 + 0.12 * longing.charge",
+        "snap": "none",
+        "length": 1,
+        "space": 0.2,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": true,
+        "duck": 0,
+        "when": "longing.charge > 0.02",
+        "voice": "hum"
+      },
+      {
+        "note": "0",
+        "gain": "0.5",
+        "snap": "none",
+        "length": 1.2,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0.15,
+        "when": "longing.lit",
+        "voice": "switch"
+      },
+      {
+        "note": "longing.next - 6",
+        "gain": "0.5",
+        "snap": "none",
+        "length": 1.2,
+        "space": 0.9,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 2 5",
+        "strum": 0.015,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.lit",
+        "voice": "choir"
+      },
+      {
+        "note": "(longing.next - 1) % 5 - 10",
+        "gain": "0.3",
+        "snap": "none",
+        "length": 1.1,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.lit",
+        "voice": "bass"
+      },
+      {
+        "note": "longing.next - 1",
+        "gain": "0.28",
+        "snap": "quarter",
+        "length": 0.9,
+        "space": 1,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 2",
+        "strum": 0.12,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.tuned",
+        "voice": "choir"
+      },
+      {
+        "note": "0",
+        "gain": "0.25",
+        "snap": "quarter",
+        "length": 0.5,
+        "space": 0.6,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 0 0",
+        "strum": 0.07,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.tuned",
+        "voice": "switch"
+      },
+      {
+        "note": "longing.echo - 6",
+        "gain": "0.4",
+        "snap": "half",
+        "length": 0.8,
+        "space": 0.9,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 5",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.echo",
+        "voice": "choir"
+      },
+      {
+        "note": "0",
+        "gain": "0.4",
+        "snap": "half",
+        "length": 1,
+        "space": 0.6,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0,
+        "when": "longing.echo",
+        "voice": "switch"
+      },
+      {
+        "note": "0",
+        "gain": "0.4",
+        "snap": "none",
+        "length": 0.7,
+        "space": 0.3,
+        "pan": "0",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false,
+        "duck": 0.08,
+        "when": "limo.lands",
+        "voice": "hit"
+      },
+      {
+        "note": "clamp(abs(limo.slide) / 12, 0, 1)",
+        "gain": "0.03 + 0.12 * clamp(limo.air / 5, 0, 1) + 0.08 * clamp(abs(limo.slide) / 12, 0, 1)",
+        "snap": "none",
+        "length": 1,
+        "space": 0.4,
+        "pan": "clamp(limo.slide * -0.05, -0.6, 0.6)",
+        "tone": 1,
+        "chord": "",
+        "strum": 0.03,
+        "loop": true,
+        "duck": 0,
+        "when": "active.limo ? 1 : 0",
+        "voice": "wind"
       }
     ],
-    "duck": 0.12,
-    "take": "Cristal"
+    "duck": 0.12
   }
 }

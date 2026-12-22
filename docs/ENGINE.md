@@ -626,14 +626,20 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - A sound's `take` ("Guitarra") makes it part of a version: it only plays while that version is in use (`sounds.take`; Studio -> Sounds: "Version", "Version in use"). Sounds without it always play.
 - `?debug&takes&from=57` in the player's address: buttons (or keys 1-9) switch versions while playing, and the arrow repeats from there.
 - New voices: `nylon` (Karplus-Strong guitar string), `choir` (one-shot, or a loop whose tone opens the vowel), `switch`, `heart`, and the loop `hum`.
-- Tentación keeps five versions of Longing until one is chosen; then delete the others.
 
 ## A turn halfway through a scene
 
 - Chase shots: `ground` (a terrain) and `clearance` (m). The camera stays above the terrain and rises when a dune would hide the target; without `ground`, nothing changes.
 - Terrain: `calm` (x the height), `calmFrom` and `calmOver` (m along it): dunes that die out into a plain.
 - End screen rows: `title` replaces the chapter's title (a sheet that spans two chapters).
-- Tentación, the chase (sheet `limo`, 151-179.8 s): snakes close in until 167; the light goes out in the song's pause; from 169.97 limousines come head-on every 1.68 s (three beats), each aimed at where the car was when it appeared (`wave`, `lxA`, `lxB`, `struck`; params `t2`, `gapT`, `lane`, `width`). The last one is the crash that starts the Outro. Two vehicles take turns, parked out of sight until needed so nothing loads mid-scene.
+- Tentación used it for a wave of limousines; replaced by the drive over the body (below).
+
+## Driving over a body (terrain from a model)
+
+- Terrain `model`: an upright .glb laid on its back; the ground takes its shape (feet first, head at the far end). `modelSize` (width, relief, length in m), `modelAt` (where the feet are), `smooth` (m of sand rounding). `height` / `feature` are then the dunes on top. `castShadow` off for hills much bigger than the shadowed area.
+- Formulas: `ground("terrainId", x, z)` = height of a terrain (0 off its edges), for slopes, jumps and falls.
+- Tentación, Collision (sheet `limo`, 151-179.8 s): the pursuer lies as a 790 m white landscape; the car enters between the thighs and climbs belly, chest, neck and head. No obstacles: the slope drags the car down (`grav`, `grip`), crests make it jump (`weight`, `air`, `lands`), and below `edge` x the crest's height it falls (a hit) and climbs back. The only limousine comes over the forehead at the end: the crash.
+- Longing's sounds are now one version: the choir (Voz) with the hum and switches of the lights (Luces). The other versions are in git (commit 6bd6bb4).
 
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 

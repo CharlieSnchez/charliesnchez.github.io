@@ -99,6 +99,7 @@ export async function createPlayer({ container = document.body, base = location.
   const playable = () => sheets.playable(live.t);   // the player has control (an input sheet runs, past its controlFrom)
   const audio = new AudioFeatures(analysisData, () => live.t);
   const audioFns = audio.fns();
+  audioFns.ground = (id, x, z) => { const y = kit.entities.get(id)?.inst?.heightAt?.(x, z); return Number.isFinite(y) ? y : 0; };   // the height of a terrain at x / z, in any formula
   let sheets;
   const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, event: live.events } })(name);
   const scope = (name) => {
