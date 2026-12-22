@@ -100,17 +100,39 @@ export function parseLook(s) {
 }
 
 const grayCache = new WeakMap();
-/** A texture as luminance only (its brightest 5 % at 1), to be tinted by the material's colour: recolours hair, clothes, skin. */
+/** A colour matrix filter (SVG, sRGB) the 2D canvas can draw through: our luminance weights, times a gain. */
+let grayMatrix = null;
+function grayFilter(k) {
+  if (!grayMatrix) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), f = document.createElementNS(NS, 'filter');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+    f.id = 'ludo-gray'; f.setAttribute('color-interpolation-filters', 'sRGB');
+    grayMatrix = document.createElementNS(NS, 'feColorMatrix'); grayMatrix.setAttribute('type', 'matrix');
+    f.append(grayMatrix); svg.append(f); document.body.append(svg);
+  }
+  const [r, g, b] = [0.299, 0.587, 0.114].map((w) => (w * k).toFixed(5)), row = `${r} ${g} ${b} 0 0`;
+  grayMatrix.setAttribute('values', `${row} ${row} ${row} 0 0 0 1 0`);
+  return 'url(#ludo-gray)';
+}
+/** A texture as luminance only (its brightest 5 % at 1), to be tinted by the material's colour: recolours hair, clothes, skin.
+ *  The pixels go through a colour-matrix filter (GPU); only a 256 px copy is read back, for the histogram. Reading every
+ *  pixel in JS cost ~0.5 s per avatar (2.7 s of KIZAO's load); same result to within a level or two. */
 function grayTexture(tex) {
   if (!tex?.image) return tex;
   if (grayCache.has(tex)) return grayCache.get(tex);
   const im = tex.image, w = im.width, h = im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
-  const d = x.getImageData(0, 0, w, h), px = d.data, hist = new Uint32Array(256); let n = 0;
+  const x = c.getContext('2d');
+  const S = Math.min(256, w, h), sc = document.createElement('canvas'); sc.width = sc.height = S;
+  const sx = sc.getContext('2d', { willReadFrequently: true }); sx.drawImage(im, 0, 0, S, S);
+  const px = sx.getImageData(0, 0, S, S).data, hist = new Uint32Array(256); let n = 0;
   for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 8) { hist[Math.round(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114)]++; n++; }
   let acc = 0, top = 255; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.05) { top = Math.max(1, v); break; } }
-  for (let i = 0; i < px.length; i += 4) { const l = Math.min(255, (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) * (255 / top)); px[i] = px[i + 1] = px[i + 2] = l; }
-  x.putImageData(d, 0, 0);
+  if ('filter' in x) { x.filter = grayFilter(255 / top); x.drawImage(im, 0, 0); x.filter = 'none'; }
+  else {   // no canvas filters (older Safari): per pixel, as before
+    x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, w, h), q = d.data;
+    for (let i = 0; i < q.length; i += 4) { const l = Math.min(255, (q[i] * 0.299 + q[i + 1] * 0.587 + q[i + 2] * 0.114) * (255 / top)); q[i] = q[i + 1] = q[i + 2] = l; }
+    x.putImageData(d, 0, 0);
+  }
   const t = tex.clone(); t.image = c; t.source = new THREE.Source(c); t.needsUpdate = true; grayCache.set(tex, t); return t;
 }
 
