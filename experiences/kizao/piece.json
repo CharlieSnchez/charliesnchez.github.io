@@ -1308,32 +1308,18 @@
       },
       {
         "id": "bullet",
-        "type": "primitive",
+        "type": "bullet",
         "params": {
-          "shape": "sphere",
-          "model": "",
-          "size": [
-            0.14,
-            0.14,
-            0.4
-          ],
           "position": [
-            0,
-            0,
+            8000,
+            100,
             0
           ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#d9b45a",
-          "glowColor": "#ff2a3a",
-          "roughness": 0.25,
-          "unlit": false,
-          "shadows": false,
-          "attach": "",
-          "bevel": 0
+          "length": 0.12,
+          "width": 0.11,
+          "grooves": 6,
+          "metal": "#d8c8d2",
+          "low": "#f6f0f2"
         }
       },
       {
@@ -6133,6 +6119,78 @@
           "pattern": "rings",
           "patternSize": 0.42
         }
+      },
+      {
+        "id": "beastHead",
+        "type": "beastHead",
+        "params": {
+          "position": [
+            8000,
+            100,
+            0
+          ],
+          "size": 1,
+          "metal": "#d9cfe2",
+          "low": "#eef7f1",
+          "eye": "#b2dcee",
+          "flesh": "#f48f96",
+          "fire": "#ff9a2a",
+          "backdrop": "#ffffff"
+        }
+      },
+      {
+        "id": "beastShards",
+        "type": "burst",
+        "params": {
+          "shape": "panel",
+          "count": 40,
+          "color": "#c4bad0",
+          "colorB": "#eaf2ee",
+          "size": 0.06,
+          "speed": 0.85,
+          "life": 1.4,
+          "gravity": -0.5,
+          "direction": [
+            -0.25,
+            1,
+            0.15
+          ],
+          "spread": 0.75,
+          "position": [
+            8000,
+            100.3,
+            0.06
+          ],
+          "unlit": false,
+          "seed": 5
+        }
+      },
+      {
+        "id": "beastSparks",
+        "type": "burst",
+        "params": {
+          "shape": "shard",
+          "count": 34,
+          "color": "#fff0c0",
+          "colorB": "#ff9a2a",
+          "size": 0.022,
+          "speed": 1.5,
+          "life": 0.5,
+          "gravity": -1,
+          "direction": [
+            -1,
+            0.5,
+            0
+          ],
+          "spread": 0.8,
+          "position": [
+            8000,
+            100.02,
+            0.05
+          ],
+          "unlit": true,
+          "seed": 8
+        }
       }
     ]
   },
@@ -6935,36 +6993,27 @@
       "focus": 0
     },
     "bulletCam": {
-      "type": "chase",
-      "target": "bullet",
-      "part": "root",
-      "offset": [
-        0.25,
-        0.15,
-        1.1
+      "type": "static",
+      "pos": [
+        8000,
+        100,
+        2.6
       ],
-      "lookOffset": [
-        0,
-        0,
-        -6
+      "look": [
+        8000,
+        100,
+        0
       ],
-      "fov": 40,
+      "fov": 29,
       "roll": 0,
-      "toOffset": [
-        0.18,
-        0.1,
-        0.8
-      ],
-      "toLookOffset": null,
+      "toPos": null,
+      "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "align": "yaw",
-      "lag": 0,
-      "near": 0.1,
-      "duration": 1.8,
+      "duration": 0,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0.2,
+      "aperture": 0,
       "focus": 0
     },
     "explodeSide": {
@@ -10617,7 +10666,8 @@
       "auto": {
         "left": "t >= S0 && t < S1 ? abs(ret) < 0.35 : ((rph >= 0 && rph < fly && tx < 0 && abs(x - tx) < 2.2) || (rph < 0 && x < -3))",
         "right": "t >= S0 ? false : ((rph >= 0 && rph < fly && tx >= 0 && abs(x - tx) < 2.2) || (rph < 0 && x > 3))"
-      }
+      },
+      "watch": "157.63-160.38"
     },
     {
       "id": "climax",
@@ -11548,19 +11598,19 @@
     },
     {
       "target": "bullet.x",
-      "expr": "car.x + 1.1 + (alien.x + (shoot.lethal ? 0.3 : 1.6) - car.x - 1.1) * shoot.bp"
+      "expr": "t < 159.2 ? keys(t - 158, 0.15, -1.32, 0.4, -1.12, 0.6, -0.98, 0.8, -0.8, 1, -0.52, 1.2, -0.08) : -0.08 - 0.9 * (t - 159.2)"
     },
     {
       "target": "bullet.y",
-      "expr": "1.3 - 0.1 * shoot.bp"
+      "expr": "t < 159.2 ? 0.01 : 0.01 + 1.3 * (t - 159.2)"
     },
     {
       "target": "bullet.z",
-      "expr": "car.z - 0.6 + (alien.z + 1.5 - car.z + 0.6) * shoot.bp"
+      "expr": "0"
     },
     {
       "target": "bullet.visible",
-      "expr": "active.shoot && t >= 158 && (shoot.bp < 1 || !shoot.lethal) ? 1 : 0"
+      "expr": "active.shoot && t >= 157.9 && t < 160.38 && (t < 159.22 || !shoot.lethal) ? 1 : 0"
     },
     {
       "target": "alien.tilt",
@@ -13221,6 +13271,54 @@
     {
       "target": "runPaving.visible",
       "expr": "t >= 92.06 && t < 100.36 ? 1 : 0"
+    },
+    {
+      "target": "beastHead.x",
+      "expr": "keys(t - 158, 0, 1.25, 0.2, 1.05, 0.4, 0.93, 0.6, 0.8, 0.8, 0.64, 1, 0.38, 1.2, -0.02, 1.4, -0.1, 1.7, -0.17, 2.4, -0.26)"
+    },
+    {
+      "target": "beastHead.visible",
+      "expr": "active.shoot && t >= 157.9 && t < 160.38 ? 1 : 0"
+    },
+    {
+      "target": "beastHead.crack",
+      "expr": "smoothstep(159.2, shoot.lethal ? 159.9 : 160.6, t) * (shoot.lethal ? 1 : 0.6)"
+    },
+    {
+      "target": "beastHead.burst",
+      "expr": "shoot.lethal ? 0.95 * smoothstep(159.5, 160.45, t) : 0"
+    },
+    {
+      "target": "bullet.turn",
+      "expr": "t * 1.5"
+    },
+    {
+      "target": "bullet.tilt",
+      "expr": "t < 159.2 ? 0 : 1.7 * (t - 159.2)"
+    },
+    {
+      "target": "beastShards.time",
+      "expr": "shoot.lethal ? t - 159.55 : 0"
+    },
+    {
+      "target": "beastShards.x",
+      "expr": "beastHead.x + 0.56"
+    },
+    {
+      "target": "beastShards.visible",
+      "expr": "active.shoot && t >= 157.9 && t < 160.38 ? 1 : 0"
+    },
+    {
+      "target": "beastSparks.time",
+      "expr": "t - 159.2"
+    },
+    {
+      "target": "beastSparks.x",
+      "expr": "-0.03"
+    },
+    {
+      "target": "beastSparks.visible",
+      "expr": "active.shoot && t >= 157.9 && t < 160.38 ? 1 : 0"
     }
   ],
   "rules": [

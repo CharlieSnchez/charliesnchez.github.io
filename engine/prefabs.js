@@ -15,6 +15,7 @@ import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
+import { beastHeadPrefab, bulletPrefab } from './chrome.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
@@ -1625,6 +1626,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   glints: glintsPrefab(P),
   roadside: roadsidePrefab(P),
   scaffold: scaffoldPrefab(P),
+  beastHead: beastHeadPrefab(P),
+  bullet: bulletPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
