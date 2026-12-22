@@ -381,6 +381,13 @@
     "shot": "quiet"
   },
   {
+    "t": 202.75,
+    "type": "shot",
+    "shot": "loop",
+    "when": "verdict.score < 6",
+    "note": "Cierra el círculo: el plano del principio"
+  },
+  {
     "t": 204.5,
     "type": "sheet.end",
     "id": "verdict"

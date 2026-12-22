@@ -595,6 +595,16 @@ Simulated players (lit / in time / burst): on the beat 9/9/0, breathing freely 9
 - The light follows the verdict (`verdict.score`): the sun stays with "Libre", dims with "Entre dos aguas" and night falls with "El bucle".
 - `dance` now focuses on her (`focus` 3.4). A static shot with `focus` 0 focuses on the point it looks at, which here was 20 m behind her.
 
+## Sound effects that last, instructions as titles, closing the circle
+
+- **Sounds**: `loop: true` makes a sound last while `when` is true, with `gain`, `note` and `pan` followed live (it stops on pause, on a jump and at the end). Loop voices: `engine`, `wind`, `grind`; there `note` is how hard it works (0..1). New one-shots: `mallet` (soft, sits inside a song), `pop`, `step`, `tick`, `swish`, `hit`, `stone`, `crash`. Every sound also has `pan` (formula, -1..1) and `tone` (0..1, lower = muffled). Studio → Sounds: "Lasts while true", Pan, Tone; Listen previews loops too.
+  Levels: measure against the song. In Tentación the song is about -11 to -15 dB rms; Longing's notes peak near -16, the engines between -19 and -27.
+- **`chapters[].call`**: the big word's own text (what to do); the title stays in the timeline and the results. Long texts break into 2-3 lines when that makes them bigger. Give it time before the mechanic starts.
+- **Cues with a condition**: `when` on any cue ("only if" in the cue panel): skipped if false when its time comes.
+- **Avatar** `legOutL` / `legOutR`: a leg open to the side (0..1).
+- Tentación opens on the original's lunge and ends in the same pose and framing: under 6 points the sun sets and the last shot is the opening's own (`loop`); from 6 points she keeps the pose on the beach with the sun up.
+- The `end` cue must come before the audio ends (205.8 s in Tentación), or it never fires.
+
 ## KIZAO (MILLENNIUM PARADE) — street chase test
 
 First playable slice of the KIZAO adaptation: `experiences/kizao/`, song time 58–86 s (the video's 1:00–1:24).

@@ -62,6 +62,7 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
         <input data-a="trEdge" type="color" title="burn edge colour">
         <input data-a="trAmount" type="number" min="0" max="3" step="0.1" style="width:3.5em" title="warp: how far shapes bend (1 = default)">
         <label title="keep the outgoing shot moving (drawn live in its own world) instead of a frozen last frame"><input data-a="trLive" type="checkbox"> live</label></span>
+      <label data-a="ifBox" style="display:none" title="a formula: the cue is skipped if it is false when its time comes (empty = always)">only if <input data-a="cueIf" type="text" placeholder="verdict.score &lt; 6" style="width:11em"></label>
       <span class="info" data-a="info"></span>
       <span class="hint">drag to retime (Shift = no snap) · click to edit · wheel scrub · ctrl+wheel zoom</span>
       <button data-a="save" class="primary">Save cues</button><button data-a="collapse">▾</button></div>
@@ -88,13 +89,14 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
     $('trAmount').value = sel.amount ?? 1; $('trAmount').style.display = ty === 'warp' ? '' : 'none';
     $('trLive').checked = !!sel.live; $('trLive').disabled = !ty;
   };
-  const select = (c) => { sel = c; ta.value = c ? JSON.stringify(c, null, 2) : ''; ta.classList.remove('err'); syncTr(); };
+  const select = (c) => { sel = c; ta.value = c ? JSON.stringify(c, null, 2) : ''; ta.classList.remove('err'); syncTr(); $('ifBox').style.display = c ? '' : 'none'; $('cueIf').value = c?.when ?? ''; };
   const setTr = (patch) => {
     if (sel?.type !== 'shot') return; snapshot();
     for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete sel[k]; else sel[k] = v; }
     if (!sel.transition) ['fade', 'dir', 'edge', 'live', 'amount'].forEach((k) => delete sel[k]);
     select(sel); changed();
   };
+  $('cueIf').onchange = (e) => { if (!sel) return; snapshot(); const v = e.target.value.trim(); if (v) sel.when = v; else delete sel.when; select(sel); changed(); };
   $('trType').onchange = (e) => setTr({ transition: e.target.value, ...(e.target.value === 'whip' && !sel.dir ? { dir: 'left' } : {}), ...(e.target.value === 'burn' && !sel.edge ? { edge: '#ff7a20' } : {}) });
   $('trFade').onchange = (e) => setTr({ fade: Math.max(0.1, +e.target.value || 0.8) });
   $('trDir').onchange = (e) => setTr({ dir: e.target.value });

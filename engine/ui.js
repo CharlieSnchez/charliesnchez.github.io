@@ -18,7 +18,7 @@
 //     title = big text in the title font and accent colour, outline = huge outlined letters under it, lines = small centred credits, dark = on black;
 //     titleSize / outlineSize (× their size) gap (between both) and y (+ down; % of the screen's height) fit them round what the picture shows; shadow = colour of a hard offset shadow under the title
 //   chapters[].word (song time): the chapter's title, huge across the picture, landing on the first kick (else beat) after that time and
-//     gone ui.wordHold seconds later (default 0.8) · chapters[].wordColor, ui.wordColor: its colour (default ui.accentHi)
+//     gone ui.wordHold seconds later (default 0.8) · chapters[].call: the word's own text, e.g. what to do (default: the title); long ones break in lines · chapters[].wordColor, ui.wordColor: its colour (default ui.accentHi)
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
@@ -144,7 +144,7 @@ const CSS = `
 .bx-card .co { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: calc(clamp(70px, 18vw, 280px) * var(--card-os, 1)); line-height: .82; letter-spacing: .04em; color: transparent; -webkit-text-stroke: clamp(1px, .25vw, 3px) var(--accent-hi); margin-top: calc(var(--card-gap, 0vh) - .12em); }
 .bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
 .bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
-.bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: nowrap; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
+.bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: pre; text-align: center; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
 .bx-toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
 .bx-toast.show { opacity: 1; }
 .bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
@@ -428,9 +428,13 @@ export class PieceUI {
     const text = tr(w.text), a = this.aspect || 0, W = innerWidth, H = innerHeight, pw = a > 0 ? Math.min(W, H * a) : W, ph = a > 0 ? Math.min(H, W / a) : H;
     const key = [text, w.color, pw, ph, document.fonts?.status].join('|');
     if (key !== this._word) {   // as wide as the picture allows, whatever the word's length
-      this._word = key; el.textContent = text; el.style.display = 'block'; el.style.color = w.color || this.cfg?.wordColor || '';
+      this._word = key; el.style.display = 'block'; el.style.color = w.color || this.cfg?.wordColor || '';
       el.style.fontSize = '100px'; el.style.transform = 'none'; el.style.left = el.style.top = '50%';
-      el.style.fontSize = `${Math.min(100 * pw * 0.88 / Math.max(1, el.offsetWidth), ph * 0.5).toFixed(1)}px`;
+      const parts = String(text).split(/\s+/), split = (n) => {   // the words in n lines, as even as they go
+        const len = text.length / n, out = ['']; for (const p of parts) { const l = out[out.length - 1]; if (l && out.length < n && l.length + p.length / 2 > len) out.push(p); else out[out.length - 1] = l ? `${l} ${p}` : p; } return out.join('\n'); };
+      let best = 0, lines = text;
+      for (let n = 1; n <= Math.min(3, parts.length); n++) { el.textContent = split(n); const s = Math.min(100 * pw * 0.88 / Math.max(1, el.offsetWidth), 100 * ph * (n > 1 ? 0.6 : 0.5) / Math.max(1, el.offsetHeight)); if (s > best * 1.15) { best = s; lines = el.textContent; } }
+      el.textContent = lines; el.style.fontSize = `${best.toFixed(1)}px`;
     }
     const hit = Math.min(1, w.age / 0.1), out = Math.max(0, Math.min(1, (w.age - w.hold) / WORD_OUT));
     const s = 1 + 0.16 * (1 - hit) ** 2 + 0.02 * w.age;

@@ -195,7 +195,7 @@ async function boot(slug) {
     setSound(i, patch) { Object.assign(sounds().list[i], patch); touch('sounds'); },
     removeSound(i) { sounds().list.splice(i, 1); touch('sounds', true, true); },
     /** Hear a sound now, at a step of the scale. */
-    async trySound(i, step = 0) { await player.actx.resume(); player.sounds.setDefs(doc.sounds); player.sounds.play({ ...SOUND_DEFAULTS, ...sounds().list[i], i }, step, 0.35, player.actx.currentTime); },
+    async trySound(i, step = 0) { await player.actx.resume(); player.sounds.setDefs(doc.sounds); const d = { ...SOUND_DEFAULTS, ...sounds().list[i], i }, S = player.sounds; if (d.loop) { S._loop({ ...d, noteFn: () => 0.5, gainFn: () => 0.3, panFn: () => 0 }, true, null); setTimeout(() => S._endLoop(i), 1800); return; } player.sounds.play({ ...SOUND_DEFAULTS, ...sounds().list[i], i }, step, 0.35, player.actx.currentTime); },
     // simulation presets
     addSim(p) { doc.simulate.push(p); touch('ui', true); fillSim(); },
     setSim(i, patch) { Object.assign(doc.simulate[i], patch); touch('ui'); fillSim(); },
@@ -209,7 +209,7 @@ async function boot(slug) {
     addSecret(id, name, icon) { (doc.ui.secrets ||= []).push({ id, name, ...(icon ? { icon } : {}) }); touch('ui', true); },
     // chapters (player timeline split in parts)
     /** list: [{ t, title (text or { es, en }), icon? (ICON_LIBRARY name, shown by the trio HUD) }] */
-    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.icon ? { icon: c.icon } : {}), ...(c.word >= 0 && c.word !== '' && c.word != null ? { word: +c.word, ...(c.wordColor ? { wordColor: c.wordColor } : {}) } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
+    setChapters(list) { doc.chapters = list.map((c) => ({ t: +c.t, title: typeof c.title === 'object' && c.title ? { ...c.title } : String(c.title || ''), ...(c.call && (typeof c.call !== 'object' || Object.values(c.call).some(Boolean)) ? { call: c.call } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.word >= 0 && c.word !== '' && c.word != null ? { word: +c.word, ...(c.wordColor ? { wordColor: c.wordColor } : {}) } : {}) })).sort((a, b) => a.t - b.t); touch('project', true); },
     addChapter(t, title) { api.setChapters([...(doc.chapters || []), { t, title }]); },
     removeSecret(i) { doc.ui.secrets.splice(i, 1); touch('ui', true); },
     // cues
@@ -568,6 +568,7 @@ async function boot(slug) {
       const [we, wr] = exprInput(String(d.when), (x) => api.setSound(i, { when: x })), [ne, nr] = exprInput(String(d.note), (x) => api.setSound(i, { note: x })), [ge, gr] = exprInput(String(d.gain), (x) => api.setSound(i, { gain: x }));
       b.append(h('div', { style: 'border-top:1px solid var(--line);padding:6px 0' }, row('When', we), wr, row('Note', ne), nr, row('Gain', ge), gr,
         row('Voice', input({ type: 'select', options: VOICES }, d.voice, (v) => api.setSound(i, { voice: v }))), row('Snap', input({ type: 'select', options: Object.keys(SNAPS) }, d.snap, (v) => api.setSound(i, { snap: v }))),
+        row('Lasts while true', input({ type: 'bool' }, !!d.loop, (v) => api.setSound(i, { loop: v }))), row('Pan', exprInput(String(d.pan), (x) => api.setSound(i, { pan: x }))[0]), row('Tone (0–1)', input({ type: 'number', step: 0.05 }, d.tone, (v) => api.setSound(i, { tone: v }))),
         row('Length', input({ type: 'number', step: 0.1 }, d.length, (v) => api.setSound(i, { length: v }))), row('Space', input({ type: 'number', step: 0.05 }, d.space, (v) => api.setSound(i, { space: v }))), row('Song dips (0–1)', input({ type: 'number', step: 0.05 }, d.duck ?? doc.sounds.duck ?? 0.2, (v) => api.setSound(i, { duck: v }))),
         h('button', { class: 'small', onclick: () => api.trySound(i) }, '▶ Listen'), h('button', { class: 'small danger', onclick: () => api.removeSound(i) }, 'Delete sound')));
     });
@@ -638,6 +639,7 @@ async function boot(slug) {
       h('table', {}, (doc.chapters || []).map((c, i) => h('tr', {},
         h('td', {}, input({ type: 'number', step: 0.1 }, c.t, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, t: v }; api.setChapters(L); })),
         h('td', {}, lt(c.title, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, title: v }; api.setChapters(L); })),
+        h('td', { title: 'Word: what to do (empty = the title)' }, lt(c.call, (v) => { const L = doc.chapters.slice(); L[i] = { ...c, call: v || undefined }; api.setChapters(L); })),
         h('td', {}, input({ type: 'select', options: icons }, c.icon || '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, icon: v }; api.setChapters(L); })),
         h('td', {}, input({ type: 'number', step: 0.1, title: 'Word at (s)' }, c.word ?? '', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, word: v === '' || Number.isNaN(v) ? null : v }; api.setChapters(L); })),
         h('td', {}, input({ type: 'color' }, c.wordColor || u.wordColor || u.accentHi || '#ff3048', (v) => { const L = doc.chapters.slice(); L[i] = { ...c, wordColor: v }; api.setChapters(L); })),

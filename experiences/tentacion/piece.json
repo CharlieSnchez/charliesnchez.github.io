@@ -263,7 +263,7 @@
           "facing": 12,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose5.glb",
+          "clip": "",
           "rimColor": "#ff5a5a",
           "rimStrength": 0.9,
           "scatter": 0.25
@@ -271,10 +271,11 @@
         "props": {
           "armR": 0.85,
           "armL": 0.3,
-          "legL": -0.6,
+          "legL": -0.1,
           "lean": 0.12,
           "bend": -0.1,
-          "alive": 1
+          "alive": 1,
+          "legOutL": 0.42
         }
       },
       {
@@ -4855,27 +4856,58 @@
     "quiet": {
       "type": "static",
       "pos": [
-        14997.3,
-        0.75,
-        9.2
+        14997.69625,
+        1.35,
+        10.785
       ],
       "look": [
         15000,
-        1.75,
+        1.05,
         20
       ],
-      "fov": 40,
+      "fov": 32,
       "roll": 0,
       "toPos": [
-        14997.05,
-        0.75,
-        8.2
+        14998.3025,
+        1.32,
+        13.21
       ],
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 5.2,
-      "easing": "linear",
+      "duration": 2.2,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen"
+    },
+    "loop": {
+      "type": "static",
+      "pos": [
+        -2999.88,
+        1.32,
+        7
+      ],
+      "look": [
+        -3000,
+        1.05,
+        0
+      ],
+      "fov": 32,
+      "roll": 0,
+      "toPos": [
+        -2999.8,
+        1.35,
+        9.5
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3,
+      "easing": "inOut",
       "hold": 0,
       "aperture": 0,
       "focus": 0,
@@ -5947,7 +5979,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), clamp((t - 203.8) / 1.5, 0, 1))"
+      "expr": "max(clamp(1 - t / 2.5, 0, 1), max(clamp((t - 204.9) / 0.75, 0, 1), verdict.score < 6 && t > 200 ? 1 - clamp(abs(t - 202.75) / 0.55, 0, 1) : 0))"
     },
     {
       "target": "ui.intensity",
@@ -6012,19 +6044,19 @@
     },
     {
       "target": "introFog.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introFloor.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "d1.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introKey.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "d2.visible",
@@ -6048,15 +6080,15 @@
     },
     {
       "target": "introRed.visible",
-      "expr": "t >= 0 && t < 7 ? 1 : 0"
+      "expr": "(t >= 0 && t < 7) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "introRed.intensity",
-      "expr": "6 * clamp(1 - t / 7, 0, 1) * (0.8 + 0.4 * kick(5))"
+      "expr": "(t < 18 ? 6 * clamp(1 - t / 7, 0, 1) : 6 * smoothstep(203, 204.6, t)) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
-      "expr": "60 * smoothstep(0.3, 4.5, t)"
+      "expr": "t < 18 ? 60 * smoothstep(0.3, 4.5, t) : 45 * smoothstep(202.7, 203.5, t) * (1 - smoothstep(203.7, 205.2, t))"
     },
     {
       "target": "elusFog.visible",
@@ -6156,7 +6188,7 @@
     },
     {
       "target": "curtain.y",
-      "expr": "t < 17.3 ? 0 : -pow(t - 17.3, 2) * 30"
+      "expr": "t < 17.3 || t > 18.5 ? 0 : -pow(t - 17.3, 2) * 30"
     },
     {
       "target": "limoCar.visible",
@@ -6827,31 +6859,31 @@
     },
     {
       "target": "beachSand.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSea.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSky.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachFog.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachAmb.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSun.visible",
-      "expr": "t >= 180.5 ? 1 : 0"
+      "expr": "t >= 180.5 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSky.dawn",
-      "expr": "1 - smoothstep(200.6, 205.2, t) * (verdict.score >= 6 ? 0 : (verdict.score <= 3 ? 1 : 0.6))"
+      "expr": "1 - smoothstep(201, 202.75, t) * (verdict.score >= 6 ? 0 : 1)"
     },
     {
       "target": "beachFog.dawn",
@@ -6959,7 +6991,7 @@
     },
     {
       "target": "beachMartyr.visible",
-      "expr": "t >= 187.3 ? 1 : 0"
+      "expr": "t >= 187.3 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachMartyr.z",
@@ -6971,37 +7003,37 @@
     },
     {
       "target": "beachMartyr.armL",
-      "expr": "t < 189.3 ? 1 : (t < 195.4 ? 0 : (0.55 + 0.35 * sin(t * 2.2)) * (1 - smoothstep(199.7, 201.2, t)))",
+      "expr": "t < 189.3 ? 1 : (t < 195.4 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2), 0.3, smoothstep(200.1, 202, t)))",
       "smooth": 4
     },
     {
       "target": "beachMartyr.armR",
-      "expr": "t < 189.3 ? 0.9 : (t < 195.4 ? 0 : (0.55 + 0.35 * sin(t * 2.2 + PI())) * (1 - smoothstep(199.7, 201.2, t)))",
+      "expr": "t < 189.3 ? 0.9 : (t < 195.4 ? 0 : lerp(0.55 + 0.35 * sin(t * 2.2 + PI()), 0.87, smoothstep(200.1, 202, t)))",
       "smooth": 4
     },
     {
       "target": "beachMartyr.lean",
-      "expr": "t >= 195.4 ? 0.14 * sin(t * 1.1) * (1 - smoothstep(199.7, 201.2, t)) : 0",
+      "expr": "t >= 195.4 ? lerp(0.14 * sin(t * 1.1), 0.12, smoothstep(200.1, 202, t)) : 0",
       "smooth": 3
     },
     {
       "target": "beachMartyr.legL",
-      "expr": "t >= 195.4 ? 0.25 * max(0, sin(t * 2.2)) * (1 - smoothstep(199.7, 201.2, t)) : 0",
+      "expr": "t >= 195.4 ? lerp(0.25 * max(0, sin(t * 2.2)), -0.1, smoothstep(200.1, 202, t)) : 0",
       "smooth": 4
     },
     {
       "target": "beachMartyr.legR",
-      "expr": "t >= 195.4 ? 0.25 * max(0, -sin(t * 2.2)) * (1 - smoothstep(199.7, 201.2, t)) : 0",
+      "expr": "t >= 195.4 ? 0.25 * max(0, -sin(t * 2.2)) * (1 - smoothstep(200.1, 202, t)) : 0",
       "smooth": 4
     },
     {
       "target": "beachMartyr.bend",
-      "expr": "t < 189.3 ? -0.25 : 0",
+      "expr": "t < 189.3 ? -0.25 : -0.1 * smoothstep(200.1, 202, t)",
       "smooth": 4
     },
     {
       "target": "beachMartyr.turn",
-      "expr": "t >= 195.4 ? 0.08 * sin(t * 0.55) * (1 - smoothstep(199.7, 201.2, t)) : 0",
+      "expr": "t >= 195.4 ? lerp(0.08 * sin(t * 0.55), 0.144, smoothstep(200.1, 202, t)) : 0",
       "smooth": 3
     },
     {
@@ -7124,7 +7156,7 @@
     },
     {
       "target": "beachMartyr.clipMix",
-      "expr": "smoothstep(195.1, 195.9, t) * (1 - smoothstep(199.7, 201.4, t))"
+      "expr": "smoothstep(195.1, 195.9, t) * (1 - smoothstep(200, 201.6, t))"
     },
     {
       "target": "martyr.clipMix",
@@ -7148,7 +7180,7 @@
     },
     {
       "target": "introLook.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "elusLook.visible",
@@ -7268,7 +7300,7 @@
     },
     {
       "target": "introDust.visible",
-      "expr": "t >= 0 && t < 18 ? 1 : 0"
+      "expr": "(t >= 0 && t < 18) || (t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "pursRoad.glow",
@@ -7462,7 +7494,7 @@
     },
     {
       "target": "quietLook.visible",
-      "expr": "t >= 200.55 ? 1 : 0"
+      "expr": "t >= 200.55 && !(t >= 202.75 && verdict.score < 6) ? 1 : 0"
     },
     {
       "target": "beachSun.sunFollow",
@@ -7474,7 +7506,11 @@
     },
     {
       "target": "frame.grain",
-      "expr": "1 - smoothstep(199.5, 200.55, t)"
+      "expr": "1 - smoothstep(199.5, 200.55, t) * (1 - smoothstep(202.6, 202.8, t) * (verdict.score < 6 ? 1 : 0))"
+    },
+    {
+      "target": "beachMartyr.legOutL",
+      "expr": "0.42 * smoothstep(200.1, 202, t)"
     }
   ],
   "rules": [
@@ -7904,7 +7940,8 @@
     "cue": "#6ff4ff",
     "cueHi": "#c8fbff",
     "cueIcons": true,
-    "wordColor": "#f4efe8"
+    "wordColor": "#f4efe8",
+    "wordHold": 1.35
   },
   "chapters": [
     {
@@ -7920,6 +7957,10 @@
         "es": "Elusión",
         "en": "Elusion"
       },
+      "call": {
+        "es": "Mantén el equilibrio",
+        "en": "Keep your balance"
+      },
       "icon": "wine",
       "word": 18
     },
@@ -7928,6 +7969,10 @@
       "title": {
         "es": "Provocación",
         "en": "Provocation"
+      },
+      "call": {
+        "es": "Elige tu respuesta",
+        "en": "Choose your reply"
       },
       "icon": "shuriken",
       "word": 37.9
@@ -7938,14 +7983,22 @@
         "es": "Anhelo",
         "en": "Longing"
       },
+      "call": {
+        "es": "Mantén y suelta",
+        "en": "Hold and release"
+      },
       "icon": "ashtray",
-      "word": 58.3
+      "word": 57.6
     },
     {
       "t": 75.8,
       "title": {
         "es": "Huida",
         "en": "Escape"
+      },
+      "call": {
+        "es": "Alterna para correr",
+        "en": "Alternate to run"
       },
       "icon": "mortar",
       "word": 75.8
@@ -7956,6 +8009,10 @@
         "es": "Persecución",
         "en": "Pursuit"
       },
+      "call": {
+        "es": "Sigue la carretera",
+        "en": "Follow the road"
+      },
       "icon": "clock",
       "word": 95
     },
@@ -7964,6 +8021,10 @@
       "title": {
         "es": "Constricción",
         "en": "Constriction"
+      },
+      "call": {
+        "es": "Rompe el muro",
+        "en": "Break the wall"
       },
       "icon": "burger",
       "word": 112.6
@@ -7974,8 +8035,12 @@
         "es": "Riesgo",
         "en": "Risk"
       },
+      "call": {
+        "es": "Clava y esculpe",
+        "en": "Pin and carve"
+      },
       "icon": "skull",
-      "word": 120.9
+      "word": 128.4
     },
     {
       "t": 143.5,
@@ -7983,7 +8048,12 @@
         "es": "Outro",
         "en": "Outro"
       },
-      "icon": "king"
+      "call": {
+        "es": "Esquiva la limusina",
+        "en": "Dodge the limousine"
+      },
+      "icon": "king",
+      "word": 149.5
     }
   ],
   "sounds": {
@@ -7993,60 +8063,342 @@
       {
         "when": "longing.calls",
         "note": "longing.next",
-        "voice": "pluck",
-        "gain": "0.6",
+        "voice": "mallet",
+        "gain": "0.16",
         "snap": "beat",
-        "length": 1.4,
-        "space": 0.6,
-        "duck": 0.3
+        "length": 1.2,
+        "space": 0.8,
+        "duck": 0.1,
+        "tone": 0.6
       },
       {
         "when": "longing.lit",
         "note": "longing.next - 1",
-        "voice": "bell",
-        "gain": "0.6",
+        "voice": "mallet",
+        "gain": "0.25",
         "snap": "half",
-        "length": 1,
-        "space": 0.4
+        "length": 1.2,
+        "space": 0.7,
+        "tone": 0.8,
+        "duck": 0.15
       },
       {
         "when": "longing.tuned",
         "note": "longing.next + 4",
-        "voice": "bell",
-        "gain": "0.3",
+        "voice": "mallet",
+        "gain": "0.1",
         "snap": "half",
-        "length": 1.2,
-        "space": 0.6
+        "length": 1.3,
+        "space": 0.8,
+        "tone": 0.85,
+        "duck": 0
       },
       {
         "when": "longing.bursts",
         "note": "(longing.next - 1) % 5 - 10",
         "voice": "bass",
-        "gain": "0.6",
+        "gain": "0.25",
         "snap": "none",
         "length": 0.8,
-        "space": 0.2
+        "space": 0.2,
+        "tone": 0.6,
+        "duck": 0.15
       },
       {
         "when": "longing.echo",
         "note": "longing.echo - 1",
-        "voice": "bell",
-        "gain": "0.42",
+        "voice": "mallet",
+        "gain": "0.2",
         "snap": "half",
         "length": 1.3,
-        "space": 0.6
+        "space": 0.8,
+        "tone": 0.8,
+        "duck": 0
       },
       {
         "when": "longing.charge > 0 ? 1 : 0",
         "note": "0",
         "voice": "breath",
-        "gain": "1",
+        "gain": "0.3",
         "snap": "none",
         "length": 1.2,
         "space": 0.3,
         "duck": 0
+      },
+      {
+        "when": "t >= 16.9 && t < 38.3",
+        "note": "t < 18 ? 0.9 : (t < 36.3 ? 0.35 + 0.18 * sin((t - 18) * 0.8) : 0.35 + 0.65 * clamp((t - 36.3) / 1.2, 0, 1))",
+        "voice": "engine",
+        "gain": "t < 18 ? 0.5 : (t < 36.3 ? 0.3 + 0.13 * cos((t - 18) * 0.8) : 0.45 * clamp((38.3 - t) / 1.2, 0, 1))",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "t < 18 ? 1 - 2 * clamp((t - 17.1) / 0.75, 0, 1) : 0.75 * sin((t - 18) * 0.8)",
+        "tone": 0.75,
+        "loop": true,
+        "duck": 0
+      },
+      {
+        "when": "t >= 17.3 ? 1 : 0",
+        "note": "0",
+        "voice": "crash",
+        "gain": "0.32",
+        "snap": "none",
+        "length": 1,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.1
+      },
+      {
+        "when": "t >= 37.6 && t < 42.9 ? floor((t - 37.18) / 0.646) : 0",
+        "note": "0",
+        "voice": "step",
+        "gain": "0.34 * smoothstep(37.4, 39.2, t)",
+        "snap": "none",
+        "length": 1,
+        "space": 0.15,
+        "pan": "(floor((t - 37.18) / 0.646) % 2) * 0.3 - 0.15",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "active.provocation && provocation.choice < 0 ? floor((beatIndex() + beatPhase()) * ((t - 43.5) > 3 ? 2 : 1)) : 0",
+        "note": "0",
+        "voice": "tick",
+        "gain": "0.4 + 0.25 * clamp((t - 43.5) / 5, 0, 1)",
+        "snap": "half",
+        "length": 1,
+        "space": 0.35,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "provocation.choice >= 0 ? 1 : 0",
+        "note": "3",
+        "voice": "pop",
+        "gain": "0.5",
+        "snap": "none",
+        "length": 1,
+        "space": 0.3,
+        "pan": "provocation.choice == 1 ? 0.4 : -0.4",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.1
+      },
+      {
+        "when": "provocation.choice >= 0 ? 1 : 0",
+        "note": "0",
+        "voice": "swish",
+        "gain": "0.3",
+        "snap": "none",
+        "length": 0.9,
+        "space": 0.25,
+        "pan": "provocation.choice == 1 ? 0.4 : -0.4",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "(t >= 43.6 ? 1 : 0) + (t >= 49.2 ? 1 : 0) + (t >= 50.8 ? 1 : 0) + (t >= 52.4 ? 1 : 0)",
+        "note": "0",
+        "voice": "pop",
+        "gain": "t < 60 ? 0.3 : 0",
+        "snap": "none",
+        "length": 1,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 0.8,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "escape.presses",
+        "note": "0",
+        "voice": "step",
+        "gain": "0.42",
+        "snap": "none",
+        "length": 1,
+        "space": 0.3,
+        "pan": "escape.lastLane == 1 ? 0.25 : -0.25",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "escape.caught ? 1 : 0",
+        "note": "0",
+        "voice": "hit",
+        "gain": "0.55",
+        "snap": "none",
+        "length": 1,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.2
+      },
+      {
+        "when": "t >= 96 && t < 108",
+        "note": "clamp((pursuit.spd - 8) / 18, 0, 1.2)",
+        "voice": "engine",
+        "gain": "0.3 * smoothstep(96, 97.6, t) * (1 - smoothstep(107.2, 108, t))",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "pursuit.steer * 0.4",
+        "tone": 0.75,
+        "loop": true,
+        "duck": 0
+      },
+      {
+        "when": "pursuit.hits",
+        "note": "0",
+        "voice": "hit",
+        "gain": "0.6",
+        "snap": "none",
+        "length": 1,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.2
+      },
+      {
+        "when": "pursuit.curves",
+        "note": "0",
+        "voice": "swish",
+        "gain": "0.4",
+        "snap": "none",
+        "length": 1.3,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "constriction.hits",
+        "note": "constriction.hits % 5",
+        "voice": "pop",
+        "gain": "0.3",
+        "snap": "none",
+        "length": 1,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 0.8,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "constriction.hitT",
+        "note": "0",
+        "voice": "tick",
+        "gain": "0.6",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "constriction.paddle * 0.6",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "constriction.misses",
+        "note": "0",
+        "voice": "hit",
+        "gain": "0.45",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.15
+      },
+      {
+        "when": "active.risk && risk.depth > 0.02 && !risk.broken",
+        "note": "risk.depth",
+        "voice": "grind",
+        "gain": "0.3 + 0.2 * risk.depth",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "0",
+        "tone": 0.9,
+        "loop": true,
+        "duck": 0
+      },
+      {
+        "when": "bits(risk.carved)",
+        "note": "0",
+        "voice": "stone",
+        "gain": "0.55",
+        "snap": "none",
+        "length": 1,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.1
+      },
+      {
+        "when": "risk.pinned ? 1 : 0",
+        "note": "0",
+        "voice": "tick",
+        "gain": "0.6",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0
+      },
+      {
+        "when": "risk.broken ? 1 : 0",
+        "note": "0",
+        "voice": "crash",
+        "gain": "0.6",
+        "snap": "none",
+        "length": 1,
+        "space": 0.6,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.3
+      },
+      {
+        "when": "t >= 149 && t < 180.4",
+        "note": "clamp((limo.spd - 6) / 22, 0, 1.2)",
+        "voice": "engine",
+        "gain": "0.3 * smoothstep(149, 151, t) * (1 - smoothstep(179.8, 180.4, t))",
+        "snap": "none",
+        "length": 1,
+        "space": 0.25,
+        "pan": "limo.steer * 0.4",
+        "tone": 0.75,
+        "loop": true,
+        "duck": 0
+      },
+      {
+        "when": "limo.hits",
+        "note": "0",
+        "voice": "crash",
+        "gain": "0.5",
+        "snap": "none",
+        "length": 1,
+        "space": 0.4,
+        "pan": "0",
+        "tone": 1,
+        "loop": false,
+        "duck": 0.25
       }
     ],
-    "duck": 0.4
+    "duck": 0.12
   }
 }

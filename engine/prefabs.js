@@ -725,7 +725,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -736,7 +736,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // opening round bandPivot (the angle a car on the band is at: x = 0.1135·sin a, z = 0.1245·cos a, so it stays on the road);
     // bandStretch: the road's length in blindfold lengths (it runs on ahead and behind) · bandShift: slides the road paint along it (blindfold lengths; 1/32 = one dash)
     // shatter: seconds since it broke into pieces (0 = whole; needs shards > 0), e.g. t - pursuit.hitT · hug 0..1: arms round someone in front
-    // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
+    // armL/armR: -1 phone … 0 rest … 1 raised · legL/legR: + forward, - back · legOutL/legOutR: open to the side (0..1) · bend: forward · lean: sideways tilt (-1..1) · x/z: offset (m) · scale   // lateral: metres to the right of the path · lift: metres up
     create({ scene, entities, model, id }, p) {
       const m = new Mannequin({ skin: skinMaterial(p), scale: p.scale,
         headwear: p.headwear === 'none' ? null : p.headwear, headwearMat: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.8 }), eyeColor: p.eyeColor, bandLine: p.bandLine });
@@ -812,7 +812,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             shards.update(m.root.position.clone().add(new THREE.Vector3(0, 1.1 * sc, 0)), props.shatter, 1, props.visible > 0.5, sc);
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
-          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, bend: props.bend, hug: props.hug,
+          m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, legOutL: props.legOutL, legOutR: props.legOutR, bend: props.bend, hug: props.hug,
             punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
             guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
           if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix); }

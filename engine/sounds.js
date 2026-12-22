@@ -3,7 +3,12 @@
 // piece.json → "sounds": { "root": "A3", "scale": "major pentatonic", "list": [ … ] }. Each sound of the list:
 //   when    formula; the sound plays each time its value goes UP (false → true, or a counter: "longing.lit")
 //   note    formula: the step of the scale, 0 = the root, going up (and past the octave: with 5 notes, 5 = the root an octave higher)
-//   voice   bell | pluck | pad | bass | drum | breath (the last two have no pitch)
+//   voice   in tune: bell | pluck | mallet (soft, sits inside a song) | pad | bass | pop (a message)
+//           effects: drum | breath | step (a footfall) | tick (a clock) | swish | hit | stone (a chisel) | crash
+//           for loops: engine | wind | grind
+//   loop    true: it sounds for as long as "when" is true, and gain, note and pan are followed live.
+//           For engine, wind and grind the note is how hard it works, 0..1 (revs, speed, pressure)
+//   pan     formula, −1 left … 1 right · tone 0..1: how bright (1 = as it is, lower = muffled, as if from the song's own room)
 //   gain    formula, 0..1 (loudness; the song's volume control applies on top)
 //   snap    none | beat | half | quarter: waits for the next beat (or half, or quarter of one), so what the player does lands in time.
 //           Just after one (SNAP_LATE), it plays at once.
@@ -18,9 +23,11 @@ export const SCALES = {
   'major pentatonic': [0, 2, 4, 7, 9], 'minor pentatonic': [0, 3, 5, 7, 10], major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10],
   'harmonic minor': [0, 2, 3, 5, 7, 8, 11], phrygian: [0, 1, 3, 5, 7, 8, 10], chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
-export const VOICES = ['bell', 'pluck', 'pad', 'bass', 'drum', 'breath'];
+export const VOICES = ['bell', 'pluck', 'mallet', 'pad', 'bass', 'pop', 'drum', 'breath', 'step', 'tick', 'swish', 'hit', 'stone', 'crash', 'engine', 'wind', 'grind'];
+export const LOOPS = ['engine', 'wind', 'grind'];
 export const SNAPS = { none: 0, beat: 1, half: 2, quarter: 4 };
-export const SOUND_DEFAULTS = { when: '0', note: '0', voice: 'bell', gain: '0.2', snap: 'none', length: 1, space: 0.3 };
+export const SOUND_DEFAULTS = { when: '0', note: '0', voice: 'bell', gain: '0.2', snap: 'none', length: 1, space: 0.3, pan: '0', tone: 1, loop: false };
+const TRIM = { breath: 3, step: 2, tick: 2.5, swish: 4, pop: 1.8, stone: 2, wind: 2.2, grind: 2.5 };   // evens the voices out: the same gain is about as loud in all of them
 const SNAP_LATE = 0.06, MAX_VOICES = 24, NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 /** "A3", "F#4", "Bb2" → MIDI note number. */
@@ -36,13 +43,13 @@ export function pitch(root, scale, step) {
 
 export class Sounds {
   /** @param {AudioContext} ctx  @param {{ grid:(t:number, parts:number)=>number }} o  grid: the first beat division at or after t */
-  constructor(ctx, { grid } = {}) { this.ctx = ctx; this.grid = grid; this.list = []; this.errors = new Map(); this.live = new Set(); this.vol = 1; }
+  constructor(ctx, { grid } = {}) { this.ctx = ctx; this.grid = grid; this.list = []; this.errors = new Map(); this.live = new Set(); this.loops = new Map(); this.vol = 1; }
 
   setDefs(def) {
-    this.def = def || {}; this.errors.clear();
+    this.def = def || {}; this.errors.clear(); this._stopLoops();
     this.list = (this.def.list || []).map((d, i) => {
       const s = { ...SOUND_DEFAULTS, ...d };
-      try { return { ...s, i, prev: null, whenFn: compile(String(s.when)).fn, noteFn: compile(String(s.note)).fn, gainFn: compile(String(s.gain)).fn }; }
+      try { return { ...s, i, prev: null, whenFn: compile(String(s.when)).fn, noteFn: compile(String(s.note)).fn, gainFn: compile(String(s.gain)).fn, panFn: compile(String(s.pan)).fn }; }
       catch (e) { this.errors.set(i, e.message); return null; }
     }).filter(Boolean);
   }
@@ -53,12 +60,13 @@ export class Sounds {
   update(env, t, { silent = false, at } = {}) {
     for (const s of this.list) {
       let v = 0; try { v = +s.whenFn(env) || 0; } catch (e) { this.errors.set(s.i, e.message); continue; }
+      if (s.loop) { try { this._loop(s, v > 0 && !silent, env); } catch (e) { this.errors.set(s.i, e.message); } continue; }
       const up = s.prev !== null && v > s.prev; s.prev = v;
       if (!up || silent) continue;
       try {
         const parts = SNAPS[s.snap] || 0; let T = t;
         if (parts && this.grid) { const late = this.grid(t - SNAP_LATE, parts); T = late <= t ? t : late; }
-        this.play(s, +s.noteFn(env) || 0, +s.gainFn(env) || 0, at ? at(T) : this.ctx.currentTime);
+        this.play(s, +s.noteFn(env) || 0, +s.gainFn(env) || 0, at ? at(T) : this.ctx.currentTime, +s.panFn(env) || 0);
       } catch (e) { this.errors.set(s.i, e.message); }
     }
   }
@@ -66,7 +74,36 @@ export class Sounds {
   /** Cut everything that is ringing or waiting (pause, seek, end). */
   stop() {
     for (const n of this.live) { try { n.g.gain.cancelScheduledValues(0); n.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); n.src.forEach((o) => o.stop(this.ctx.currentTime + 0.12)); } catch (e) { /* ended */ } }
-    this.live.clear();
+    this.live.clear(); this._stopLoops();
+  }
+  _stopLoops() { for (const id of [...this.loops.keys()]) this._endLoop(id); }
+  _endLoop(id) {
+    const n = this.loops.get(id); if (!n) return; this.loops.delete(id); const t = this.ctx.currentTime;
+    n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.06); n.src.forEach((o) => o.stop(t + 0.4)); setTimeout(() => n.pan.disconnect(), 600);
+  }
+  _open() { if (!this.out) { this.out = this.ctx.createGain(); this.out.gain.value = this.vol; this.out.connect(this.ctx.destination); } }
+  _noise() {
+    const c = this.ctx; if (!this.noise) { this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; n.loopStart = Math.random(); return n;
+  }
+  /** A sound that lasts: made when it is first needed, then steered. */
+  _loop(s, on, env) {
+    const c = this.ctx; let n = this.loops.get(s.i);
+    if (!on || c.state !== 'running') { if (n) this._endLoop(s.i); return; }
+    const k = Math.max(0, Math.min(1.5, +s.noteFn(env) || 0)), gain = Math.max(0, Math.min(1, +s.gainFn(env) || 0)) * (TRIM[s.voice] || 1), t = c.currentTime;
+    if (!n) {
+      this._open(); const g = c.createGain(), pan = c.createStereoPanner(), lp = c.createBiquadFilter(), src = [], steer = [];
+      g.gain.value = 0; lp.type = 'lowpass'; lp.connect(g).connect(pan).connect(this.out); if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; pan.connect(w).connect(this._room()); }
+      const osc = (type, mul, level) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; e.gain.value = level; o.connect(e).connect(lp); src.push(o); steer.push((f) => o.frequency.setTargetAtTime(f * mul, c.currentTime, 0.08)); };
+      const air = (type, q, level, freq) => { const o = this._noise(), b = c.createBiquadFilter(), e = c.createGain(); b.type = type; b.Q.value = q; e.gain.value = level; o.connect(b).connect(e).connect(g); src.push(o); steer.push((f, x) => b.frequency.setTargetAtTime(freq(x), c.currentTime, 0.1)); };
+      if (s.voice === 'engine') { osc('sawtooth', 1, 0.42); osc('sawtooth', 1.503, 0.2); osc('square', 0.5, 0.22); osc('triangle', 2.01, 0.2); air('bandpass', 0.6, 0.16, (x) => 260 + 700 * x); }
+      else if (s.voice === 'grind') { air('bandpass', 2.2, 0.8, (x) => 700 + 1500 * x); air('lowpass', 0.7, 0.5, (x) => 160 + 200 * x); }
+      else air('bandpass', 0.8, 1, (x) => 260 + 1100 * x);
+      const lfo = c.createOscillator(), amp = c.createGain(); lfo.frequency.value = s.voice === 'grind' ? 17 : s.voice === 'engine' ? 9 : 0.4; amp.gain.value = s.voice === 'grind' ? 0.35 : 0.1; lfo.connect(amp); src.push(lfo);
+      n = { g, pan, lp, src, steer, amp }; amp.connect(g.gain); src.forEach((o) => o.start(t)); this.loops.set(s.i, n);
+    }
+    n.steer.forEach((f) => f(48 + 74 * k, k)); n.lp.frequency.setTargetAtTime((260 + 1500 * k) * (0.3 + 0.7 * s.tone), t, 0.1);
+    n.g.gain.setTargetAtTime(gain, t, 0.08); n.amp.gain.setTargetAtTime(gain * (s.voice === 'grind' ? 0.45 : 0.12), t, 0.08); n.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, +s.panFn(env) || 0)), t, 0.06);
   }
 
   _room() {
@@ -76,12 +113,15 @@ export class Sounds {
     this.room = c.createConvolver(); this.room.buffer = b; this.room.connect(this.out); return this.room;
   }
 
-  play(s, step, gain, when) {
+  play(s, step, gain, when, pan = 0) {
     const c = this.ctx; if (c.state !== 'running' || !(gain > 0) || this.live.size >= MAX_VOICES) return;
-    if (!this.out) { this.out = c.createGain(); this.out.gain.value = this.vol; this.out.connect(c.destination); }
+    this._open();
     const t0 = Math.max(c.currentTime + 0.005, when), L = Math.max(0.05, +s.length || 1), f = pitch(this.def.root, this.def.scale, step), g = c.createGain(), src = [];
-    g.gain.value = Math.min(1, gain); g.connect(this.out);
-    if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; g.connect(w).connect(this._room()); }
+    g.gain.value = Math.min(1, gain) * (TRIM[s.voice] || 1); let last = g;
+    if (s.tone < 1) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 350 * 40 ** Math.max(0, +s.tone); last.connect(q); last = q; }
+    if (pan) { const q = c.createStereoPanner(); q.pan.value = Math.max(-1, Math.min(1, pan)); last.connect(q); last = q; }
+    last.connect(this.out);
+    if (s.space > 0) { const w = c.createGain(); w.gain.value = +s.space; last.connect(w).connect(this._room()); }
     this.onPlay?.(+(s.duck ?? this.def.duck ?? 0.2), t0);
     let end = t0;
     // one layer: an oscillator (or a noise) with its own attack and decay
@@ -91,16 +131,27 @@ export class Sounds {
     };
     const osc = (type, freq, det = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.value = freq; o.detune.value = det; return o; };
     const low = (from, to, time) => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(from, t0); q.frequency.exponentialRampToValueAtTime(to, t0 + time); q.connect(g); return q; };
-    if (s.voice === 'pluck') { const q = low(Math.min(9000, f * 9), f * 1.5, 0.35 * L); layer(osc('triangle', f), 0.8, 0.003, 0.7 * L, q); layer(osc('sawtooth', f), 0.18, 0.003, 0.35 * L, q); }
+    // a burst of filtered noise, from one pitch to another
+    const burst = (type, q, from, to, level, attack, decay) => { const b = c.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(from, t0); b.frequency.exponentialRampToValueAtTime(to, t0 + attack + decay); b.connect(g); layer(this._noise(), level, attack, decay, b); };
+    const drop = (from, to, level, decay) => { const o = osc('sine', from); o.frequency.setValueAtTime(from, t0); o.frequency.exponentialRampToValueAtTime(to, t0 + decay * 0.7); layer(o, level, 0.003, decay); };
+    const vary = 0.92 + 0.16 * Math.random();   // no two steps alike
+    if (s.voice === 'mallet') { layer(osc('sine', f), 0.7, 0.022, 1.5 * L); layer(osc('sine', f, 6), 0.3, 0.05, 1.9 * L); layer(osc('triangle', f * 2), 0.07, 0.012, 0.35 * L); layer(osc('sine', f / 2), 0.2, 0.03, 1.1 * L); }
+    else if (s.voice === 'pop') { const o = osc('sine', f); o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + 0.07); layer(o, 0.8, 0.004, 0.13 * L); layer(osc('sine', f * 3), 0.1, 0.002, 0.04); }
+    else if (s.voice === 'step') { burst('lowpass', 0.8, 1500 * vary, 260, 0.75, 0.006, 0.11 * L); burst('bandpass', 0.9, 3200 * vary, 1700, 0.2, 0.012, 0.09 * L); drop(105 * vary, 52, 0.7, 0.1 * L); }
+    else if (s.voice === 'tick') { burst('bandpass', 5, 3400, 2900, 1, 0.001, 0.055 * L); layer(osc('triangle', f * 4), 0.35, 0.001, 0.045 * L); }
+    else if (s.voice === 'swish') { burst('bandpass', 1.1, 500, 2600, 0.9, 0.09 * L, 0.22 * L); }
+    else if (s.voice === 'hit') { drop(170, 48, 0.95, 0.24 * L); burst('lowpass', 0.7, 2400, 200, 0.6, 0.002, 0.16 * L); }
+    else if (s.voice === 'stone') { burst('bandpass', 6, 2500 * vary, 2100, 1, 0.001, 0.07 * L); layer(osc('triangle', 1720 * vary), 0.22, 0.001, 0.09 * L); drop(210, 80, 0.5, 0.09 * L); }
+    else if (s.voice === 'crash') { burst('lowpass', 0.6, 6000, 240, 0.8, 0.003, 0.9 * L); burst('highpass', 0.7, 2500, 5000, 0.22, 0.01, 0.55 * L); drop(130, 38, 0.9, 0.5 * L); }
+    else if (s.voice === 'pluck') { const q = low(Math.min(9000, f * 9), f * 1.5, 0.35 * L); layer(osc('triangle', f), 0.8, 0.003, 0.7 * L, q); layer(osc('sawtooth', f), 0.18, 0.003, 0.35 * L, q); }
     else if (s.voice === 'pad') { const q = low(f * 5, f * 2, 1.6 * L); layer(osc('sawtooth', f, -7), 0.3, 0.18, 1.8 * L, q); layer(osc('sawtooth', f, 7), 0.3, 0.18, 1.8 * L, q); }
     else if (s.voice === 'bass') { layer(osc('sine', f), 0.9, 0.006, 0.7 * L); layer(osc('triangle', f * 2), 0.12, 0.004, 0.2 * L); }
     else if (s.voice === 'drum') { const o = osc('sine', 150); o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.09); layer(o, 1, 0.002, 0.32 * L); }
     else if (s.voice === 'breath') {
-      if (!this.noise) { this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const q = c.createBiquadFilter(); q.type = 'bandpass'; q.Q.value = 0.9; q.frequency.setValueAtTime(1500, t0); q.frequency.exponentialRampToValueAtTime(500, t0 + 0.7 * L); q.connect(g); layer(n, 0.6, 0.06 * L, 0.7 * L, q);
+      const n = this._noise(), q = c.createBiquadFilter(); q.type = 'bandpass'; q.Q.value = 0.9; q.frequency.setValueAtTime(1500, t0); q.frequency.exponentialRampToValueAtTime(500, t0 + 0.7 * L); q.connect(g); layer(n, 0.6, 0.06 * L, 0.7 * L, q);
     } else { layer(osc('sine', f), 0.7, 0.004, 1.7 * L); layer(osc('sine', f * 2), 0.22, 0.003, 0.9 * L); layer(osc('sine', f * 3), 0.1, 0.002, 0.4 * L); layer(osc('sine', f * 5.4), 0.05, 0.001, 0.09); }
     const entry = { g, src }; this.live.add(entry);
-    let left = src.length; src.forEach((o) => { o.onended = () => { if (--left === 0) { this.live.delete(entry); setTimeout(() => g.disconnect(), 50); } }; });
+    let left = src.length; src.forEach((o) => { o.onended = () => { if (--left === 0) { this.live.delete(entry); setTimeout(() => { g.disconnect(); last.disconnect(); }, 50); } }; });
     this.played = { i: s.i, step, freq: f, at: t0, end };   // the last one (tools, tests)
   }
 }

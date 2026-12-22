@@ -120,7 +120,7 @@ export async function createPlayer({ container = document.body, base = location.
     const hold = doc.ui?.wordHold ?? 0.8;
     for (const c of doc.chapters || []) {
       if (c.word == null || !(c.word >= 0) || t < c.word || t > c.word + 2 + hold) continue;
-      const age = t - audio.hitAfter(c.word); if (age >= 0 && age < hold + WORD_OUT) return { text: c.title, color: c.wordColor, age, hold };
+      const age = t - audio.hitAfter(c.word); if (age >= 0 && age < hold + WORD_OUT) return { text: c.call ?? c.title, color: c.wordColor, age, hold };
     }
     return null;
   }
@@ -159,7 +159,10 @@ export async function createPlayer({ container = document.body, base = location.
     cues.i = 0;
   }
 
+  /** A cue can have a condition ("when": a formula): it is skipped if that is false when its time comes. */
+  const cueHolds = (c) => { if (c.when == null || c.when === '') return true; try { return !!compile(String(c.when)).fn(env); } catch (e) { console.warn(`cue ${c.t} "${c.when}":`, e.message); return true; } };
   function onCue(c, { replay }) {
+    if (!cueHolds(c)) return;
     switch (c.type) {
       case 'shot': {
         ctx.dt = 0; const prev = live.shot ? poseFor(live.shot, c.t) : null;
