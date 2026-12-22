@@ -16,6 +16,7 @@ import { buggyPrefab } from './buggy.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
+import { helixRampPrefab, pavingTexture } from './helix.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
 import { debrisPrefab } from './debris.js';
@@ -75,18 +76,6 @@ function makeRibbon(scene, { length = 60, width = 0.09, color = '#ffffff', color
   };
 }
 
-const PAVING = {};
-/** Greyscale paving, multiplied by the colour: 4 × 4 tiles of rings pressed in concrete, or plain slabs. Drawn once per kind, shared. */
-function pavingTexture(kind) {
-  if (PAVING[kind]) return PAVING[kind];
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); let s = 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280), T = 128;
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    const v = 205 + r() * 50; x.fillStyle = `rgb(${v},${v * 0.985},${v * 0.96})`; x.fillRect(i * T, j * T, T, T); x.strokeStyle = 'rgba(60,56,52,0.55)'; x.lineWidth = 3; x.strokeRect(i * T, j * T, T, T);
-    if (kind === 'rings') { x.strokeStyle = 'rgba(80,76,72,0.5)'; x.lineWidth = 12; x.beginPath(); x.arc((i + 0.5) * T, (j + 0.5) * T, T * 0.3, 0, 7); x.stroke(); }
-  }
-  for (let k = 0; k < 40; k++) { const a = r() * 512, b = r() * 512, q = 20 + r() * 70, g = x.createRadialGradient(a, b, 0, a, b, q); g.addColorStop(0, 'rgba(50,46,42,0.16)'); g.addColorStop(1, 'rgba(50,46,42,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (PAVING[kind] = t);
-}
 /** Texture coordinates in metres, seen from the side each face looks at (one texture = 4 tiles). */
 function metreUVs(geo, tile) {
   const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv; if (!N || !U) return;
@@ -1626,6 +1615,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   glints: glintsPrefab(P),
   roadside: roadsidePrefab(P),
   scaffold: scaffoldPrefab(P),
+  helixRamp: helixRampPrefab(P),
   beastHead: beastHeadPrefab(P),
   bullet: bulletPrefab(P),
 

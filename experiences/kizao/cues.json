@@ -318,9 +318,14 @@
     "shot": "blockRun"
   },
   {
-    "t": 98.62,
+    "t": 97.15,
     "type": "shot",
-    "shot": "rampLow"
+    "shot": "helixIn"
+  },
+  {
+    "t": 98.4,
+    "type": "shot",
+    "shot": "helixOut"
   },
   {
     "t": 99.55,
