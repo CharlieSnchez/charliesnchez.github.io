@@ -376,6 +376,11 @@
     "shot": "dance"
   },
   {
+    "t": 200.55,
+    "type": "shot",
+    "shot": "quiet"
+  },
+  {
     "t": 204.5,
     "type": "sheet.end",
     "id": "verdict"

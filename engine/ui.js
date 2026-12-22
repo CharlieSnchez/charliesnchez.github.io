@@ -307,7 +307,7 @@ export class PieceUI {
       <div class="bx-title">${esc(tr(s.title) || 'Untitled')}</div>${s.subtitle ? `<div class="bx-kicker">${esc(tr(s.subtitle))}</div>` : ''}
       <button class="bx-btn" data-a="play" disabled>…</button>${s.hint ? `<p class="bx-hint">${esc(tr(s.hint))}</p>` : ''}<p class="bx-small" data-a="note"></p>`;
     }
-    this.q('.bx-grain').style.opacity = ui.grain ?? 0.1;
+    this.q('.bx-grain').style.opacity = ui.grain ?? 0.1; this._gr = null;
     this.q('.bx-vignette').style.display = ui.vignette === false ? 'none' : '';
   }
 
@@ -461,7 +461,7 @@ export class PieceUI {
    *   ui.pulse     0..1  beat pulse on the phase icon      ui.bar 0..1 (−1 hidden)   ui.choice −2 hidden / −1 open / 0 / 1
    *   ui.caption   text  (empty = hidden)   ui.card  index into ui.cards (−1 = none)
    */
-  frame({ aspect = 0, fade = 0, flash = 0 }, u = {}, dt = 0.016) {
+  frame({ aspect = 0, fade = 0, flash = 0, open = 0, grain = 1 }, u = {}, dt = 0.016) {
     const fx = this.fx ||= { punch: [0, 0], shake: [0, 0], edge: [0, 0], pending: [false, false], bad: [false, false] };
     const sides = [this.q('.bx-side.l'), this.q('.bx-side.r')], edges = [this.q('.bx-edge.l'), this.q('.bx-edge.r')];
     const inten = Math.max(0, Math.min(1, u.intensity || 0));
@@ -508,8 +508,9 @@ export class PieceUI {
     if (bv >= -2) { const c = Math.max(-1, Math.min(1, bv)); bal.firstElementChild.style.left = `${(50 + 50 * c).toFixed(1)}%`; bal.classList.toggle('warn', Math.abs(c) > 0.76); }
     const cap = this.q('.bx-caption'); if (cap.textContent !== (u.caption || '')) cap.textContent = u.caption || ''; cap.style.opacity = u.caption ? 1 : 0;
     cap.classList.toggle('credit', this.cfg?.captionStyle === 'credit'); cap.dataset.at = String(Math.round(u.captionAt ?? 0));   // ui.captionAt: 0 bottom centre · 1 bottom right · 2 top left · 3 centre
-    const W = innerWidth, H = innerHeight; this.aspect = aspect;
-    const side = aspect > 0 && W / H > aspect ? (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? (H - W / aspect) / 2 : 0;
+    const W = innerWidth, H = innerHeight, shut = 1 - Math.max(0, Math.min(1, open)); this.aspect = shut > 0 ? aspect : 0;
+    const side = aspect > 0 && W / H > aspect ? shut * (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? shut * (H - W / aspect) / 2 : 0;
+    const gr = (this.cfg?.grain ?? 0.1) * grain; if (this._gr !== gr) { this._gr = gr; this.q('.bx-grain').style.opacity = gr; }
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';
     this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px';
     const isc = (u.iconScale ?? 1) * (1 + 0.14 * (u.pulse || 0));
