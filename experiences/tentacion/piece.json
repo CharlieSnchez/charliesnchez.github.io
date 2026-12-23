@@ -5646,7 +5646,9 @@
         "push": 5,
         "slow": 0.82,
         "fast": 1.18,
-        "line": 1.5
+        "line": 1.5,
+        "grip0": 1.2,
+        "grip1": 2.4
       },
       "vars": {
         "x": 0,
@@ -5682,7 +5684,7 @@
       "update": [
         {
           "set": "input",
-          "expr": "(held(0) ? 1 : 0) - (held(1) ? 1 : 0)"
+          "expr": "((held(0) ? 1 : 0) - (held(1) ? 1 : 0)) * smoothstep(grip0, grip1, since)"
         },
         {
           "set": "steer",
