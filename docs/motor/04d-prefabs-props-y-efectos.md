@@ -26,7 +26,7 @@ Ver también: `04-escena-y-prefabs.md` · `10-look-y-postproceso.md` · `14-rece
 | `bevel` | número | 0 | 0–2 | Redondea las aristas de una caja (m). |
 | `colorB` / `gradient` | color / vec3 | vacío / `[0,1,0]` | | El color pasa a `colorB` en esa dirección (ejes de la forma); vacío = un solo color. |
 
-**Props:** `x/y/z`, `rotY` (vueltas), `scale`, `scaleY`, `glow` (0..), `hue` (desplaza el color de brillo en vueltas: arcoíris si lo animas).
+**Props:** `x/y/z`, `rotY` (vueltas), `scale`, `scaleY`, `glow` (0..), `hue` (desplaza el color de brillo en vueltas: arcoíris si lo animas), `shade` (brillo de su propio color: 1 = tal cual, 0 = negro).
 
 ### blockGrid — Rejilla de bloques (ladrillos, ventanas, baldosas)
 

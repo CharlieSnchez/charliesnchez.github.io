@@ -1436,7 +1436,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Arreglo, cuellos retorcidos (`character`)**: `alive` y `headPitch` sumaban su giro al del fotograma anterior en los huesos que ningún clip escribe, y la cabeza de un personaje sin clip se iba doblando sola. Ahora ese giro se quita antes de cada fotograma.
 - **Tentación, menú**: `d1` en silueta contra `titleWall`, iluminada desde atrás por `introRed`. Al empezar (`fromTitle`), la misma luz pasa a sus pies en 2,4 s y sigue la introducción.
 - **Rutinas de baile (`character`: `routine`, `routineGap`; `engine/routine.js`)**: un baile escrito como posturas clave, en grados, sin clip. Formato y props en `docs/motor/04c-prefabs-personajes-y-vehiculos.md`.
-- **Tentación, bailarina central (`d1`)**: baila una rutina de 12,9 s que sale de la postura del vídeo y vuelve a ella; también en el menú. En el cierre (`t > 200`) se queda en esa postura (`d1.routineAt`).
+- **Tentación, bailarina central (`d1`)**: en el menú está congelada en la postura del vídeo. Al empezar arranca muy despacio y sigue su rutina a un 45 % de velocidad (`d1.clock`). Las otras cuatro salen del negro en unos 3 s cada una (`d2`–`d5.shade`), antes del telón rojo. En el cierre (`t > 200`) vuelve a la postura inicial, quieta.
 - **Tentación, un solo rojo**: `#ff1420`. Está en `ui.accent` y `ui.accentHi`, en las imágenes de `assets/ui` y en los colores de las entidades. Los tonos oscuros son ese mismo rojo con menos luz; el fuego sigue naranja.
 - **Título en marcha (motor)**: `ui.start.backdrop.drive { speed, from, length, ease, boost, axis }` hace que la cámara del título avance de verdad por la escena.
   - No hay bucle ni salto atrás: cerca de `length` metros la velocidad se va apagando.

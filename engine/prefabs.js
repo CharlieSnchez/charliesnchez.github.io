@@ -904,7 +904,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
       floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
     // routine: a dance written as key postures, looped on the body's own clock (see routine.js for the format; for a body with no clip) · routineGap: seconds from the last posture back to the first
-    //   props: routineMix (0..1) · routineAt (seconds: hold it at that moment; −1 = it runs)
+    //   prop: routineMix (0..1)
+    // clock (prop): the body's own time in seconds, for its clips, routine, breathing and fingers (−1 = the piece's): held at a value it is frozen, bound to a slowed t it moves in slow motion
     // floor: a terrain this one stands on (its height is added to position / lift)
     // refine: the model cut finer along its own curves (1 = × 4 triangles, 2 = × 16) · anatomy: collarbones, back, belly, knees, calves worked into it (1 = natural; use with refine 1+)
     // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
@@ -927,7 +928,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { routineMix: 1, routineAt: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { routineMix: 1, clock: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -1017,6 +1018,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (p.floor) { const h = entities.get(p.floor)?.inst?.heightAt?.(m.root.position.x, m.root.position.z); if (Number.isFinite(h)) m.root.position.y += h; }
         },
         update(props, dt, t) {                   // presentation
+          if (props.clock >= 0) t = props.clock;
           for (const [b, q] of turned) b.quaternion.copy(q); turned.clear();   // last frame's breathing and head drift come off first: a bone no clip writes (a posed body's head) would wind itself round
           inst.place(props);
           if (p.bandLine && m.band?.material) m.band.material.emissiveIntensity = 1.2 * Math.max(0, props.bandGlow ?? 1);
@@ -1036,7 +1038,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, legOutL: props.legOutL, legOutR: props.legOutR, bend: props.bend, hug: props.hug,
             punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
             guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
-          step = routine ? routine.apply(m, props.routineAt >= 0 ? props.routineAt : t || 0, props.routineMix) : null;
+          step = routine ? routine.apply(m, t || 0, props.routineMix) : null;
           if (rig && m.root.visible) { rig.apply(); if (step) footwork(step); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix, { overlap: props.overlap * props.clipSpeed, smooth: p.clipSmooth }); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix, { smooth: p.clipSmooth });
             if (hands && (props.handL >= 0 || props.handR >= 0)) hands.apply(Math.max(0, props.handL), Math.max(0, props.handR), t || 0, Math.min(1, 0.4 + (props.alive || 0)));
             if (props.ground > 0 && feet.length) {
@@ -1168,7 +1170,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
       shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid']), patternSize: P.num(0.9, 0.05, 50, 0.05), colorB: P.color(''), gradient: P.vec3([0, 1, 0]) },   // colorB: the colour fades into this one along gradient (a direction in the shape's own axes; empty = one colour) · pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
-    props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
+    props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0, shade: 1 },   // shade: brightness of its own colour (1 = as painted, 0 = black)
     create({ scene, entities, model }, p) {
       const [w, h, d] = p.size;
       const geo = { box: () => (p.bevel > 0 ? roundedBox(w, h, d, p.bevel) : new THREE.BoxGeometry(w, h, d)), sphere: () => new THREE.SphereGeometry(w / 2, p.detail | 0 || 24, Math.max(2, Math.round((p.detail | 0 || 24) * 2 / 3))), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
@@ -1182,7 +1184,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       if (p.pattern && p.pattern !== 'none') { mat.map = pavingTexture(p.pattern); metreUVs(geo, p.patternSize); }
       if (p.colorB) paintGradient(geo, p.color, p.colorB, p.gradient), mat.vertexColors = true, mat.color.set('#ffffff');
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
-      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.colorB ? '#ffffff' : p.color), hueC = new THREE.Color();
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.colorB ? '#ffffff' : p.color), hueC = new THREE.Color(); let shaded = 1, ownC = null;
       const place = (props) => {
         const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
         mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); if (a) mesh.position.add(a);
@@ -1192,7 +1194,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       return { object: mesh, step: (props) => place(props), update(props) {
         place(props);
         const gc = props.hue ? hueC.copy(glowC).offsetHSL(props.hue % 1, 0, 0) : glowC;
-        if (p.unlit) mat.color.copy(baseC).lerp(gc, Math.min(1, Math.max(0, props.glow))); else { mat.emissive.copy(gc); mat.emissiveIntensity = Math.max(0, props.glow); }
+        if (p.unlit) mat.color.copy(baseC).lerp(gc, Math.min(1, Math.max(0, props.glow))).multiplyScalar(Math.max(0, props.shade)); else { if (props.shade !== shaded) { ownC ||= mat.color.clone(); mat.color.copy(ownC).multiplyScalar(Math.max(0, shaded = props.shade)); } mat.emissive.copy(gc); mat.emissiveIntensity = Math.max(0, props.glow); }
       }, anchor: () => mesh.position.clone() };
     },
   },

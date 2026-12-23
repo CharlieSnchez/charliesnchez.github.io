@@ -7443,19 +7443,19 @@
     },
     {
       "target": "d2.visible",
-      "expr": "t >= 6.2 && t < 17.93 ? 1 : 0"
+      "expr": "t >= 4.8 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d3.visible",
-      "expr": "t >= 8.13 && t < 17.93 ? 1 : 0"
+      "expr": "t >= 7 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d4.visible",
-      "expr": "t >= 10.05 && t < 17.93 ? 1 : 0"
+      "expr": "t >= 9 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "d5.visible",
-      "expr": "t >= 11.97 && t < 17.93 ? 1 : 0"
+      "expr": "t >= 11 && t < 17.93 ? 1 : 0"
     },
     {
       "target": "curtain.visible",
@@ -9099,19 +9099,19 @@
     },
     {
       "target": "d2.clip2Mix",
-      "expr": "smoothstep(10.35, 11.05, t) - smoothstep(14.95, 15.65, t)"
+      "expr": "smoothstep(10.35, 12.3, t) - smoothstep(14.3, 16.2, t)"
     },
     {
       "target": "d3.clip2Mix",
-      "expr": "smoothstep(12.65, 13.4, t)"
+      "expr": "smoothstep(12.65, 14.6, t)"
     },
     {
       "target": "d4.clip2Mix",
-      "expr": "smoothstep(12.95, 13.6, t) - smoothstep(16.1, 16.8, t)"
+      "expr": "smoothstep(12.95, 14.8, t) - smoothstep(15.5, 17.2, t)"
     },
     {
       "target": "d5.clip2Mix",
-      "expr": "smoothstep(14.95, 15.7, t)"
+      "expr": "smoothstep(14.95, 16.8, t)"
     },
     {
       "target": "riskLathe.visible",
@@ -9392,8 +9392,28 @@
       "expr": "-1.7 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)"
     },
     {
-      "target": "d1.routineAt",
-      "expr": "t > 200 ? 0 : -1"
+      "target": "d1.clock",
+      "expr": "t > 200 ? 0 : 0.45 * (t - 2 * (1 - exp(-t / 2)))"
+    },
+    {
+      "target": "d2.shade",
+      "expr": "pow(smoothstep(4.8, 8.2, t), 1.6)"
+    },
+    {
+      "target": "d3.shade",
+      "expr": "pow(smoothstep(7, 10.4, t), 1.6)"
+    },
+    {
+      "target": "d4.shade",
+      "expr": "pow(smoothstep(9, 12.4, t), 1.6)"
+    },
+    {
+      "target": "d5.shade",
+      "expr": "pow(smoothstep(11, 14.4, t), 1.6)"
+    },
+    {
+      "target": "titleWall.shade",
+      "expr": "1 - smoothstep(0.3, 2.4, t)"
     }
   ],
   "rules": [

@@ -85,7 +85,9 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 - `spine`: adelante · giro · lado. `hips`: giro · lado · bajar (cm). `head`: asentir · giro · inclinar.
 - `stand`: pie de apoyo (0 izquierdo, 1 derecho); ese pie no se mueve del sitio.
 - Lo que una postura no nombra se queda como en la anterior.
-- Props: `routineMix` (0..1) y `routineAt` (segundo en el que se congela; −1 = corre).
+- Prop `routineMix` (0..1): cuánto manda la rutina.
+
+**Reloj propio (prop `clock`, −1 = el de la pieza)**: el tiempo del cuerpo en segundos, para clips, rutina, respiración y dedos. Con un valor fijo queda congelado; con una fórmula de `t` más lenta, se mueve a cámara lenta.
 
 ---
 
