@@ -15,6 +15,7 @@ import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mirrorFloorPrefab } from './mirror.js';
+import { crtPrefab } from './crt.js';
 import { stelePrefab, steleGeometry } from './stele.js';
 import { lathePrefab } from './lathe.js';
 import { wreckPrefab } from './wreck.js';
@@ -661,20 +662,21 @@ export const PREFABS = {
     label: 'Sea (turbulent shader)', category: 'Environment',
     params: { deep: P.color('#04121a'), crest: P.color('#175459'), vein: P.color('#730d14'), veinAmount: P.num(0.85, 0, 1),
       dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50),
-      position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1) },   // sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
-    props: { dawn: 0, veinGlow: 1, veins: 1, x: 0, y: 0, z: 0 },   // x/y/z: offset (m): a small sheet can follow who is under it, its waves stay where they are · veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
+      position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1),
+      lightColor: P.color('#ffc477'), lightAt: P.vec3([0, 0, 0]), lightReach: P.num(20, 1, 500, 1) },   // light (prop, 0..): a lamp near the water, at lightAt (m, from the sea's position), reaching lightReach m · sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
+    props: { dawn: 0, light: 0, veinGlow: 1, veins: 1, x: 0, y: 0, z: 0 },   // x/y/z: offset (m): a small sheet can follow who is under it, its waves stay where they are · veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
     create({ scene }, p) {
       const mat = new THREE.ShaderMaterial({
         fog: true,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, dawn: { value: 0 }, glow: { value: 1 }, deep: { value: new THREE.Color(p.deep) },
           crest: { value: new THREE.Color(p.crest) }, vein: { value: new THREE.Color(p.vein) }, veinAmt: { value: p.veinAmount }, tint: { value: new THREE.Color(p.dawnTint) },
-          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness }, vw: { value: 1 } }]),
+          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness }, vw: { value: 1 }, lp: { value: new THREE.Vector4(p.position[0] + p.lightAt[0], p.position[2] + p.lightAt[2], p.lightReach, 0) }, lc: { value: new THREE.Color(p.lightColor) } }]),
         vertexShader: `varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp, vw; uniform vec3 deep, crest, vein, tint; varying vec3 vW;
+        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp, vw; uniform vec4 lp; uniform vec3 deep, crest, vein, tint, lc; varying vec3 vW;
 #include <common>
 #include <fog_pars_fragment>
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -687,6 +689,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   float v = 1.0 - smoothstep(0.0, 0.035 * vw, abs(n - 0.52));
   base = mix(base, vein * glow, v*veinAmt);
   base += tint * dawn * smoothstep(0.4,0.9,n);
+  if (lp.w > 0.) { vec2 l = (vW.xz - lp.xy) / lp.z; base += lc * lp.w * exp(-dot(l, l) * 2.) * (.15 + .9 * smoothstep(.3, .8, n)); }
   gl_FragColor = vec4(base, 1.0);
 #include <fog_fragment>
 }`,
@@ -694,7 +697,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       mat.side = THREE.DoubleSide;   // also seen from below: a sea overhead
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
       mesh.rotation.x = -Math.PI / 2; const base = v3(p.position); mesh.position.copy(base); scene.add(mesh);
-      return { object: mesh, update(props, dt, t) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); } };
+      return { object: mesh, update(props, dt, t) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); mat.uniforms.lp.value.w = Math.max(0, props.light || 0); } };
     },
   },
 
@@ -1878,82 +1881,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     },
   },
 
-  crt: {
-    label: 'Old TV (CRT) with an arcade screen', category: 'Props',
-    params: { position: P.vec3([0, 1, 0]), rotation: P.vec3([0, 0, 0]), size: P.num(1.6, 0.2, 50, 0.1), caseColor: P.color('#3b3936'), screen: P.select('breakout', ['breakout', 'glow']),
-      rows: P.num(3, 1, 8, 1), cols: P.num(7, 1, 16, 1), bricksBottom: P.num(0.66, 0, 1, 0.01), rowHeight: P.num(0.05, 0.01, 0.2, 0.005), paddleY: P.num(0.1, 0, 0.5, 0.01),
-      bg: P.color('#4a3418'), fg: P.color('#ffb040'), bgB: P.color('#120303'), fgB: P.color('#ff3418'), intruderColor: P.color('#f4efe8') },
-    // Breakout state, in screen units (x −1 left … 1 right, y 0 bottom … 1 top) — drive it from a sheet:
-    //   ballX ballY · paddleX paddleW (half width) · bricks: bit mask, bit r·cols+c (row 0 = lowest; odd rows shifted half a brick; −1 = all)
-    //   heart 0/1 (above the bricks) · intruderX: left end of a limousine pushing in from the right at paddle height (≥ 1 = hidden)
-    // tint 0..1: palette fg/bg → fgB/bgB · glow: brightness · x/y/z offset · rotY / tilt: extra turn / tilt (turns)
-    props: { ballX: 0, ballY: 0.3, paddleX: 0, paddleW: 0.16, bricks: -1, heart: 1, intruderX: 2, tint: 0, glow: 1, x: 0, y: 0, z: 0, rotY: 0, tilt: 0 },
-    create({ scene }, p) {
-      const W = p.size, H = W * 0.78, D = W * 0.72, g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
-      const mCase = new THREE.MeshStandardMaterial({ color: p.caseColor, roughness: 0.55, metalness: 0.1 }), mDark = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
-      const box = (w, h, d, m, x, y, z, r = 0) => { const b = new THREE.Mesh(r ? roundedBox(w, h, d, r) : new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; body.add(b); return b; };
-      box(W, H, D, mCase, 0, 0, 0, W * 0.07);                                         // cabinet (rounded)
-      box(W * 0.7, H * 0.7, D * 0.5, mCase, 0, 0, -D * 0.6, W * 0.1);                 // tube housing
-      for (let i = 0; i < 6; i++) box(W * 0.5, H * 0.02, 0.01, mDark, 0, H * (0.25 - i * 0.08), -D * 0.85 - 0.005);   // vents on the back
-      box(W * 0.9, H * 0.06, D * 0.9, mDark, 0, -H * 0.53, 0);                        // base
-      const sw = W * 0.7, sh = sw * 0.75, sx = -W * 0.1;                               // screen (4:3) on the left, controls on the right
-      const bezelT = 0.04, glassZ = D / 2 + 0.005 + bezelT / 2 + 0.006;                // the picture sits just in front of the bezel
-      box(sw * 1.08, sh * 1.1, bezelT, mDark, sx, 0, D / 2 + 0.005, 0.015);           // bezel
-      box(W * 0.18, H * 0.34, 0.02, mDark, W * 0.38, H * 0.18, D / 2 + 0.005);         // control panel
-      box(W * 0.18, H * 0.3, 0.02, mDark, W * 0.38, -H * 0.22, D / 2 + 0.005);         // speaker grille
-      for (const ky of [0.26, 0.1]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.03, W * 0.03, 0.03, 16), mCase); k.rotation.x = Math.PI / 2; k.position.set(W * 0.38, H * ky, D / 2 + 0.03); body.add(k); }
-      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const cx = cv.getContext('2d');
-      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-      screen.position.set(sx, 0, glassZ); body.add(screen);
-      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180);
-      const cA = [new THREE.Color(p.bg), new THREE.Color(p.fg)], cB = [new THREE.Color(p.bgB), new THREE.Color(p.fgB)], tmp = new THREE.Color();
-      const css = (a, b, k, m = 1) => '#' + tmp.copy(a).lerp(b, k).multiplyScalar(m).getHexString();
-      let key = '';
-      const draw = (s) => {
-        const k = clamp01(s.tint), gl = Number.isFinite(+s.glow) ? Math.max(0, +s.glow) : 1, bg = css(cA[0], cB[0], k, Math.min(1, gl)), fg = css(cA[1], cB[1], k, Math.min(1.2, gl));
-        const Wc = cv.width, Hc = cv.height, X = (x) => ((x + 1) / 2) * Wc, Y = (y) => (1 - y) * Hc;
-        const grd = cx.createRadialGradient(Wc / 2, Hc / 2, Hc * 0.1, Wc / 2, Hc / 2, Wc * 0.62); grd.addColorStop(0, bg); grd.addColorStop(1, '#000');
-        cx.globalAlpha = 1; cx.shadowBlur = 0; cx.fillStyle = grd; cx.fillRect(0, 0, Wc, Hc);
-        if (p.screen === 'breakout') {
-          cx.fillStyle = fg; cx.shadowColor = fg; cx.shadowBlur = 14;
-          const bw = 2 / p.cols, mask = s.bricks < 0 ? -1 : Math.floor(s.bricks);
-          for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
-            const i = r * p.cols + c; if (mask >= 0 && Math.floor(mask / 2 ** i) % 2 !== 1) continue;
-            const x0 = -1 + (c - (r % 2) * 0.5) * bw, y0 = p.bricksBottom + r * p.rowHeight;
-            const l = Math.max(X(-1), X(x0) + 3), rr = Math.min(X(1), X(x0 + bw) - 3);
-            if (rr > l) cx.fillRect(l, Y(y0 + p.rowHeight) + 3, rr - l, (p.rowHeight * Hc) - 6);
-          }
-          if (s.heart > 0.5) {   // a small heart above the bricks
-            const hx = X(0), hy = Y(p.bricksBottom + p.rows * p.rowHeight + 0.08), r = Hc * 0.028;
-            cx.beginPath(); cx.moveTo(hx, hy + r * 1.1); cx.bezierCurveTo(hx - r * 1.6, hy, hx - r * 1.1, hy - r * 1.4, hx, hy - r * 0.5);
-            cx.bezierCurveTo(hx + r * 1.1, hy - r * 1.4, hx + r * 1.6, hy, hx, hy + r * 1.1); cx.fill();
-          }
-          const py = Y(p.paddleY), ph = Hc * 0.022;
-          cx.fillRect(X(s.paddleX - s.paddleW), py - ph / 2, X(s.paddleX + s.paddleW) - X(s.paddleX - s.paddleW), ph);
-          cx.beginPath(); cx.arc(X(s.ballX), Y(s.ballY), Hc * 0.017, 0, Math.PI * 2); cx.fill();
-          if (s.intruderX < 1) {   // the limousine, pushing in from the right
-            const lx = X(s.intruderX), lh = Hc * 0.05;
-            cx.fillStyle = '#' + new THREE.Color(p.intruderColor).multiplyScalar(Math.min(1, gl)).getHexString(); cx.shadowColor = cx.fillStyle;
-            cx.fillRect(lx, py - lh * 0.7, Wc - lx, lh); cx.fillRect(lx + lh * 0.8, py - lh * 1.25, Wc - lx - lh * 0.8, lh * 0.6);
-            cx.fillStyle = fg; cx.shadowBlur = 6; for (let wx = lx + lh * 1.1; wx < Wc - 10; wx += lh * 1.2) cx.fillRect(wx, py - lh * 1.15, lh * 0.7, lh * 0.38);
-          }
-        }
-        cx.shadowBlur = 0; cx.globalAlpha = 0.18; cx.fillStyle = '#000';   // scanlines
-        for (let y = 0; y < Hc; y += 4) cx.fillRect(0, y, Wc, 2);
-        cx.globalAlpha = 1; tex.needsUpdate = true;
-      };
-      return { object: g,
-        update(props) {
-          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z);
-          g.rotation.set(rot.x + props.tilt * Math.PI * 2, rot.y + props.rotY * Math.PI * 2, rot.z, 'YXZ');
-          const k = ['ballX', 'ballY', 'paddleX', 'paddleW', 'bricks', 'heart', 'intruderX', 'tint', 'glow'].map((n) => (+props[n] || 0).toFixed(3)).join('|');
-          if (k !== key) { key = k; draw(props); }
-        },
-        anchor() { g.updateMatrixWorld(true); return screen.getWorldPosition(new THREE.Vector3()); },
-      };
-    },
-  },
+  crt: crtPrefab(P),
 
   slabTower: {
     label: 'Slab tower (jagged skyscraper / mould of stacked slabs)', category: 'Architecture',

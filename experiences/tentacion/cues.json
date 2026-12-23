@@ -260,9 +260,9 @@
     "type": "shot",
     "shot": "crtOut",
     "note": "Out of the screen: the TV floats over the ocean",
-    "transition": "burn",
+    "transition": "dissolve",
     "fade": 1,
-    "edge": "#ffb444"
+    "live": true
   },
   {
     "t": 115.64,

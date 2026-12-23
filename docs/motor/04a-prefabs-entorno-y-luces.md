@@ -41,8 +41,11 @@ Rodea siempre a la cámara. La prop `dawn` mezcla los colores de noche y amanece
 | `size` | número | 1600 | 100–4000 | Tamaño del plano (m). |
 | `position` | vec3 | `[0,0,0]` | | Posición. |
 | `sharpness` | número | 0 | 0–1 | 0 = olas suaves … 1 = crestas finas y brillantes (terreno negro brillante). |
+| `lightColor` | color | `#ffc477` | | Color de una lámpara cercana al agua. |
+| `lightAt` | vec3 | `[0,0,0]` | | Dónde está, en metros desde `position`. |
+| `lightReach` | número | 20 | 1–500 | Hasta dónde llega (m). |
 
-**Props:** `dawn`, `veinGlow` (1; brillo de las vetas, para pulsarlo con la música), `veins` (1 = grietas finas, 3+ = se extienden).
+**Props:** `dawn`, `light` (0; fuerza de esa lámpara), `veinGlow` (1; brillo de las vetas, para pulsarlo con la música), `veins` (1 = grietas finas, 3+ = se extienden).
 Notas: se ve también por debajo (sirve de techo / superficie). Su shader escribe color lineal: los colores se ven más oscuros que el hex, usa tonos más claros.
 
 ## fog — Niebla

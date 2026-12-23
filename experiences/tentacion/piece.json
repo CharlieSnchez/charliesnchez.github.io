@@ -1525,8 +1525,8 @@
         "id": "crtSky",
         "type": "sky",
         "params": {
-          "nightTop": "#2a2014",
-          "nightHorizon": "#c8a678",
+          "nightTop": "#0c0a08",
+          "nightHorizon": "#2a2118",
           "dawnTop": "#1a1229",
           "dawnHorizon": "#d95c38",
           "sunColor": "#ffa066",
@@ -1542,9 +1542,9 @@
         "id": "crtFog",
         "type": "fog",
         "params": {
-          "nightColor": "#8a7050",
+          "nightColor": "#1d1812",
           "dawnColor": "#3a2328",
-          "nightDensity": 0.02,
+          "nightDensity": 0.012,
           "dawnDensity": 0.012
         }
       },
@@ -1552,12 +1552,12 @@
         "id": "crtOcean",
         "type": "sea",
         "params": {
-          "deep": "#6a5434",
-          "crest": "#d8c09a",
-          "vein": "#ffc36a",
-          "veinAmount": 0.35,
+          "deep": "#241d16",
+          "crest": "#54808c",
+          "vein": "#ffb45a",
+          "veinAmount": 0.04,
           "dawnTint": "#4d1f0f",
-          "scale": 0.11,
+          "scale": 0.17,
           "speed": 0.18,
           "size": 500,
           "position": [
@@ -1565,16 +1565,23 @@
             -9,
             0
           ],
-          "sharpness": 0.15
+          "sharpness": 0.3,
+          "lightColor": "#e0a35c",
+          "lightAt": [
+            -8,
+            0,
+            -4
+          ],
+          "lightReach": 13
         }
       },
       {
         "id": "crtAmb",
         "type": "hemiLight",
         "params": {
-          "sky": "#bfe3e6",
-          "ground": "#3a2810",
-          "intensity": 0.9
+          "sky": "#8fb4bd",
+          "ground": "#4a3014",
+          "intensity": 0.7
         }
       },
       {
@@ -1603,10 +1610,10 @@
           "rotation": [
             -28,
             0,
-            3
+            0
           ],
           "size": 4,
-          "caseColor": "#3b3936",
+          "caseColor": "#4a4038",
           "screen": "breakout",
           "rows": 3,
           "cols": 7,
@@ -1615,9 +1622,11 @@
           "paddleY": 0.1,
           "bg": "#5a3e1a",
           "fg": "#ffb444",
-          "bgB": "#140404",
-          "fgB": "#ff3a1c",
-          "intruderColor": "#f4efe8"
+          "bgB": "#3a0204",
+          "fgB": "#ff2a12",
+          "intruderColor": "#f4efe8",
+          "hot": 0.14,
+          "shards": 8
         }
       },
       {
@@ -1629,7 +1638,7 @@
             1.6,
             2.6
           ],
-          "color": "#ff8a5a",
+          "color": "#ff3a1c",
           "intensity": 4,
           "distance": 12
         }
@@ -2658,10 +2667,10 @@
         "id": "crtLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.9,
-          "bloomThreshold": 0.8,
+          "bloomStrength": 1.1,
+          "bloomThreshold": 0.75,
           "bloomRadius": 1,
-          "saturation": 1.1,
+          "saturation": 1.05,
           "contrast": 1.08,
           "shadows": "#ffffff",
           "highlights": "#fff4e2",
@@ -4752,88 +4761,6 @@
       "easing": "inOut",
       "aperture": 0.35
     },
-    "crtIn": {
-      "type": "follow",
-      "target": "crt",
-      "part": "root",
-      "offset": [
-        0,
-        1.291,
-        2.428
-      ],
-      "lookOffset": [
-        0,
-        0,
-        0
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toOffset": null,
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": null,
-      "duration": 0,
-      "easing": "inOut"
-    },
-    "crtOut": {
-      "type": "follow",
-      "target": "crt",
-      "part": "root",
-      "offset": [
-        0,
-        1.291,
-        2.428
-      ],
-      "lookOffset": [
-        0,
-        0,
-        0
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toOffset": [
-        2.6,
-        7.2,
-        9.4
-      ],
-      "toLookOffset": [
-        0.3,
-        -0.6,
-        0
-      ],
-      "toFov": null,
-      "toRoll": null,
-      "duration": 1.94,
-      "easing": "inOut"
-    },
-    "crtFloat": {
-      "type": "follow",
-      "target": "crt",
-      "part": "root",
-      "offset": [
-        2.6,
-        7.2,
-        9.4
-      ],
-      "lookOffset": [
-        0.3,
-        -0.6,
-        0
-      ],
-      "fov": 40,
-      "roll": 0.1,
-      "toOffset": [
-        1.4,
-        6.6,
-        10.6
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": 0.17,
-      "duration": 5.09,
-      "easing": "inOut",
-      "aperture": 0.4
-    },
     "riskTower": {
       "type": "static",
       "pos": [
@@ -5953,6 +5880,115 @@
       "doubleMix": 0.6,
       "doubleMode": "screen",
       "handheld": 0
+    },
+    "crtIn": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        0,
+        1.22,
+        2.3
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "crtOut": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        0,
+        1.22,
+        2.3
+      ],
+      "lookOffset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.5,
+        2.5,
+        4.7
+      ],
+      "toLookOffset": [
+        0.42,
+        -0.05,
+        0
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 1.94,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "crtFloat": {
+      "type": "follow",
+      "target": "crt",
+      "part": "root",
+      "offset": [
+        0.5,
+        2.5,
+        4.7
+      ],
+      "lookOffset": [
+        0.42,
+        -0.05,
+        0
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        0.9,
+        2.9,
+        5.3
+      ],
+      "toLookOffset": [
+        0.3,
+        -0.05,
+        0
+      ],
+      "toFov": null,
+      "toRoll": 0.03,
+      "near": 0.1,
+      "duration": 5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.15,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
     }
   },
   "sheets": [
@@ -6610,10 +6646,14 @@
         "cols": 7,
         "by0": 0.66,
         "bh": 0.05,
-        "limoSpeed": 0.24,
+        "push": 0.165,
         "limoIn": 1.2,
         "speed": 1.7,
-        "accel": 12
+        "accel": 12,
+        "faster": 1.08,
+        "top": 1.6,
+        "pierce": 3,
+        "reach": 0.12
       },
       "vars": {
         "bx": 0,
@@ -6626,7 +6666,7 @@
         "hits": 0,
         "misses": 0,
         "heart": false,
-        "limoX": 1.2,
+        "limoX": 1.3,
         "row": -1,
         "col": -1,
         "cell": -1,
@@ -6635,7 +6675,15 @@
         "miss": false,
         "missT": -10,
         "hitT": -10,
-        "presses": 0
+        "presses": 0,
+        "broken": 0,
+        "brickT": -10,
+        "heartT": -10,
+        "b0": 0,
+        "shoves": 0,
+        "lurch": 0,
+        "pinned": false,
+        "go": 0
       },
       "onPress": [
         {
@@ -6646,12 +6694,16 @@
       "onRelease": [],
       "update": [
         {
+          "set": "go",
+          "expr": "dt * (t - hitT < 0.05 || t - brickT < 0.045 ? 0.2 : 1)"
+        },
+        {
           "set": "bx",
-          "expr": "bx + vx * dt"
+          "expr": "bx + vx * go"
         },
         {
           "set": "by",
-          "expr": "by + vy * dt"
+          "expr": "by + vy * go"
         },
         {
           "set": "vx",
@@ -6686,16 +6738,40 @@
           "expr": "brick ? setbit(mask, cell, 0) : mask"
         },
         {
+          "set": "broken",
+          "expr": "brick ? broken + 1 : broken"
+        },
+        {
+          "set": "brickT",
+          "expr": "brick ? t : brickT"
+        },
+        {
           "set": "vy",
-          "expr": "brick ? -vy : vy"
+          "expr": "brick && mod(broken, pierce) != 0 ? -vy : vy"
+        },
+        {
+          "set": "heartT",
+          "expr": "!heart && by > by0 + rows * bh + 0.05 && abs(bx) < reach ? t : heartT"
         },
         {
           "set": "heart",
-          "expr": "heart || (by > by0 + rows * bh + 0.05 && abs(bx) < 0.08)"
+          "expr": "heart || heartT > 0"
+        },
+        {
+          "set": "b0",
+          "expr": "since < limoIn ? beatIndex() : b0"
+        },
+        {
+          "set": "shoves",
+          "expr": "since < limoIn ? 0 : max(0, beatIndex() - b0)"
         },
         {
           "set": "limoX",
-          "expr": "since < limoIn ? 1.2 : max(-1 + 2 * pw + 0.02, 1 - limoSpeed * (since - limoIn))"
+          "expr": "shoves < 1 ? 1.3 : max(-1 + 2 * pw + 0.02, 1.06 - push * (shoves - 1 + ease(min(1, beatPhase() * 3.5))))"
+        },
+        {
+          "set": "lurch",
+          "expr": "shoves > 0 ? exp(-5 * beatPhase()) : 0"
         },
         {
           "set": "pv",
@@ -6704,6 +6780,10 @@
         {
           "set": "paddle",
           "expr": "clamp(paddle + pv * dt, -1 + pw, min(1 - pw, limoX - pw - 0.01))"
+        },
+        {
+          "set": "pinned",
+          "expr": "paddle > limoX - pw - 0.03"
         },
         {
           "set": "hitP",
@@ -6715,7 +6795,7 @@
         },
         {
           "set": "vy",
-          "expr": "hitP ? abs(vy) : vy"
+          "expr": "hitP ? min(top, abs(vy) * faster) : vy"
         },
         {
           "set": "hits",
@@ -7222,7 +7302,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.05 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1) + (risk.digging ? 0.03 : (risk.cutting ? 0.006 : 0)) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
+      "expr": "active.constriction ? 0.022 * (active.constriction ? constriction.lurch : 0) * (0.35 + clamp((1.06 - constriction.limoX) / 1.6, 0, 1)) + 0.014 * exp(-8 * max(0, t - constriction.brickT)) + 0.03 * exp(-6 * max(0, t - constriction.missT)) : (active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.05 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1) + (risk.digging ? 0.03 : (risk.cutting ? 0.006 : 0)) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0))))"
     },
     {
       "target": "frame.fade",
@@ -7747,19 +7827,19 @@
     },
     {
       "target": "crt.tint",
-      "expr": "smoothstep(113.6, 114.62, t) * (1 - 0.75 * smoothstep(115.23, 118.39, t))"
+      "expr": "max(1 - smoothstep(112.95, 113.25, t), smoothstep(114.1, 115.1, t))"
     },
     {
       "target": "crt.y",
-      "expr": "0.22 * sin(t * 0.8)"
+      "expr": "0.1 * sin(t * 0.8) - 0.05 * exp(-9 * max(0, t - constriction.hitT))"
     },
     {
       "target": "crt.rotY",
-      "expr": "0.02 * sin(t * 0.5)"
+      "expr": "0.008 * sin(t * 0.5) + 0.006 * (active.constriction ? constriction.lurch : 0)"
     },
     {
       "target": "crt.tilt",
-      "expr": "0.012 * sin(t * 0.7)"
+      "expr": "0.004 * sin(t * 0.7) + 0.005 * exp(-9 * max(0, t - constriction.hitT)) - 0.007 * exp(-8 * max(0, t - constriction.brickT))"
     },
     {
       "target": "crt.ballX",
@@ -7791,7 +7871,7 @@
     },
     {
       "target": "crt.glow",
-      "expr": "active.constriction ? 1 + 0.4 * clamp(1 - (t - constriction.missT) / 0.4, 0, 1) : 1"
+      "expr": "1"
     },
     {
       "target": "ui.barArt",
@@ -8427,7 +8507,7 @@
     },
     {
       "target": "crtGlow.intensity",
-      "expr": "4 * (0.8 + 0.4 * kick(6))"
+      "expr": "6 + 14 * exp(-8 * max(0, t - constriction.brickT)) + 10 * (active.constriction ? constriction.lurch : 0) * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)"
     },
     {
       "target": "escShaft.glow",
@@ -8513,7 +8593,7 @@
     },
     {
       "target": "crtLook.chroma",
-      "expr": "1 - 0.9 * smoothstep(113.8, 118.39, t)"
+      "expr": "1"
     },
     {
       "target": "pursTVs.sweep",
@@ -9213,6 +9293,43 @@
     {
       "target": "provSky.band",
       "expr": "0.55 * smoothstep(45.5, 49.5, t) * (1 - smoothstep(50.5, 53, t))"
+    },
+    {
+      "target": "crt.squash",
+      "expr": "clamp(exp(-9 * max(0, t - constriction.hitT)) + (constriction.pinned ? 0.7 * (active.constriction ? constriction.lurch : 0) : 0), 0, 1)"
+    },
+    {
+      "target": "crt.flash",
+      "expr": "0.3 * exp(-8 * max(0, t - constriction.brickT)) + 0.7 * exp(-4 * max(0, t - constriction.missT)) + 1.6 * exp(-2.5 * max(0, t - constriction.heartT))"
+    },
+    {
+      "target": "crt.noise",
+      "expr": "0.04 + 0.5 * exp(-5 * max(0, t - constriction.missT)) + 0.18 * (active.constriction ? constriction.lurch : 0) * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)"
+    },
+    {
+      "target": "crt.power",
+      "expr": "constriction.heart == true ? 1 : 1 - smoothstep(120.36, 120.62, t)"
+    },
+    {
+      "target": "crt.beam",
+      "expr": "0.6 + 0.7 * (active.constriction ? constriction.lurch : 0)"
+    },
+    {
+      "target": "crt.x",
+      "expr": "-0.07 * (active.constriction ? constriction.lurch : 0) * (0.4 + clamp((1.06 - constriction.limoX) / 1.6, 0, 1))"
+    },
+    {
+      "target": "crt.roll",
+      "expr": "-0.022 * smoothstep(115, 118.5, t) + 0.006 * (active.constriction ? constriction.lurch : 0)"
+    },
+    {
+      "target": "crtOcean.light",
+      "expr": "0.4 + 1.1 * smoothstep(114.5, 118.5, t)"
+    },
+    {
+      "target": "crt.charge",
+      "expr": "mod(constriction.broken, 3) == 2 ? 1 : 0",
+      "smooth": 0.08
     }
   ],
   "rules": [
@@ -10308,6 +10425,34 @@
         "strum": 0.09,
         "loop": false,
         "duck": 0.12
+      },
+      {
+        "when": "constriction.broken",
+        "note": "4 + constriction.broken % 3",
+        "voice": "glass",
+        "gain": "0.26",
+        "snap": "none",
+        "length": 0.7,
+        "space": 0.4,
+        "pan": "constriction.bx * 0.5",
+        "tone": 0.8,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false
+      },
+      {
+        "when": "active.constriction ? constriction.shoves : 0",
+        "note": "0",
+        "voice": "drum",
+        "gain": "0.2 + 0.25 * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)",
+        "snap": "none",
+        "length": 0.9,
+        "space": 0.2,
+        "pan": "0.4",
+        "tone": 0.6,
+        "chord": "",
+        "strum": 0.03,
+        "loop": false
       }
     ],
     "duck": 0.12

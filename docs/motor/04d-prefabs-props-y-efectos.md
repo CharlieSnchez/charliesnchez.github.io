@@ -94,8 +94,14 @@ La hoja manda todo el estado del juego en unidades de pantalla (x −1 izquierda
 | `bg` / `fg` | color | `#4a3418` / `#ffb040` | | Paleta A (ámbar). |
 | `bgB` / `fgB` | color | `#120303` / `#ff3418` | | Paleta B (roja). |
 | `intruderColor` | color | `#f4efe8` | | La limusina intrusa. |
+| `hot` | número | 0.4 | 0–1 | Lo blanco que es el interior de lo que brilla. |
+| `shards` | número | 6 | 0–12 | Trozos que saltan fuera del cristal al romperse un ladrillo (0 = ninguno). |
+| `shardSpeed` / `shardLife` | número | 1 / 1.5 | 0–5 / 0.2–6 | Fuerza del salto y segundos que duran. |
+| `trail` | número | 0.35 | 0–2 | Segundos de estela detrás de la bola. |
 
-**Props:** `ballX`, `ballY` (0.3), `paddleX`, `paddleW` (0.16, semiancho), `bricks` (bits, bit r·cols + c, fila 0 = la más baja; filas impares desplazadas medio ladrillo; −1 = todos), `heart` (1/0), `intruderX` (extremo izquierdo de la limusina a la altura de la pala; ≥ 1 oculta), `tint` (0..1 paleta A → B), `glow`, `x/y/z`, `rotY`, `tilt` (vueltas). **Anchor:** la pantalla.
+**Props:** `ballX`, `ballY` (0.3), `paddleX`, `paddleW` (0.16, semiancho), `bricks` (bits, bit r·cols + c, fila 0 = la más baja; filas impares desplazadas medio ladrillo; −1 = todos), `heart` (1/0), `intruderX` (extremo izquierdo de la limusina a la altura de la pala; ≥ 1.2 oculta), `beam` (1; sus faros), `charge` (0..1: la bola arde, más grande), `squash` (0..1: la pala cede con un golpe), `flash` (0..1: se ilumina toda la pantalla), `noise` (0..1: nieve), `power` (1 → 0: se apaga, la imagen cae a una línea y a un punto), `tint` (0..1 paleta A → B), `glow`, `x/y/z`, `rotY`, `tilt`, `roll` (vueltas). **Anchor:** la pantalla.
+
+La imagen es un shader (`engine/crt.js`): no se redibuja ningún canvas. Un ladrillo se rompe cuando su bit se apaga; el destello y los trozos salen solos.
 
 ### debris — Restos flotantes (coches, conos, cajas, paneles)
 
