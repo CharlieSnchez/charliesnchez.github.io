@@ -13643,7 +13643,8 @@
         "lift": 2,
         "y": 0,
         "boost": 0,
-        "ft": 0
+        "ft": 0,
+        "mash": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -13663,6 +13664,10 @@
         {
           "set": "wz",
           "expr": "t < slowB ? z + speed * 1.4 : wz"
+        },
+        {
+          "set": "mash",
+          "expr": "altRate(1)"
         },
         {
           "set": "push",
@@ -14324,7 +14329,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "t >= 172.4 && t < 178.1 ? (0.006 + 0.01 * min(1, altRate(1) / 8)) : (active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.96 ? 0.8 * (1 - (t - 195.24) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 195.24 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? 0.12 + 0.25 * min(1, altRate(1) / 8) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)))))"
+      "expr": "t >= 172.4 && t < 178.1 ? (0.006 + 0.01 * min(1, climax.mash / 8)) : (active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.96 ? 0.8 * (1 - (t - 195.24) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 195.24 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? ((t >= 170 && t < 171.6) || t >= 179.3 ? 0.25 : 1) * (0.03 + 0.13 * min(1, climax.mash / 8)) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)))))"
     },
     {
       "target": "sparks.time",
@@ -14375,15 +14380,15 @@
       "expr": "(t < 18.3 ? 1.2 : 0.95) + 0.25 * kick(4)"
     },
     {
-      "target": "fireGlow.x",
+      "target": "fireGlow.dx",
       "expr": "fireCar.x"
     },
     {
-      "target": "fireGlow.y",
+      "target": "fireGlow.dy",
       "expr": "t < 18.3 ? 8.8 : 10"
     },
     {
-      "target": "fireGlow.z",
+      "target": "fireGlow.dz",
       "expr": "t < 18.3 ? fireCar.z - 2.6 : fireCar.z"
     },
     {
@@ -15379,15 +15384,15 @@
       "expr": "smoothstep(52.35, 52.55, t)"
     },
     {
-      "target": "flipGlow.x",
+      "target": "flipGlow.dx",
       "expr": "flipCar.x"
     },
     {
-      "target": "flipGlow.y",
+      "target": "flipGlow.dy",
       "expr": "2"
     },
     {
-      "target": "flipGlow.z",
+      "target": "flipGlow.dz",
       "expr": "flipCar.z"
     },
     {
