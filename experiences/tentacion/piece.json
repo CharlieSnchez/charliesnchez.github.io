@@ -257,8 +257,8 @@
         "params": {
           "skin": "#8e8e8e",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -298,8 +298,8 @@
         "params": {
           "skin": "#8e8e8e",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -335,8 +335,8 @@
         "params": {
           "skin": "#8e8e8e",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -371,8 +371,8 @@
         "params": {
           "skin": "#8e8e8e",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -408,8 +408,8 @@
         "params": {
           "skin": "#8e8e8e",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -557,8 +557,8 @@
         "params": {
           "skin": "#c4c4c4",
           "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
+          "headwear": "blindfold",
+          "headwearColor": "#0c0c0d",
           "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
@@ -571,7 +571,7 @@
           "facing": 25,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/idle.glb",
+          "clip": "assets/clips/pose6.glb",
           "rimColor": "#cfd8ff",
           "rimStrength": 0.8,
           "scatter": 0.2,
@@ -584,7 +584,7 @@
           "armL": 0.55,
           "armR": 0.55,
           "clipMix": 0.35,
-          "alive": 0.6
+          "alive": 1
         }
       },
       {
@@ -9414,6 +9414,11 @@
     {
       "target": "titleWall.shade",
       "expr": "1 - smoothstep(0.3, 2.4, t)"
+    },
+    {
+      "target": "dancerE.clipMix",
+      "expr": "elusion.fallen ? 0.35 : 1 - 0.22 * smoothstep(0.35, 1, abs(elusion.lean))",
+      "smooth": 5
     }
   ],
   "rules": [

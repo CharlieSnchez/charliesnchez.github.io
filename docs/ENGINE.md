@@ -1437,6 +1437,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Tentación, menú**: `d1` en silueta contra `titleWall`, iluminada desde atrás por `introRed`. Al empezar (`fromTitle`), la misma luz pasa a sus pies en 2,4 s y sigue la introducción.
 - **Rutinas de baile (`character`: `routine`, `routineGap`; `engine/routine.js`)**: un baile escrito como posturas clave, en grados, sin clip. Formato y props en `docs/motor/04c-prefabs-personajes-y-vehiculos.md`.
 - **Tentación, bailarina central (`d1`)**: en el menú está congelada en la postura del vídeo. Al empezar arranca muy despacio y sigue su rutina a un 45 % de velocidad (`d1.clock`). Las otras cuatro salen del negro en unos 3 s cada una (`d2`–`d5.shade`), antes del telón rojo. En el cierre (`t > 200`) vuelve a la postura inicial, quieta.
+- **Tentación, Elusión (`dancerE`)**: pose de ballet del vídeo (`pose6`: brazos cruzados sobre la cabeza, una pierna recogida atrás); se inclina entera y, cerca de caerse, abre un poco los brazos (`clipMix`). Ella y las cinco del inicio llevan la venda negra.
 - **Tentación, un solo rojo**: `#ff1420`. Está en `ui.accent` y `ui.accentHi`, en las imágenes de `assets/ui` y en los colores de las entidades. Los tonos oscuros son ese mismo rojo con menos luz; el fuego sigue naranja.
 - **Título en marcha (motor)**: `ui.start.backdrop.drive { speed, from, length, ease, boost, axis }` hace que la cámara del título avance de verdad por la escena.
   - No hay bucle ni salto atrás: cerca de `length` metros la velocidad se va apagando.
