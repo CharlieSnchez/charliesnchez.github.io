@@ -15,6 +15,7 @@ import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mirrorFloorPrefab } from './mirror.js';
+import { stelePrefab, steleGeometry } from './stele.js';
 import { lathePrefab } from './lathe.js';
 import { wreckPrefab } from './wreck.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
@@ -26,6 +27,7 @@ import { conesPrefab } from './cones.js';
 import { eyeMacroPrefab } from './eyeball.js';
 import { mouthMacroPrefab } from './mouthmacro.js';
 import { gagFacePrefab } from './gagface.js';
+import { bigHandPrefab, microbotPrefab } from './grab.js';
 import { rearMirrorPrefab } from './rearview.js';
 import { lampFlare, underside } from './flare.js';
 import { painted } from './splash.js';
@@ -186,14 +188,19 @@ function tombGeometry() {
 /** Wind ripples and grains on a terrain's material: they fade out before they would shimmer. */
 function sandSurface(mat, p) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uRip: { value: p.ripples }, uRipL: { value: Math.max(0.1, p.rippleSize) }, uGrain: { value: p.grain } });
+    Object.assign(sh.uniforms, { uRip: { value: p.ripples }, uRipL: { value: Math.max(0.1, p.rippleSize) }, uGrain: { value: p.grain }, uLump: { value: new THREE.Vector2(p.lumps || 0, 1 / Math.max(0.1, p.lumpSize || 1.6)) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vSand; uniform float uRip, uRipL, uGrain;
-float sandHash(vec2 q){ q = fract(q * vec2(.1031, .1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+varying vec3 vSand; uniform float uRip, uRipL, uGrain; uniform vec2 uLump;
+float sandHash(vec2 q){ q = fract(q * vec2(.1031, .1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }
+vec3 sandBump(vec2 q){ vec2 i = floor(q), f = q - i, u = f * f * (3. - 2. * f), d = 6. * f * (1. - f); float a = sandHash(i), b = sandHash(i + vec2(1., 0.)), c = sandHash(i + vec2(0., 1.)), e = sandHash(i + 1.), k = a - b - c + e;
+  return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, d * (vec2(b - a, c - a) + k * u.yx)); }   // height and slope`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec2 q = vSand.xz; float w = 1.7 * sin(q.x * .13 + 1.4 * sin(q.y * .06)) + .7 * sin(q.x * .37 + q.y * .11) + .25 * sin(q.x * 1.1 - q.y * .4);
   float ph = (q.y + w * uRipL * .45) * 6.2832 / uRipL, patchy = .55 + .45 * sin(q.x * .045 + 2. * sin(q.y * .031)), f = uRip * patchy * (1. - smoothstep(.7, 2.4, fwidth(ph)));
   normal = normalize(normal + (viewMatrix * vec4(0., 0., 1., 0.)).xyz * cos(ph) * .55 * f); diffuseColor.rgb *= 1. - .16 * f * (.5 - .5 * sin(ph));
+  if (uLump.x > 0.) { mat2 R = mat2(.8, .6, -.6, .8); vec2 lq = R * q * uLump.y + 40., sl = vec2(0.); float h = 0., am = 1., fr = 1., px = max(fwidth(lq.x), fwidth(lq.y));
+    for (int i = 0; i < 3; i++) { float s = am * (1. - smoothstep(.35, 1.1, px * fr)); if (s <= 0.) break; vec3 b = sandBump(lq * fr); h += s * (b.x - .5); sl += s * fr * .8 * b.yz; am *= .55; fr *= 2.1; }
+    sl = sl * R; normal = normalize(normal - (viewMatrix * vec4(sl.x, 0., sl.y, 0.)).xyz * uLump.x * .5); diffuseColor.rgb *= 1. + uLump.x * .45 * h; }
   vec2 gq = q * 2.6, gi = floor(gq), gr = vec2(sandHash(gi), sandHash(gi + 71.)); float gd = length(gq - gi - .25 - .5 * gr), gf = uGrain * (1. - smoothstep(.25, .9, max(fwidth(gq.x), fwidth(gq.y)))); diffuseColor.rgb *= 1. - .4 * gf * step(.6, sandHash(gi + 13.)) * smoothstep(.2, .06, gd); }`);
   };
 }
@@ -605,21 +612,26 @@ export const PREFABS = {
     label: 'Sky (night ↔ dawn)', category: 'Environment',
     params: { nightTop: P.color('#010305'), nightHorizon: P.color('#05101a'), dawnTop: P.color('#1a1229'), dawnHorizon: P.color('#d95c38'),
       sunColor: P.color('#ffa066'), sunDirection: P.vec3([0, 0.02, -1]), sunRise: P.num(0.05, 0, 0.5), sunSize: P.num(1, 0.1, 4, 0.05), sunHalo: P.num(1, 0, 4, 0.05), reflections: P.num(0, 0, 3, 0.05),
-      clouds: P.num(0, 0, 1, 0.01), cloudColor: P.color('#ffffff'), cloudShade: P.color('#77777c'), cloudSize: P.num(1, 0.1, 10, 0.05), cloudSpeed: P.num(0.02, -1, 1, 0.005) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
+      clouds: P.num(0, 0, 1, 0.01), cloudColor: P.color('#ffffff'), cloudShade: P.color('#77777c'), cloudSize: P.num(1, 0.1, 10, 0.05), cloudSpeed: P.num(0.02, -1, 1, 0.005),
+      haze: P.num(0, 0, 1, 0.01), hazeColor: P.color('#f2cfa8'), hazeSize: P.num(1, 0.1, 5, 0.05), height: P.num(1, 0.05, 1, 0.01), bandColor: P.color('#ff3a5a'), bandWidth: P.num(0.08, 0.002, 1, 0.002) },   // sunSize: disc size (1 = default) · sunHalo: glow around it
     // clouds: how much of the sky they cover (0 = none) · cloudColor / cloudShade: lit and dark parts · cloudSize · cloudSpeed: wind
     // reflections: the sky is also mirrored by every lit surface (chrome, glass, wet paint) with this strength (0 = off)
-    props: { dawn: 0 },
+    // haze: warm, dusty air on the sun's side of the sky (hazeColor; hazeSize: how far round it reaches) · height: how high up the top colour is reached (1 = overhead)
+    // band (prop, 0..): a strip of light lying on the horizon, bandColor, bandWidth high (share of the sky) · bandWide (prop): × its width
+    props: { dawn: 0, band: 0, bandWide: 1, haze: 1 },
     create({ scene, renderer }, p) {
       const u = { dawn: { value: 0 }, sunDir: { value: v3(p.sunDirection).normalize() }, nT: { value: new THREE.Color(p.nightTop) }, nH: { value: new THREE.Color(p.nightHorizon) },
         dT: { value: new THREE.Color(p.dawnTop) }, dH: { value: new THREE.Color(p.dawnHorizon) }, sun: { value: new THREE.Color(p.sunColor) }, sunK: { value: 900 / Math.max(0.01, p.sunSize * p.sunSize) }, halo: { value: p.sunHalo },
-        cl: { value: new THREE.Vector4(p.clouds, 1 / p.cloudSize, 0, 0) }, clC: { value: new THREE.Color(p.cloudColor) }, clS: { value: new THREE.Color(p.cloudShade) } };
+        cl: { value: new THREE.Vector4(p.clouds, 1 / p.cloudSize, 0, 0) }, clC: { value: new THREE.Color(p.cloudColor) }, clS: { value: new THREE.Color(p.cloudShade) },
+        hz: { value: new THREE.Vector4(p.haze, 1.6 / Math.max(0.05, p.hazeSize), 1 / p.height, 0) }, hzC: { value: new THREE.Color(p.hazeColor) }, bdC: { value: new THREE.Color(p.bandColor) }, bdW: { value: p.bandWidth } };
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
         side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
         vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; uniform float sunK, halo; varying vec3 vDir; uniform vec4 cl; uniform vec3 clC, clS; ${p.clouds > 0 ? CLOUD_NOISE : ''}
-          void main(){ float h = clamp(vDir.y, 0.0, 1.0);
+        fragmentShader: `uniform float dawn; uniform vec3 sunDir, nT, nH, dT, dH, sun; uniform float sunK, halo; varying vec3 vDir; uniform vec4 cl, hz; uniform vec3 clC, clS, hzC, bdC; uniform float bdW; ${p.clouds > 0 ? CLOUD_NOISE : ''}
+          void main(){ float h = clamp(vDir.y * hz.z, 0.0, 1.0);
             vec3 c = mix(mix(nH, dH, dawn), mix(nT, dT, dawn), pow(h, 0.45));
             float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
+            c = mix(c, hzC, hz.x * pow(s, hz.y * 4.) * (1. - .55 * h)); c += bdC * hz.w * exp(-pow(abs(vDir.y) / bdW, 1.4));
             c += sun * (pow(s, sunK) * 6.0 + pow(s, 24.0) * 0.5 * halo) * dawn;
             ${p.clouds > 0 ? `vec3 dv = normalize(vDir); if (dv.y > 0.0) { vec2 q = dv.xz / (dv.y + .16) * 1.5 * cl.y + vec2(cl.z, cl.z * .4);
               float n = clFbm(q + .8 * clNoise(q * .6 + 3.), 5), up = clFbm(q * 1.03 + vec2(.12, .16), 4), a = smoothstep(.72 - .6 * cl.x, 1.05 - .5 * cl.x, n + .16);
@@ -635,7 +647,7 @@ export const PREFABS = {
       if (p.reflections > 0 && renderer) { pmrem = new THREE.PMREMGenerator(renderer); envScene.add(new THREE.Mesh(mesh.geometry, mesh.material)); }
       return { object: mesh, sunDir: () => u.sunDir.value,   // where the sun is (a key light can follow it)
         update(props, dt = 0) {
-          if (dt > 0 && dt < 0.5) u.cl.value.z += dt * p.cloudSpeed; u.dawn.value = props.dawn; u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
+          if (dt > 0 && dt < 0.5) u.cl.value.z += dt * p.cloudSpeed; u.dawn.value = props.dawn; u.hz.value.w = Math.max(0, props.band || 0); u.bdW.value = Math.max(0.001, p.bandWidth * (props.bandWide ?? 1)); u.hz.value.x = p.haze * (props.haze ?? 1); u.sunDir.value.set(base.x, base.y + p.sunRise * props.dawn, base.z).normalize();
           if (pmrem && props.visible > 0.5) {
             if (Math.abs(props.dawn - envDawn) > 0.05) { env?.dispose(); env = pmrem.fromScene(envScene, 0, 1, 1000); envDawn = props.dawn; }
             scene.environment = env.texture; scene.environmentIntensity = p.reflections;
@@ -1529,7 +1541,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
 
   scatter: {
     label: 'Scatter (tombstones, rocks, debris, pillars, old TVs, papers)', category: 'Props',
-    params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
+    params: { shape: P.select('tombstone', ['tombstone', 'stele', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
       clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane', 'back']), pile: P.num(0, 0, 24, 1), pileCols: P.num(2, 1, 8, 1), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
       color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
       sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
@@ -1545,11 +1557,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     props: { fill: 1, glow: 0, x: 0, y: 0, z: 0, sweep: 0, sweepAt: 0, pictures: 0, channel: -1, frame: 0 },
     create({ scene, texture }, p) {
       const [sw, sh, sd] = p.size;
-      const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]],
+      const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]], stele: [[p.shape === 'stele' ? steleGeometry() : null, 0]],
         rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
         tv: [[roundedBox(1, 0.78, 0.8, 0.07, 1), 0.39], [new THREE.PlaneGeometry(0.74, 0.56).translate(-0.06, 0, 0.401), 0.4, 'screen']],
         paper: [[new THREE.PlaneGeometry(1, 1), 0.5]] }[p.shape];
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide });
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: p.roughness, emissive: p.color, emissiveIntensity: 0, side: p.shape === 'paper' ? THREE.DoubleSide : THREE.FrontSide, vertexColors: p.shape === 'stele' });
       const screenMat = new THREE.MeshBasicMaterial({ color: p.screenColor }), screenC = new THREE.Color(p.screenColor), hasScreen = parts.some((q) => q[2] === 'screen');
       const g = new THREE.Group(); scene.add(g);
       let seed = (p.seed * 9301 + 49297) % 233280; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -1623,14 +1635,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Pagoda tower (floors of rooms that light up)', category: 'Architecture',
     params: { position: P.vec3([0, 0, -60]), levels: P.num(9, 1, 40, 1), width: P.num(9, 2, 80, 0.5), taper: P.num(0.035, 0, 0.1, 0.005), levelHeight: P.num(5.5, 1, 30, 0.5),
       eave: P.num(1.8, 0, 10, 0.1), eaveHeight: P.num(1.3, 0.1, 10, 0.1), twist: P.num(7, 0, 45, 1), roomsPerSide: P.num(2, 1, 6, 1), slats: P.num(7, 0, 20, 1),
-      color: P.color('#8c0f14'), roomColor: P.color('#fff1e6'), darkColor: P.color('#1c0306'), burstColor: P.color('#ff3a1a') },
+      color: P.color('#8c0f14'), roomColor: P.color('#fff1e6'), darkColor: P.color('#1c0306'), burstColor: P.color('#ff3a1a'), door: P.bool(false), slant: P.num(0, -45, 45, 1), facets: P.bool(false) },
+    // door: the middle room of each side is a tall open doorway, down to the terrace (use an odd roomsPerSide) · slant: the slats lean (degrees) · facets: each side of the flared floors shaded flat
     // litMask / burstMask: floors (bit 0 = ground floor) lit / with burst bulbs · active: floor being charged (-1 none) · charge 0..1: its rooms warming up
     // flash 0..1: burst flash · glow: brightness · x/y/z offset (e.g. rising) · anchor = the floor in focus (follow shots climb with it)
     props: { litMask: 0, burstMask: 0, active: -1, charge: 0, flash: 0, glow: 1, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const g = new THREE.Group(); scene.add(g);
       const base = v3(p.position);
-      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.9 });
+      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.9, flatShading: p.facets });
       const slatMat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.8 });
       const roomMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const n = p.levels, perLevel = 4 * p.roomsPerSide;
@@ -1650,13 +1663,15 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         lv.updateMatrix();
         const rw = (w / p.roomsPerSide) * 0.62, rh = bodyH * 0.62;
         for (let s = 0; s < 4; s++) for (let r = 0; r < p.roomsPerSide; r++) {
+          const door = p.door && r === (p.roomsPerSide - 1) / 2, fw = door ? rw * 0.6 : rw, fh = door ? bodyH * 0.9 : rh, fy = door ? levelY[i] - bodyH * 0.05 : levelY[i];
           const ang = (s * Math.PI) / 2, along = (r - (p.roomsPerSide - 1) / 2) * (w / p.roomsPerSide);
-          const local = new THREE.Vector3(along, levelY[i], w / 2 + 0.02).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+          const local = new THREE.Vector3(along, fy, w / 2 + 0.02).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
           e.set(0, ang, 0); q.setFromEuler(e);
-          m4.compose(local, q, new THREE.Vector3(rw, rh, 1)).premultiply(lv.matrix); rooms.setMatrixAt(ri++, m4);
+          m4.compose(local, q, new THREE.Vector3(fw, fh, 1)).premultiply(lv.matrix); rooms.setMatrixAt(ri++, m4);
           for (let k = 0; k < p.slats; k++) {
             const off = new THREE.Vector3(along + (k - (p.slats - 1) / 2) * (rw / p.slats), levelY[i], w / 2 + 0.08).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
-            m4.compose(off, q, new THREE.Vector3((rw / p.slats) * 0.35, rh * 1.02, 0.08)).premultiply(lv.matrix); slats.setMatrixAt(si++, m4);
+            if (p.slant) q.setFromEuler(e.set(0, ang, (p.slant * Math.PI) / 180, 'YXZ'));
+            m4.compose(off, q, new THREE.Vector3((rw / p.slats) * (door ? 0 : 0.35), door ? 0 : rh * (p.slant ? 1.1 : 1.02), door ? 0 : 0.08)).premultiply(lv.matrix); slats.setMatrixAt(si++, m4);
           }
         }
       }
@@ -1693,6 +1708,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   tracks: tracksPrefab(P),
   buggy: buggyPrefab(P),
   mirrorFloor: mirrorFloorPrefab(P),
+  stele: stelePrefab(P),
   lathe: lathePrefab(P),
   wreck: wreckPrefab(P),
   mist: mistPrefab(P),
@@ -2005,6 +2021,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   eyeMacro: eyeMacroPrefab(P),
   mouthMacro: mouthMacroPrefab(P),
   gagFace: gagFacePrefab(P),
+  bigHand: bigHandPrefab(P),
+  microbot: microbotPrefab(P),
   rearMirror: rearMirrorPrefab(P),
   tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
@@ -2013,7 +2031,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), level: P.text(''), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), lumps: P.num(0, 0, 1, 0.01), lumpSize: P.num(1.6, 0.1, 20, 0.1), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
@@ -2031,6 +2049,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // polish: evens out the light over this many metres (not the relief): steep sides without streaks
     // reach: the ground goes on this far past its edges (m), as dunes that grow up to farHeight: no visible end. Only to be seen: vehicles still fall at the edge
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
+    // lumps: rough, trodden ground (0..1), one bump every lumpSize m, drawn by the light
     // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
     // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
     // level: places kept flat (at the terrain's own height 0) for whatever stands there: "x z radius; …" (m, from its position); the dunes grow back over the next radius
@@ -2074,7 +2093,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       if (p.polish > 0) { const N = geo.attributes.normal, one = new Float32Array(A * B); for (let q = 0; q < 3; q++) { for (let i = 0; i < one.length; i++) one[i] = N.array[i * 3 + q]; const o = spread(one, p.polish); for (let i = 0; i < one.length; i++) N.array[i * 3 + q] = o[i]; } geo.normalizeNormals(); }
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
-      if (p.ripples > 0 || p.grain > 0) sandSurface(mat, p);
+      if (p.ripples > 0 || p.grain > 0 || p.lumps > 0) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
       const base = v3(p.position);

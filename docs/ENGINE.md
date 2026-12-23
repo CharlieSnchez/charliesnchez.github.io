@@ -1422,3 +1422,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Explosión a su espalda hasta 185,2 (`blast`, `blastSmoke` y `bigBoom`, que se reutiliza).
   - Dentro del coche, el cíclope es de luz azul y destella con cada puñetazo acertado (`onfoot.punchT`). `lightFaces` (188,75) sustituye a `girlScream`, y `lightKick` (190,18) a `coupeInside`, que se sigue usando en 49,6.
   - Los tiempos y teclas de `onfoot` no cambian.
+- **Lápida con pantalla (`stele`, `engine/stele.js`)**: marco, panel hundido y zócalo. Con `screen`, el panel muestra barras de luz (`rows`, `dark`, `light`); la prop `fire` lo pone al rojo con un dibujo (`picture`) y `pale` deja la piedra pálida. `scatter` tiene la misma forma (`shape: stele`) para ponerlas por docenas.
+- **Cielo (`sky`)**: `haze` / `hazeColor` / `hazeSize` (aire cálido alrededor del sol; también prop), `height` (a qué altura se llega al color de arriba) y una franja de luz en el horizonte (`bandColor`, `bandWidth`; props `band` y `bandWide`).
+- **Terreno: `lumps` / `lumpSize`**: suelo pisado e irregular, dibujado con la luz.
+- **Pagoda: `door`** (la habitación central es una puerta abierta; usar `roomsPerSide` impar), **`slant`** (persianas inclinadas) y **`facets`** (caras planas).
+- **Tentación, Provocación (37,55–57,7)**: desierto `provDunes`, lápidas `tombs` y `tombA/B/C`, y `stone` (una `stele`) en lugar de las seis piezas de antes. El sol (`sun`) da sombras hacia la cámara y `provFill` ilumina las caras que se ven. La mártir recorre `provPath` de derecha a izquierda y sale de cuadro antes de la mecánica.
+- **Tentación, Anhelo (57,7–75,6)**: torre de 12 plantas; se juega en las 9 primeras (`pagoda.active` no pasa de la última). `longA/B/C` bailan en las puertas de las plantas cercanas a la que se juega. El horizonte es `redSky.band`: crece hacia 67 y se queda en una línea hacia 71,6.

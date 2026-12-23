@@ -52,6 +52,8 @@ Ver también: `04-escena-y-prefabs.md` · `04c-prefabs-personajes-y-vehiculos.md
 | `color`, `roomColor`, `darkColor`, `burstColor` | color | `#8c0f14`, `#fff1e6`, `#1c0306`, `#ff3a1a` | | Estructura, habitación encendida, apagada, reventón. |
 
 **Props:** `litMask` (bits: plantas encendidas, bit 0 = planta baja), `burstMask` (plantas con bombillas reventadas), `active` (planta que se carga, −1 ninguna), `charge` (0..1), `flash` (0..1), `glow`, `x/y/z`.
+
+**Aspecto:** `door` (la habitación central de cada lado es una puerta abierta; `roomsPerSide` impar), `slant` (inclinación de las persianas, en grados), `facets` (cada cara plana).
 **Anchor:** la planta en foco, así un plano `follow` sube la torre al ritmo del jugador. Encender la planta n: `mask + pow(2, n)` o `setbit(mask, n, 1)`.
 
 ## slabTower — Torre de losas (rascacielos dentado / molde)

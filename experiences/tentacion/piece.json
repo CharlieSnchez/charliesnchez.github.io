@@ -635,17 +635,25 @@
         "id": "provSky",
         "type": "sky",
         "params": {
-          "nightTop": "#0a2a30",
-          "nightHorizon": "#2a8a8a",
-          "dawnTop": "#8fc4dc",
-          "dawnHorizon": "#e8f0ec",
-          "sunColor": "#fff4df",
+          "nightTop": "#06364e",
+          "nightHorizon": "#2c9ab8",
+          "dawnTop": "#4fb0dc",
+          "dawnHorizon": "#cfe2ee",
+          "sunColor": "#fff3d8",
           "sunDirection": [
-            -0.55,
-            0.05,
+            0.19,
+            -0.05,
             -1
           ],
-          "sunRise": 0.12
+          "sunRise": 0.24,
+          "sunSize": 0.3,
+          "sunHalo": 0.12,
+          "haze": 0.8,
+          "hazeColor": "#fbe9da",
+          "hazeSize": 0.8,
+          "height": 0.75,
+          "bandColor": "#ff8a4a",
+          "bandWidth": 0.13
         }
       },
       {
@@ -654,269 +662,70 @@
         "params": {
           "nightTop": "#000000",
           "nightHorizon": "#000000",
-          "dawnTop": "#250000",
-          "dawnHorizon": "#d31212",
+          "dawnTop": "#2c030c",
+          "dawnHorizon": "#b41030",
           "sunColor": "#000000",
           "sunDirection": [
             0,
             0.02,
             -1
           ],
-          "sunRise": 0.05
+          "sunRise": 0.05,
+          "height": 0.9,
+          "bandColor": "#e85a74",
+          "bandWidth": 0.07
         }
       },
       {
         "id": "provFog",
         "type": "fog",
         "params": {
-          "nightColor": "#164848",
-          "dawnColor": "#cfe2e4",
-          "nightDensity": 0.014,
-          "dawnDensity": 0.007
+          "nightColor": "#17607e",
+          "dawnColor": "#b9bdb8",
+          "nightDensity": 0.011,
+          "dawnDensity": 0.011
         }
       },
       {
         "id": "redFog",
         "type": "fog",
         "params": {
-          "nightColor": "#000000",
-          "dawnColor": "#7a0606",
+          "nightColor": "#050001",
+          "dawnColor": "#701028",
           "nightDensity": 0.012,
-          "dawnDensity": 0.012
-        }
-      },
-      {
-        "id": "sand",
-        "type": "primitive",
-        "params": {
-          "shape": "plane",
-          "size": [
-            520,
-            520,
-            1
-          ],
-          "position": [
-            0,
-            0,
-            3000
-          ],
-          "rotation": [
-            -90,
-            0,
-            0
-          ],
-          "color": "#c9a46b",
-          "glowColor": "#ff2a3a",
-          "roughness": 1,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "dunes",
-        "type": "scatter",
-        "params": {
-          "shape": "rock",
-          "count": 46,
-          "center": [
-            0,
-            -4,
-            3000
-          ],
-          "area": [
-            760,
-            0,
-            760
-          ],
-          "clear": 170,
-          "size": [
-            70,
-            14,
-            44
-          ],
-          "sizeJitter": 0.5,
-          "turnJitter": 1,
-          "tiltJitter": 0.05,
-          "color": "#c19a60",
-          "colorB": "#a8814f",
-          "roughness": 0.85,
-          "seed": 11,
-          "shadows": false
+          "dawnDensity": 0.0135
         }
       },
       {
         "id": "tombs",
         "type": "scatter",
         "params": {
-          "shape": "tombstone",
-          "count": 80,
+          "shape": "stele",
+          "count": 60,
           "center": [
             0,
             0,
-            2975
+            2970
           ],
           "area": [
-            110,
+            120,
             0,
-            50
+            48
           ],
           "clear": 0,
           "size": [
-            0.75,
-            1.05,
-            0.22
+            1.1,
+            1.45,
+            0.42
           ],
-          "sizeJitter": 0.3,
+          "sizeJitter": 0.22,
           "turnJitter": 0.06,
           "tiltJitter": 0.04,
-          "color": "#3f9f93",
-          "colorB": "#56b8aa",
+          "color": "#2f8b80",
+          "colorB": "#4aa99b",
           "roughness": 0.85,
           "seed": 3,
           "shadows": true
-        }
-      },
-      {
-        "id": "stoneBase",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            1.65,
-            0.14,
-            0.55
-          ],
-          "position": [
-            0,
-            0.07,
-            3000
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#4cb2a4",
-          "glowColor": "#ff1a1a",
-          "roughness": 0.6,
-          "unlit": false,
-          "shadows": true,
-          "attach": "",
-          "bevel": 0.03
-        }
-      },
-      {
-        "id": "stoneBody",
-        "type": "primitive",
-        "params": {
-          "shape": "box",
-          "size": [
-            1.3,
-            1.55,
-            0.32
-          ],
-          "position": [
-            0,
-            0.92,
-            3000
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#4cb2a4",
-          "glowColor": "#ff1a1a",
-          "roughness": 0.6,
-          "unlit": false,
-          "shadows": true,
-          "attach": "",
-          "bevel": 0.06
-        }
-      },
-      {
-        "id": "stoneTop",
-        "type": "primitive",
-        "params": {
-          "shape": "cylinder",
-          "size": [
-            1.3,
-            0.32,
-            1
-          ],
-          "position": [
-            0,
-            1.69,
-            3000
-          ],
-          "rotation": [
-            90,
-            0,
-            0
-          ],
-          "color": "#4cb2a4",
-          "glowColor": "#ff1a1a",
-          "roughness": 0.6,
-          "unlit": false,
-          "shadows": true,
-          "attach": ""
-        }
-      },
-      {
-        "id": "stoneScreen",
-        "type": "primitive",
-        "params": {
-          "shape": "plane",
-          "size": [
-            0.92,
-            1.3,
-            1
-          ],
-          "position": [
-            0,
-            1.12,
-            3000.165
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "color": "#b9efe0",
-          "glowColor": "#ff2a2a",
-          "roughness": 0.8,
-          "unlit": true,
-          "shadows": false,
-          "attach": ""
-        }
-      },
-      {
-        "id": "stoneText",
-        "type": "blockGrid",
-        "params": {
-          "position": [
-            0,
-            1.14,
-            3000.172
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "rows": 10,
-          "cols": 1,
-          "cell": [
-            0.7,
-            0.04,
-            0.01
-          ],
-          "gap": 0.075,
-          "color": "#ffffff",
-          "colorB": "#8fd8c4",
-          "unlit": true,
-          "order": "top"
         }
       },
       {
@@ -924,14 +733,14 @@
         "type": "path",
         "params": {
           "start": [
-            2.5,
+            6.1,
             0,
-            2997
+            3000.95
           ],
           "direction": [
-            -0.36,
+            -1,
             0,
-            0.93
+            0
           ],
           "show": false
         }
@@ -990,30 +799,31 @@
         "id": "sun",
         "type": "moonLight",
         "params": {
-          "target": "provMartyr",
-          "nightColor": "#5a84b8",
-          "dawnColor": "#fff6e8",
-          "nightIntensity": 0.5,
-          "dawnIntensity": 3,
+          "target": "stone",
+          "nightColor": "#4f9cc8",
+          "dawnColor": "#ffd9a0",
+          "nightIntensity": 1,
+          "dawnIntensity": 5.2,
           "nightOffset": [
-            12,
-            30,
-            20
+            -10,
+            16,
+            22
           ],
           "dawnOffset": [
-            -22,
-            16,
-            34
+            13,
+            9,
+            -26
           ],
-          "shadows": true
+          "shadows": true,
+          "shadowMap": 2048
         }
       },
       {
         "id": "redAmbient",
         "type": "hemiLight",
         "params": {
-          "sky": "#ff2a2a",
-          "ground": "#3a0000",
+          "sky": "#ff4a66",
+          "ground": "#7a1030",
           "intensity": 0
         }
       },
@@ -1026,19 +836,22 @@
             0,
             2930
           ],
-          "levels": 9,
+          "levels": 12,
           "width": 9,
-          "taper": 0.035,
+          "taper": 0.03,
           "levelHeight": 5.5,
-          "eave": 1.8,
-          "eaveHeight": 1.3,
-          "twist": 7,
-          "roomsPerSide": 2,
-          "slats": 7,
-          "color": "#8c0f14",
-          "roomColor": "#fff1e6",
-          "darkColor": "#1c0306",
-          "burstColor": "#ff3a1a"
+          "eave": 2.3,
+          "eaveHeight": 2.5,
+          "twist": 9,
+          "roomsPerSide": 3,
+          "slats": 8,
+          "color": "#8a0d18",
+          "roomColor": "#7670c8",
+          "darkColor": "#26060c",
+          "burstColor": "#ff3a1a",
+          "door": true,
+          "slant": 14,
+          "facets": true
         }
       },
       {
@@ -2622,8 +2435,8 @@
         "params": {
           "position": [
             0,
-            1.12,
-            3000.18
+            0.79,
+            3000.14
           ],
           "rotation": [
             0,
@@ -2631,8 +2444,8 @@
             0
           ],
           "size": [
-            0.84,
-            1.22,
+            0.68,
+            0.88,
             0
           ],
           "width": 0.84,
@@ -2770,13 +2583,13 @@
         "id": "provLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.6,
+          "bloomStrength": 0.5,
           "bloomThreshold": 0.9,
           "bloomRadius": 1,
-          "saturation": 1,
-          "contrast": 1.08,
-          "shadows": "#e4eeee",
-          "highlights": "#fff3e2",
+          "saturation": 1.08,
+          "contrast": 1.12,
+          "shadows": "#d6eaf0",
+          "highlights": "#fff0d6",
           "grain": 0.18,
           "vignette": 0.35
         }
@@ -2785,14 +2598,14 @@
         "id": "redLook",
         "type": "look",
         "params": {
-          "bloomStrength": 1.4,
-          "bloomThreshold": 0.6,
+          "bloomStrength": 0.7,
+          "bloomThreshold": 0.75,
           "bloomRadius": 1,
-          "saturation": 1.15,
-          "contrast": 1.18,
+          "saturation": 0.84,
+          "contrast": 1.08,
           "shadows": "#ffe4e4",
-          "highlights": "#ffffff",
-          "grain": 0.22,
+          "highlights": "#ffeaf0",
+          "grain": 0.2,
           "vignette": 0.45
         }
       },
@@ -3038,20 +2851,6 @@
         }
       },
       {
-        "id": "longUplight",
-        "type": "pointLight",
-        "params": {
-          "position": [
-            1,
-            9,
-            2937
-          ],
-          "color": "#ff5a2a",
-          "intensity": 1400,
-          "distance": 45
-        }
-      },
-      {
         "id": "riskDust",
         "type": "motes",
         "params": {
@@ -3090,7 +2889,7 @@
             40
           ],
           "count": 320,
-          "size": 0.08,
+          "size": 0.035,
           "color": "#fff2dc",
           "colorB": "",
           "rise": 0.04,
@@ -3808,6 +3607,545 @@
           "ground": "#26343f",
           "intensity": 2.4
         }
+      },
+      {
+        "id": "provDunes",
+        "type": "terrain",
+        "params": {
+          "position": [
+            0,
+            -0.02,
+            2550
+          ],
+          "size": [
+            900,
+            0,
+            900
+          ],
+          "segments": 170,
+          "height": 15,
+          "feature": 105,
+          "roundness": 0.45,
+          "level": "0 440 58",
+          "color": "#e0b468",
+          "colorB": "#a37e46",
+          "roughness": 1,
+          "seed": 14,
+          "calmFrom": 0,
+          "calmOver": 80,
+          "calm": 1,
+          "model": "",
+          "modelSize": [
+            100,
+            40,
+            400
+          ],
+          "modelAt": 0,
+          "smooth": 3,
+          "detail": 0,
+          "detailSize": 18,
+          "fill": 0,
+          "fillWidth": 50,
+          "fillFrom": -1000,
+          "sway": 0,
+          "swayLength": 300,
+          "swayFrom": 0,
+          "armsOut": 0,
+          "legsOut": 0,
+          "sculpt": "",
+          "creases": "",
+          "road": "",
+          "roadWidth": 20,
+          "roadSmooth": 9,
+          "lift": 0,
+          "liftAt": 0,
+          "liftOver": 60,
+          "folds": 0,
+          "foldSize": 40,
+          "foldAt": 0,
+          "polish": 0,
+          "shade": 0.3,
+          "shadeFrom": [
+            6,
+            6,
+            -30
+          ],
+          "shadeSoft": 3,
+          "cavity": 0,
+          "cavitySize": 9,
+          "reach": 1100,
+          "farHeight": 34,
+          "bare": 0,
+          "ripples": 0.05,
+          "rippleSize": 0.7,
+          "grain": 0.35,
+          "castShadow": false,
+          "lumps": 0.45,
+          "lumpSize": 0.9
+        }
+      },
+      {
+        "id": "stone",
+        "type": "stele",
+        "params": {
+          "position": [
+            0,
+            0,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.12,
+            1.5,
+            0.44
+          ],
+          "color": "#74c4b8",
+          "roughness": 0.65,
+          "screen": true,
+          "dark": "#0d2f31",
+          "light": "#c9fff2",
+          "rows": 38,
+          "fireColor": "#ff4a2a",
+          "picture": "assets/ui/oni.webp",
+          "paleColor": "#d8cfcc",
+          "shadows": true
+        }
+      },
+      {
+        "id": "tombA",
+        "type": "stele",
+        "params": {
+          "position": [
+            3.95,
+            0,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.12,
+            1.5,
+            0.44
+          ],
+          "color": "#2f9184",
+          "roughness": 0.65,
+          "screen": false,
+          "dark": "#0d2f31",
+          "light": "#c9fff2",
+          "rows": 38,
+          "fireColor": "#ff4a2a",
+          "picture": "",
+          "paleColor": "#d8cfcc",
+          "shadows": true
+        }
+      },
+      {
+        "id": "tombB",
+        "type": "stele",
+        "params": {
+          "position": [
+            7.2,
+            0,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.12,
+            1.5,
+            0.44
+          ],
+          "color": "#2f9184",
+          "roughness": 0.65,
+          "screen": false,
+          "dark": "#0d2f31",
+          "light": "#c9fff2",
+          "rows": 38,
+          "fireColor": "#ff4a2a",
+          "picture": "",
+          "paleColor": "#d8cfcc",
+          "shadows": true
+        }
+      },
+      {
+        "id": "tombC",
+        "type": "stele",
+        "params": {
+          "position": [
+            -4.6,
+            0,
+            3000
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.12,
+            1.5,
+            0.44
+          ],
+          "color": "#2f9184",
+          "roughness": 0.65,
+          "screen": false,
+          "dark": "#0d2f31",
+          "light": "#c9fff2",
+          "rows": 38,
+          "fireColor": "#ff4a2a",
+          "picture": "",
+          "paleColor": "#d8cfcc",
+          "shadows": true
+        }
+      },
+      {
+        "id": "longKey",
+        "type": "moonLight",
+        "params": {
+          "target": "pagoda",
+          "nightColor": "#ff6a80",
+          "dawnColor": "#ff6a80",
+          "nightIntensity": 1.6,
+          "dawnIntensity": 1.6,
+          "nightOffset": [
+            -14,
+            8,
+            22
+          ],
+          "dawnOffset": [
+            -14,
+            8,
+            22
+          ],
+          "shadows": false,
+          "sky": "",
+          "sunLift": 0.12,
+          "altOffset": [
+            -20,
+            8,
+            4
+          ],
+          "shadowMap": 1024
+        }
+      },
+      {
+        "id": "longA",
+        "type": "character",
+        "params": {
+          "skin": "#d6b49a",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            0,
+            0,
+            2930
+          ],
+          "facing": 0,
+          "castShadow": false,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/martyr.glb",
+          "shirt": "",
+          "pants": "",
+          "shoes": "",
+          "gloves": "",
+          "sleeves": "short",
+          "loose": 0,
+          "hair": "none",
+          "hairColor": "#1b1512",
+          "hat": "none",
+          "glasses": "none",
+          "hood": false,
+          "hoodColor": "#8a8a90",
+          "hatColor": "#e0b21c",
+          "ride": "",
+          "seat": [
+            0.38,
+            0.42,
+            0.1
+          ],
+          "ride2": "",
+          "seat2": [
+            -0.38,
+            0.42,
+            0.1
+          ],
+          "earrings": false,
+          "chain": false,
+          "chainColor": "#d8b04a",
+          "eye": "normal",
+          "eyeSize": 1,
+          "face": "none",
+          "headScale": 1,
+          "slim": 0,
+          "irisColor": "#5a3320",
+          "faceDepth": 1,
+          "browColor": "#1b1512",
+          "clip": "assets/clips/pose3.glb",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "clip2": "",
+          "modelHeadwear": "model",
+          "hold": "none",
+          "holdOffset": [
+            0,
+            0,
+            0
+          ],
+          "holdTurn": [
+            0,
+            0,
+            0
+          ],
+          "rimColor": "#c9c0ff",
+          "rimStrength": 0.9,
+          "scatter": 0,
+          "glitter": 0,
+          "glitterColor": "#dcecff",
+          "glitterColorB": "#ffe08a",
+          "glitterSize": 1,
+          "ponytail": 0,
+          "ponytailColor": "#0d0f16",
+          "floor": "",
+          "refine": 0,
+          "anatomy": 0,
+          "surface": "skin",
+          "surfaceAmount": 1,
+          "clipSmooth": 0
+        }
+      },
+      {
+        "id": "longB",
+        "type": "character",
+        "params": {
+          "skin": "#c0101c",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            0,
+            0,
+            2930
+          ],
+          "facing": 0,
+          "castShadow": false,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/martyr.glb",
+          "shirt": "",
+          "pants": "",
+          "shoes": "",
+          "gloves": "",
+          "sleeves": "short",
+          "loose": 0,
+          "hair": "none",
+          "hairColor": "#1b1512",
+          "hat": "none",
+          "glasses": "none",
+          "hood": false,
+          "hoodColor": "#8a8a90",
+          "hatColor": "#e0b21c",
+          "ride": "",
+          "seat": [
+            0.38,
+            0.42,
+            0.1
+          ],
+          "ride2": "",
+          "seat2": [
+            -0.38,
+            0.42,
+            0.1
+          ],
+          "earrings": false,
+          "chain": false,
+          "chainColor": "#d8b04a",
+          "eye": "normal",
+          "eyeSize": 1,
+          "face": "none",
+          "headScale": 1,
+          "slim": 0,
+          "irisColor": "#5a3320",
+          "faceDepth": 1,
+          "browColor": "#1b1512",
+          "clip": "assets/clips/bellydance.glb",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "clip2": "",
+          "modelHeadwear": "model",
+          "hold": "none",
+          "holdOffset": [
+            0,
+            0,
+            0
+          ],
+          "holdTurn": [
+            0,
+            0,
+            0
+          ],
+          "rimColor": "#c9c0ff",
+          "rimStrength": 0.9,
+          "scatter": 0,
+          "glitter": 0,
+          "glitterColor": "#dcecff",
+          "glitterColorB": "#ffe08a",
+          "glitterSize": 1,
+          "ponytail": 0,
+          "ponytailColor": "#0d0f16",
+          "floor": "",
+          "refine": 0,
+          "anatomy": 0,
+          "surface": "skin",
+          "surfaceAmount": 1,
+          "clipSmooth": 0
+        }
+      },
+      {
+        "id": "longC",
+        "type": "character",
+        "params": {
+          "skin": "#d6b49a",
+          "scale": 1,
+          "headwear": "none",
+          "headwearColor": "#1a1a1a",
+          "eyeColor": "#ff2a2a",
+          "path": "",
+          "start": 30,
+          "leader": "",
+          "position": [
+            0,
+            0,
+            2930
+          ],
+          "facing": 0,
+          "castShadow": false,
+          "roughness": 0.78,
+          "metalness": 0,
+          "shards": 0,
+          "bandLine": "",
+          "model": "assets/models/executioner.glb",
+          "shirt": "",
+          "pants": "",
+          "shoes": "",
+          "gloves": "",
+          "sleeves": "short",
+          "loose": 0,
+          "hair": "none",
+          "hairColor": "#1b1512",
+          "hat": "none",
+          "glasses": "none",
+          "hood": false,
+          "hoodColor": "#8a8a90",
+          "hatColor": "#e0b21c",
+          "ride": "",
+          "seat": [
+            0.38,
+            0.42,
+            0.1
+          ],
+          "ride2": "",
+          "seat2": [
+            -0.38,
+            0.42,
+            0.1
+          ],
+          "earrings": false,
+          "chain": false,
+          "chainColor": "#d8b04a",
+          "eye": "normal",
+          "eyeSize": 1,
+          "face": "none",
+          "headScale": 1,
+          "slim": 0,
+          "irisColor": "#5a3320",
+          "faceDepth": 1,
+          "browColor": "#1b1512",
+          "clip": "assets/clips/pose-male.glb",
+          "clipClock": "song",
+          "clipRoot": "full",
+          "clip2": "",
+          "modelHeadwear": "model",
+          "hold": "none",
+          "holdOffset": [
+            0,
+            0,
+            0
+          ],
+          "holdTurn": [
+            0,
+            0,
+            0
+          ],
+          "rimColor": "#c9c0ff",
+          "rimStrength": 0.9,
+          "scatter": 0,
+          "glitter": 0,
+          "glitterColor": "#dcecff",
+          "glitterColorB": "#ffe08a",
+          "glitterSize": 1,
+          "ponytail": 0,
+          "ponytailColor": "#0d0f16",
+          "floor": "",
+          "refine": 0,
+          "anatomy": 0,
+          "surface": "skin",
+          "surfaceAmount": 1,
+          "clipSmooth": 0
+        }
+      },
+      {
+        "id": "provFill",
+        "type": "moonLight",
+        "params": {
+          "target": "stone",
+          "nightColor": "#3fa9d8",
+          "dawnColor": "#ffeedd",
+          "nightIntensity": 1.6,
+          "dawnIntensity": 1.7,
+          "nightOffset": [
+            -9,
+            9,
+            22
+          ],
+          "dawnOffset": [
+            -9,
+            9,
+            22
+          ],
+          "shadows": false,
+          "sky": "",
+          "sunLift": 0.12,
+          "altOffset": [
+            -20,
+            8,
+            4
+          ],
+          "shadowMap": 1024
+        }
       }
     ]
   },
@@ -4145,226 +4483,6 @@
       "toRoll": null,
       "duration": 6.32,
       "easing": "inOut"
-    },
-    "provTilt": {
-      "type": "follow",
-      "target": "provMartyr",
-      "part": "chest",
-      "offset": [
-        1.6,
-        0.2,
-        1.4
-      ],
-      "lookOffset": [
-        -2.72,
-        8.39,
-        -2.38
-      ],
-      "fov": 48,
-      "roll": -0.2,
-      "toOffset": null,
-      "toLookOffset": [
-        0,
-        -0.05,
-        0
-      ],
-      "toFov": 40,
-      "toRoll": 0,
-      "duration": 1.47,
-      "easing": "inOut",
-      "hold": 0.2
-    },
-    "provTrack": {
-      "type": "follow",
-      "target": "provMartyr",
-      "part": "chest",
-      "offset": [
-        1.6,
-        0.1,
-        2.4
-      ],
-      "lookOffset": [
-        -0.5,
-        -0.15,
-        0
-      ],
-      "fov": 36,
-      "roll": 0,
-      "toOffset": [
-        1.3,
-        0.15,
-        2
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": null,
-      "duration": 4.11,
-      "easing": "inOut",
-      "aperture": 0.3
-    },
-    "provStone": {
-      "type": "static",
-      "pos": [
-        0,
-        1.15,
-        3011
-      ],
-      "look": [
-        0,
-        1.1,
-        3000
-      ],
-      "fov": 34,
-      "roll": 0,
-      "toPos": [
-        0,
-        1.12,
-        3008.5
-      ],
-      "toLook": null,
-      "toFov": null,
-      "toRoll": null,
-      "duration": 12.48,
-      "easing": "inOut",
-      "aperture": 0.3
-    },
-    "provVertigo": {
-      "type": "static",
-      "pos": [
-        0,
-        1.12,
-        3008.5
-      ],
-      "look": [
-        0,
-        1.1,
-        3000
-      ],
-      "fov": 34,
-      "roll": 0,
-      "toPos": [
-        0,
-        1.7,
-        3026
-      ],
-      "toLook": [
-        0,
-        16,
-        2830
-      ],
-      "toFov": 22,
-      "toRoll": null,
-      "duration": 2.31,
-      "easing": "inOut"
-    },
-    "longWide": {
-      "type": "static",
-      "pos": [
-        9,
-        1.6,
-        3012
-      ],
-      "look": [
-        0,
-        16,
-        2930
-      ],
-      "fov": 40,
-      "roll": 0,
-      "toPos": [
-        8,
-        2.2,
-        2978
-      ],
-      "toLook": [
-        0,
-        12,
-        2930
-      ],
-      "toFov": null,
-      "toRoll": null,
-      "duration": 3.46,
-      "easing": "inOut"
-    },
-    "longClimb": {
-      "type": "follow",
-      "target": "pagoda",
-      "part": "root",
-      "offset": [
-        20,
-        2,
-        22
-      ],
-      "lookOffset": [
-        0,
-        1,
-        0
-      ],
-      "fov": 40,
-      "roll": 0.06,
-      "toOffset": [
-        16,
-        3,
-        18
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": -0.08,
-      "duration": 6.93,
-      "easing": "inOut"
-    },
-    "longClose": {
-      "type": "follow",
-      "target": "pagoda",
-      "part": "root",
-      "offset": [
-        11,
-        1,
-        13
-      ],
-      "lookOffset": [
-        0,
-        0.5,
-        0
-      ],
-      "fov": 44,
-      "roll": -0.22,
-      "toOffset": [
-        9,
-        2,
-        11
-      ],
-      "toLookOffset": null,
-      "toFov": null,
-      "toRoll": -0.3,
-      "duration": 3.46,
-      "easing": "inOut",
-      "aperture": 0.25
-    },
-    "longTop": {
-      "type": "static",
-      "pos": [
-        5,
-        1.5,
-        2942
-      ],
-      "look": [
-        0,
-        50,
-        2930
-      ],
-      "fov": 52,
-      "roll": 0.35,
-      "toPos": [
-        4,
-        6,
-        2940
-      ],
-      "toLook": null,
-      "toFov": null,
-      "toRoll": 0.5,
-      "duration": 4.25,
-      "easing": "in"
     },
     "escHigh": {
       "type": "follow",
@@ -5548,6 +5666,293 @@
       "doubleMix": 0.6,
       "doubleMode": "screen",
       "handheld": 0.25
+    },
+    "provTilt": {
+      "type": "follow",
+      "target": "provMartyr",
+      "part": "chest",
+      "offset": [
+        -0.5,
+        -0.1,
+        2.7
+      ],
+      "lookOffset": [
+        -0.9,
+        0.55,
+        0
+      ],
+      "fov": 46,
+      "roll": -0.95,
+      "toOffset": [
+        -0.75,
+        0.1,
+        2.45
+      ],
+      "toLookOffset": [
+        -0.95,
+        0.12,
+        0
+      ],
+      "toFov": 37,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 1.7,
+      "easing": "inOut",
+      "hold": 0.75,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "provTrack": {
+      "type": "follow",
+      "target": "provMartyr",
+      "part": "chest",
+      "offset": [
+        -0.75,
+        0.1,
+        2.45
+      ],
+      "lookOffset": [
+        -0.95,
+        0.12,
+        0
+      ],
+      "fov": 37,
+      "roll": 0,
+      "toOffset": [
+        -0.7,
+        0.1,
+        2.9
+      ],
+      "toLookOffset": null,
+      "toFov": 36,
+      "toRoll": null,
+      "near": 0.1,
+      "duration": 3.6,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.15,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "provStone": {
+      "type": "static",
+      "pos": [
+        0,
+        0.95,
+        3006.2
+      ],
+      "look": [
+        0,
+        1,
+        3000
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toPos": [
+        0,
+        0.92,
+        3005.7
+      ],
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 12.48,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.15,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "provVertigo": {
+      "type": "static",
+      "pos": [
+        0,
+        0.92,
+        3005.7
+      ],
+      "look": [
+        0,
+        1,
+        3000
+      ],
+      "fov": 34,
+      "roll": 0,
+      "toPos": [
+        0,
+        1.5,
+        3024
+      ],
+      "toLook": [
+        0,
+        30,
+        2930
+      ],
+      "toFov": 50,
+      "toRoll": null,
+      "duration": 2.31,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "longWide": {
+      "type": "static",
+      "pos": [
+        0,
+        1.5,
+        3024
+      ],
+      "look": [
+        0,
+        30,
+        2930
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        0,
+        2,
+        3017
+      ],
+      "toLook": [
+        0,
+        28,
+        2930
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "duration": 3.46,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "longClimb": {
+      "type": "follow",
+      "target": "pagoda",
+      "part": "root",
+      "offset": [
+        13,
+        3,
+        27
+      ],
+      "lookOffset": [
+        -4.6,
+        0.4,
+        2.2
+      ],
+      "fov": 40,
+      "roll": 0.05,
+      "toOffset": [
+        8.5,
+        2.6,
+        20
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 6.93,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "longClose": {
+      "type": "follow",
+      "target": "pagoda",
+      "part": "root",
+      "offset": [
+        8.5,
+        2.6,
+        20
+      ],
+      "lookOffset": [
+        -4.6,
+        0.4,
+        2.2
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        6.8,
+        3.4,
+        17.5
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 3.46,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.15,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
+    },
+    "longTop": {
+      "type": "follow",
+      "target": "pagoda",
+      "part": "root",
+      "offset": [
+        6.8,
+        3.4,
+        17.5
+      ],
+      "lookOffset": [
+        -4.6,
+        0.4,
+        2.2
+      ],
+      "fov": 40,
+      "roll": 0,
+      "toOffset": [
+        6,
+        5.5,
+        17
+      ],
+      "toLookOffset": [
+        -4.6,
+        1.6,
+        2.2
+      ],
+      "toFov": null,
+      "toRoll": 0,
+      "near": 0.1,
+      "duration": 4.25,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
     }
   },
   "sheets": [
@@ -6787,7 +7192,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t < 17.93 ? 0.04 : (t < 37.55 ? 0.2 : (t < 61.2 ? lerp(0.3, 1.25, (1 - smoothstep(45.45, 52.99, t))) : lerp(0.9, 1.4, sky.dawn)))"
+      "expr": "t < 17.93 ? 0.04 : (t < 37.55 ? 0.2 : (t < 54.3 ? lerp(0.6, 2.1, 1 - smoothstep(45.45, 52.99, t)) : (t < 75.63 ? 0.1 : lerp(0.9, 1.4, sky.dawn))))"
     },
     {
       "target": "towerLight.intensity",
@@ -6961,36 +7366,8 @@
       "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
-      "target": "sand.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "dunes.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
       "target": "tombs.visible",
       "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "stoneBase.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "stoneBody.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "stoneTop.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "stoneScreen.visible",
-      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "stoneText.visible",
-      "expr": "t >= 37.55 && t < 55.89 ? 1 : 0"
     },
     {
       "target": "sun.visible",
@@ -7006,7 +7383,7 @@
     },
     {
       "target": "provMartyr.visible",
-      "expr": "t >= 37.55 && t < 42.74 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 44.9 ? 1 : 0"
     },
     {
       "target": "d2.lean",
@@ -7082,7 +7459,7 @@
     },
     {
       "target": "provMartyr.speed",
-      "expr": "t >= 37.55 && t < 42.74 ? 0.85 : 0"
+      "expr": "t >= 37.55 && t < 44.9 ? 1.1 + 0.75 * smoothstep(42.4, 43.3, t) : 0"
     },
     {
       "target": "provSky.dawn",
@@ -7097,32 +7474,8 @@
       "expr": "provSky.dawn"
     },
     {
-      "target": "stoneText.fill",
-      "expr": "clamp((t - 42.54) / 3.5, 0.25, 1)"
-    },
-    {
-      "target": "stoneScreen.glow",
-      "expr": "smoothstep(54.1, 54.78, t)"
-    },
-    {
-      "target": "stoneBody.glow",
-      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
-    },
-    {
-      "target": "stoneTop.glow",
-      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
-    },
-    {
-      "target": "stoneBase.glow",
-      "expr": "smoothstep(54.1, 54.78, t) * 0.9"
-    },
-    {
-      "target": "stoneText.glow",
-      "expr": "1 - smoothstep(54.1, 54.62, t) * 0.7"
-    },
-    {
       "target": "redAmbient.intensity",
-      "expr": "t >= 54.2 && t < 75.63 ? lerp(0.05, 1.1, smoothstep(56.2, 57.43, t)) * (t < 71.16 ? 1 : lerp(1, 0.75, smoothstep(71.16, 72.12, t))) : 0"
+      "expr": "t >= 54.2 && t < 75.63 ? lerp(0.05, 1, smoothstep(55.55, 56.1, t)) * (1 - 0.85 * smoothstep(70.6, 72.4, t)) : 0"
     },
     {
       "target": "frame.flash",
@@ -7138,7 +7491,7 @@
     },
     {
       "target": "pagoda.active",
-      "expr": "active.longing ? longing.next : -1"
+      "expr": "active.longing ? min(longing.next, longing.levels - 1) : -1"
     },
     {
       "target": "pagoda.charge",
@@ -7150,7 +7503,7 @@
     },
     {
       "target": "pagoda.y",
-      "expr": "t < 55.43 ? -110 : lerp(-110, 0, ease((t - 55.43) / 4.5))"
+      "expr": "t < 55.43 ? -110 : lerp(-110, 0, ease(clamp((t - 55.43) / 3.1, 0, 1)))"
     },
     {
       "target": "pagoda.glow",
@@ -7862,7 +8215,7 @@
     },
     {
       "target": "stoneChat.visible",
-      "expr": "t >= 37.55 && t < 55.89 ? 1 : 0"
+      "expr": "t >= 37.55 && t < 54.3 ? 1 : 0"
     },
     {
       "target": "stoneChat.m0",
@@ -7942,11 +8295,11 @@
     },
     {
       "target": "redSky.dawn",
-      "expr": "smoothstep(56.2, 57.43, t)"
+      "expr": "smoothstep(55.55, 56.1, t) * (1 - 0.92 * smoothstep(70.6, 72.4, t))"
     },
     {
       "target": "redFog.dawn",
-      "expr": "smoothstep(56.2, 57.43, t)"
+      "expr": "smoothstep(55.55, 56.1, t) * (1 - 0.9 * smoothstep(70.6, 72.4, t))"
     },
     {
       "target": "introLook.visible",
@@ -8047,14 +8400,6 @@
     {
       "target": "pursHeartTrail.opacity",
       "expr": "t < 97.47 ? smoothstep(96.27, 97.47, t) : 1"
-    },
-    {
-      "target": "longUplight.visible",
-      "expr": "t >= 71.59 && t < 75.63 ? 1 : 0"
-    },
-    {
-      "target": "longUplight.intensity",
-      "expr": "150 * smoothstep(71.59, 72.65, t) * (0.85 + 0.15 * kick(4))"
     },
     {
       "target": "riskDust.visible",
@@ -8736,6 +9081,138 @@
     {
       "target": "riskAmbBlue.intensity",
       "expr": "2.4 * (1 - smoothstep(146.8, 148.9, t))"
+    },
+    {
+      "target": "provDunes.visible",
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "stone.visible",
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "stone.fire",
+      "expr": "smoothstep(54.1, 54.5, t) * (1 - smoothstep(55.75, 56.3, t))"
+    },
+    {
+      "target": "stone.pale",
+      "expr": "smoothstep(55.6, 56.4, t)"
+    },
+    {
+      "target": "stone.glow",
+      "expr": "1.1 * (1 - smoothstep(54, 54.4, t))"
+    },
+    {
+      "target": "tombA.visible",
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "tombB.visible",
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "tombC.visible",
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "sun.reach",
+      "expr": "18"
+    },
+    {
+      "target": "redSky.band",
+      "expr": "(0.15 + 0.85 * smoothstep(63, 67, t)) * smoothstep(56.6, 58, t) * (1 - smoothstep(73, 74.6, t))"
+    },
+    {
+      "target": "redSky.bandWide",
+      "expr": "1.6 - 1.45 * smoothstep(69.3, 71.6, t)"
+    },
+    {
+      "target": "longKey.visible",
+      "expr": "t >= 54.3 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "longKey.power",
+      "expr": "smoothstep(55.55, 56.1, t) * (1 - 0.85 * smoothstep(70.6, 72.4, t))"
+    },
+    {
+      "target": "longA.visible",
+      "expr": "t >= 61.2 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "longA.x",
+      "expr": "sin((0.157 * cos(PI() * (0 + 3 * min(2, max(0, floor((min(8, longing.next) - 0) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (0 + 3 * min(2, max(0, floor((min(8, longing.next) - 0) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longA.z",
+      "expr": "cos((0.157 * cos(PI() * (0 + 3 * min(2, max(0, floor((min(8, longing.next) - 0) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (0 + 3 * min(2, max(0, floor((min(8, longing.next) - 0) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longA.lift",
+      "expr": "pagoda.y + 5.5 * (0 + 3 * min(2, max(0, floor((min(8, longing.next) - 0) / 3 + 0.5)))) + 2.5"
+    },
+    {
+      "target": "longA.scale",
+      "expr": "1.2"
+    },
+    {
+      "target": "longB.visible",
+      "expr": "t >= 61.2 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "longB.x",
+      "expr": "sin((0.157 * cos(PI() * (1 + 3 * min(2, max(0, floor((min(8, longing.next) - 1) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (1 + 3 * min(2, max(0, floor((min(8, longing.next) - 1) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longB.z",
+      "expr": "cos((0.157 * cos(PI() * (1 + 3 * min(2, max(0, floor((min(8, longing.next) - 1) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (1 + 3 * min(2, max(0, floor((min(8, longing.next) - 1) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longB.lift",
+      "expr": "pagoda.y + 5.5 * (1 + 3 * min(2, max(0, floor((min(8, longing.next) - 1) / 3 + 0.5)))) + 2.5"
+    },
+    {
+      "target": "longB.scale",
+      "expr": "1.2"
+    },
+    {
+      "target": "longC.visible",
+      "expr": "t >= 61.2 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "longC.x",
+      "expr": "sin((0.157 * cos(PI() * (2 + 3 * min(2, max(0, floor((min(8, longing.next) - 2) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (2 + 3 * min(2, max(0, floor((min(8, longing.next) - 2) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longC.z",
+      "expr": "cos((0.157 * cos(PI() * (2 + 3 * min(2, max(0, floor((min(8, longing.next) - 2) / 3 + 0.5))))))) * (4.5 * (1 - 0.03 * (2 + 3 * min(2, max(0, floor((min(8, longing.next) - 2) / 3 + 0.5))))) + 0.3)"
+    },
+    {
+      "target": "longC.lift",
+      "expr": "pagoda.y + 5.5 * (2 + 3 * min(2, max(0, floor((min(8, longing.next) - 2) / 3 + 0.5)))) + 2.5"
+    },
+    {
+      "target": "longC.scale",
+      "expr": "1.2"
+    },
+    {
+      "target": "provSky.haze",
+      "expr": "1 - smoothstep(48.5, 52.8, t)"
+    },
+    {
+      "target": "provFill.visible",
+      "expr": "t >= 37.55 && t < 55.6 ? 1 : 0"
+    },
+    {
+      "target": "provFill.dawn",
+      "expr": "provSky.dawn"
+    },
+    {
+      "target": "provFill.power",
+      "expr": "t < 54.3 ? 1 : 0.4"
+    },
+    {
+      "target": "provSky.band",
+      "expr": "0.55 * smoothstep(45.5, 49.5, t) * (1 - smoothstep(50.5, 53, t))"
     }
   ],
   "rules": [
