@@ -10,31 +10,35 @@ const noise = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y); let f =
 const fbm = (x, y, s) => noise(x, y, s) * 0.55 + noise(x * 2.3, y * 2.3, s + 1) * 0.28 + noise(x * 5.1, y * 5.1, s + 2) * 0.17;
 
 /** r = its own mottling, a = when the stain gets there (1 = first). u 0 → 1 across, starting at the splash's side; the lower far corner is the last. */
-function stainTexture(seed) {
+function stainTexture(seed, sides, holes) {
   const w = 256, h = 96, d = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const u = x / (w - 1), v = y / (h - 1), k = (y * w + x) * 4;
-    const when = 0.62 * u + 0.2 * (1 - v) * u + 0.5 * (fbm(u * 7, v * 3.2, seed) - 0.5) + 0.14 * (noise(u * 34, v * 9, seed + 5) - 0.5) + 0.1;
-    d[k] = 255 * fbm(u * 5, v * 2.4, seed + 9); d[k + 1] = d[k + 2] = 0; d[k + 3] = 255 * (1 - Math.min(1, Math.max(0, when)));
+    const u0 = x / (w - 1), u = sides ? 1 - Math.abs(2 * u0 - 1) : u0, v = y / (h - 1), k = (y * w + x) * 4;
+    let when = 0.62 * u + 0.2 * (1 - v) * u + 0.5 * (fbm(u0 * 7, v * 3.2, seed) - 0.5) + 0.14 * (noise(u0 * 34, v * 9, seed + 5) - 0.5) + 0.1;
+    if (sides) when += 0.42 * Math.pow(1 - v, 1.5) - 0.06;   // thrown at the top of the glass: the foot stays clear
+    if (holes > 0) when += holes * 0.5 * Math.max(0, noise(u0 * 40 + v * 6, v * 13, seed + 21) - 0.45) / 0.55;   // it dries in spots: they open first
+    d[k] = 255 * fbm(u0 * 5, v * 2.4, seed + 9); d[k + 1] = d[k + 2] = 0; d[k + 3] = 255 * (1 - Math.min(1, Math.max(0, when)));
   }
   const t = new THREE.DataTexture(d, w, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 
-/** lo / hi: [y, z] of the glass's foot and top (inside face), half: half its width. from: 'left' (+x) | 'right' (−x). → { mesh, set(0..1) } */
-export function stainMesh({ lo, hi, half, color, edge, from = 'right', seed = 1 }) {
+/** glass: true = it colours what is behind it and glows a little by itself (juice: the sun shines through), false = opaque. holes 0..1: spots that open as it retreats.
+ * lo / hi: [y, z] of the glass's foot and top (inside face), half: half its width. from: 'left' (+x) | 'right' (−x) | 'sides' (both, towards the middle). → { mesh, set(0..1) } */
+export function stainMesh({ lo, hi, half, color, edge, from = 'right', seed = 1, glass = false, holes = 0 }) {
   const geo = new THREE.PlaneGeometry(1, 1, 16, 6), P = geo.attributes.position, U = geo.attributes.uv, s = from === 'left' ? 1 : -1;
   for (let i = 0; i < P.count; i++) { const u = U.getX(i), v = U.getY(i); P.setXYZ(i, s * half * (1 - 2 * u), lo[0] + (hi[0] - lo[0]) * v, lo[1] + (hi[1] - lo[1]) * v); }
   const cut = { value: 2 }, rim = { value: new THREE.Color(edge) };
-  const mat = new THREE.MeshBasicMaterial({ color, map: stainTexture(seed), side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ color, map: stainTexture(seed, from === 'sides', holes), side: THREE.DoubleSide,
+    ...(glass ? { transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcColorFactor } : {}) });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.stainCut = cut; sh.uniforms.stainEdge = rim;
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float stainCut; uniform vec3 stainEdge;\nvoid main() {')
       .replace('#include <map_fragment>', `vec4 st = texture2D(map, vMapUv); if (st.a < stainCut) discard;
-        float thick = smoothstep(0.0, 0.05, st.a - stainCut);   // thin at its edge: the light burns through
+        float thick = smoothstep(0.0, ${glass ? '0.3' : '0.05'}, st.a - stainCut);   // thin at its edge: the light burns through
         diffuseColor.rgb = mix(stainEdge, diffuseColor.rgb * (0.45 + 1.1 * st.r), thick);`);
   };
-  mat.customProgramCacheKey = () => 'stain';
-  const mesh = new THREE.Mesh(geo, mat); mesh.visible = false;
+  mat.customProgramCacheKey = () => (glass ? 'stain|glass' : 'stain');
+  const mesh = new THREE.Mesh(geo, mat); mesh.visible = false; if (glass) mesh.renderOrder = 5;
   return { mesh, set(k) { mesh.visible = k > 0.001; cut.value = 1.02 - 1.0 * Math.min(1, k); } };
 }
 

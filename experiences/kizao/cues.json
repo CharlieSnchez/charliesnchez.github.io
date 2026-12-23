@@ -340,9 +340,14 @@
     "shot": "helixIn"
   },
   {
-    "t": 98.4,
+    "t": 97.98,
     "type": "shot",
     "shot": "helixOut"
+  },
+  {
+    "t": 98.7,
+    "type": "shot",
+    "shot": "juicePOV"
   },
   {
     "t": 99.55,

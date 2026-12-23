@@ -80,7 +80,7 @@ No todas las rotaciones usan la misma unidad. Revisa el comentario de cada prop:
 | Architecture | `steppedTower`, `causeway`, `pagoda`, `slabTower`, `road`, `street` | 04b |
 | Motion | `path` | 04b |
 | Characters | `character`, `avatar`, `vehicle`, `snake` | 04c |
-| Props | `primitive`, `blockGrid`, `scatter`, `chat`, `crt`, `debris` | 04d |
+| Props | `primitive`, `blockGrid`, `scatter`, `chat`, `crt`, `debris`, `cones` (en World) | 04d |
 | Effects | `motes`, `streaks`, `trail`, `burst`, `fire`, `hologram`, `marker` | 04d |
 
 ### Reglas generales útiles

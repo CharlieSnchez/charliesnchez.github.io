@@ -18,6 +18,7 @@ import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
 import { splashPrefab, cupMesh } from './splash.js';
+import { conesPrefab } from './cones.js';
 import { stainMesh, mirrorMesh, headliner, darkCabin } from './stain.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
@@ -1247,7 +1248,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']), hug: P.num(0, 0, 1, 0.01),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), curves: P.num(0, 0, 1.5, 0.01), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), mirror: P.bool(false), headliner: P.color(''), stainColor: P.color(''), stainEdge: P.color('#ff5a1e'), stainFrom: P.select('right', ['right', 'left']), stainSeed: P.num(1, 0, 99, 1), rubber: P.bool(false) },   // mirror: a rear-view mirror hanging inside (sedan / coupe with an interior) · headliner: the ceiling's cloth (its colour; empty = bare paint), with the dashboard and the seat backs in the dark too · stainColor: something can splash the windscreen (empty = no); prop `stain` spreads it from stainFrom (left = +x) with a ragged edge lit in stainEdge   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), curves: P.num(0, 0, 1.5, 0.01), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), mirror: P.bool(false), headliner: P.color(''), stainColor: P.color(''), stainEdge: P.color('#ff5a1e'), stainFrom: P.select('right', ['right', 'left']), stainSeed: P.num(1, 0, 99, 1), juiceColor: P.color(''), juiceEdge: P.color('#ffc21a'), juiceSeed: P.num(7, 0, 99, 1), juiceHoles: P.num(0.8, 0, 1, 0.01), rubber: P.bool(false) },   // mirror: a rear-view mirror hanging inside (sedan / coupe with an interior) · headliner: the ceiling's cloth (its colour; empty = bare paint), with the dashboard and the seat backs in the dark too · stainColor: something can splash the windscreen (empty = no); prop `stain` spreads it from stainFrom (left = +x) with a ragged edge lit in stainEdge · juiceColor: a see-through liquid on it (empty = no); prop `juice` (0..1) covers it from both sides, juiceEdge where it is thin, juiceHoles: how much it opens in spots   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
@@ -1260,7 +1261,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
     //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
     //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, stain: 0, lining: 1 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1383,12 +1384,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       for (const o of doors) mergeByMaterial(o.g);
       if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
-      let stain = null; const lining = new THREE.Group();
+      let stain = null, juice = null, mirror = null; const lining = new THREE.Group();
       if (!src && p.interior && (p.kind === 'sedan' || p.kind === 'coupe')) {   // on the inside of the windscreen: a stain; under the roof: the mirror
         const cp = p.kind === 'coupe', belt = cp ? 0.84 : 0.9, top = cp ? 1.22 : 1.33, zf = L * (cp ? 0.06 : 0.13);
         if (p.stainColor) { stain = stainMesh({ lo: [belt, zf + 0.4], hi: [top - 0.01, zf - 0.13], half: W * 0.41, color: p.stainColor, edge: p.stainEdge, from: p.stainFrom, seed: p.stainSeed }); body.add(stain.mesh); }
+        if (p.juiceColor) { juice = stainMesh({ lo: [belt, zf + 0.4], hi: [top - 0.01, zf - 0.13], half: W * 0.41, color: p.juiceColor, edge: p.juiceEdge, from: 'sides', seed: p.juiceSeed, glass: true, holes: p.juiceHoles }); body.add(juice.mesh); }
         if (p.headliner) lining.add(headliner({ y: top - 0.045, z0: L * (cp ? -0.12 : -0.2) - 0.35, z1: zf - 0.1, half: W * 0.42, color: p.headliner }), darkCabin({ W, belt, dashZ: zf + 0.24, cp, color: p.headliner, seats: p.interior }));
-        if (p.mirror) lining.add(mirrorMesh({ at: [0, top - 0.105, zf - 0.13], roof: top }));
+        if (p.mirror) lining.add(mirror = mirrorMesh({ at: [0, top - 0.105, zf - 0.13], roof: top }));
         if (lining.children.length) body.add(lining);
       }
       if (!src && p.curves > 0 && (p.kind === 'sedan' || p.kind === 'coupe')) { const cp = p.kind === 'coupe'; shapeBody(body, { L, W, belt: cp ? 0.84 : 0.9, top: cp ? 1.22 : 1.33, wz: L / 2 - 0.85, R: 0.33, cp, k: p.curves }); }
@@ -1413,7 +1415,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateMatrixWorld(true); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
-          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); lining.visible = props.lining !== 0;
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); lining.visible = props.lining !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0;
           const host = p.attach && entities.get(p.attach)?.inst?.part?.(p.attachPart);
           if (host) {   // local to the body part, then into the world
             g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(1);
@@ -1938,6 +1940,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   landmark: landmarkPrefab(P),
   prop: propPrefab(P),
   splash: splashPrefab(P),
+  cones: conesPrefab(P),
   tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
 

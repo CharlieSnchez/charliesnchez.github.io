@@ -8,7 +8,7 @@ const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return 
 const wave = (a, b, s) => Math.sin(a * 2.1 + s) * Math.cos(b * 2 + s * 2.3) + 0.5 * Math.sin(a * 3.9 + b * 3 + s * 1.3) + 0.14 * Math.sin(a * 6.3 - b * 4 + s * 3.7);
 
 /** Several geometries in one, each painted with its own colour. */
-function painted(list) {
+export function painted(list) {
   const pos = [], nor = [], col = [], c = new THREE.Color();
   for (const [g0, hex] of list) { const g = g0.index ? g0.toNonIndexed() : g0; c.set(hex); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;

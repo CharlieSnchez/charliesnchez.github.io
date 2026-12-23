@@ -120,6 +120,23 @@ La hoja manda todo el estado del juego en unidades de pantalla (x −1 izquierda
 
 ## Effects
 
+### cones — Conos de tráfico (una fila con una barra a rayas)
+
+Una sola malla. Está en la categoría **World**.
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position` | vec3 | `[0,0,0]` | | Centro de la fila. |
+| `turn` | número | 0 | −360–360 | Grados en vertical (0 = la fila va a lo largo de x). |
+| `slope` | número | 0 | −45–45 | Grados que sube el suelo hacia +z. |
+| `count` | número | 3 | 1–40 | Conos. |
+| `gap` | número | 1.6 | 0.3–20 | Metros entre conos. |
+| `size` | número | 0.8 | 0.1–10 | Altura de un cono, en metros. |
+| `bar` | sí/no | sí | | Barra a rayas de punta a punta. |
+| `color` / `bandColor` | color | `#d8381c` / `#f4efe4` | | Cono y bandas. |
+
+**Props:** `x/y/z`.
+
 ### motes — Motas (polvo, ceniza, chispas, burbujas, pétalos)
 
 Cientos de puntos animados en la GPU (un draw, sin coste de CPU).

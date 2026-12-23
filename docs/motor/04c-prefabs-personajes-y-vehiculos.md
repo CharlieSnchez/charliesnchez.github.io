@@ -151,11 +151,13 @@ Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace
 | `plate` / `plateColor` | texto / color | `''` / `#ff2a3a` | | Texto luminoso de matrícula trasera. |
 | `seatCover` | color | vacío | | Fundas de encaje en respaldos. |
 | `mirror` | bool | false | | Retrovisor interior, con una calle pintada (sedan / coupe con `interior`). |
-| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor. |
+| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor; `mirrorOn` a 0, solo el retrovisor. |
 | `stainColor` | color | vacío | | Activa la mancha del parabrisas (prop `stain`, 0..1). |
 | `stainEdge` | color | `#ff5a1e` | | Borde de la mancha, por donde pasa la luz. |
 | `stainFrom` | select | `right` | `right`, `left` | Lado por el que entra (left = +x). |
 | `stainSeed` | num | 1 | 0–99 | Otra forma de mancha. |
+| `juiceColor` / `juiceEdge` | color | vacío / `#ffc21a` | | Líquido translúcido en el parabrisas (prop `juice`, 0..1); el borde, donde es fino. |
+| `juiceSeed` / `juiceHoles` | num | 7 / 0.8 | 0–99 / 0–1 | Otra forma; cuánto se abre en huecos al retirarse. |
 
 **Props:** `x`, `y`, `z`, `heading` (vueltas, 0 = +z), `glow` (brillo carrocería/ventanas), `trail` (0..1 opacidad de estelas), `tilt` (alabeo, vueltas), `grow` (× tamaño en el tiempo).
 Montado en la venda-carretera de un personaje (Tentación, `attach` = el personaje, parte `head`): `x = 0.1135·sin(a)`, `z = 0.1245·cos(a)` rumbo tangente a la elipse, `heading = atan2(−0.1135·cos a, 0.1245·sin a) / (2·PI())`, y `tilt` −0.25. Un vehículo sobre una parte estirada conserva ejes rectos.
