@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const FRAG = `
-uniform vec3 uSkin, uIris, uRim, uLash; uniform float uOpen, uPupil, uBurn, uFringe; varying vec2 vP;
+uniform vec3 uSkin, uIris, uRim, uLash; uniform float uOpen, uPupil, uBurn, uFringe, uGlint; varying vec2 vP;
 float h1(float x) { return fract(sin(x * 91.345) * 47453.5453); }
 float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float a = i.x + i.y * 57.; return mix(mix(h1(a), h1(a + 1.), f.x), mix(h1(a + 57.), h1(a + 58.), f.x), f.y); }
@@ -29,6 +29,8 @@ void main() {
   float f = uFringe * (0.3 + uBurn); vec3 c = vec3(eye(vP * (1. + f)).r, eye(vP).g, eye(vP * (1. - f)).b);
   float r = length(vP); vec3 bow = 0.5 + 0.5 * cos(6.2832 * (r * 1.1 + vec3(0., 0.33, 0.67)));
   c = mix(c, 1. - (1. - min(c, 1.)) * (1. - min(c, 1.)), uBurn) * (1. + 1.1 * uBurn * uBurn) + uBurn * (0.12 + 0.35 * bow * smoothstep(0.7, 1.1, r) * exp(-max(0., r - 1.1) * 1.6));
+  vec2 g = abs(vP - vec2(0.62, 0.05)); float gl = uGlint * (0.05 / (g.x * 1.6 + 0.05) * 0.03 / (g.y + 0.03) + 0.03 / (g.x + 0.03) * 0.05 / (g.y * 2.5 + 0.05) + 0.9 * exp(-dot(g, g) * 9.));   // a star of light on the iris
+  if (gl > 0.) { c = 1. - (1. - min(c, 1.)) * (1. - min(vec3(0.45, 1., 0.98) * gl, 1.)); c += max(0., gl - 0.8); }
   gl_FragColor = vec4(c, 1.);
 }`;
 
@@ -37,13 +39,13 @@ export function eyeMacroPrefab(P) {
     label: 'Eye close-up (one eye filling the screen)', category: 'Effects',
     // position: the pupil · size: the iris across (m); the card is ten irises wide · roll: degrees · fringe: how far the colours part (a rainbow round the edges)
     params: { position: P.vec3([0, 0, 0]), size: P.num(1, 0.01, 100, 0.01), roll: P.num(0, -180, 180, 1), skin: P.color('#a8714c'), iris: P.color('#9fc4cc'), rim: P.color('#16262c'), lash: P.color('#0c0706'), fringe: P.num(0.06, 0, 0.5, 0.005) },
-    // open: the lids (0 = shut, 1 = wide) · pupil: its radius (1 = the whole iris) · burn: overexposed, 0..1
-    props: { x: 0, y: 0, z: 0, open: 1, pupil: 0.34, burn: 0 },
+    // open: the lids (0 = shut, 1 = wide) · pupil: its radius (1 = the whole iris) · burn: overexposed, 0..1 · glint: a star of light at the iris's edge, 0..1
+    props: { x: 0, y: 0, z: 0, open: 1, pupil: 0.34, burn: 0, glint: 0 },
     create({ scene }, p) {
-      const C = (c) => ({ value: new THREE.Color(c) }), u = { uSkin: C(p.skin), uIris: C(p.iris), uRim: C(p.rim), uLash: C(p.lash), uOpen: { value: 1 }, uPupil: { value: 0.34 }, uBurn: { value: 0 }, uFringe: { value: p.fringe } };
+      const C = (c) => ({ value: new THREE.Color(c) }), u = { uSkin: C(p.skin), uIris: C(p.iris), uRim: C(p.rim), uLash: C(p.lash), uOpen: { value: 1 }, uPupil: { value: 0.34 }, uBurn: { value: 0 }, uFringe: { value: p.fringe }, uGlint: { value: 0 } };
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size * 10, p.size * 6), new THREE.ShaderMaterial({ uniforms: u, fragmentShader: FRAG, vertexShader: 'varying vec2 vP; void main() { vP = (uv - 0.5) * vec2(20., 12.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }' }));
       mesh.rotation.z = p.roll * Math.PI / 180; scene.add(mesh);
-      return { object: mesh, update(props) { mesh.position.set(p.position[0] + props.x, p.position[1] + props.y, p.position[2] + props.z); u.uOpen.value = Math.max(0.001, props.open); u.uPupil.value = props.pupil; u.uBurn.value = Math.max(0, props.burn); } };
+      return { object: mesh, update(props) { mesh.position.set(p.position[0] + props.x, p.position[1] + props.y, p.position[2] + props.z); u.uOpen.value = Math.max(0.001, props.open); u.uPupil.value = props.pupil; u.uBurn.value = Math.max(0, props.burn); u.uGlint.value = Math.max(0, props.glint); } };
     },
   };
 }

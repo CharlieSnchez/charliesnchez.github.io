@@ -261,4 +261,32 @@ Una tarjeta plana que mira a +z, con un ojo dibujado por shader. Pon la cámara 
 | `skin` / `iris` / `rim` / `lash` | color | `#a8714c` / `#9fc4cc` / `#16262c` / `#0c0706` | | Piel, iris, borde del iris, pestañas. |
 | `fringe` | número | 0.06 | 0–0.5 | Cuánto se separan los colores en los bordes. |
 
-**Props:** `x/y/z`, `open` (párpados, 0 = cerrado), `pupil` (radio; 1 = todo el iris), `burn` (sobreexposición, 0..1).
+**Props:** `x/y/z`, `open` (párpados, 0 = cerrado), `pupil` (radio; 1 = todo el iris), `burn` (sobreexposición, 0..1), `glint` (destello en el iris, 0..1).
+
+### rearMirror — Retrovisor (el plano visto en él)
+
+Una tarjeta siempre delante de la cámara, con un hueco de esquinas redondeadas; lo que se ve dentro es el plano normal (no se invierte).
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `distance` | número | 0.3 | Metros delante de la cámara; menos que todo lo demás y más que el `near` del plano. |
+| `width` / `ratio` | número | 0.4 / 3 | Ancho del cristal (m) y ancho entre alto. |
+| `roll` | número | 4 | Inclinación, en grados. |
+| `frame` / `cabin` / `glass` | color | `#0d0b0e` / `#7a4a5c` / `#d9a8c4` | Goma, interior desenfocado y luz de las ventanillas. |
+
+**Props:** `x/y` (m), `roll` (vueltas), `scale`.
+
+### gagFace — Cara de dibujo (ojo saltón, boca enorme, lengua)
+
+Se pone sobre un `avatar` y sigue el hueso de su cabeza. En el Studio está en Characters.
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `on` | entidad | | El avatar que la lleva. |
+| `position` | vec3 | `[0,0.1,0]` | Desde el hueso de la cabeza (m); +z = hacia la cara. |
+| `turn` | número | 0 | Grados; 180 en los VRM 0.x, que miran al revés. |
+| `size` / `eye` | número | 0.12 / 0.62 | Radio del cráneo (m) y del ojo (en cráneos; 0 = sin ojo). |
+| `lips` | sí/no | sí | Hocico alrededor de la boca; sin él, solo la abertura (caras humanas). |
+| `skin`, `white`, `iris`, `inside`, `teeth`, `tongue` | color | | Colores de cada parte. |
+
+**Props:** `open`, `tongue`, `wag` (vueltas), `lookX/lookY` (vueltas).

@@ -96,7 +96,7 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -181,6 +181,14 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
       c = mix(c, lineC, outlineAlpha * smoothstep(outlineDepth, outlineDepth * 2.0, e));
     }
     if (voidK > 0.0 && useDepth > 0.5) c = mix(c, voidColor, voidK * smoothstep(voidDepth, voidDepth * 1.35, -viewAt(uv).z));   // look.void: a flat background
+    if (edgeK > 0.0 && useDepth > 0.5) {   // look.edge: a coloured back light along one side of what stands in front
+      float zc = -viewAt(uv).z;
+      if (zc < edgeAt) {
+        float s = 0.0;
+        for (int i = 1; i <= 12; i++) { float g = float(i) / 12.0; if (-viewAt(clamp(uv + edgeDir * g, 0.0, 1.0)).z > edgeAt) { s = 1.0 - g + 0.08; break; } }
+        s = smoothstep(0.0, 0.75, s * (0.75 + 0.5 * lum(c))); c = 1.0 - (1.0 - c) * (1.0 - min(edgeColor * s * edgeK, 1.0)); c = mix(c, vec3(1.0), 0.55 * edgeK * smoothstep(0.8, 1.0, s));
+      }
+    }
     if (dblK > 0.0) {   // double exposure: another shot filmed at the same time, laid over this one (already graded)
       vec3 d = texture2D(tDouble, uv).rgb;
       if (dblMode < 0.5) c = 1.0 - (1.0 - c) * (1.0 - d * dblK);
@@ -257,7 +265,7 @@ export class PostFX {
     this.u = {
       tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
-      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
+      grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, edgeK: { value: 0 }, edgeAt: { value: 3 }, edgeDir: { value: new THREE.Vector2() }, edgeColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() }, trRect: { value: new THREE.Vector4(0.5, 0.5, 0.3, 0.1) },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
@@ -410,9 +418,11 @@ export class PostFX {
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineAlpha.value = p.outlineAlpha ?? 1; u.outlineColor.value.set(p.outlineColor || '#16121a');
     const vk = depth ? Math.max(0, props.void || 0) : 0; u.voidK.value = vk; u.voidDepth.value = props.voidAt > 0 ? props.voidAt : (p.voidDepth || 3); u.voidColor.value.set(p.voidColor || '#ffffff').convertLinearToSRGB();
+    const ek = depth ? Math.max(0, props.edge || 0) : 0; u.edgeK.value = ek;
+    if (ek > 0) { const w = (p.edgeWidth || 26) / 720, l = Math.hypot(props.edgeX, props.edgeY) || 1; u.edgeAt.value = props.edgeAt > 0 ? props.edgeAt : u.voidDepth.value; u.edgeDir.value.set(props.edgeX / l * w * this.target.height / this.target.width, props.edgeY / l * w); u.edgeColor.value.setHSL(((props.edgeHue % 1) + 1) % 1, 0.9, 0.66, THREE.LinearSRGBColorSpace); }
     const sh = depth ? Math.max(0, p.sunHaze || 0) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;
     u.sunHazeColor.value.set(p.sunHazeColor || '#ffe2b0').convertLinearToSRGB(); u.sunHazeDir.value.set(...(p.sunHazeDir || [0, 0, -1])).normalize();
-    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || sh > 0 || occ > 0) ? 1 : 0;
+    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || ek > 0 || sh > 0 || occ > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control
