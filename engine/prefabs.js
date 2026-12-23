@@ -246,8 +246,12 @@ function lyingRelief(root, p) {
   // three box blurs ≈ a gaussian: no cliffs, no creases
   const blur = (src, R) => { if (R > 0) for (let k = 0; k < 3; k++) for (const [n, m, sn, sm] of [[nx, nz, 1, nx], [nz, nx, nx, 1]]) {
     const out = new Float32Array(src.length);
-    for (let j = 0; j < m; j++) { let sum = 0; const o = j * sm, at = (i) => (i < 0 || i >= n ? 0 : src[o + i * sn]); for (let i = -R; i < R; i++) sum += at(i);
-      for (let i = 0; i < n; i++) { sum += at(i + R); out[o + i * sn] = sum / (2 * R + 1); sum -= at(i - R); } }
+    if (sn === 1) for (let j = 0; j < m; j++) { let sum = 0; const o = j * sm; for (let i = 0; i < R && i < n; i++) sum += src[o + i];
+      for (let i = 0; i < n; i++) { if (i + R < n) sum += src[o + i + R]; out[o + i] = sum / (2 * R + 1); if (i >= R) sum -= src[o + i - R]; } }
+    else { const sum = new Float64Array(m);   // down the columns, a whole row at a time (much faster than one column after another)
+      for (let i = 0; i < R && i < n; i++) for (let j = 0, o = i * sn; j < m; j++) sum[j] += src[o + j];
+      for (let i = 0; i < n; i++) { const o = i * sn, a = o + R * sn, b = o - R * sn, more = i + R < n, less = i >= R;
+        for (let j = 0; j < m; j++) { let v = sum[j]; if (more) v += src[a + j]; out[o + j] = v / (2 * R + 1); if (less) v -= src[b + j]; sum[j] = v; } } }
     src = out;
   } return src; };
   if (p.detail > 0) {   // against the average of the figure around it (the sand beside it does not count)
@@ -2038,11 +2042,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const fold = (x, z) => { const u = ((z - p.foldAt + 5 * Math.sin(x * 0.045) + 0.0016 * x * x) / p.foldSize) * Math.PI * 2, m = 0.75 + 0.5 * vnoise(x * 0.03 + 9, z * 0.02); return p.folds * m * (0.5 + 0.5 * Math.cos(u + 0.47 - 0.55 * Math.cos(u + 0.47))); };
       const flats = String(p.level || '').split(';').map((q) => q.trim().split(/[\s,]+/).map(Number)).filter((q) => q.length >= 3 && q.every(Number.isFinite));
       const h = !flats.length ? (x, z) => shape(x, z) : (x, z) => { let k = 1; for (const [a, b, r] of flats) k *= THREE.MathUtils.smoothstep(Math.hypot(x - a, z - b), r, r * 2.4); return k > 0 ? shape(x, z) * k : 0; };
+      let lay = NaN;   // the figure's own height at the point just worked out
       const shape = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
-        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const lying = relief(x, z), body = lying + (p.folds > 0 && lying > 0 ? fold(x, z) * THREE.MathUtils.smoothstep(lying, p.modelSize[1] * 0.2, p.modelSize[1] * 0.5) : 0); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
+        const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const lying = lay = relief(x, z), body = lying + (p.folds > 0 && lying > 0 ? fold(x, z) * THREE.MathUtils.smoothstep(lying, p.modelSize[1] * 0.2, p.modelSize[1] * 0.5) : 0); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
-      for (let i = 0; i < pos.count; i++) { const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
+      for (let i = 0; i < pos.count; i++) { lay = NaN; const y = h(pos.getX(i), pos.getZ(i)); pos.setY(i, y); c.copy(cb).lerp(ca, p.model ? THREE.MathUtils.smoothstep(lay === lay ? lay : relief(pos.getX(i), pos.getZ(i)), 0, p.modelSize[1] * 0.3) : p.height ? y / p.height : 1); col.set([c.r, c.g, c.b], i * 3); }
       const A = nx + 1, B = nz + 1, spread = (m, metres) => {   // average over that many metres around
         for (const [n1, m1, s1, s2, R] of [[A, B, 1, A, Math.max(1, Math.round((metres * nx) / W))], [B, A, A, 1, Math.max(1, Math.round((metres * nz) / L))]]) { const o = new Float32Array(m.length);
           for (let j = 0; j < m1; j++) for (let i = 0; i < n1; i++) { let t = 0; for (let k = -R; k <= R; k++) t += m[j * s2 + Math.max(0, Math.min(n1 - 1, i + k)) * s1]; o[j * s2 + i * s1] = t / (2 * R + 1); } m = o; }
@@ -2165,6 +2170,7 @@ export function defaultsOf(type) {
 }
 
 /** The live scene built from piece.json → scene.entities. */
+const SPLIT = new Map();   // "entity.prop" → [entity, prop], taken apart once
 export class SceneKit {
   constructor(scene, renderer, assets = null) { this.scene = scene; this.renderer = renderer; this.assets = assets; this.entities = new Map(); }
 
@@ -2216,8 +2222,8 @@ export class SceneKit {
 
   /** "entity.prop" ← value (from bindings). Unknown targets are ignored. */
   set(target, value) {
-    const dot = target.indexOf('.'); if (dot < 0) return false;
-    const e = this.entities.get(target.slice(0, dot)), k = target.slice(dot + 1);
+    let at = SPLIT.get(target); if (!at) { const dot = target.indexOf('.'); SPLIT.set(target, at = dot < 0 ? [null, target] : [target.slice(0, dot), target.slice(dot + 1)]); }
+    const e = this.entities.get(at[0]), k = at[1];
     if (!e || !(k in e.props) || value === undefined || value === null) return false;   // e.g. a sheet var read before the sheet started
     e.props[k] = value; (e.fresh ||= new Set()).add(k); return true;
   }

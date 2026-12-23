@@ -31,6 +31,11 @@
     setTimeout(() => { if (!finished && msg && !el.classList.contains('err')) msg.textContent = T.slow; }, 9000);
   }
   tell('loading');
+  // the engine's files import each other: ask for them all at once instead of finding them one after another
+  const three = (() => { try { return JSON.parse(document.querySelector('script[type=importmap]').textContent).imports.three; } catch (e) { return null; } })();
+  for (const f of [three, ...['player', 'prefabs', 'post', 'assets', 'sheets', 'expr', 'perf'].map((n) => `/engine/${n}.js`)]) {
+    if (!f) continue; const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = f; if (/^https/.test(f)) l.crossOrigin = 'anonymous'; document.head.append(l);
+  }
   const fail = () => {
     if (finished) return; finished = true; tell('error');
     if (el) { el.classList.add('err'); msg.textContent = T.err; }

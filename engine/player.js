@@ -54,10 +54,8 @@ export async function createPlayer({ container = document.body, base = location.
   const url = (f) => new URL(f, base).href;
 
   const boot = window.__ludoBoot;   // the page's loader (engine/boot.js): progress while loading, gone on the first frame
-  const doc = givenDoc || await fetchJSON(url('piece.json'), null);
+  const [doc, cueList, analysisData] = await Promise.all([givenDoc || fetchJSON(url('piece.json'), null), fetchJSON(url('cues.json'), []), fetchJSON(url('analysis.json'), null)]);
   if (!doc) throw new Error('piece.json not found next to this page');
-  const cueList = await fetchJSON(url('cues.json'), []);
-  const analysisData = await fetchJSON(url('analysis.json'), null);
   boot?.progress(0.1);
   const FROM = () => doc.song?.from ?? 0, TO = () => doc.song?.to ?? 60;
 
@@ -86,7 +84,8 @@ export async function createPlayer({ container = document.body, base = location.
   addEventListener('resize', resize); resize();
   const assets = new Assets(url);
   const kit = new SceneKit(scene, renderer, assets);
-  const perf = new PerfMeter(renderer, resolveBudget(doc.budget));
+  const perf = new PerfMeter(renderer, resolveBudget(doc.budget), { key: STUDIO || VIS || HOLD ? '' : doc.slug || 'piece' });
+  perf.scene = scene;
   // ?nofx: draw without the scene's look (to compare / measure)
   const post = NOFX ? null : new PostFX(renderer, { bloom: resolveBudget(doc.budget).tier !== 'low' });
   const bender = new WorldBend(scene);
@@ -103,8 +102,9 @@ export async function createPlayer({ container = document.body, base = location.
   const audioFns = audio.fns();
   audioFns.ground = (id, x, z) => { const y = kit.entities.get(id)?.inst?.heightAt?.(x, z); return Number.isFinite(y) ? y : 0; };   // the height of a terrain at x / z, in any formula
   let sheets;
-  const baseScope = (name) => makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, event: live.events } })(name);
+  let baseScope;   // (made once the sheets exist)
   const scope = (name) => {
+    if (name === 't') return live.t;
     const v = baseScope(name); if (v !== undefined) return v;
     const dot = name.indexOf('.'); if (dot < 0) return undefined;
     const e = kit.entities.get(name.slice(0, dot)), k = name.slice(dot + 1);
@@ -114,6 +114,7 @@ export async function createPlayer({ container = document.body, base = location.
     return e.fresh?.has(k) || !e.last || !(k in e.last) ? e.props[k] : e.last[k];
   };
   sheets = new SheetRunner({ world, scope, fns: audioFns });
+  baseScope = makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, get event() { return live.events; } } });
   sheets.onAssist = (l, on) => { if (simulating) return; if (on) ui.flash(l, false); ui.hold(l, on); };   // the assisted start shows its presses
   const bindings = new Bindings(), rules = new Rules();
   const env = { get: scope, fn: (n) => audioFns[n] };
@@ -221,22 +222,26 @@ export async function createPlayer({ container = document.body, base = location.
     }
   }
 
+  const TARGETS = new Map();   // "what.which" taken apart once
   function setTarget(target, v) {
-    if (target.startsWith('frame.')) { const k = target.slice(6); if (k in frame) frame[k] = v; return; }
-    if (target.startsWith('ui.')) { const k = target.slice(3); if (k in uiProps) uiProps[k] = v; return; }
-    if (target.startsWith('world.')) { world.set(target.slice(6), v); return; }
+    let w = TARGETS.get(target); if (!w) { const dot = target.indexOf('.'), head = target.slice(0, dot); TARGETS.set(target, w = [head, target.slice(dot + 1)]); }
+    const k = w[1];
+    if (w[0] === 'frame') { if (k in frame) frame[k] = v; return; }
+    if (w[0] === 'ui') { if (k in uiProps) uiProps[k] = v; return; }
+    if (w[0] === 'world') { world.set(k, v); return; }
     kit.set(target, v);
   }
 
-  function step(t, dt) {
+  function step(t, dt, lite = null) {   // lite: only what decides who is seen (see warmUp)
     live.t = t; live.dt = dt; sheets.noAssist = simPreset === 'auto';
     cues.update(t);
     if (simPreset) botStep(t);
     sheets.update(t, dt);
     Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
     Object.assign(uiProps, UI_DEFAULTS);
-    for (const e of kit.entities.values()) { e.last = e.props; e.props = { ...e.defaults }; e.fresh?.clear(); }   // last: what a formula reads of a prop not bound yet this frame
-    bindings.evaluate(env, dt, setTarget);
+    for (const e of kit.entities.values()) { const was = e.last; e.last = e.props; e.props = was && was !== e.props ? Object.assign(was, e.defaults) : { ...e.defaults }; if (e.fresh?.size) e.fresh.clear(); }   // last: what a formula reads of a prop not bound yet this frame
+    bindings.evaluate(env, dt, setTarget, lite?.list);
+    if (lite) { for (const id of lite.movers) { const e = kit.entities.get(id); e?.inst?.step?.(e.props, dt); } return; }
     // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
     // that lands after a condition became true still fires it when play resumes. The Studio
     // never unlocks real secrets.
@@ -532,12 +537,15 @@ export async function createPlayer({ container = document.body, base = location.
     camera.rotateY(w * (sw.yaw || 0) * D * Math.sin(ph + 0.9)); camera.rotateX(w * (sw.pitch || 0) * D * Math.sin(2 * ph + 0.4)); camera.rotateZ(w * (sw.roll || 0) * D * Math.cos(ph));
     camera.updateMatrixWorld(); return true;
   }
+  let warming = [], warmedAt = 0;   // moments still to be drawn once (see warmUp)
+  const glass = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });   // stands for a mirror floor's picture: what is reflected needs programs of its own
   let primed = false, bootDone = false;   // the first frame evaluates the timeline once (visibility bindings), even before play: otherwise every scene is drawn at once
   let fxT = FROM(), fxLast = FROM();   // the entities' own clock (frame.timeScale)
   const listeners = new Set();
   function frameLoop(now) {
     requestAnimationFrame(frameLoop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    perf.hold = !!post?.trans; perf.begin();
     input.poll();
     if (keysObj) Object.assign(live.keys, keysObj.value);
     let t = lastT;
@@ -578,10 +586,10 @@ export async function createPlayer({ container = document.body, base = location.
     if (outgoing && post) renderOutgoing(t);
     if (live.teach && sheets.controls(live.teach, live.t)) { ui.teach(sheets.defs.get(live.teach).teach); live.teach = null; }
     if (post) { post.motionFrame = cabinOf(live.shot); post.interactive = playable(); }   // a camera inside a car: motion blur in the car's frame
-    if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
+    if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; post.samples = perf.aa; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched
     transition(t, dt);
-    perf.sample(dt);
+    perf.end(); perf.sample(dt); warmNext(now, dt);
     listeners.forEach((f) => f(t));
     if (boot && !bootDone) { bootDone = true; boot.done(); }
     if (HOLD && running) {
@@ -601,42 +609,125 @@ export async function createPlayer({ container = document.body, base = location.
   boot?.progress(0.85);
   ui.note(hasSong ? (doc.song?.credit || '') : 'No song file yet — add it in the Studio (Project → Song).');
   await new Promise((r) => setTimeout(r, 30));   // let the bar paint before the shader compile blocks the thread
-  warmUp();
-  boot?.progress(0.97);
+  await warmUp();
+  boot?.progress(1);
   requestAnimationFrame(frameLoop);
 
   /**
-   * Compile every scene's shaders while loading. three.js builds a material's program for the
-   * lights that are visible, so each world (its own lights) would otherwise compile on the frame
-   * it first appears — a visible hitch right on the cut. Jump to each shot cue (bindings only,
-   * no full simulation: what matters is which entities and lights are visible there), compile,
-   * upload the textures, then rewind.
+   * Get every scene ready while loading, so nothing is prepared mid-play (a visible hitch right on the cut).
+   * three.js builds a material's program for the lights that are visible, so what counts is which entities are seen together
+   * with which lights. 1) run through the song in big steps, played by the sheets' own autoplay (some things only appear when a
+   * mechanic goes one way: the losing run follows), and ask for what had not been met before (it compiles in parallel, in the
+   * order of the song); 2) draw each of those moments once, a few pixels wide: graphics drivers finish the work only when
+   * something is really drawn. Loading waits for the opening only; the rest is drawn between frames as it gets ready (warmNext).
    */
-  function warmUp() {
-    const times = [...new Set(cues.cues.filter((c) => c.type === 'shot' && c.t >= FROM() && c.t <= TO()).map((c) => c.t + 0.05))].sort((a, b) => a - b);
-    if (!times.length) return;
-    const t0 = performance.now(), before = renderer.info.programs?.length ?? 0, textures = new Set();
+  async function warmUp() {
+    const t0 = performance.now(), before = renderer.info.programs?.length ?? 0, textures = new Set(), met = new Set(), shots = [], keep = simPreset;
+    const mc = new MessageChannel(), breathe = () => new Promise((r) => { mc.port1.onmessage = r; mc.port2.postMessage(0); });   // (timers are held back in a hidden page)
+    let slice = performance.now(); const rest = async (k) => { if (performance.now() - slice > 120) { boot?.progress(k); await breathe(); slice = performance.now(); } };
     // the cel look rewrites the materials' shaders: before compiling, or all of them would be compiled again as they appear, mid-play
     if ([...kit.entities.values()].some((e) => e.type === 'look' && e.def.params?.toon > 0)) toon.patchAll();
-    simulating = true; resetSim();
-    for (const t of times) {
-      step(t, 0); kit.update(0, t, t); applyCamera(t, 0);
-      // only what is on screen at this cut: compile() would otherwise build every material for these lights
-      const off = [];
-      scene.traverse((c) => {
-        if (!c.material) return;
-        for (let a = c; a; a = a.parent) if (!a.visible) { off.push([c, c.material]); c.material = null; return; }
-      });
-      try { renderer.compile(scene, camera); } catch (e) { /* a material that can't compile here compiles on first draw */ }
-      for (const [c, m] of off) c.material = m;
+    const all = [...kit.entities.values()].map((e) => { let light = false; e.inst?.object?.traverse?.((o) => { light ||= !!o.isLight; }); return { e, light, mirror: !!e.inst?.object?.userData?.mirror }; });
+    const lite = bindings.essential((JSON.stringify(doc.sheets || []).match(/[A-Za-z_]\w*\.[A-Za-z_]\w*/g) || []));
+    const runs = ['auto', (doc.simulate || []).find((s) => s.pattern === 'none')?.id ?? null];
+    const lit = (c, root) => { for (let a = c; a && a !== root.parent; a = a.parent) if (!a.visible) return false; return true; };
+    const cuts = cues.cues.filter((c) => c.type === 'shot').map((c) => c.t + 0.02), span = Math.max(1, TO() - FROM());
+    for (const [n, run] of runs.entries()) {
+      simPreset = run; simulating = true; resetSim(); let was = '', i = 0;
+      while (i < cuts.length && cuts[i] < FROM()) i++;
+      for (let t = FROM(), dt = 0; t <= TO();) {
+        step(t, dt, lite);
+        const on = all.filter(({ e }) => e.def.visible !== false && e.props.visible > 0.5), lights = on.filter((x) => x.light || x.mirror).map((x) => x.e.id).join(), sig = on.map((x) => x.e.id).join();
+        if (sig !== was) {
+          was = sig; const fresh = on.filter(({ e }) => !met.has(lights + '|' + e.id));
+          if (fresh.length) {
+            fresh.forEach(({ e }) => met.add(lights + '|' + e.id));
+            bindings.evaluate(env, 0, setTarget);   // only the newcomers are worked out, and seen
+            for (const { e } of all) if (e.inst?.object) e.inst.object.visible = false;
+            const vis = [], mats = new Set();
+            for (const { e, light } of on) {
+              const o = e.inst?.object; if (!o) continue; o.visible = true; const isNew = fresh.some((x) => x.e === e);
+              if (isNew || e.type === 'sky') e.inst.update?.(e.props, 0, t, t);
+              if (!isNew && !light) { o.visible = false; continue; }   // (the sky sets the fog, which is part of every material's program)
+              o.traverse((c) => { if (c.isLight) { if (!lit(c, o)) return; vis.push(c, true); } else { vis.push(c, true); if (isNew && c.material) for (const m of [].concat(c.material)) mats.add(m); } });   // the parts it keeps hidden for now (a car about to drive in, a piece that breaks off) come too, unless they are lights
+            }
+            shots.push({ t, mats, mirror: on.some((x) => x.mirror), todo: null, vis, fog: scene.fog });
+          }
+        }
+        const big = n ? 0.4 : playable() ? 1 / 12 : 0.25;   // finer while something is being played: the autoplay needs its rhythm
+        const next = i < cuts.length && cuts[i] < t + big ? cuts[i++] : t + big; dt = next - t; t = next;
+        await rest(0.85 + 0.05 * (n + (t - FROM()) / span));
+      }
     }
     scene.traverse((o) => [].concat(o.material || []).forEach((m) => {
       for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture) textures.add(v);
       for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.isRenderTargetTexture) textures.add(u.value);
     }));
     textures.forEach((tx) => { try { renderer.initTexture(tx); } catch (e) { /* not ready yet */ } });
-    simulating = false; resetSim(); cues.update(FROM());
-    if (DEBUG) console.info(`[warmUp] ${times.length} cuts, ${(renderer.info.programs?.length ?? 0) - before} programs, ${textures.size} textures, ${Math.round(performance.now() - t0)} ms`);
+    simPreset = keep; simulating = false; resetSim(); cues.update(FROM());
+    const t1 = performance.now(), soon = (params.has('from') ? +params.get('from') : FROM()) + 20, first = shots.filter((x) => x.t <= soon && x.t > soon - 40);
+    warming = shots.filter((x) => !first.includes(x));
+    for (const x of first) { warmAsk(x, Infinity); await rest(0.95); }
+    for (const [k, x] of first.entries()) {
+      while (!warmReady(x) && performance.now() - t1 < 8000) { await breathe(); await new Promise((r) => setTimeout(r, 10)); }
+      warmDraw(x); await rest(0.95 + 0.05 * (k / first.length));
+    }
+    if (DEBUG) console.info(`[warmUp] ${shots.length} moments (${warming.length} left for later), ${(renderer.info.programs?.length ?? 0) - before} programs, ${textures.size} textures, ${Math.round(t1 - t0)} + ${Math.round(performance.now() - t1)} ms`);
+  }
+  /** Has the driver finished the programs this moment needs? */
+  function warmReady(x) {
+    for (const m of x.mats) for (const p of renderer.properties.get(m).programs?.values() || []) if (p.isReady && !p.isReady()) return false;
+    return true;
+  }
+  /** With only what a moment shows (its newcomers and its lights) visible, do f. */
+  function warmWith(x, f) {
+    const now = [], fog = scene.fog; scene.traverse((o) => { now.push(o, o.visible); if (o !== scene) o.visible = false; });
+    for (let i = 0; i < x.vis.length; i += 2) { x.vis[i].visible = x.vis[i + 1]; for (let a = x.vis[i].parent; a; a = a.parent) a.visible = true; }
+    scene.fog = x.fog; try { f(); } catch (e) { /* it will be ready when its time comes */ }
+    for (let i = 0; i < now.length; i += 2) now[i].visible = now[i + 1]; scene.fog = fog;
+  }
+  /** Ask for the programs a moment needs, for about ms milliseconds; true once all are asked for. */
+  function warmAsk(x, ms) {
+    x.todo ||= [...x.mats]; if (!x.todo.length) return true;
+    const t0 = performance.now(), objs = []; for (let i = 0; i < x.vis.length; i += 2) if (x.vis[i].material) objs.push([x.vis[i], x.vis[i].material]);
+    warmWith(x, () => {
+      const rest = []; scene.traverse((o) => { if (o.material) { rest.push([o, o.material]); o.material = null; } });   // compile() takes everything in the scene, seen or not
+      try {
+        while (x.todo.length && performance.now() - t0 < ms) {
+          const some = new Set(x.todo.splice(0, ms === Infinity ? x.todo.length : 2)), used = [];
+          for (const [o, m] of objs) if ([].concat(m).some((q) => some.has(q))) { o.material = m; used.push(o); }
+          for (const into of x.mirror ? [null, glass] : [null]) try { renderer.setRenderTarget(into); renderer.compile(scene, camera); } catch (e) { /* it compiles on its first draw */ }
+          for (const o of used) o.material = null;
+        }
+      } finally { for (const [o, m] of rest) o.material = m; renderer.setRenderTarget(null); }
+    });
+    return !x.todo.length;
+  }
+  /** Draw what a moment brings, a few pixels wide, for about ms milliseconds; true once all of it has been drawn. */
+  function warmDraw(x, ms = Infinity) {
+    x.left ||= x.vis.filter((o, i) => i % 2 === 0 && o.material && [].concat(o.material).some((m) => x.mats.has(m)));
+    const t0 = performance.now();
+    warmWith(x, () => {
+      for (let i = 0; i < x.vis.length; i += 2) if (x.vis[i].material) x.vis[i].layers.mask |= 1 << 30, x.vis[i].layers.disable(0);   // out of the picture until its turn
+      try {
+        while (x.left.length && performance.now() - t0 < ms) {
+          const some = x.left.splice(0, ms === Infinity ? x.left.length : 1), cull = some.map((o) => o.frustumCulled);
+          for (const o of some) { o.layers.enable(0); o.frustumCulled = false; }
+          try { if (post) post.warm(scene, camera); else renderer.render(scene, camera); if (x.mirror) { renderer.setRenderTarget(glass); renderer.render(scene, camera); renderer.setRenderTarget(null); } } catch (e) { renderer.setRenderTarget(null); /* it will be drawn when its time comes */ }
+          some.forEach((o, i) => { o.frustumCulled = cull[i]; o.layers.disable(0); });
+        }
+      } finally { for (let i = 0; i < x.vis.length; i += 2) if (x.vis[i].material) { x.vis[i].layers.enable(0); x.vis[i].layers.disable(30); } }
+    });
+    return !x.left.length;
+  }
+  /** Between frames: one more moment, once it is ready (often on the title, now and then while playing; what comes next first). */
+  function warmNext(now, dt) {
+    if (!warming.length || now - warmedAt < (running ? Math.max(100, dt * 8000) : 30) || post?.trans) return; warmedAt = now;
+    const i = warming.findIndex((x) => x.t > lastT), ahead = [...warming.slice(Math.max(0, i)), ...warming.slice(0, Math.max(0, i))];
+    const ask = ahead.find((x) => !x.todo || x.todo.length);   // first ask for everything (it compiles in parallel), then draw
+    if (ask) { warmAsk(ask, running ? 4 : 12); return; }
+    if (running && playable() && !(ahead[0].t - lastT < 8)) return;   // hands on the controls: only what is about to be needed
+    const x = ahead.find(warmReady); if (x && warmDraw(x, running ? 3 : 10)) warming.splice(warming.indexOf(x), 1);
   }
   if (VIS) {
     ui.showStart(false); start(VIS_FROM());
@@ -674,7 +765,7 @@ export async function createPlayer({ container = document.body, base = location.
   });
 
   const player = {
-    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, sounds, camera, renderer, post, audio,
+    doc, cues, sheets, bindings, rules, world, kit, frame, uiProps, live, ui, actx, sounds, camera, renderer, post, audio, perf,
     /** Replace the song analysis (Studio: Analyze / edit BPM). */
     setAnalysis(data) { audio.set(data); simulateTo(lastT); },
     get director() { return director; }, directorReady,

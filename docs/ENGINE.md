@@ -371,7 +371,7 @@ Todo se coloca y ajusta desde el Studio; el motor solo aporta las piezas.
 - All of this is off with `?nofx` and costs nothing while its values are 0.
 - **On phones**:
   - Touch screens cap the resolution at the tier's `dprTouch` (mid 1.5, low 1.25, high 2) instead of `dprMax`.
-  - When frames run slow, the perf meter first drops motion blur and depth of field ("FX reducidos" in `?debug`), and only then lowers the resolution. When there is headroom again, the resolution comes back first, then the effects.
+  - When frames run slow, the quality goes down one step at a time: edge smoothing (4 → 2 samples), then motion blur, depth of field and the like, and only then the resolution. It comes back up the same way. Details in `docs/motor/12-rendimiento-y-presupuestos.md`.
   - The post-processing's own render targets no longer count against the content texture budget.
   - Measured at 750×1624 on an Iris Xe (Pursuit): scene 4.7 ms; post with bloom, grade, grain, vignette and motion blur about 3 ms more; motion blur about 0.4 ms; depth of field about 0.7 ms. At the 1.5× touch cap the full frame was 4.4 ms. Real phones still need checking.
 
@@ -425,9 +425,10 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - The toy car is centred on the band (`position` `[0, 0, 0]`).
   - Pursuit's road is straight for its first 30 m, so the top-down view sees road and not ground.
 - **Motion through the cut**: the incoming mechanic starts on the cut (Pursuit now starts at 94.6, not 95). The toy car accelerates into the cut instead of easing out, so it reaches roughly the Pursuit car's starting speed.
-- **Shader warm-up**: on load the player jumps to every shot cue, sets that moment's visibility, and compiles what is visible there for that moment's lights. It also uploads every texture.
+- **Shader warm-up**: on load the player runs through the whole song in fast steps (once playing, once losing), notes each new combination of lights and entities, and asks for its programs, which compile in parallel.
   - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.
-  - Cost in Tentación: about 110 programs, 0.5–0.8 s, behind the title screen.
+  - Loading waits only for the first 20 seconds of the piece. The rest is prepared on the title screen and, a little at a time, while playing, starting with what comes next.
+  - `mirrorFloor` needs programs of its own for what it reflects: they are prepared too.
   - `?debug` logs `[warmUp]`.
 
 ### Elusion → Provocation: through the sky (one camera move)

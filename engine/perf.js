@@ -32,16 +32,23 @@ export class PerfMeter {
   /**
    * @param {import('three').WebGLRenderer} renderer
    * @param {object} budget  from resolveBudget()
-   * @param {{adaptive?:boolean, minDpr?:number}} [opts]
+   * @param {{adaptive?:boolean, minDpr?:number, key?:string}} [opts]  key: remembers the quality this device ended on, for its next visit
    */
-  constructor(renderer, budget, { adaptive = true, minDpr = 1 } = {}) {
+  constructor(renderer, budget, { adaptive = true, minDpr = 1, key = '' } = {}) {
     // minDpr: never below one render pixel per CSS pixel (or the screen's own density, if lower): under that the frame turns visibly pixelated
     this.r = renderer; this.b = budget; this.adaptive = adaptive; this.minDpr = Math.min(minDpr, window.devicePixelRatio || 1);
     const touch = !!window.matchMedia?.('(pointer: coarse)').matches;
     this.cap = touch ? Math.min(budget.dprMax, budget.dprTouch ?? budget.dprMax) : budget.dprMax;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.cap);
     this.r.setPixelRatio(this.dpr);
-    this.fx = 2;          // effects level: 2 = all · 1 = without motion blur and depth of field (dropped before resolution)
+    // Quality steps, best first. What shows least goes first: edge smoothing (4 → 2 samples), then motion blur / depth of field /
+    // contact shadows (fx 2 → 1), then resolution. aa and fx are read by the player each frame (post.js applies them).
+    this.steps = [{ aa: 4, fx: 2, dpr: this.dpr }, { aa: 2, fx: 2, dpr: this.dpr }, { aa: 2, fx: 1, dpr: this.dpr }];
+    for (let d = this.dpr - 0.25; d > this.minDpr - 0.249; d -= 0.25) this.steps.push({ aa: 2, fx: 1, dpr: Math.max(this.minDpr, d) });
+    this.level = 0; this.fx = 2; this.aa = 4; this.retry = 15; this.raisedAt = -1e9; this.clock = 0;
+    this.hold = false;    // true while the picture must not change quality (a shot transition)
+    this.key = key ? `ludo.quality:${key}` : ''; this.work = []; this.timer = this._gpuTimer();
+    if (adaptive && this.key) try { const was = JSON.parse(localStorage.getItem(this.key) || 'null'); if (was && Date.now() - was.at < 14 * 864e5) this.setLevel(was.level); } catch (e) { /* storage blocked */ }
     this.reserved = 0;    // textures the engine itself owns (post-processing targets): not counted against the budget
     this.frames = []; this.slowFor = 0; this.fastFor = 0; this.peak = {};
     this.el = null;
@@ -49,32 +56,70 @@ export class PerfMeter {
 
   /** Call once per frame, right after renderer.render(). dt in seconds. */
   sample(dt) {
-    const i = this.r.info;
+    const i = this.r.info, at = performance.now(), gap = at - (this.sampledAt ?? at); this.sampledAt = at;
+    if (gap > 200) { this.frames.length = 0; this.work.length = 0; this.slowFor = this.fastFor = 0; return; }   // the page was asleep (another tab, a covered window) or something was loading: that says nothing about the device
     const ms = dt * 1000;
     this.frames.push(ms); if (this.frames.length > 90) this.frames.shift();
     const sorted = [...this.frames].sort((a, b) => a - b);
     const p90 = sorted[Math.floor(sorted.length * 0.9)] || 0;
     const now = {
       drawCalls: i.render.calls, triangles: i.render.triangles,
-      textures: Math.max(0, i.memory.textures - this.reserved), geometries: i.memory.geometries, frameMs: p90,
+      ...this.inUse(i), frameMs: p90,
     };
     for (const k in now) this.peak[k] = Math.max(this.peak[k] || 0, now[k]);
     this.now = now;
 
-    // Adaptive resolution: sustained slow frames → lower DPR; sustained headroom → raise it back.
-    if (this.adaptive && this.frames.length > 30 && !document.hidden) {
-      if (p90 > this.b.frameMs * 1.2) { this.slowFor += dt; this.fastFor = 0; }
-      else if (p90 < this.b.frameMs * 0.75) { this.fastFor += dt; this.slowFor = 0; }
-      else { this.slowFor = 0; this.fastFor = 0; }
-      // too slow: first the costly effects go, then resolution · headroom: resolution comes back first, then the effects
-      const maxDpr = Math.min(window.devicePixelRatio || 1, this.cap);
-      if (this.slowFor > 1.5 && this.fx > 1) { this.fx = 1; this.slowFor = 0; }
-      else if (this.slowFor > 1.5 && this.dpr > this.minDpr) this.setDpr(this.dpr - 0.25);
-      else if (this.fastFor > 4 && this.dpr < maxDpr) this.setDpr(Math.min(maxDpr, this.dpr + 0.25));
-      else if (this.fastFor > 6 && this.fx < 2) { this.fx = 2; this.fastFor = 0; }
+    // Adaptive quality: sustained slow frames → a step down; sustained headroom → a step back up.
+    // A screen shows 60 frames a second at most, so frame times alone never tell how much room is left: what the frame really
+    // took (CPU, and the GPU's own clock where the browser gives it) does. Without that clock: try again now and then, less often each time it fails.
+    if (this.cpu !== undefined) { this.work.push(Math.max(this.cpu, this.gpu ?? 0)); if (this.work.length > 90) this.work.shift(); }
+    this.clock += dt;
+    if (this.adaptive && this.frames.length > 30 && !document.hidden && !this.hold) {
+      const typical = sorted[Math.floor(sorted.length * 0.7)], w = [...this.work].sort((a, b) => a - b)[Math.floor(this.work.length * 0.8)] ?? 0, timed = this.gpu !== undefined;
+      const slow = typical > this.b.frameMs * 1.2 && !(timed && w < this.b.frameMs * 0.6);   // slow for a reason of ours (a browser saving battery is not: lowering the picture would not help)
+      const roomy = timed ? w < this.b.frameMs * 0.62 && !slow : typical < this.b.frameMs * 0.75 || (typical < this.b.frameMs * 1.1 && this.clock - this.raisedAt > this.retry);
+      this.slowFor = slow ? this.slowFor + dt : 0; this.fastFor = roomy ? this.fastFor + dt : 0;
+      if (this.slowFor > 1.5 && this.level < this.steps.length - 1) { if (this.clock - this.raisedAt < 12) this.retry = Math.min(240, this.retry * 2); this.setLevel(this.level + 1, true); }
+      else if (this.fastFor > 5 && this.level > 0 && this.clock - this.raisedAt > (this.retry > 15 ? this.retry : 0)) { this.raisedAt = this.clock; this.setLevel(this.level - 1, true); }
     }
     if (this.el) this.draw();
   }
+
+  /** Textures and geometries of what is on screen (everything is sent to the GPU while loading, so its own count is the whole piece). */
+  inUse(info) {
+    if (!this.scene) return { textures: Math.max(0, info.memory.textures - this.reserved), geometries: info.memory.geometries };
+    if (this.el && (this.tick = (this.tick || 0) + 1) % 30 === 1) {
+      const g = new Set(), t = new Set();
+      this.scene.traverseVisible((o) => { if (!o.material) return; if (o.geometry) g.add(o.geometry); if (o.isLight) return;
+        for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) t.add(v); for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) t.add(u.value); } });
+      this.shown = { textures: t.size, geometries: g.size };
+    }
+    return this.shown || { textures: 0, geometries: 0 };
+  }
+
+  /** Go to a quality step (0 = the best). save: keep it for this device's next visit. */
+  setLevel(n, save = false) {
+    this.level = Math.max(0, Math.min(this.steps.length - 1, Math.round(n) || 0)); const s = this.steps[this.level];
+    this.aa = s.aa; this.fx = s.fx; this.frames.length = 0; this.work.length = 0; this.slowFor = this.fastFor = 0;
+    if (Math.abs(s.dpr - this.dpr) > 1e-3) this.setDpr(s.dpr);
+    if (save && this.key) try { localStorage.setItem(this.key, JSON.stringify({ level: this.level, at: Date.now() })); } catch (e) { /* storage blocked */ }
+  }
+
+  /** The GPU's own clock (EXT_disjoint_timer_query): results arrive a few frames later. null where the browser does not offer it. */
+  _gpuTimer() {
+    const gl = this.r.getContext(), ext = gl.getExtension?.('EXT_disjoint_timer_query_webgl2'); if (!ext) return null;
+    const waiting = [], free = []; let open = null;
+    return {
+      begin: () => {
+        while (waiting.length && gl.getQueryParameter(waiting[0], gl.QUERY_RESULT_AVAILABLE)) { const q = waiting.shift(); if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) this.gpu = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; free.push(q); }
+        if (waiting.length < 4) { open = free.pop() || gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, open); }
+      },
+      end: () => { if (open) { gl.endQuery(ext.TIME_ELAPSED_EXT); waiting.push(open); open = null; } },
+    };
+  }
+  /** Around everything a frame does. */
+  begin() { this.t0 = performance.now(); this.timer?.begin(); }
+  end() { this.timer?.end(); this.cpu = performance.now() - this.t0; }
 
   setDpr(v) {
     this.dpr = Math.round(v * 100) / 100; this.slowFor = 0; this.fastFor = 0;
@@ -108,6 +153,6 @@ export class PerfMeter {
     const load = this.load, lc = load > 1 ? '#ff4d4d' : load > 0.8 ? '#ffb800' : '#3ddc84';
     this.el.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>CARGA MÁX · ${this.b.tier.toUpperCase()}</b><b style="color:${lc}">${Math.round(load * 100)}%</b></div>
       ${row('Frame p90 (ms)', 'frameMs', (v) => v.toFixed(1))}${row('Draw calls', 'drawCalls')}${row('Triangles', 'triangles')}${row('Textures', 'textures')}${row('Geometries', 'geometries')}
-      <div style="opacity:.7">DPR ${this.dpr}${this.adaptive ? ' (adaptive)' : ''}${this.fx < 2 ? ' · FX reducidos' : ''}</div>`;
+      <div style="opacity:.7">DPR ${this.dpr}${this.adaptive ? ' (adaptive)' : ''}${this.aa < 4 ? ` · AA ${this.aa}×` : ''}${this.fx < 2 ? ' · FX reducidos' : ''} · CPU ${(this.cpu ?? 0).toFixed(0)}${this.gpu !== undefined ? ` GPU ${this.gpu.toFixed(0)}` : ''} ms</div>`;
   }
 }

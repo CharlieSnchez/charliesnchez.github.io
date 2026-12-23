@@ -36,16 +36,33 @@ Además, `window.__player` queda expuesto (ver `15-flujo-de-trabajo-y-pruebas.md
 
 ## 3. Adaptación automática (en juego)
 
-| Condición (p90 del tiempo de fotograma) | Acción |
-| --- | --- |
-| > 1,2 × `frameMs` durante 1,5 s | Primero baja los efectos a nivel 1 (sin motion blur ni profundidad de campo). |
-| Sigue por encima | Baja el DPR en pasos de 0,25 hasta un mínimo de 0,75. |
-| < 0,75 × `frameMs` durante 4 s | Sube el DPR un paso. |
-| < 0,75 × `frameMs` durante 6 s | Vuelve a efectos completos (nivel 2). |
+La calidad tiene escalones (`perf.steps`). Primero se quita lo que menos se nota:
 
-## 4. Precalentado (`warmUp`)
+| Nivel | Suavizado de bordes | Efectos | Resolución |
+| --- | --- | --- | --- |
+| 0 | 4 muestras | todos | completa |
+| 1 | 2 | todos | completa |
+| 2 | 2 | sin motion blur, profundidad de campo ni similares | completa |
+| 3 y más | 2 | igual que el 2 | baja de 0,25 en 0,25, hasta el mínimo |
 
-Al cargar, antes de la pantalla de título, el reproductor salta a cada cue de plano, compila los shaders de lo visible y sube las texturas a la GPU, para que ningún corte tartamudee la primera vez. Precarga además todos los modelos de la pieza.
+- **Cuándo cambia**: si va lento durante 1,5 s, baja un nivel; si le sobra tiempo durante 5 s, sube uno. Si al subir vuelve a ir lento, espera cada vez más antes de probar otra vez (hasta 4 minutos).
+- **Qué mide**: el tiempo real de trabajo de la CPU y de la GPU (`EXT_disjoint_timer_query_webgl2`, donde existe), no solo el tiempo entre fotogramas. En una pantalla de 60 Hz el fotograma nunca baja de 16,7 ms, así que con eso solo no se sabría si sobra tiempo.
+- No cuenta las pausas de más de 200 ms (pestaña tapada) ni las transiciones.
+- **Recuerda el nivel** de cada pieza durante 14 días (`localStorage`, `ludo.quality:<slug>`), para no empezar a tirones en un equipo lento.
+- Para probar un nivel a mano: `__player.perf.adaptive = false; __player.perf.setLevel(2)`.
+
+## 4. Carga y precalentado (`warmUp`)
+
+- **Descargas a la vez**: `boot.js` pide three.js y los módulos del motor desde el principio; `piece.json`, `cues.json` y el análisis se bajan en paralelo.
+- **Recorrido**: el reproductor pasa la canción entera a pasos rápidos, una vez jugando y otra perdiendo. Solo evalúa los bindings que hacen falta para saber qué se ve (`bindings.essential`). Cada combinación nueva de luces y entidades es un «momento», y se piden sus programas, que se compilan en paralelo.
+- **La carga solo espera a los primeros 20 s** de la pieza. Los demás momentos se preparan en la pantalla de título y, poco a poco, mientras se juega, empezando por el más próximo (`warmNext`). Mientras el jugador tiene el control, solo se dibuja lo que hará falta en los 8 s siguientes.
+- Cada momento se dibuja una vez en una imagen de 8×8 píxeles: algunos controladores no terminan el trabajo hasta que se dibuja.
+- Un `mirrorFloor` necesita programas propios para lo que refleja; también se preparan.
+
+### Menos trabajo por fotograma
+- **Composite a medida**: `post.js` compila el último paso solo con los efectos que están activos. Hasta que está listo, dibuja con el completo, que da la misma imagen.
+- **Transiciones en vivo**: el plano que sale se dibuja al 60 % de resolución.
+- **Fórmulas**: `expr.js` convierte cada una en una sola función de JavaScript.
 
 ## 5. Costes medidos (ENGINE.md, Iris Xe)
 
@@ -54,6 +71,8 @@ Al cargar, antes de la pantalla de título, el reproductor salta a cada cue de p
 | Look (bloom + gradación), 2000×1125 | +1,5–1,7 ms |
 | Profundidad de campo, 1536×1152 | ≈ 1,4 ms |
 | Motion blur | ≈ 0,4 ms |
+| Composite completo → a medida (Tentación, 1920×1080) | 4,5 ms → 2,0–2,4 ms |
+| Suavizado de bordes, 4 → 2 muestras (1920×1080) | −2 ms |
 | Composite sin efectos (copia) | ≈ el MSAA del lienzo |
 | Avatares KIZAO tras atlas | ~430 → ~255 draw calls, ~270 → ~12 texturas |
 | Cara VRoid tras `vrm-slim` | ~2,7 MB → ~0,2 MB |

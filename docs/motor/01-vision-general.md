@@ -80,7 +80,7 @@ No hay build de JavaScript ni bundler: todo son módulos ES servidos tal cual. `
 2. Crea renderer (sombras PCF suaves, ACES filmic, sRGB), cámara (fov 45, near 0.1, far 1500), `SceneKit`, `PerfMeter`, `PostFX` (salvo `?nofx`), `WorldBend`, `ToonShade`.
 3. **Precarga** todos los modelos que la escena usa (`Assets.filesOf`), y después `applyAll()`: construye entidades, compila hojas / bindings / reglas, configura la UI.
 4. Prepara el audio (si no hay canción, un buffer de silencio de `song.to + 2` s).
-5. **warmUp()**: salta a cada cue de plano, deja visible solo lo de ese instante, compila shaders y sube texturas (evita tirones en los cortes). Con `?debug` lo registra como `[warmUp] N cuts, P programs…`.
+5. **warmUp()**: recorre la canción entera a pasos rápidos, anota cada combinación nueva de luces y entidades y pide sus shaders (evita tirones en los cortes). La carga solo espera a los primeros 20 s; el resto se prepara después. Con `?debug` lo registra como `[warmUp] N moments (M left for later), P programs…`.
 6. Muestra la pantalla de inicio (o arranca sola en visualizer / `?autoplay`).
 
 ## 5. Ciclo de un fotograma

@@ -24,7 +24,7 @@ void main(){ vec3 d = cameraPosition - vW; float dist = length(d), up = d.y / di
   for (int i = -3; i <= 3; i++) { float f = float(i) / 3., g = exp(-2. * f * f); c += g * min(texture2D(map, q + vec2(0., f * b)).rgb, vec3(4.)); a += g; }
   float look = mix(v.w, 1., pow(1. - clamp(up, 0., 1.), 2.)); gl_FragColor = vec4(col + c / a * s * look, 1.); }` });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size).rotateX(-Math.PI / 2), mat), base = new THREE.Vector3(...p.position), cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2(), to = new THREE.Vector3(), M = new THREE.Matrix4();
-      mesh.frustumCulled = false; scene.add(mesh); let busy = false;
+      mesh.frustumCulled = false; mesh.userData.mirror = true; scene.add(mesh); let busy = false;
       mesh.onBeforeRender = (r, sc, c) => {
         const h = mesh.position.y; if (busy || !(u.s.value > 0) || !c.isPerspectiveCamera || c.matrixWorld.elements[13] <= h) return;
         busy = true; const was = r.getRenderTarget(), face = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel(), auto = r.shadowMap.autoUpdate, wAuto = sc.matrixWorldAutoUpdate;

@@ -184,31 +184,40 @@ export class SheetRunner {
  *   { "target": "sky.dawn", "expr": "...", "smooth": 0.9 }    smooth = follow speed (1/s); omit for instant
  */
 export class Bindings {
-  constructor() { this.list = []; this.errors = new Map(); this.cur = new Map(); }
+  constructor() { this.list = []; this.errors = new Map(); this.cur = []; }   // cur: each binding's value now
   setDefs(defs = []) {
     this.errors.clear();
     this.list = defs.map((b, i) => {
-      try { return { ...b, fn: compile(b.expr).fn, i }; } catch (e) { this.errors.set(i, e.message); return null; }
+      try { const c = compile(b.expr); return { ...b, fn: c.fn, names: c.names, i }; } catch (e) { this.errors.set(i, e.message); return null; }
     }).filter(Boolean);
-    this.cur.clear();
+    this.cur = [];
   }
-  reset() { this.cur.clear(); }
-  /** @param env  {get, fn}   @param set (target, value) */
-  evaluate(env, dt, set) {
-    for (const b of this.list) {
+  reset() { this.cur = []; }
+  /** The bindings that decide what is seen, and what those and the sheets read (names: what the sheets' formulas mention): enough to run through the song in a hurry. */
+  essential(names) {
+    const need = new Set(names), pick = new Set();
+    for (let more = true; more;) { more = false;
+      for (const b of this.list) { if (pick.has(b)) continue; const [id, k] = b.target.split('.');
+        if (k !== 'visible' && !need.has(b.target) && !need.has(`${id}.distance`) && !need.has(`${id}.velocity`)) continue;
+        pick.add(b); more = true; b.names.forEach((n) => need.add(n)); } }
+    return { list: this.list.filter((b) => pick.has(b)), movers: new Set([...need].filter((n) => /\.(distance|velocity)$/.test(n)).map((n) => n.split('.')[0])) };
+  }
+  /** @param env  {get, fn}   @param set (target, value)   @param list  only these (see essential) */
+  evaluate(env, dt, set, list = this.list) {
+    for (const b of list) {
       if (b.enabled === false) continue;
       let v;
       try { v = b.fn(env); } catch (e) { this.errors.set(b.i, e.message); continue; }
       if (v === undefined || v === null || (typeof v === 'number' && !Number.isFinite(v))) continue;   // e.g. a sheet var read before its sheet starts: keep the resting / last value
       if (b.smooth && typeof v === 'number') {
-        const c = this.cur.has(b.i) ? this.cur.get(b.i) : v;
+        const c = this.cur[b.i] ?? v;
         v = c + (v - c) * Math.min(1, dt * b.smooth);
       }
-      this.cur.set(b.i, v);
+      this.cur[b.i] = v;
       set(b.target, v);
     }
   }
-  value(i) { return this.cur.get(i); }
+  value(i) { return this.cur[i]; }
 }
 
 /**

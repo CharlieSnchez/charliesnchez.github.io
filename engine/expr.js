@@ -6,7 +6,7 @@
 //
 // Numbers, "strings", true/false, names (dotted: escape.gap), + - * / % ^, comparisons
 // == != < <= > >=, && || !, ternary a ? b : c, and calls to whitelisted functions only.
-// It's parsed once into a closure tree: safe (no eval) and fast enough to run every frame.
+// It's parsed once and turned into one function: only what the parser accepts can run, never the text itself.
 
 const FUNCS = {
   clamp: (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -144,9 +144,26 @@ function compileNode(node, names) {
  * env = { get(name) -> value, fn(name) -> function|undefined }
  */
 export function compile(src) {
-  const names = new Set();
-  const fn = compileNode(parse(String(src)), names);
+  const names = new Set(), ast = parse(String(src));
+  const slow = compileNode(ast, names); let fn = slow;
+  // The same tree written as one plain function: many times faster than walking it (a jump to a later chapter evaluates millions).
+  // Only what parse() accepts gets here (numbers, quoted names, the functions above), never the author's text. Where a page forbids it: the tree.
+  try { fn = new Function('F', 'ext', names.has('t') ? `return (e) => { const t = e.get('t'); return ${emit(ast)}; };` : `return (e) => ${emit(ast)};`)(FUNCS, extFn); } catch (e) { fn = slow; }
   return { fn, names: [...names], src };
+}
+const extFn = (e, name) => { const f = e.fn(name); if (!f) throw new Error(`unknown function ${name}()`); return f; };
+const JS_OP = { '==': '===', '!=': '!==' };
+function emit(n) {
+  switch (n.n) {
+    case 'lit': return typeof n.v === 'number' ? `(${n.v})` : JSON.stringify(n.v);
+    case 'name': return n.v === 't' ? 't' : `e.get(${JSON.stringify(n.v)})`;   // (the song time is read once: nearly every formula uses it, often many times)
+    case 'neg': return `(-${emit(n.a)})`;
+    case 'not': return `(!${emit(n.a)})`;
+    case 'tern': return `(${emit(n.c)} ? ${emit(n.a)} : ${emit(n.b)})`;
+    case 'call': return `${Object.hasOwn(FUNCS, n.f) ? `F.${n.f}` : `ext(e, ${JSON.stringify(n.f)})`}(${n.args.map(emit).join(', ')})`;
+    case 'bin': if (n.op === '^') return `Math.pow(${emit(n.a)}, ${emit(n.b)})`; if (n.op in BIN) return `(${emit(n.a)} ${JS_OP[n.op] || n.op} ${emit(n.b)})`;
+  }
+  throw new Error('bad node');
 }
 
 /** Compile without throwing: { ok, fn?, error? } — for live editing in the Studio. */

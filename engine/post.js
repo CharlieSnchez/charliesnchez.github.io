@@ -246,6 +246,12 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
+// The composite holds every effect; most shots use a few. Each combination gets its own trimmed copy, where the switches that
+// are at 0 are constants and the compiler drops their code. Until a copy is ready (it compiles in the background) the full one draws.
+const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion'];
+const trimmed = (off) => COMPOSITE.replace(/uniform float ([^;]+);/g, (_, list) => { const names = list.split(',').map((n) => n.trim()), on = names.filter((n) => !off.has(n));
+  return (on.length ? `uniform float ${on.join(', ')};` : '') + names.filter((n) => off.has(n)).map((n) => ` const float ${n} = 0.0;`).join(''); });
+
 export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5, warp: 6, window: 7 };
 const WHIP_DIRS = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
 
@@ -272,9 +278,10 @@ export class PostFX {
     };
     Object.assign(this.u, { tAO: { value: null }, occlusion: { value: 0 }, occlusionColor: { value: new THREE.Color(0, 0, 0) } });
     this.mAo = mat(AO, { tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, radius: { value: 0.6 }, scale: { value: 1 }, aspect: { value: 1 }, px: { value: new THREE.Vector2() } });
-    this.mComp = mat(COMPOSITE, this.u);
+    this.mComp = mat(COMPOSITE, this.u); this.trims = new Map(); this.mat = mat;
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
-    this.size = new THREE.Vector2(); this.target = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
+    this.samples = 4;   // edge smoothing (the perf meter lowers it first)
+    this.size = new THREE.Vector2(); this.target = null; this.low = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
     this.fisheye = 0;   // frame.fisheye (player sets it each frame)
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
@@ -284,19 +291,45 @@ export class PostFX {
     this.neutral = { p: { bloomStrength: 0, bloomThreshold: 1, bloomRadius: 0, saturation: 1, contrast: 1, shadows: '#ffffff', highlights: '#ffffff' }, props: {} };
   }
 
+  /** What a scene is drawn into: smooth edges (samples), and its depth for the lens effects. */
+  _sceneTarget(w, h) {
+    const t = new THREE.WebGLRenderTarget(w, h, { samples: this.samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8';
+    t.depthTexture = new THREE.DepthTexture(w, h); t.depthTexture.type = THREE.UnsignedIntType;   // depth of field + motion blur read it
+    return t;
+  }
+
   _ensure(w, h) {
+    if (this.target && this.target.samples !== this.samples) for (const t of [this.target, this.low]) if (t) { t.dispose(); t.samples = this.samples; }
     if (this.target && this.target.width === w && this.target.height === h) return;
     [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || []), this.ao].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    this.target = new THREE.WebGLRenderTarget(w, h, { samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-    this.target.isXRRenderTarget = true; this.target.texture.colorSpace = THREE.SRGBColorSpace; this.target.texture.internalFormat = 'RGBA8';
-    this.target.depthTexture = new THREE.DepthTexture(w, h); this.target.depthTexture.type = THREE.UnsignedIntType;   // depth of field + motion blur read it
+    this.target = this._sceneTarget(w, h);
+    this.low?.depthTexture?.dispose(); this.low?.dispose(); this.low = null;
     this.prev = new THREE.WebGLRenderTarget(w, h, o); this.prev.texture.internalFormat = 'RGBA8'; this.r.initRenderTarget(this.prev);   // the outgoing shot's last frame
     this.ao = null;
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
     this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));
     this.blurs = [new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o)];   // depth of field: the blurred frame + how much of it to use (alpha)   // up chain: ups[i] = mips[i] + blur(ups[i+1])
+  }
+
+  /** The composite with only the effects this frame uses (the full one while that copy compiles). */
+  _trim(out) {
+    const off = SWITCHES.filter((k) => !(this.u[k].value > 0)), key = (out ? 'o,' : '') + off.join();
+    let e = this.trims.get(key);
+    if (!e) {
+      this.trims.set(key, e = { m: this.mat(trimmed(new Set(off)), this.u), ready: false });
+      this.quad.material = e.m; this.r.setRenderTarget(out);
+      this.r.compileAsync(this.qScene, this.qCam).then(() => { e.ready = true; }, () => {});
+    }
+    return e.ready ? e.m : this.mComp;
+  }
+
+  /** Draw a scene a few pixels wide, so the driver has everything it needs before it is seen (loading). */
+  warm(scene, camera) {
+    const r = this.r; if (this.tiny && this.tiny.samples !== this.samples) { this.tiny.depthTexture.dispose(); this.tiny.dispose(); this.tiny = null; }
+    this.tiny ||= this._sceneTarget(8, 8); r.setRenderTarget(this.tiny); r.render(scene, camera); r.setRenderTarget(null);
   }
 
   /** Keep the frame just drawn as the outgoing shot of a transition (call right after render()). */
@@ -311,9 +344,12 @@ export class PostFX {
   /** Draw the outgoing shot, finished with its own look (bloom, grade, lens), into the transition's old frame (a "live" transition keeps it moving). */
   renderPrev(scene, camera, look, lens) {
     const r = this.r; r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
+    // two shots at once would cost two frames: the one that is melting away is filmed at a lower resolution
+    this.low ||= this._sceneTarget(Math.max(1, Math.round(this.size.x * 0.6)), Math.max(1, Math.round(this.size.y * 0.6)));
+    const full = this.target; this.target = this.low;
     r.setRenderTarget(this.target); r.render(scene, camera);
     this._compose(camera, look, null, this.prev, { lens: lens || { aperture: 0 }, motion: false });
-    this.prevGraded = true;
+    this.target = full; this.prevGraded = true;
   }
 
   /** Double exposure: film another shot (its camera) into its own frame, finished with the look; render() lays it over (dbl = { k, mode }). */
@@ -399,7 +435,7 @@ export class PostFX {
     }
     const occ = depth && full ? Math.max(0, p.occlusion || 0) * Math.max(0, props.occlusion ?? 1) : 0;
     if (occ > 0) {
-      this.ao ||= new THREE.WebGLRenderTarget(Math.max(1, this.target.width >> 1), Math.max(1, this.target.height >> 1), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this.ao ||= new THREE.WebGLRenderTarget(Math.max(1, this.size.x >> 1), Math.max(1, this.size.y >> 1), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
       const a = this.mAo.uniforms; a.tDepth.value = this.target.depthTexture; a.projInv.value.copy(camera.projectionMatrixInverse); a.radius.value = p.occlusionSize || 0.6;
       a.scale.value = camera.projectionMatrix.elements[5] * 0.5; a.aspect.value = this.target.width / this.target.height; a.px.value.set(1 / this.ao.width, 1 / this.ao.height); this._pass(this.mAo, this.ao);
       u.tAO.value = this.ao.texture; u.occlusionColor.value.set(p.occlusionColor || '#0a1012').convertLinearToSRGB();
@@ -442,6 +478,6 @@ export class PostFX {
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
     u.lift.value.set(p.lift || '#000000').convertLinearToSRGB(); u.gamma.value = p.gamma || 1; u.temperature.value = p.temperature || 0;
     if (out) u.vignette.value = 0, u.grain.value = 0, u.gate.value = 0, u.leak.value = 0, u.weave.value = 0;   // the old frame of a transition: the new frame adds them once
-    this._pass(this.mComp, out);
+    this._pass(this._trim(out), out);
   }
 }
