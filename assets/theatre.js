@@ -22,7 +22,8 @@ const CSS = `
 .th-stage .th-prog.on { opacity: 1; }
 .th-stage .th-prog i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); transition: transform .3s ease; }
 @keyframes thSpin { to { transform: rotate(360deg); } }
-.th-bar { width: min(96vw, calc((100svh - 96px) * var(--arn))); display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity .4s .25s, transform .4s .25s; }
+/* the bar sits above the piece (order -1: it comes first in the column), sliding down into place */
+.th-bar { order: -1; width: min(96vw, calc((100svh - 96px) * var(--arn))); display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(-8px); transition: opacity .4s .25s, transform .4s .25s; }
 .theatre.open .th-bar { opacity: 1; transform: none; }
 .th-bar .th-title { font-family: var(--display); font-size: 28px; line-height: 1; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-bar .btn svg { width: 16px; height: 16px; }
