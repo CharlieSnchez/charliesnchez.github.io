@@ -74,6 +74,19 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 | Materia | `shatter` 0 (s desde que se rompió; necesita `shards`), `shade` 1 (1 = iluminado, 0 = negro) |
 | Venda-carretera | `bandGlow` 1, `bandUnroll` 0 (0 alrededor de la cabeza … 1 recta), `bandPivot` 0 (ángulo del anillo), `bandStretch` 1 (largos de venda), `bandShift` 0 (desliza la pintura; 1/32 = un trazo) |
 
+**Rutina (`routine`, `routineGap`)**: un baile lento para un personaje sin clip. Posturas clave en grados; el cuerpo pasa por ellas sin pararse y vuelve a la primera en `routineGap` segundos.
+
+```
+0: armR 122 0 4, armL 44 0 2, legL 33 0 0 55 35, stand 1; 1.6: armR 130 -4 6; 3.4: …
+```
+
+- `armL / armR`: altura (0 colgando, 90 horizontal, 180 arriba) · adelante · codo · giro.
+- `legL / legR`: abierta · adelante · rodilla · punta · rotación.
+- `spine`: adelante · giro · lado. `hips`: giro · lado · bajar (cm). `head`: asentir · giro · inclinar.
+- `stand`: pie de apoyo (0 izquierdo, 1 derecho); ese pie no se mueve del sitio.
+- Lo que una postura no nombra se queda como en la anterior.
+- Props: `routineMix` (0..1) y `routineAt` (segundo en el que se congela; −1 = corre).
+
 ---
 
 ## avatar — Personaje anime VRM + clips de Mixamo

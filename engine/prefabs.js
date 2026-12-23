@@ -16,6 +16,7 @@ import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mirrorFloorPrefab } from './mirror.js';
 import { crtPrefab } from './crt.js';
+import { Routine } from './routine.js';
 import { stelePrefab, steleGeometry } from './stele.js';
 import { lathePrefab } from './lathe.js';
 import { wreckPrefab } from './wreck.js';
@@ -901,7 +902,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
-      floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01) },
+      floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
+    // routine: a dance written as key postures, looped on the body's own clock (see routine.js for the format; for a body with no clip) · routineGap: seconds from the last posture back to the first
+    //   props: routineMix (0..1) · routineAt (seconds: hold it at that moment; −1 = it runs)
     // floor: a terrain this one stands on (its height is added to position / lift)
     // refine: the model cut finer along its own curves (1 = × 4 triangles, 2 = × 16) · anatomy: collarbones, back, belly, knees, calves worked into it (1 = natural; use with refine 1+)
     // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
@@ -924,7 +927,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { routineMix: 1, routineAt: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -957,6 +960,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
       const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
+      const routine = p.routine ? new Routine(p.routine, p.routineGap) : null, soles = {}; let step = null;
       const turned = new Map(), hands = rig ? new Hands(rig.model, seed) : null, feet = [];
       if (rig) { rig.model.updateMatrixWorld(true); rig.model.traverse((n) => { if (n.isBone && /(Foot|ToeBase|Toe_?End)$/.test(n.name)) feet.push([n, m.root.worldToLocal(n.getWorldPosition(new THREE.Vector3())).y]); }); }   // how high each sits when it stands on the floor
       let clip = null;
@@ -965,6 +969,19 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       let clip2 = null; const cg2 = rig && p.clip2 && model?.(p.clip2);
       if (cg2) try { clip2 = new ClipPlayer(rig, cg2, { inPlace: true }); } catch (e) { console.warn(`character clip2 "${p.clip2}":`, e.message); }
       const shards = p.shards > 0 ? makeBurst(scene, { count: p.shards | 0, color: p.skin, colorB: p.headwearColor, size: 0.32, speed: 3.5, life: 3, gravity: -3, unlit: false, seed: p.shards }) : null;
+      const turnBone = (b, axis, ang) => {   // rotate a bone about a world axis, on top of what it already does
+        if (!b || !ang) return; b.updateWorldMatrix(true, false); if (!turned.has(b)) turned.set(b, b.quaternion.clone());
+        const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(axis, ang));
+        b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
+      };
+      if (rig && routine) for (const s of ['Left', 'Right']) { const f = feet.find(([n]) => n.name.endsWith(s + 'Foot'))?.[0]; if (f) soles[s] = { foot: f, at: m.root.worldToLocal(f.getWorldPosition(new THREE.Vector3())) }; }
+      /** A routine's feet: toes pointed, and the foot she stands on stays where it is. */
+      const footwork = (st) => {
+        for (const [s, side, point] of [['Left', m.L, st.pointL], ['Right', m.R, st.pointR]]) if (point && soles[s]) { rig.model.updateWorldMatrix(true, true); turnBone(soles[s].foot, hs.set(1, 0, 0).applyQuaternion(side.knee.getWorldQuaternion(hq2)).clone(), point * Math.PI / 180); }
+        if (!soles.Left || !soles.Right) return; rig.model.updateWorldMatrix(true, true);
+        const off = new THREE.Vector3(); for (const [s, w] of [['Left', 1 - st.stand], ['Right', st.stand]]) off.addScaledVector(m.root.worldToLocal(soles[s].foot.getWorldPosition(hv)).sub(soles[s].at), w);
+        rig.hips.getWorldPosition(hv); m.root.worldToLocal(hv); hv.x -= off.x * st.mix; hv.z -= off.z * st.mix; rig.hips.position.copy(rig.hips.parent.worldToLocal(m.root.localToWorld(hv)));
+      };
       const inst = {
         object: m.root, dist: p.start, vel: 0, travel: 0,
         dispose() { tail?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
@@ -1015,21 +1032,18 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             shards.update(m.root.position.clone().add(new THREE.Vector3(0, 1.1 * sc, 0)), props.shatter, 1, props.visible > 0.5, sc);
           }
           const run = props.run >= 0 ? props.run : Math.min(1, Math.abs(inst.vel) / 6);
+          if (routine) routine.clear(m);
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, legOutL: props.legOutL, legOutR: props.legOutR, bend: props.bend, hug: props.hug,
             punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
             guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
-          if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix, { overlap: props.overlap * props.clipSpeed, smooth: p.clipSmooth }); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix, { smooth: p.clipSmooth });
+          step = routine ? routine.apply(m, props.routineAt >= 0 ? props.routineAt : t || 0, props.routineMix) : null;
+          if (rig && m.root.visible) { rig.apply(); if (step) footwork(step); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix, { overlap: props.overlap * props.clipSpeed, smooth: p.clipSmooth }); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix, { smooth: p.clipSmooth });
             if (hands && (props.handL >= 0 || props.handR >= 0)) hands.apply(Math.max(0, props.handL), Math.max(0, props.handR), t || 0, Math.min(1, 0.4 + (props.alive || 0)));
             if (props.ground > 0 && feet.length) {
               rig.model.updateWorldMatrix(true, true); let low = Infinity; for (const [b, y] of feet) low = Math.min(low, m.root.worldToLocal(b.getWorldPosition(hv)).y - y);
               if (Number.isFinite(low)) { rig.hips.getWorldPosition(hv); m.root.worldToLocal(hv); hv.y -= low * Math.min(1, props.ground); rig.hips.position.copy(rig.hips.parent.worldToLocal(m.root.localToWorld(hv))); }
             }
           }
-          const turnBone = (b, axis, ang) => {   // rotate a bone about a world axis, on top of what it already does
-            if (!b || !ang) return; b.updateWorldMatrix(true, false); if (!turned.has(b)) turned.set(b, b.quaternion.clone());
-            const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(axis, ang));
-            b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
-          };
           if (rig && m.root.visible && props.alive > 0) {
             const a = props.alive, tt = t || 0, rq = m.root.getWorldQuaternion(new THREE.Quaternion());
             const side = new THREE.Vector3(1, 0, 0).applyQuaternion(rq), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rq), up = new THREE.Vector3(0, 1, 0);

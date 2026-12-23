@@ -82,7 +82,7 @@
           "stepWidth": 1,
           "color": "#2a1416",
           "height": 0.5,
-          "glowColor": "#c0101c"
+          "glowColor": "#c01019"
         }
       },
       {
@@ -94,7 +94,7 @@
             18,
             -90
           ],
-          "color": "#ff2030",
+          "color": "#ff1420",
           "intensity": 900,
           "distance": 160
         }
@@ -124,7 +124,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "path",
           "start": -22,
           "leader": "",
@@ -154,7 +154,7 @@
           "scale": 1.14,
           "headwear": "mask",
           "headwearColor": "#050505",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "path",
           "start": 30,
           "leader": "martyr",
@@ -163,7 +163,7 @@
           "clipClock": "distance",
           "clipRoot": "inPlace",
           "shards": 160,
-          "rimColor": "#ff3040",
+          "rimColor": "#ff1420",
           "rimStrength": 0.8,
           "refine": 1,
           "anatomy": 1.5,
@@ -207,7 +207,7 @@
             4,
             -3
           ],
-          "color": "#ff3040",
+          "color": "#ff1420",
           "intensity": 25,
           "distance": 40,
           "angle": 0.6
@@ -244,7 +244,7 @@
             0
           ],
           "color": "#070707",
-          "glowColor": "#ff2a3a",
+          "glowColor": "#ff1420",
           "roughness": 0.95,
           "unlit": false,
           "shadows": true,
@@ -259,7 +259,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -268,26 +268,28 @@
             0,
             0
           ],
-          "facing": 12,
+          "facing": 6,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
           "clip": "",
-          "rimColor": "#ff5a5a",
-          "rimStrength": 0.9,
+          "rimColor": "#ff1420",
+          "rimStrength": 0.45,
           "scatter": 0.25,
           "refine": 1,
           "anatomy": 1,
           "surface": "skin",
-          "clipSmooth": 0.07
+          "clipSmooth": 0.07,
+          "routine": "0: armR 122 0 4, armL 44 0 2, legL 33 0 0 55 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -22 -4, stand 1; 1.6: armR 130 -4 6, armL 48 4 8, legL 31 0 0 55 35, spine -5 -4 2, head -10 -34 -6; 3.4: armR 160 14 38 60, armL 96 22 26 20, legL 30 34 92 50 45, legR 0 0 0 0 25, spine -3 4 -3, hips 0 2 0, head 4 14 6; 5: armR 108 10 14 10, armL 104 6 12 10, legL 66 14 14 50 45, legR -5 0 0 0 25, spine -4 0 -12, hips 0 10 0, head -4 26 4; 6.8: armR 44 16 16 0, armL 140 6 14 0, legL 44 6 4 45 35, legR 2 20 34 0 30, spine 6 10 14, hips 0 -4 0, head 8 -18 12; 8.4: armR 98 38 12 0, armL 86 32 14 0, legL 20 26 40 50 35, legR 0 10 18 0 25, spine 11 0 0, hips 0 0 0, head 12 -6 0; 10: armR 148 0 10 0, armL 70 -10 6 0, legL 16 -24 8 50 25, legR 0 2 2 0 20, spine -14 -8 0, hips -8 0 0, head -16 -14 0; 11.6: armR 120 0 4 0, armL 44 0 2 0, legL 33 0 0 50 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -20 -4",
+          "routineGap": 1.29
         },
         "props": {
-          "armR": 0.85,
-          "armL": 0.3,
-          "legL": -0.1,
-          "lean": 0.12,
-          "bend": -0.1,
+          "armR": 0,
+          "armL": 0,
+          "legL": 0,
+          "lean": 0,
+          "bend": 0,
           "alive": 1,
-          "legOutL": 0.42
+          "legOutL": 0
         }
       },
       {
@@ -298,7 +300,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -311,7 +313,7 @@
           "castShadow": true,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose3.glb",
-          "rimColor": "#ff5a5a",
+          "rimColor": "#ff1420",
           "rimStrength": 0.9,
           "refine": 0,
           "anatomy": 1,
@@ -335,7 +337,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -348,7 +350,7 @@
           "castShadow": true,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose-male.glb",
-          "rimColor": "#ff5a5a",
+          "rimColor": "#ff1420",
           "rimStrength": 0.9,
           "refine": 0,
           "anatomy": 1,
@@ -371,7 +373,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -384,7 +386,7 @@
           "castShadow": true,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose4.glb",
-          "rimColor": "#ff5a5a",
+          "rimColor": "#ff1420",
           "rimStrength": 0.9,
           "refine": 0,
           "anatomy": 1,
@@ -408,7 +410,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -421,7 +423,7 @@
           "castShadow": true,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose1.glb",
-          "rimColor": "#ff5a5a",
+          "rimColor": "#ff1420",
           "rimStrength": 0.9,
           "refine": 0,
           "anatomy": 1,
@@ -457,8 +459,8 @@
             0,
             0
           ],
-          "color": "#6e0a0e",
-          "glowColor": "#ff2a3a",
+          "color": "#6e0a0f",
+          "glowColor": "#ff1420",
           "roughness": 0.9,
           "unlit": false,
           "shadows": true,
@@ -493,7 +495,7 @@
             0.25,
             0.6
           ],
-          "color": "#ff1020",
+          "color": "#ff1420",
           "intensity": 6,
           "distance": 7
         }
@@ -504,9 +506,9 @@
         "params": {
           "kind": "limo",
           "color": "#f4efe8",
-          "windowColor": "#ff2a1a",
+          "windowColor": "#ff1420",
           "trailColor": "#4f9dff",
-          "lightColor": "#ff2a1a",
+          "lightColor": "#ff1420",
           "lightIntensity": 60,
           "position": [
             0,
@@ -535,7 +537,7 @@
         "params": {
           "deep": "#000000",
           "crest": "#7a7a7a",
-          "vein": "#ff1414",
+          "vein": "#ff1420",
           "veinAmount": 1,
           "dawnTint": "#000000",
           "scale": 0.22,
@@ -557,7 +559,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -663,7 +665,7 @@
           "nightTop": "#000000",
           "nightHorizon": "#000000",
           "dawnTop": "#2c030c",
-          "dawnHorizon": "#b41030",
+          "dawnHorizon": "#b41018",
           "sunColor": "#000000",
           "sunDirection": [
             0,
@@ -672,7 +674,7 @@
           ],
           "sunRise": 0.05,
           "height": 0.9,
-          "bandColor": "#e85a74",
+          "bandColor": "#ff1420",
           "bandWidth": 0.07
         }
       },
@@ -691,7 +693,7 @@
         "type": "fog",
         "params": {
           "nightColor": "#050001",
-          "dawnColor": "#701028",
+          "dawnColor": "#701015",
           "nightDensity": 0.012,
           "dawnDensity": 0.0135
         }
@@ -753,7 +755,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#c8742c",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "provPath",
           "start": 0,
           "leader": "",
@@ -822,8 +824,8 @@
         "id": "redAmbient",
         "type": "hemiLight",
         "params": {
-          "sky": "#ff4a66",
-          "ground": "#7a1030",
+          "sky": "#ff1420",
+          "ground": "#7a1015",
           "intensity": 0
         }
       },
@@ -845,10 +847,10 @@
           "twist": 9,
           "roomsPerSide": 3,
           "slats": 8,
-          "color": "#8a0d18",
+          "color": "#8a0d13",
           "roomColor": "#7670c8",
           "darkColor": "#26060c",
-          "burstColor": "#ff3a1a",
+          "burstColor": "#ff1420",
           "door": true,
           "slant": 14,
           "facets": true
@@ -887,7 +889,7 @@
         "params": {
           "deep": "#2a6f7a",
           "crest": "#a4e4ea",
-          "vein": "#730d14",
+          "vein": "#730d12",
           "veinAmount": 0,
           "dawnTint": "#4d1f0f",
           "scale": 0.55,
@@ -918,7 +920,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#0e1011",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -992,7 +994,7 @@
         "type": "sky",
         "params": {
           "nightTop": "#3a0608",
-          "nightHorizon": "#a01812",
+          "nightHorizon": "#a01219",
           "dawnTop": "#000000",
           "dawnHorizon": "#0a0102",
           "sunColor": "#000000",
@@ -1020,7 +1022,7 @@
         "params": {
           "deep": "#1c5560",
           "crest": "#a9e6ea",
-          "vein": "#730d14",
+          "vein": "#730d12",
           "veinAmount": 0,
           "dawnTint": "#4d1f0f",
           "scale": 0.05,
@@ -1131,8 +1133,8 @@
             0,
             0
           ],
-          "color": "#ffd6f2",
-          "glowColor": "#ff3fd0",
+          "color": "#ffd9dc",
+          "glowColor": "#ff1420",
           "roughness": 0.3,
           "unlit": false,
           "shadows": false,
@@ -1141,7 +1143,8 @@
         },
         "props": {
           "z": 14,
-          "glow": 2.2
+          "glow": 2.2,
+          "hue": 0
         }
       },
       {
@@ -1149,7 +1152,7 @@
         "type": "trail",
         "params": {
           "target": "pursHeart",
-          "color": "#ff4fd8",
+          "color": "#ff1420",
           "colorB": "#ffd23a",
           "width": 0.07,
           "length": 50,
@@ -1166,8 +1169,8 @@
         "params": {
           "shape": "star",
           "count": 16,
-          "color": "#ff3fd0",
-          "colorB": "#b44bff",
+          "color": "#ff1420",
+          "colorB": "#ffffff",
           "size": 0.42,
           "speed": 4.2,
           "life": 0.7,
@@ -1239,7 +1242,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1274,7 +1277,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1309,7 +1312,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1344,7 +1347,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1379,7 +1382,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1414,7 +1417,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1449,7 +1452,7 @@
           "scale": 1,
           "headwear": "mask",
           "headwearColor": "#2a0507",
-          "eyeColor": "#ff2a14",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1464,7 +1467,7 @@
           "metalness": 0,
           "shards": 0,
           "model": "assets/models/executioner.glb",
-          "rimColor": "#ff2a14",
+          "rimColor": "#ff1420",
           "rimStrength": 1,
           "refine": 1,
           "anatomy": 1.5,
@@ -1486,7 +1489,7 @@
             3,
             353
           ],
-          "color": "#ff1a10",
+          "color": "#ff1420",
           "intensity": 1400,
           "distance": 70,
           "angle": 0.55,
@@ -1623,7 +1626,7 @@
           "bg": "#5a3e1a",
           "fg": "#ffb444",
           "bgB": "#3a0204",
-          "fgB": "#ff2a12",
+          "fgB": "#ff1420",
           "intruderColor": "#f4efe8",
           "hot": 0.14,
           "shards": 8
@@ -1638,7 +1641,7 @@
             1.6,
             2.6
           ],
-          "color": "#ff3a1c",
+          "color": "#ff1420",
           "intensity": 4,
           "distance": 12
         }
@@ -1648,7 +1651,7 @@
         "type": "sky",
         "params": {
           "nightTop": "#2a0002",
-          "nightHorizon": "#ff3a3a",
+          "nightHorizon": "#ff1420",
           "dawnTop": "#2a1610",
           "dawnHorizon": "#ffd9a8",
           "sunColor": "#000000",
@@ -1681,7 +1684,7 @@
         "id": "riskFog",
         "type": "fog",
         "params": {
-          "nightColor": "#a80c12",
+          "nightColor": "#a80c14",
           "dawnColor": "#e8c4a0",
           "nightDensity": 0.0045,
           "dawnDensity": 0.008
@@ -1701,7 +1704,7 @@
         "id": "riskAmb",
         "type": "hemiLight",
         "params": {
-          "sky": "#ff2a20",
+          "sky": "#ff1420",
           "ground": "#1a0000",
           "intensity": 1.6
         }
@@ -1719,11 +1722,11 @@
         "id": "riskGiant",
         "type": "character",
         "params": {
-          "skin": "#4a120e",
+          "skin": "#4a0e11",
           "scale": 3,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1760,7 +1763,7 @@
           "scale": 3,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1797,7 +1800,7 @@
           "scale": 3,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -1869,7 +1872,7 @@
             0
           ],
           "color": "#3a0006",
-          "glowColor": "#ff1a2a",
+          "glowColor": "#ff1420",
           "roughness": 0.4,
           "unlit": false,
           "shadows": false,
@@ -2159,7 +2162,7 @@
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#121212",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -2220,7 +2223,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -2254,7 +2257,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -2490,7 +2493,7 @@
             0,
             0
           ],
-          "color": "#ff3a22",
+          "color": "#ff1420",
           "billboard": true,
           "attach": "pursExec",
           "part": "head",
@@ -2543,7 +2546,7 @@
         "params": {
           "deep": "#2a6f7a",
           "crest": "#a4e4ea",
-          "vein": "#730d14",
+          "vein": "#730d12",
           "veinAmount": 0,
           "dawnTint": "#4d1f0f",
           "scale": 0.55,
@@ -2875,7 +2878,7 @@
           ],
           "count": 700,
           "size": 0.2,
-          "color": "#ff6a48",
+          "color": "#ff1420",
           "colorB": "#ffd2a8",
           "rise": 0.25,
           "drift": 0.9,
@@ -2939,7 +2942,7 @@
           "scale": 1,
           "headwear": "mask",
           "headwearColor": "#8c1016",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -3034,7 +3037,7 @@
           "scale": 1.16,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -3180,8 +3183,8 @@
         "params": {
           "kind": "limo",
           "color": "#f4efe8",
-          "windowColor": "#ff2a1a",
-          "trailColor": "#ff2a1a",
+          "windowColor": "#ff1420",
+          "trailColor": "#ff1420",
           "lightColor": "#ffd9b0",
           "lightIntensity": 260,
           "position": [
@@ -3205,7 +3208,7 @@
           "wheelSide": "left",
           "doors": "none",
           "plate": "",
-          "plateColor": "#ff2a3a",
+          "plateColor": "#ff1420",
           "seatCover": "",
           "rearSeat": ""
         }
@@ -3454,7 +3457,7 @@
           "bands": 6,
           "color": "#a0705a",
           "colorB": "#3a1c16",
-          "colorCore": "#ff4a30",
+          "colorCore": "#ff1420",
           "colorReady": "#58e8c8",
           "roughness": 0.75,
           "rough": 0.55,
@@ -3855,7 +3858,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -3944,11 +3947,11 @@
         "id": "longB",
         "type": "character",
         "params": {
-          "skin": "#c0101c",
+          "skin": "#c01019",
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -4041,7 +4044,7 @@
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
+          "eyeColor": "#ff1420",
           "path": "",
           "start": 30,
           "leader": "",
@@ -4177,8 +4180,8 @@
             0,
             0
           ],
-          "color": "#8a101c",
-          "glowColor": "#ff2a3a",
+          "color": "#6e0e17",
+          "glowColor": "#ff1420",
           "roughness": 1,
           "unlit": false,
           "shadows": false,
@@ -6176,7 +6179,7 @@
       "label": "Provocation",
       "input": true,
       "teach": "single",
-      "color": "#ff5aa0",
+      "color": "#ff1420",
       "params": {},
       "vars": {
         "choice": -1
@@ -6470,7 +6473,7 @@
       "label": "Persecución",
       "input": true,
       "teach": "hold",
-      "color": "#ff1030",
+      "color": "#ff1420",
       "params": {
         "speed": 24,
         "amp": 4,
@@ -6714,14 +6717,14 @@
         "cols": 7,
         "by0": 0.66,
         "bh": 0.05,
-        "push": 0.165,
-        "limoIn": 1.2,
+        "limoIn": 3,
         "speed": 1.7,
         "accel": 12,
         "faster": 1.08,
         "top": 1.6,
         "pierce": 3,
-        "reach": 0.12
+        "reach": 0.12,
+        "limoSpeed": 0.36
       },
       "vars": {
         "bx": 0,
@@ -6747,9 +6750,6 @@
         "broken": 0,
         "brickT": -10,
         "heartT": -10,
-        "b0": 0,
-        "shoves": 0,
-        "lurch": 0,
         "pinned": false,
         "go": 0
       },
@@ -6826,20 +6826,8 @@
           "expr": "heart || heartT > 0"
         },
         {
-          "set": "b0",
-          "expr": "since < limoIn ? beatIndex() : b0"
-        },
-        {
-          "set": "shoves",
-          "expr": "since < limoIn ? 0 : max(0, beatIndex() - b0)"
-        },
-        {
           "set": "limoX",
-          "expr": "shoves < 1 ? 1.3 : max(-1 + 2 * pw + 0.02, 1.06 - push * (shoves - 1 + ease(min(1, beatPhase() * 3.5))))"
-        },
-        {
-          "set": "lurch",
-          "expr": "shoves > 0 ? exp(-5 * beatPhase()) : 0"
+          "expr": "since < limoIn ? 1.3 : max(-1 + 2 * pw + 0.02, 1.12 - limoSpeed * (since - limoIn - 0.6 * (1 - exp(-(since - limoIn) / 0.6))))"
         },
         {
           "set": "pv",
@@ -7370,7 +7358,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "active.constriction ? 0.022 * (active.constriction ? constriction.lurch : 0) * (0.35 + clamp((1.06 - constriction.limoX) / 1.6, 0, 1)) + 0.014 * exp(-8 * max(0, t - constriction.brickT)) + 0.03 * exp(-6 * max(0, t - constriction.missT)) : (active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.05 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1) + (risk.digging ? 0.03 : (risk.cutting ? 0.006 : 0)) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0))))"
+      "expr": "active.constriction ? 0.014 * exp(-8 * max(0, t - constriction.brickT)) + 0.03 * exp(-6 * max(0, t - constriction.missT)) : (active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.05 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1) + (risk.digging ? 0.03 : (risk.cutting ? 0.006 : 0)) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0))))"
     },
     {
       "target": "frame.fade",
@@ -7479,7 +7467,7 @@
     },
     {
       "target": "introRed.intensity",
-      "expr": "(t < 17.93 ? (6 * clamp(1 - t / 7, 0, 1) + 5 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
+      "expr": "(t < 17.93 ? 6 * clamp(1 - t / 7, 0, 1) * (1 - 0.5 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
@@ -7548,10 +7536,6 @@
     {
       "target": "d5.lean",
       "expr": "t < 17.51 ? 0.2 : lerp(0.2, 1.75, clamp((t - 17.51) / 0.4, 0, 1))"
-    },
-    {
-      "target": "d1.armR",
-      "expr": "0.85 + 0.05 * sin(t * 0.9)"
     },
     {
       "target": "curtain.y",
@@ -7846,10 +7830,6 @@
       "expr": "t * 0.45"
     },
     {
-      "target": "pursHeart.hue",
-      "expr": "t * 0.13"
-    },
-    {
       "target": "pursHeart.visible",
       "expr": "t >= 94.67 && t < 108.51 && !(t - pursuit.hitT < 0.7) ? 1 : 0"
     },
@@ -7903,7 +7883,7 @@
     },
     {
       "target": "crt.rotY",
-      "expr": "0.008 * sin(t * 0.5) + 0.006 * (active.constriction ? constriction.lurch : 0)"
+      "expr": "0.008 * sin(t * 0.5)"
     },
     {
       "target": "crt.tilt",
@@ -8575,7 +8555,7 @@
     },
     {
       "target": "crtGlow.intensity",
-      "expr": "6 + 14 * exp(-8 * max(0, t - constriction.brickT)) + 10 * (active.constriction ? constriction.lurch : 0) * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)"
+      "expr": "6 + 14 * exp(-8 * max(0, t - constriction.brickT))"
     },
     {
       "target": "escShaft.glow",
@@ -9364,7 +9344,7 @@
     },
     {
       "target": "crt.squash",
-      "expr": "clamp(exp(-9 * max(0, t - constriction.hitT)) + (constriction.pinned ? 0.7 * (active.constriction ? constriction.lurch : 0) : 0), 0, 1)"
+      "expr": "clamp(exp(-9 * max(0, t - constriction.hitT)) + (constriction.pinned && constriction.pv > 0.2 ? 0.3 : 0), 0, 1)"
     },
     {
       "target": "crt.flash",
@@ -9372,7 +9352,7 @@
     },
     {
       "target": "crt.noise",
-      "expr": "0.04 + 0.5 * exp(-5 * max(0, t - constriction.missT)) + 0.18 * (active.constriction ? constriction.lurch : 0) * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)"
+      "expr": "0.04 + 0.5 * exp(-5 * max(0, t - constriction.missT))"
     },
     {
       "target": "crt.power",
@@ -9380,15 +9360,15 @@
     },
     {
       "target": "crt.beam",
-      "expr": "0.6 + 0.7 * (active.constriction ? constriction.lurch : 0)"
+      "expr": "0.85"
     },
     {
       "target": "crt.x",
-      "expr": "-0.07 * (active.constriction ? constriction.lurch : 0) * (0.4 + clamp((1.06 - constriction.limoX) / 1.6, 0, 1))"
+      "expr": "-0.05 * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)"
     },
     {
       "target": "crt.roll",
-      "expr": "-0.022 * smoothstep(115, 118.5, t) + 0.006 * (active.constriction ? constriction.lurch : 0)"
+      "expr": "-0.022 * smoothstep(115, 118.5, t)"
     },
     {
       "target": "crtOcean.light",
@@ -9410,6 +9390,10 @@
     {
       "target": "introRed.dz",
       "expr": "-1.7 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)"
+    },
+    {
+      "target": "d1.routineAt",
+      "expr": "t > 200 ? 0 : -1"
     }
   ],
   "rules": [
@@ -9519,10 +9503,9 @@
         "blend": 1.6,
         "shot": "titleShot",
         "sway": {
-          "x": 0.1,
-          "y": 0.04,
-          "yaw": 0.3,
-          "period": 11
+          "x": 0.012,
+          "y": 0.006,
+          "period": 16
         }
       }
     },
@@ -9795,7 +9778,7 @@
     "barStyle": "life",
     "barArt": {
       "icon": "snake",
-      "color": "#b0101c"
+      "color": "#b01018"
     },
     "icons": {
       "wine": {
@@ -9851,7 +9834,9 @@
     "cueHi": "#c8fbff",
     "cueIcons": true,
     "wordColor": "#f4efe8",
-    "wordHold": 1.35
+    "wordHold": 1.35,
+    "accent": "#ff1420",
+    "accentHi": "#ff1420"
   },
   "chapters": [
     {
@@ -10527,20 +10512,6 @@
         "space": 0.4,
         "pan": "constriction.bx * 0.5",
         "tone": 0.8,
-        "chord": "",
-        "strum": 0.03,
-        "loop": false
-      },
-      {
-        "when": "active.constriction ? constriction.shoves : 0",
-        "note": "0",
-        "voice": "drum",
-        "gain": "0.2 + 0.25 * clamp((1.06 - constriction.limoX) / 1.6, 0, 1)",
-        "snap": "none",
-        "length": 0.9,
-        "space": 0.2,
-        "pan": "0.4",
-        "tone": 0.6,
         "chord": "",
         "strum": 0.03,
         "loop": false
