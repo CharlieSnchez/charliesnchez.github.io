@@ -1435,3 +1435,10 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **`pointLight`: props `dx/dy/dz`** (la mueven en metros desde su `position`).
 - **Arreglo, cuellos retorcidos (`character`)**: `alive` y `headPitch` sumaban su giro al del fotograma anterior en los huesos que ningún clip escribe, y la cabeza de un personaje sin clip se iba doblando sola. Ahora ese giro se quita antes de cada fotograma.
 - **Tentación, menú**: `d1` en silueta contra `titleWall`, iluminada desde atrás por `introRed`. Al empezar (`fromTitle`), la misma luz pasa a sus pies en 2,4 s y sigue la introducción.
+- **Título en marcha (motor)**: `ui.start.backdrop.drive { speed, from, length, ease, boost, axis }` hace que la cámara del título avance de verdad por la escena.
+  - No hay bucle ni salto atrás: cerca de `length` metros la velocidad se va apagando.
+  - Al empezar, la velocidad sube sin corte hasta la del primer plano (más `boost`) en `ease` segundos. El segundo plano ya no lleva desplazamiento.
+  - Fórmulas: `titleRun` (metros), `titleSpeed` (m/s) y `titleTime` (segundos en el título). Valen 0 sin `drive`, en el Studio y desde el segundo plano. Lo que viaja con la cámara (el coche, el sol) suma `titleRun` a su posición.
+- **Sonido en el título (motor)**: un sonido de `sounds.list` con `title: true` también se oye en la pantalla de título. El navegador puede retenerlo hasta la primera tecla, clic o toque.
+- **Empezar con los dos lados (motor)**: `ui.start.press: "both"`. Detalles en `docs/motor/11-interfaz-hud-y-menus.md`.
+- **KIZAO, título**: la cámara retrocede a 8 m/s con el coche detrás y pasa a 20 m/s al empezar. Suenan viento, motor lejano, un acorde grave y coches que pasan; el motor sube y se apaga cuando entra la canción (2 s).

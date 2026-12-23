@@ -42,6 +42,10 @@ Iconos de `ICON_LIBRARY`: `wine`, `shuriken`, `ashtray`, `mortar`, `clock`, `bur
 | `layout` | — | `card` (defecto: título, botón Jugar) · `poster` (pantalla de título a toda pantalla: marca arriba, coleccionables y volumen, crédito abajo; clic en cualquier sitio para jugar). |
 | `kicker`, `title`, `subtitle`, `hint`, `button` | card | Textos. `button` sustituye a "Jugar". |
 | `title`, `brand`, `hint`, `credit` | poster | Textos. |
+| `press` | card | `button` (defecto) · `both`: sin botón; se empieza pulsando los dos lados a la vez (A + D, dos dedos, mando). Con ratón, un lado y enseguida el otro. Los textos de abajo van pequeños, dentro de la banda negra inferior, y Espacio / Intro no arrancan. |
+| `pressText` | card, `both` | Texto entre las dos teclas (defecto: "Pulsa las dos a la vez", o "Toca los dos lados a la vez" en táctil). |
+| `backdrop` | ambos | El título sobre la propia pieza: `{ t, blend, sway, drive }`. |
+| `backdrop.drive` | ambos | El título viaja: `speed` (m/s), `from` (metro en el que empieza, puede ser negativo), `length` (metros de camino, 600), `ease` (segundos en alcanzar la velocidad del primer plano al empezar, 2), `boost` (m/s de más durante ese plano), `axis` ([0, 0, 1]). |
 | `titleImage` | ambos | Imagen en lugar del título. |
 | `brandImage`, `beastMark` | poster | Imagen de marca; `beastMark: false` quita el cubo de Beast Arts. |
 

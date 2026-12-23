@@ -105,6 +105,8 @@ export async function createPlayer({ container = document.body, base = location.
   audioFns.ground = (id, x, z) => { const y = kit.entities.get(id)?.inst?.heightAt?.(x, z); return Number.isFinite(y) ? y : 0; };   // the height of a terrain at x / z, in any formula
   let sheets;
   let baseScope;   // (made once the sheets exist)
+  // ui.start.backdrop.drive: the title screen travels. run: metres so far · speed: m/s, as the picture sees it · time: seconds since the title came up (all 0 without it)
+  const title = { on: false, run: 0, speed: 0, time: 0, from: 0 };
   const scope = (name) => {
     if (name === 't') return live.t;
     const v = baseScope(name); if (v !== undefined) return v;
@@ -116,7 +118,7 @@ export async function createPlayer({ container = document.body, base = location.
     return e.fresh?.has(k) || !e.last || !(k in e.last) ? e.props[k] : e.last[k];
   };
   sheets = new SheetRunner({ world, scope, fns: audioFns });
-  baseScope = makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, get event() { return live.events; } } });
+  baseScope = makeScope({ sheets, world, extra: { t: () => live.t, dt: () => live.dt, shot: () => live.shot?.name ?? null, fromTitle: () => (live.fromTitle ? 1 : 0), titleRun: () => title.run, titleSpeed: () => title.speed, titleTime: () => title.time, interactive: () => (playable() ? 1 : 0), cabin: () => (shotInCabin(live.shot) ? 1 : 0), keys: live.keys, get event() { return live.events; } } });
   sheets.onAssist = (l, on) => { if (simulating) return; if (on) ui.flash(l, false); ui.hold(l, on); };   // the assisted start shows its presses
   const bindings = new Bindings(), rules = new Rules();
   const env = { get: scope, fn: (n) => audioFns[n] };
@@ -146,9 +148,26 @@ export async function createPlayer({ container = document.body, base = location.
   const BACKDROP = !STUDIO && !VIS && doc.ui?.start?.backdrop ? doc.ui.start.backdrop : null;
   const backdropT = () => BACKDROP?.t ?? FROM();
   live.fromTitle = !!BACKDROP && !params.has('autoplay') && !params.has('from');
+  const DRIVE = BACKDROP?.drive || null, driveAxis = new THREE.Vector3(...(DRIVE?.axis || [0, 0, 1])).normalize();
+  /** Put the title's ride at its beginning, or (false) take it away. */
+  function titleRide(on) { title.on = !!(on && DRIVE); title.time = title.shot = 0; title.run = title.on ? DRIVE.from || 0 : 0; title.speed = title.on ? DRIVE.speed ?? 8 : 0; }
+  if (live.fromTitle) titleRide(true);
+  /** How fast the opening shot's own camera moves along the ride (m/s): what the title has to speed up to. */
+  function shotSpeed(t) {
+    const a = live.shot && poseFor(live.shot, t)?.pos.slice(), b = a && poseFor(live.shot, t + 0.05)?.pos; if (!b) return 0;
+    return ((b[0] - a[0]) * driveAxis.x + (b[1] - a[1]) * driveAxis.y + (b[2] - a[2]) * driveAxis.z) / 0.05;
+  }
+  /** Waiting on the title: a steady speed that dies away towards the end of the road (drive.length), so there is never a jump back.
+   *  Once started, what the ride adds to the opening shot goes from "as fast as the title was" to drive.boost in drive.ease seconds; the next shot is free of it. */
+  function rideStep(dt, t, idle) {
+    if (!title.on) return; title.time += dt;
+    if (idle) { const L = DRIVE.length ?? 600, V = DRIVE.speed ?? 8; title.speed = V * Math.max(0, Math.min(1, (L - title.run) / (0.4 * L))); title.run += title.speed * dt; title.from = title.speed; return; }
+    const k = Math.max(0, Math.min(1, (t - backdropT()) / (DRIVE.ease ?? 2))), e = k * k * (3 - 2 * k), add = (title.from - title.shot) * (1 - e) + (DRIVE.boost || 0) * e;
+    title.speed = title.shot + add; title.run += add * dt;
+  }
   ui.onExit = () => {
     running = false; paused = false; cd = null; song?.stop(); sounds.stop(); ui.countdown(null); ui.showPause(null); ui.setPlaying(false); ui.hideEnd(); ui.showStart(true);
-    if (BACKDROP) { live.fromTitle = true; live.menu = true; simulateTo(backdropT()); lastT = backdropT(); }   // back on the title's live frame
+    if (BACKDROP) { live.fromTitle = true; live.menu = true; titleRide(true); simulateTo(backdropT()); lastT = backdropT(); }   // back on the title's live frame
   };
   ui.onPause = () => pause();
   ui.onVolume = (v) => { if (song) song.volume = v; sounds.volume = v; };
@@ -234,15 +253,19 @@ export async function createPlayer({ container = document.body, base = location.
     kit.set(target, v);
   }
 
+  /** Work out every formula for this moment. */
+  function pose(dt, lite = null) {
+    Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
+    Object.assign(uiProps, UI_DEFAULTS);
+    for (const e of kit.entities.values()) { const was = e.last; e.last = e.props; e.props = was && was !== e.props ? Object.assign(was, e.defaults) : { ...e.defaults }; if (e.fresh?.size) e.fresh.clear(); }   // last: what a formula reads of a prop not bound yet this frame
+    bindings.evaluate(env, dt, setTarget, lite?.list);
+  }
   function step(t, dt, lite = null) {   // lite: only what decides who is seen (see warmUp)
     live.t = t; live.dt = dt; sheets.noAssist = simPreset === 'auto';
     cues.update(t);
     if (simPreset) botStep(t);
     sheets.update(t, dt);
-    Object.assign(frame, FRAME_DEFAULTS, doc.frame || {});
-    Object.assign(uiProps, UI_DEFAULTS);
-    for (const e of kit.entities.values()) { const was = e.last; e.last = e.props; e.props = was && was !== e.props ? Object.assign(was, e.defaults) : { ...e.defaults }; if (e.fresh?.size) e.fresh.clear(); }   // last: what a formula reads of a prop not bound yet this frame
-    bindings.evaluate(env, dt, setTarget, lite?.list);
+    pose(dt, lite);
     if (lite) { for (const id of lite.movers) { const e = kit.entities.get(id); e?.inst?.step?.(e.props, dt); } return; }
     // Rules act on live play only: skipped (not consumed) while fast-forwarding, so a jump
     // that lands after a condition became true still fires it when play resumes. The Studio
@@ -252,11 +275,11 @@ export async function createPlayer({ container = document.body, base = location.
       else if (r.toast) ui.toast(r.toast);
     });
     kit.step(dt);
-    sounds?.update(env, t, { silent: simulating || MUTED || VIS || live.menu, at: soundTime });
+    if (!simulating || !title.on) sounds?.update(env, t, { silent: simulating || MUTED || VIS || live.menu, at: soundTime });
   }
 
-  function simulateTo(target) {
-    simulating = true; sounds?.stop();
+  function simulateTo(target, { hush = true } = {}) {   // hush: false = what sounds goes on (the title's own sounds, into the piece)
+    simulating = true; if (hush) sounds?.stop();
     resetSim();
     const f = FROM();
     for (let t = f, n = 0; t < target && n < 20000; n++) { const e = Math.min(target, t + 1 / 60); step(e, e - t); t = e; }
@@ -421,23 +444,32 @@ export async function createPlayer({ container = document.body, base = location.
   let free = null;   // visualizer without sound: a wall-clock instead of the audio clock
   let holding = HOLD, shownFrames = 0, posterAsk = null;   // preview hold (see HOLD)
   /** keep: an earlier playthrough ({ outcomes, state }) whose scenes before `from` still count. */
+  let launching = false;   // waiting for the browser to let the sound start
   async function start(from = FROM(), keep = null) {
+    if (launching) return;
     if (VIS && (MUTED || actx.state !== 'running')) {
       song.stop(); simulateTo(from); free = { t0: from, p0: performance.now() }; shownFrames = 0;
       running = true; lastT = from; ui.showStart(false); ui.hideEnd(); return;
     }
     free = null;
     const fromBackdrop = BACKDROP && ui.startShown && Math.abs(from - backdropT()) < 1e-3;   // the title's frame comes alive
-    live.fromTitle = !!fromBackdrop; live.menu = false;
-    await actx.resume();
+    launching = true; try { await actx.resume(); } finally { launching = false; }
+    live.fromTitle = !!fromBackdrop; live.menu = false; if (!fromBackdrop) titleRide(false);
     song.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* n/a */ }
-    simulateTo(from);
+    simulateTo(from, { hush: !title.on }); if (title.on) title.shot = shotSpeed(from);
     if (keep) for (const id of Object.keys(sheets.outcomes)) if (id in keep.outcomes) { sheets.outcomes[id] = keep.outcomes[id]; if (keep.state.has(id)) sheets.state.set(id, keep.state.get(id)); }
     song.play(clock, from);
     running = true; lastT = from; paused = false; cd = null;
     if (fromBackdrop) ui.leaveStart(BACKDROP.blend ?? 1.4); else ui.showStart(false);
     ui.hideEnd(); ui.showPause(null); ui.countdown(null); ui.setPlaying(!VIS);
+  }
+
+  // The title screen has a sound of its own (sounds[].title): browsers only let it out after a gesture, so any key, click or touch will do
+  if (!STUDIO && !VIS && !MUTED && (doc.sounds?.list || []).some((s) => s.title)) {
+    const wake = () => { if (actx.state !== 'running') actx.resume().catch(() => {}); };
+    for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, wake, true);
+    wake();   // some browsers allow it at once (coming from another page of the site)
   }
 
   /* ---------- pause · countdown (control comes back after 3 · 2 · 1, on the song's beat) ---------- */
@@ -455,6 +487,7 @@ export async function createPlayer({ container = document.body, base = location.
   /** Jump (or stay) at song time t and give control back after a countdown. Call from a click/tap/key. */
   function resumeAt(t) {
     if (STUDIO || VIS) return;
+    if (Math.abs(t - lastT) > 1e-4) titleRide(false);
     actx.resume();   // inside the gesture: sound may start when the count ends
     song.stop(); running = false; paused = false;
     ui.showPause(null); ui.showStart(false); ui.hideEnd(); ui.setPlaying(true);
@@ -500,14 +533,14 @@ export async function createPlayer({ container = document.body, base = location.
 
   const input = bindLanes({
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
-    onPress: (lane, ts) => {
-      if (!running && !cd && !paused && !STUDIO && !VIS && ui.startShown && ui.onPlay) { ui.onPlay(); return; }   // any game key starts from the title screen
+    onPress: (lane, ts, src) => {
+      if (!running && !cd && !paused && !STUDIO && !VIS && ui.startShown && ui.onPlay) { if (!ui.pressBoth || ui.pressSide(lane, true, src)) ui.onPlay(); return; }   // any game key starts from the title screen (ui.start.press "both": the two at once)
       if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); ui.hold(lane, true); },
-    onRelease: (lane, ts) => { ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
+    onRelease: (lane, ts, src) => { ui.pressSide(lane, false, src); ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
     onOtherKey: (e) => {
       if (STUDIO || VIS) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (paused) resumeAt(lastT); else pause(); return; }
-      if ((e.code === 'Space' || e.code === 'Enter') && !running && !cd) { e.preventDefault(); if (paused) resumeAt(lastT); else if (ui.startShown) start(); }
+      if ((e.code === 'Space' || e.code === 'Enter') && !running && !cd) { e.preventDefault(); if (paused) resumeAt(lastT); else if (ui.startShown && !ui.pressBoth) start(); }
     },
   });
 
@@ -563,6 +596,7 @@ export async function createPlayer({ container = document.body, base = location.
     else if (running) {
       // never backwards: during the song's short lead-in the clock reads a bit before where play resumes
       t = holding ? lastT : Math.max(lastT, Math.min(TO() + 1, Math.max(FROM(), free ? free.t0 + (now - free.p0) / 1000 : clock.now(now))));
+      rideStep(t - lastT, t, false);
       for (let s = lastT, n = 0; s < t && n < 900; n++) { const e = Math.min(t, s + 1 / 60); step(e, e - s); s = e; }
       director?.seek(t);
       if (VIS && (loopPending || (doc.ui?.visualizer?.to && t >= doc.ui.visualizer.to))) { loopPending = false; start(VIS_FROM()); t = lastT; }
@@ -576,9 +610,13 @@ export async function createPlayer({ container = document.body, base = location.
     const dT = t - fxLast; fxLast = t; const ts = Math.max(0, frame.timeScale ?? 1);
     fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
     if (idle) fxT += dt * ts;
+    if (title.on && (idle || (running && t <= backdropT() + 1e-4))) { rideStep(dt, t, true);   // (it goes on until the song is really heard)
+      live.dt = dt; pose(dt); kit.step(dt); sounds.update(env, t, { silent: MUTED, title: true, at: soundTime }); }
     kit.update(moving ? dt * ts : 0, fxT, t);   // fxT: the entities' own (slowed) clock; t: song time, for timelines written against the song
     titleWeight(now, idle);
     applyCamera(t, moving ? dt : 0);
+    if (title.on && live.shot?.t0 > backdropT() + 1e-3) titleRide(false);   // the opening shot is over
+    if (title.on) { camera.position.addScaledVector(driveAxis, title.run); camera.updateMatrixWorld(); }
     const swayed = sway(now);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);

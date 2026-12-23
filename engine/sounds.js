@@ -15,6 +15,8 @@
 //   loop    true: it sounds for as long as "when" is true, and gain, note and pan are followed live.
 //           For engine, wind and grind the note is how hard it works, 0..1 (revs, speed, pressure)
 //   pan     formula, −1 left … 1 right · tone formula, 0..1: how bright (1 = as it is, lower = muffled, as if from the song's own room)
+//   title   true: it is also heard on the title screen (ui.start.backdrop.drive), before the song; titleTime (s), titleSpeed (m/s) and titleRun (m) tell it
+//           what the ride is doing, and stay above 0 until the opening shot ends: "titleTime > 0", with a gain that fades with t, hands over to the song
 //   gain    formula, 0..1 (loudness; the song's volume control applies on top)
 //   snap    none | beat | half | quarter: waits for the next beat (or half, or quarter of one), so what the player does lands in time.
 //           Just after one (SNAP_LATE), it plays at once.
@@ -66,8 +68,9 @@ export class Sounds {
   set volume(v) { this.vol = v; if (this.out) this.out.gain.value = v; }
 
   /** Once per tick. at(T) = the audio context's time for song time T; silent: only keep track. */
-  update(env, t, { silent = false, at } = {}) {
+  update(env, t, { silent = false, at, title = false } = {}) {   // title: only those of the title screen
     for (const s of this.list) {
+      if (title && !s.title) continue;
       if (s.take && s.take !== this.take) { s.prev = null; if (s.loop) this._endLoop(s.i); continue; }
       let v = 0; try { v = +s.whenFn(env) || 0; } catch (e) { this.errors.set(s.i, e.message); continue; }
       if (s.loop) { try { this._loop(s, v > 0 && !silent, env); } catch (e) { this.errors.set(s.i, e.message); } continue; }

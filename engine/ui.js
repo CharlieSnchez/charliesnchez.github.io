@@ -29,6 +29,12 @@
 //     the camera floats on a closed path, a seamless loop. Play dissolves the title away over blend s (default 1.4) while the
 //     camera eases back onto the shot, and the piece carries on from t. Bindings read fromTitle (1 for a run that began on it) to skip a fade-in.
 //     shot: a static shot for the title's own camera; it moves onto the piece's while the title dissolves. Works with both layouts.
+//   ui.start.backdrop.drive { speed, from, length, ease, boost, axis }: the title travels. The camera moves along axis (default +z) at speed m/s from
+//     `from` metres (default 0; negative = it reaches the shot's own place later), slowing down for good near `length` (default 600), so it never jumps back.
+//     Play speeds it up to the opening shot's own pace (+ boost m/s) in ease s (default 2). What travels along adds titleRun (metres) to its place in a
+//     formula; titleSpeed (m/s) and titleTime (s) are there too. All are 0 once the opening shot ends
+//   ui.start.press "button" (default) | "both": card layout without a button: the two sides pressed at once start (keys, two fingers, a pad; with a mouse, one
+//     side right after the other). The lower texts (pressText, hint, credit) are small and sit inside the lower black band
 //     (paths relative to the piece, like the song)
 //   ui.iconX / ui.iconY bindings (0..1 across the picture; −1 = in its place on the HUD): tear the phase icon off the HUD and move it
 //     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture
@@ -104,6 +110,20 @@ const CSS = `
 .bx-screen.backdrop { background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.18) 46%, rgba(0,0,0,0) 70%), radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,.35) 100%); justify-content: flex-end; padding-bottom: max(9vh, env(safe-area-inset-bottom)); transition: opacity var(--bx-blend, 1.4s) ease-in-out; }
 .bx-screen.backdrop .bx-title { text-shadow: 0 4px 40px rgba(0,0,0,.35); }
 .bx-screen.backdrop .bx-kicker, .bx-screen.backdrop .bx-hint { color: var(--fg); text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 1px 16px rgba(0,0,0,.7); }
+.bx-screen.both { pointer-events: none; padding-bottom: calc(max(var(--bx-bar, 0px), 58px) + 3vh); gap: 10px; }
+.bx-screen.both .bx-kicker { font-size: clamp(9px, 1.05vw, 14px); }
+.bx-foot { position: absolute; left: 0; right: 0; bottom: 0; height: max(var(--bx-bar, 0px), 58px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; padding: 0 16px max(9px, env(safe-area-inset-bottom)); color: var(--fg); }
+.bx-foot p { margin: 0; }
+:has(> .bx-screen.both:not(.bx-hidden):not(.leaving)) :is(.bx-chapters, .bx-icon) { opacity: 0 !important; pointer-events: none; }
+.bx-go { display: flex; align-items: center; gap: 12px; font-size: 11px; line-height: 1; letter-spacing: .2em; text-transform: uppercase; }
+.bx-go span { animation: bxGo 2.4s ease-in-out infinite; } @keyframes bxGo { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.bx-go i { font-style: normal; letter-spacing: 0; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid rgba(242,236,230,.5); border-radius: 4px; transition: background .12s, color .12s, transform .12s; }
+.bx-go i.on { background: var(--fg); color: #000; transform: scale(1.12); }
+.bx-foot .bx-fine { font-size: 9px; line-height: 1.35; letter-spacing: .04em; opacity: .55; max-width: 96vw; }
+.bx-screen.wait .bx-go { opacity: .25; }
+.bx-glow { position: absolute; top: 0; bottom: 0; width: 34vw; opacity: 0; transition: opacity .18s; } .bx-glow.on { opacity: 1; }
+.bx-glow.l { left: 0; background: linear-gradient(to right, rgba(255,240,225,.26), transparent); } .bx-glow.r { right: 0; background: linear-gradient(to left, rgba(255,240,225,.26), transparent); }
+@media (max-height: 420px) { .bx-foot { gap: 1px; padding-bottom: 2px; } .bx-go i { width: 13px; height: 13px; border-radius: 3px; } .bx-go { font-size: 9px; } .bx-foot .bx-fine { font-size: 7px; line-height: 1.2; } .bx-foot .bx-fine:not([data-a]) { display: none; } }
 .bx-screen.leaving { opacity: 0; pointer-events: none; }
 .bx-screen.leaving .bx-title { transform: translateY(-2vh) scale(1.04); filter: blur(6px); transition: transform var(--bx-blend, 1.4s) ease-in, filter var(--bx-blend, 1.4s) ease-in; }
 .bx-title { font-family: var(--bx-title-font, Georgia, "Times New Roman", serif); font-size: clamp(54px, 11vw, 120px); color: var(--accent); line-height: 1; }
@@ -312,6 +332,7 @@ export class PieceUI {
     const s = ui.start || {}, scr = this.q('[data-s=start]');
     scr.classList.toggle('poster', s.layout === 'poster');
     scr.classList.toggle('backdrop', !!s.backdrop);
+    this.pressBoth = s.press === 'both' && s.layout !== 'poster'; scr.classList.toggle('both', this.pressBoth); this.sides = [0, 0];
     if (s.backdrop) scr.style.setProperty('--bx-blend', `${s.backdrop.blend ?? 1.4}s`);
     if (s.layout === 'poster') {
       scr.innerHTML = `<div class="p-top"><button class="p-btn" data-a="secrets" title="${esc(tr({ en: 'Collectibles', es: 'Coleccionables' }))}">${icon44('figure').replace('class="ic"', '')}</button>
@@ -326,6 +347,13 @@ export class PieceUI {
       scr.querySelector('[data-a=secrets]').onclick = (e) => { e.stopPropagation(); this.secretsPanel(); };
       scr.querySelector('.p-top').onpointerdown = (e) => e.stopPropagation();
       scr.onclick = (e) => { if (e.target.closest('.p-top, .p-panel')) return; this.onPlay?.(); };
+    } else if (this.pressBoth) {
+      scr.onclick = null; const touch = matchMedia('(pointer: coarse)').matches, [l, r] = touch ? ['‹', '›'] : ['A', 'D'];
+      scr.innerHTML = `<div class="bx-glow l"></div><div class="bx-glow r"></div>${s.kicker ? `<div class="bx-kicker">${esc(tr(s.kicker))}</div>` : ''}
+      <div class="bx-title">${s.titleImage ? `<img class="bx-title-img" src="${esc(imgUrl(s.titleImage))}" alt="${esc(tr(s.title) || '')}">` : esc(tr(s.title) || 'Untitled')}</div>${s.subtitle ? `<div class="bx-kicker">${esc(tr(s.subtitle))}</div>` : ''}
+      <div class="bx-foot"><p class="bx-go"><i>${l}</i><span>${esc(tr(s.pressText || (touch ? { en: 'Touch both sides at once', es: 'Toca los dos lados a la vez' } : { en: 'Press both at once', es: 'Pulsa las dos a la vez' })))}</span><i>${r}</i></p>
+      ${s.hint ? `<p class="bx-fine">${esc(tr(s.hint))}</p>` : ''}<p class="bx-fine" data-a="note"></p></div><button class="bx-hidden" data-a="play" disabled></button>`;
+      scr.classList.toggle('wait', !this.onPlay);
     } else {
       scr.onclick = null;
       scr.innerHTML = `${s.kicker ? `<div class="bx-kicker">${esc(tr(s.kicker))}</div>` : ''}
@@ -336,7 +364,15 @@ export class PieceUI {
     this.q('.bx-vignette').style.display = ui.vignette === false ? 'none' : '';
   }
 
-  ready(label = 'Play', onPlay) { const b = this.q('[data-a=play]'); b.disabled = false; b.textContent = tr(this.cfg.start?.button) || label; b.onclick = onPlay; this.onPlay = onPlay; }
+  ready(label = 'Play', onPlay) { const b = this.q('[data-a=play]'); b.disabled = false; b.textContent = tr(this.cfg.start?.button) || label; b.onclick = onPlay; this.onPlay = onPlay; this.q('[data-s=start]').classList.remove('wait'); }
+  /** ui.start.press "both": a side goes down or up on the title screen. True when both are down. A mouse has one button to press with: its side stays lit for a second. */
+  pressSide(lane, on, src) {
+    if (!this.pressBoth || lane > 1) return false;
+    const now = performance.now(), show = () => { const s = this.q('[data-s=start]'), t = performance.now(); [0, 1].forEach((i) => { const lit = this.sides[i] > t; s.querySelectorAll('.bx-go i')[i]?.classList.toggle('on', lit); s.querySelectorAll('.bx-glow')[i]?.classList.toggle('on', lit); }); };
+    this.sides[lane] = on ? Infinity : src === 'mouse' ? now + 1000 : 0; show();
+    if (!on && src === 'mouse') setTimeout(show, 1020);
+    return on && this.sides[0] > now && this.sides[1] > now;
+  }
   note(text) { const n = this.q('[data-a=note]'); if (n) n.textContent = tr(text); }
   get volume() { if (this._vol == null) { const v = parseFloat(localStorage.getItem('ba.volume')); this._vol = Number.isFinite(v) ? v : 1; } return this._vol; }
   set volume(v) { this._vol = v; }
@@ -359,7 +395,7 @@ export class PieceUI {
     const rings = '<svg viewBox="0 0 44 44" aria-hidden="true" style="position:absolute;inset:0"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/></svg>';
     this.q('.bx-icon').innerHTML = this.trio ? rings + inner : inner ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="meter" cx="22" cy="22" r="23"/><circle class="ring" cx="22" cy="22" r="20"/>${inner}</svg>` : '';
   }
-  showStart(on) { const s = this.q('[data-s=start]'); clearTimeout(this.leaveT); s.classList.remove('leaving'); s.classList.toggle('bx-hidden', !on); }
+  showStart(on) { const s = this.q('[data-s=start]'); if (this.pressBoth) { this.pressSide(0, false); this.pressSide(1, false); } clearTimeout(this.leaveT); s.classList.remove('leaving'); s.classList.toggle('bx-hidden', !on); }
   /** Dissolve the title screen away (ui.start.backdrop) instead of hiding it at once. */
   leaveStart(sec) {
     const s = this.q('[data-s=start]'); if (s.classList.contains('bx-hidden')) return;
@@ -558,7 +594,7 @@ export class PieceUI {
     const side = aspect > 0 && W / H > aspect ? shut * (W - H * aspect) / 2 : 0, top = aspect > 0 && W / H < aspect ? shut * (H - W / aspect) / 2 : 0;
     const gr = (this.cfg?.grain ?? 0.1) * grain; if (this._gr !== gr) { this._gr = gr; this.q('.bx-grain').style.opacity = gr; }
     this.bars.l.style.width = this.bars.r.style.width = side.toFixed(1) + 'px';
-    this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px';
+    this.bars.t.style.height = this.bars.b.style.height = top.toFixed(1) + 'px'; if (this._bar !== top) { this._bar = top; this.root.style.setProperty('--bx-bar', top.toFixed(1) + 'px'); }
     const isc = (u.iconScale ?? 1) * (1 + 0.14 * (u.pulse || 0));
     if (loose) {   // ui.iconX / iconY: 0..1 across the picture (inside the aspect bars), the icon's centre · ui.iconRot degrees · ui.iconScale
       icon.style.left = `${(side + u.iconX * (W - 2 * side)).toFixed(1)}px`; icon.style.top = `${(top + u.iconY * (H - 2 * top)).toFixed(1)}px`;

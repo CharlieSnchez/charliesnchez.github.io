@@ -2750,6 +2750,41 @@
         }
       },
       {
+        "id": "lampPoles2",
+        "type": "scatter",
+        "params": {
+          "shape": "pillar",
+          "count": 48,
+          "center": [
+            -3000,
+            0,
+            -930
+          ],
+          "area": [
+            15.4,
+            0,
+            700
+          ],
+          "clear": 0,
+          "lane": 7.3,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.2,
+            9,
+            0.2
+          ],
+          "sizeJitter": 0,
+          "turnJitter": 0,
+          "tiltJitter": 0,
+          "color": "#9aa0a6",
+          "colorB": "#8a9096",
+          "roughness": 0.6,
+          "seed": 9,
+          "shadows": false
+        }
+      },
+      {
         "id": "cloudL0",
         "type": "primitive",
         "params": {
@@ -3140,6 +3175,36 @@
         }
       },
       {
+        "id": "fenceRail2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.16,
+            0.16,
+            700
+          ],
+          "position": [
+            -3007.25,
+            3.7,
+            -900
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c9c8c3",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
         "id": "fencePosts",
         "type": "scatter",
         "params": {
@@ -3171,6 +3236,41 @@
           "colorB": "#c9c8c3",
           "roughness": 0.5,
           "seed": 6,
+          "shadows": false
+        }
+      },
+      {
+        "id": "fencePosts2",
+        "type": "scatter",
+        "params": {
+          "shape": "box",
+          "count": 140,
+          "center": [
+            -3007.25,
+            0,
+            -900
+          ],
+          "area": [
+            0.01,
+            0,
+            700
+          ],
+          "clear": 0,
+          "lane": 0,
+          "facing": "random",
+          "screenColor": "#8ff8ff",
+          "size": [
+            0.1,
+            3.7,
+            0.1
+          ],
+          "sizeJitter": 0,
+          "turnJitter": 0,
+          "tiltJitter": 0,
+          "color": "#c9c8c3",
+          "colorB": "#c9c8c3",
+          "roughness": 0.5,
+          "seed": 7,
           "shadows": false
         }
       },
@@ -3241,6 +3341,36 @@
             -3007.25,
             2.4,
             -1700
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c9c8c3",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.4,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "fenceRailMid2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            0.16,
+            0.16,
+            700
+          ],
+          "position": [
+            -3007.25,
+            2.4,
+            -900
           ],
           "rotation": [
             0,
@@ -14002,11 +14132,11 @@
   "bindings": [
     {
       "target": "car.z",
-      "expr": "t >= 101.9 && t < 103.2 ? (0) : (t >= 99.93 && t < 101.9 ? (keys(t - 99.93, 0.0, -0.3965, 0.131, -0.1151, 0.263, 0.1438, 0.394, 0.4328, 0.525, 0.6113, 0.657, 0.3391, 0.788, -0.0397, 0.919, -0.359, 1.051, -0.6811, 1.182, -0.8814, 1.313, -1.1461, 1.445, -1.4197, 1.576, -1.3817, 1.707, -1.1578, 1.839, -0.7499, 1.97, -0.4369)) : (t >= 82.8 && t < 84.27 ? (t < 83.501 ? 584 - 84 * (t - 82.8) : 525.2 - 12 * (t - 83.5)) : (t >= 97.15 && t < 98.7 ? 3000 + (13 + (t < 97.98 ? keys(1.5 * (t - 97.15), 0, 1.2, 0.5, 0.6, 0.85, -1.5, 1.25, -0.9) : keys(1.5 * (t - 97.98), 0, 1.1, 0.35, 2.1, 0.9, 2, 1.15, 1.2))) * sin((t < 97.98 ? 0.2 + 1.5 * (1.5 * (t - 97.15)) : 2.35 + 1.2 * (1.5 * (t - 97.98)))) : ((t >= 66 && t < 69.77) ? -40 + keys(t - 67.7, 0, 4.0, 0.3, 4.5, 0.55, 4.8, 0.8, 4.4, 1.0, 3.9, 1.2, 2.6, 1.36, 0.6, 1.55, -3.4, 1.8, -9, 2.1, -15) : (0 + t >= 110.18 && t < 116.38 ? (34 - fly.lx) * sin(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? fly.lz - 170 : (t >= 200.16 ? -1330 : (active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z)))))))))))))))"
+      "expr": "t >= 101.9 && t < 103.2 ? (0) : (t >= 99.93 && t < 101.9 ? (keys(t - 99.93, 0.0, -0.3965, 0.131, -0.1151, 0.263, 0.1438, 0.394, 0.4328, 0.525, 0.6113, 0.657, 0.3391, 0.788, -0.0397, 0.919, -0.359, 1.051, -0.6811, 1.182, -0.8814, 1.313, -1.1461, 1.445, -1.4197, 1.576, -1.3817, 1.707, -1.1578, 1.839, -0.7499, 1.97, -0.4369)) : (t >= 82.8 && t < 84.27 ? (t < 83.501 ? 584 - 84 * (t - 82.8) : 525.2 - 12 * (t - 83.5)) : (t >= 97.15 && t < 98.7 ? 3000 + (13 + (t < 97.98 ? keys(1.5 * (t - 97.15), 0, 1.2, 0.5, 0.6, 0.85, -1.5, 1.25, -0.9) : keys(1.5 * (t - 97.98), 0, 1.1, 0.35, 2.1, 0.9, 2, 1.15, 1.2))) * sin((t < 97.98 ? 0.2 + 1.5 * (1.5 * (t - 97.15)) : 2.35 + 1.2 * (1.5 * (t - 97.98)))) : ((t >= 66 && t < 69.77) ? -40 + keys(t - 67.7, 0, 4.0, 0.3, 4.5, 0.55, 4.8, 0.8, 4.4, 1.0, 3.9, 1.2, 2.6, 1.36, 0.6, 1.55, -3.4, 1.8, -9, 2.1, -15) : (0 + t >= 110.18 && t < 116.38 ? (34 - fly.lx) * sin(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? fly.lz - 170 : (t >= 200.16 ? -1330 : (active.cruise ? cruise.z + (t < 6.9 ? -56 + 19.2 * t - (fromTitle ? 26.1 * t * (1 - t / 6.9) ^ 3 : 0) + titleRun + (titleTime > 0 ? 7 * sin(titleTime * 0.23) * (1 - smoothstep(0, 3, t)) : 0) : 0) : (active.climax ? climax.z : (active.shoot ? shoot.z : (active.duel ? duel.z : (active.drive ? drive.z : (active.dream ? dream.z : (active.fly ? (fly.land ? fly.lz : fly.z) : (t < 62.34 ? 22 * (t - 62.34) : car.z)))))))))))))))"
     },
     {
       "target": "car.x",
-      "expr": "t >= 101.9 && t < 103.2 ? (6000) : (t >= 99.93 && t < 101.9 ? (keys(t - 99.93, 0.0, 6015.8108, 0.131, 6014.5343, 0.263, 6013.3249, 0.394, 6012.2224, 0.525, 6011.1604, 0.657, 6009.6568, 0.788, 6008.1614, 0.919, 6006.9653, 1.051, 6005.9974, 1.182, 6005.0375, 1.313, 6004.3565, 1.445, 6003.682, 1.576, 6002.9792, 1.707, 6002.2879, 1.839, 6001.8151, 1.97, 6001.3723)) : (t >= 82.8 && t < 84.27 ? (keys(t - 82.8, 0, 3.4, 0.7, 0.9, 1.47, 0.4)) : (t >= 97.15 && t < 98.7 ? 8000 + (13 + (t < 97.98 ? keys(1.5 * (t - 97.15), 0, 1.2, 0.5, 0.6, 0.85, -1.5, 1.25, -0.9) : keys(1.5 * (t - 97.98), 0, 1.1, 0.35, 2.1, 0.9, 2, 1.15, 1.2))) * cos((t < 97.98 ? 0.2 + 1.5 * (1.5 * (t - 97.15)) : 2.35 + 1.2 * (1.5 * (t - 97.98)))) : ((t >= 66 && t < 69.77) ? -400 + keys(t - 67.7, 0, -9.5, 0.3, -3.4, 0.55, 1.6, 0.8, 4.1, 1.0, 3.7, 1.2, 1.7, 1.36, 0.3, 1.5, 0, 2.1, 0.2) : (0 + t >= 110.18 && t < 116.38 ? 9034 - (34 - fly.lx) * cos(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + fly.lx : (t >= 200.16 ? -3000 : (active.cruise ? -3000 + cruise.x : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x)))))))))))))))"
+      "expr": "t >= 101.9 && t < 103.2 ? (6000) : (t >= 99.93 && t < 101.9 ? (keys(t - 99.93, 0.0, 6015.8108, 0.131, 6014.5343, 0.263, 6013.3249, 0.394, 6012.2224, 0.525, 6011.1604, 0.657, 6009.6568, 0.788, 6008.1614, 0.919, 6006.9653, 1.051, 6005.9974, 1.182, 6005.0375, 1.313, 6004.3565, 1.445, 6003.682, 1.576, 6002.9792, 1.707, 6002.2879, 1.839, 6001.8151, 1.97, 6001.3723)) : (t >= 82.8 && t < 84.27 ? (keys(t - 82.8, 0, 3.4, 0.7, 0.9, 1.47, 0.4)) : (t >= 97.15 && t < 98.7 ? 8000 + (13 + (t < 97.98 ? keys(1.5 * (t - 97.15), 0, 1.2, 0.5, 0.6, 0.85, -1.5, 1.25, -0.9) : keys(1.5 * (t - 97.98), 0, 1.1, 0.35, 2.1, 0.9, 2, 1.15, 1.2))) * cos((t < 97.98 ? 0.2 + 1.5 * (1.5 * (t - 97.15)) : 2.35 + 1.2 * (1.5 * (t - 97.98)))) : ((t >= 66 && t < 69.77) ? -400 + keys(t - 67.7, 0, -9.5, 0.3, -3.4, 0.55, 1.6, 0.8, 4.1, 1.0, 3.7, 1.2, 1.7, 1.36, 0.3, 1.5, 0, 2.1, 0.2) : (0 + t >= 110.18 && t < 116.38 ? 9034 - (34 - fly.lx) * cos(((fly.lz + 30) / 34)) : (t >= 116.38 && t < 120.58 ? 8940 + fly.lx : (t >= 200.16 ? -3000 : (active.cruise ? -3000 + cruise.x + (titleTime > 0 ? 1.1 * sin(titleTime * 0.37) * (1 - smoothstep(0, 3, t)) : 0) : (active.climax ? 3000 + climax.x : (active.shoot ? 3000 + shoot.x : (active.duel ? 3000 + duel.x : (active.drive ? drive.x : (active.dream ? dream.x : (active.fly ? (fly.land ? 3000 + fly.lx : fly.x) : (t < 62.34 ? 0 : car.x)))))))))))))))"
     },
     {
       "target": "car.heading",
@@ -14542,7 +14672,7 @@
     },
     {
       "target": "introSun.z",
-      "expr": "t < 6.9 ? -2180 : car.z + 750"
+      "expr": "t < 6.9 ? -2180 + titleRun : car.z + 750"
     },
     {
       "target": "hwRoad.visible",
@@ -17231,6 +17361,82 @@
     {
       "target": "dancerBurn.y",
       "expr": "t >= 123.95 && t < 124.75 ? (-0.8) : (0)"
+    },
+    {
+      "target": "openSun.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "sunCore.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "sunGlare.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudL0.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudL1.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudL2.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudL3.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudL4.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudR0.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudR1.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudR2.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudR3.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudC0.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudC1.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "cloudC2.z",
+      "expr": "titleRun"
+    },
+    {
+      "target": "fenceRail2.visible",
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "fenceRailMid2.visible",
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "fencePosts2.visible",
+      "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "lampPoles2.visible",
+      "expr": "t < 6.9 ? 1 : 0"
     }
   ],
   "rules": [
@@ -17394,10 +17600,6 @@
     "start": {
       "kicker": "MILLENNIUM PARADE · Rauw Alejandro · Tainy",
       "title": "KIZAO",
-      "subtitle": {
-        "es": "La persecución completa — prueba jugable",
-        "en": "The full chase — playable test"
-      },
       "hint": {
         "es": "Mantén A / D (o toca cada lado) para girar",
         "en": "Hold A / D (or each side) to steer"
@@ -17412,12 +17614,16 @@
           "pitch": 0.3,
           "roll": 0.6,
           "period": 9
+        },
+        "drive": {
+          "speed": 8,
+          "from": -90,
+          "length": 600,
+          "ease": 2.4,
+          "boost": 3
         }
       },
-      "button": {
-        "es": "Jugar",
-        "en": "Play"
-      }
+      "press": "both"
     },
     "phaseIcon": "diamond",
     "end": {
@@ -17600,5 +17806,83 @@
         "en": "キザオ"
       }
     }
-  ]
+  ],
+  "sounds": {
+    "root": "C3",
+    "scale": "minor",
+    "duck": 0,
+    "list": [
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "wind",
+        "note": "0.22 + 0.1 * sin(titleTime * 0.31) + 0.06 * sin(titleTime * 0.83) + 0.7 * smoothstep(0, 1.9, t)",
+        "gain": "(0.11 + 0.03 * sin(titleTime * 0.47) + 0.16 * smoothstep(0, 1.9, t)) * smoothstep(0, 2.5, titleTime) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "pan": "0.25 * sin(titleTime * 0.19)",
+        "tone": "0.7",
+        "space": 0.2
+      },
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "engine",
+        "note": "0.16 + 0.03 * sin(titleTime * 0.5) + 0.85 * smoothstep(0, 1.9, t)",
+        "gain": "(0.035 + 0.01 * sin(titleTime * 0.23) + 0.13 * smoothstep(0, 1.9, t)) * smoothstep(0, 2.5, titleTime) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "pan": "0.1 * sin(titleTime * 0.37)",
+        "tone": "0.12 + 0.5 * smoothstep(0, 1.9, t)",
+        "space": 0.6
+      },
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "swell",
+        "note": "-7",
+        "gain": "0.10 * smoothstep(0, 2.5, titleTime) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "tone": "0.22 + 0.08 * sin(titleTime * 0.17)",
+        "space": 0.8
+      },
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "swell",
+        "note": "-3",
+        "gain": "(0.035 + 0.025 * sin(titleTime * 0.13)) * smoothstep(0, 2.5, titleTime) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "pan": "-0.3",
+        "tone": "0.3",
+        "space": 0.9
+      },
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "wind",
+        "note": "0.75 - 0.6 * fract(titleTime / 17 + 0.7)",
+        "gain": "0.17 * exp(0 - ((fract(titleTime / 17 + 0.7) - 0.5) / 0.07) ^ 2) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "pan": "clamp((fract(titleTime / 17 + 0.7) - 0.5) * 7, -1, 1)",
+        "tone": "0.9",
+        "space": 0.4
+      },
+      {
+        "when": "titleTime > 0 && t < 3.3",
+        "voice": "engine",
+        "note": "0.55 - 0.4 * fract(titleTime / 29 + 0.35)",
+        "gain": "0.05 * exp(0 - ((fract(titleTime / 29 + 0.35) - 0.5) / 0.05) ^ 2) * (1 - smoothstep(1.7, 3.2, t))",
+        "loop": true,
+        "title": true,
+        "duck": 0,
+        "pan": "clamp((0.5 - fract(titleTime / 29 + 0.35)) * 8, -1, 1)",
+        "tone": "0.25",
+        "space": 0.7
+      }
+    ]
+  }
 }
