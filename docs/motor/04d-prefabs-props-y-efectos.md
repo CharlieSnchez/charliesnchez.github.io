@@ -133,9 +133,10 @@ Una sola malla. Está en la categoría **World**.
 | `gap` | número | 1.6 | 0.3–20 | Metros entre conos. |
 | `size` | número | 0.8 | 0.1–10 | Altura de un cono, en metros. |
 | `bar` | sí/no | sí | | Barra a rayas de punta a punta. |
+| `cones` | sí/no | sí | | No = solo la barra. |
 | `color` / `bandColor` | color | `#d8381c` / `#f4efe4` | | Cono y bandas. |
 
-**Props:** `x/y/z`.
+**Props:** `x/y/z`, `rotX/rotY/rotZ` (vueltas alrededor de su centro: conos que vuelan).
 
 ### motes — Motas (polvo, ceniza, chispas, burbujas, pétalos)
 

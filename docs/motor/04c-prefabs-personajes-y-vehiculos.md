@@ -158,6 +158,8 @@ Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace
 | `stainSeed` | num | 1 | 0–99 | Otra forma de mancha. |
 | `juiceColor` / `juiceEdge` | color | vacío / `#ffc21a` | | Líquido translúcido en el parabrisas (prop `juice`, 0..1); el borde, donde es fino. |
 | `juiceSeed` / `juiceHoles` | num | 7 / 0.8 | 0–99 / 0–1 | Otra forma; cuánto se abre en huecos al retirarse. |
+| `flareColor` / `flareSize` | color / num | vacío / 3 | – / 0.1–30 | Halo en los faros (prop `flare`) y su tamaño en metros. |
+| `under` | sí/no | no | | Bajos con detalle, para planos desde abajo. |
 
 **Props:** `x`, `y`, `z`, `heading` (vueltas, 0 = +z), `glow` (brillo carrocería/ventanas), `trail` (0..1 opacidad de estelas), `tilt` (alabeo, vueltas), `grow` (× tamaño en el tiempo).
 Montado en la venda-carretera de un personaje (Tentación, `attach` = el personaje, parte `head`): `x = 0.1135·sin(a)`, `z = 0.1245·cos(a)` rumbo tangente a la elipse, `heading = atan2(−0.1135·cos a, 0.1245·sin a) / (2·PI())`, y `tilt` −0.25. Un vehículo sobre una parte estirada conserva ejes rectos.

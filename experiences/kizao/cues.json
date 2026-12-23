@@ -350,14 +350,9 @@
     "shot": "juicePOV"
   },
   {
-    "t": 99.55,
+    "t": 99.93,
     "type": "shot",
-    "shot": "rampLeap"
-  },
-  {
-    "t": 100.36,
-    "type": "shot",
-    "shot": "hoodPOV"
+    "shot": "skyBelow"
   },
   {
     "t": 101.6,
