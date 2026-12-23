@@ -163,7 +163,7 @@ Direccional con sombras que se coloca relativa a su objetivo.
 | `intensity` | número | 900 | 0–20000 |
 | `distance` | número | 160 | 0–2000 |
 
-**Props:** `intensity` (−1 = param). **No tiene props de posición**: una binding a `luz.x / y / z` se ignora en silencio (el motor descarta destinos que el prefab no declara). Ojo: KIZAO enlaza `fireGlow.x / y / z` a la posición del coche en llamas y esas bindings no tienen efecto; la luz se queda en su `position`. Si hace falta una luz que siga a algo, hay que añadir esas props al prefab (trabajo de motor) o usar `spotLight` con `from`.
+**Props:** `intensity` (−1 = param), `dx/dy/dz` (la mueven, en metros, desde `position`). **No tiene props `x/y/z`**: una binding a `luz.x / y / z` se ignora en silencio (el motor descarta destinos que el prefab no declara). Ojo: KIZAO enlaza `fireGlow.x / y / z` a la posición del coche en llamas y esas bindings no tienen efecto; la luz se queda en su `position`. Si hace falta una luz que siga a algo, usa `dx/dy/dz` o `spotLight` con `from`.
 
 ## lightShaft — Haz de luz (volumétrico falso)
 

@@ -24,10 +24,11 @@
 //   ui.start.layout "card" | "poster" (full-screen title, brand on top, collectibles + volume buttons, credit at the bottom; click anywhere to play)
 //   ui.icons { <name>: { full: "img", empty: "img" } | "img" }: pictures instead of the outline icons (HUD, chapters, secrets, bar art);
 //     "full" when lit/found, "empty" otherwise · ui.start.titleImage / brandImage: pictures instead of the title / brand text
-//   ui.start.backdrop { t, blend, sway }: the title screen sits over the piece itself, held at song time t (default: where play
+//   ui.start.backdrop { t, blend, sway, shot }: the title screen sits over the piece itself, held at song time t (default: where play
 //     starts) with the world's own clock running (fire, motes, dancers…). sway { x, y, z (m), yaw, pitch, roll (°), period (s) }:
 //     the camera floats on a closed path, a seamless loop. Play dissolves the title away over blend s (default 1.4) while the
 //     camera eases back onto the shot, and the piece carries on from t. Bindings read fromTitle (1 for a run that began on it) to skip a fade-in.
+//     shot: a static shot for the title's own camera; it moves onto the piece's while the title dissolves. Works with both layouts.
 //     (paths relative to the piece, like the song)
 //   ui.iconX / ui.iconY bindings (0..1 across the picture; −1 = in its place on the HUD): tear the phase icon off the HUD and move it
 //     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture
@@ -223,6 +224,7 @@ const CSS = `
 .bx-screen.poster { background: transparent; padding: 0; gap: 0; }
 .bx-screen.poster::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
   radial-gradient(ellipse 34% 9% at 50% 90%, rgba(200,16,46,.45), transparent 70%), radial-gradient(circle at 50% 46%, rgba(120,8,20,.35), transparent 24%), #000; }
+.bx-screen.poster.backdrop { justify-content: center; padding: 0; background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0) 26%); } .bx-screen.poster.backdrop::before { display: none; } .bx-screen.poster.backdrop :is(.p-hint, .p-credit) { color: var(--fg); text-shadow: 0 0 10px #000, 0 1px 3px #000; }
 .poster .p-top { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 3.5vw; right: 3.5vw; display: flex; align-items: flex-start; justify-content: space-between; color: var(--accent); }
 .poster .p-btn { width: clamp(28px, 4.4vw, 46px); height: clamp(28px, 4.4vw, 46px); padding: 0; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; display: grid; place-items: center; }
 .poster .p-btn svg { width: 82%; height: 82%; } .poster .p-btn:hover { color: var(--accent-hi); border-color: var(--accent-hi); }

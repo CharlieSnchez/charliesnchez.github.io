@@ -321,6 +321,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (!live.shot) return;
     ctx.dt = dt;
     let p = poseFor(live.shot, t); if (!p) return;
+    if (swayW > 0 && doc.shots?.[BACKDROP?.shot]) { const m = poseFor({ name: BACKDROP.shot, t0: t, blend: 0, prev: null }, t); if (m) p = blendPose(p, m, swayW); }
     const cam = camObj?.value;
     if (cam && cam.override > 0) {
       const a = kit.anchor(doc.camera?.anchor, 'root') || new THREE.Vector3();
@@ -527,12 +528,15 @@ export async function createPlayer({ container = document.body, base = location.
   /* ---------- loop ---------- */
   let last = performance.now(), lastT = FROM();
   // ui.start.backdrop.sway: the title's camera floats on a closed path (seamless), and eases back onto the shot after Play
+  // ui.start.backdrop.shot: a camera of its own for the title, which moves onto the piece's while the title dissolves
   let swayW = 0, swayOff = 0; const swayP0 = performance.now(), swayKeep = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
-  function sway(now, idle) {
-    const sw = BACKDROP?.sway; if (!sw) return false;
+  function titleWeight(now, idle) {
+    if (!BACKDROP) return;
     if (idle) { swayW = 1; swayOff = 0; }
     else if (swayW > 0) { if (!swayOff) swayOff = now; const k = Math.min(1, (now - swayOff) / 1000 / (BACKDROP.blend ?? 1.4)); swayW = 1 - k * k * (3 - 2 * k); }
-    if (swayW <= 0) return false;
+  }
+  function sway(now) {
+    const sw = BACKDROP?.sway; if (!sw || swayW <= 0) return false;
     swayKeep.p.copy(camera.position); swayKeep.q.copy(camera.quaternion);
     const ph = (2 * Math.PI * (now - swayP0)) / 1000 / (sw.period || 8), w = swayW, D = Math.PI / 180;
     camera.translateX(w * (sw.x || 0) * Math.sin(ph)); camera.translateY(w * (sw.y || 0) * Math.sin(2 * ph)); camera.translateZ(w * (sw.z || 0) * Math.cos(ph));
@@ -573,8 +577,9 @@ export async function createPlayer({ container = document.body, base = location.
     fxT += Math.abs(dT) > 0.25 ? dT : dT * ts;
     if (idle) fxT += dt * ts;
     kit.update(moving ? dt * ts : 0, fxT, t);   // fxT: the entities' own (slowed) clock; t: song time, for timelines written against the song
+    titleWeight(now, idle);
     applyCamera(t, moving ? dt : 0);
-    const swayed = sway(now, idle);
+    const swayed = sway(now);
     renderer.toneMappingExposure = frame.exposure;
     ui.frame(frame, uiProps, dt);
     if (!STUDIO) ui.progress(t, !running && !cd);

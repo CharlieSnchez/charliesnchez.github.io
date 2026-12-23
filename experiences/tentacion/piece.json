@@ -4155,6 +4155,46 @@
           ],
           "shadowMap": 1024
         }
+      },
+      {
+        "id": "titleWall",
+        "type": "primitive",
+        "params": {
+          "shape": "plane",
+          "model": "",
+          "size": [
+            16,
+            9,
+            1
+          ],
+          "position": [
+            -3000,
+            4.4,
+            -3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8a101c",
+          "glowColor": "#ff2a3a",
+          "roughness": 1,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "detail": 24,
+          "fog": true,
+          "pattern": "none",
+          "patternSize": 0.9,
+          "colorB": "",
+          "gradient": [
+            0,
+            1,
+            0
+          ]
+        }
       }
     ]
   },
@@ -5989,6 +6029,34 @@
       "doubleMix": 0.6,
       "doubleMode": "screen",
       "handheld": 0
+    },
+    "titleShot": {
+      "type": "static",
+      "pos": [
+        -2999.95,
+        0.72,
+        3.55
+      ],
+      "look": [
+        -2999.95,
+        1.03,
+        0
+      ],
+      "fov": 32,
+      "roll": 0,
+      "toPos": null,
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
     }
   },
   "sheets": [
@@ -7306,7 +7374,7 @@
     },
     {
       "target": "frame.fade",
-      "expr": "max(clamp(1 - t / 2.5, 0, 1), max(clamp((t - 204.9) / 0.75, 0, 1), verdict.score < 6 && t > 199.66 ? 1 - clamp(abs(t - 202.55) / 0.55, 0, 1) : 0))"
+      "expr": "max(fromTitle ? 0 : clamp(1 - t / 2.5, 0, 1), max(clamp((t - 204.9) / 0.75, 0, 1), verdict.score < 6 && t > 199.66 ? 1 - clamp(abs(t - 202.55) / 0.55, 0, 1) : 0))"
     },
     {
       "target": "ui.intensity",
@@ -7411,7 +7479,7 @@
     },
     {
       "target": "introRed.intensity",
-      "expr": "(t < 17.93 ? 6 * clamp(1 - t / 7, 0, 1) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
+      "expr": "(t < 17.93 ? (6 * clamp(1 - t / 7, 0, 1) + 5 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
@@ -8681,7 +8749,7 @@
     },
     {
       "target": "frame.open",
-      "expr": "smoothstep(200.24, 201.45, t)"
+      "expr": "max(fromTitle ? 1 - smoothstep(0, 1.6, t) : 0, smoothstep(200.24, 201.45, t))"
     },
     {
       "target": "frame.grain",
@@ -9330,6 +9398,18 @@
       "target": "crt.charge",
       "expr": "mod(constriction.broken, 3) == 2 ? 1 : 0",
       "smooth": 0.08
+    },
+    {
+      "target": "titleWall.visible",
+      "expr": "fromTitle && t < 2.6 ? 1 : 0"
+    },
+    {
+      "target": "introRed.dy",
+      "expr": "0.95 * pow((fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0), 3)"
+    },
+    {
+      "target": "introRed.dz",
+      "expr": "-1.7 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)"
     }
   ],
   "rules": [
@@ -9433,7 +9513,18 @@
         "en": "A three-minute gamified experience directed by Charlie Sánchez, produced by Beast Arts.\nOriginal song 'Tentación' by Agorazein, performed by C. Tangana, Sticky M.A. & Agorazein"
       },
       "titleImage": "assets/ui/title.webp",
-      "brandImage": "assets/ui/logos.webp"
+      "brandImage": "assets/ui/logos.webp",
+      "backdrop": {
+        "t": 0,
+        "blend": 1.6,
+        "shot": "titleShot",
+        "sway": {
+          "x": 0.1,
+          "y": 0.04,
+          "yaw": 0.3,
+          "period": 11
+        }
+      }
     },
     "phaseIcon": "diamond",
     "end": {

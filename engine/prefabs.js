@@ -957,7 +957,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
       const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
-      const hands = rig ? new Hands(rig.model, seed) : null, feet = [];
+      const turned = new Map(), hands = rig ? new Hands(rig.model, seed) : null, feet = [];
       if (rig) { rig.model.updateMatrixWorld(true); rig.model.traverse((n) => { if (n.isBone && /(Foot|ToeBase|Toe_?End)$/.test(n.name)) feet.push([n, m.root.worldToLocal(n.getWorldPosition(new THREE.Vector3())).y]); }); }   // how high each sits when it stands on the floor
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
@@ -1000,6 +1000,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (p.floor) { const h = entities.get(p.floor)?.inst?.heightAt?.(m.root.position.x, m.root.position.z); if (Number.isFinite(h)) m.root.position.y += h; }
         },
         update(props, dt, t) {                   // presentation
+          for (const [b, q] of turned) b.quaternion.copy(q); turned.clear();   // last frame's breathing and head drift come off first: a bone no clip writes (a posed body's head) would wind itself round
           inst.place(props);
           if (p.bandLine && m.band?.material) m.band.material.emissiveIntensity = 1.2 * Math.max(0, props.bandGlow ?? 1);
           if (m.strip) {   // straight and true in the world: unrolled at the scale it is seen at
@@ -1025,7 +1026,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             }
           }
           const turnBone = (b, axis, ang) => {   // rotate a bone about a world axis, on top of what it already does
-            if (!b || !ang) return; b.updateWorldMatrix(true, false);
+            if (!b || !ang) return; b.updateWorldMatrix(true, false); if (!turned.has(b)) turned.set(b, b.quaternion.clone());
             const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(axis, ang));
             b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
           };
@@ -1043,7 +1044,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (rig && m.root.visible && props.headPitch) {   // bow the head over the clip: about the body's side axis, 40 % neck · 60 % head
             const ax = hv.set(1, 0, 0).applyQuaternion(m.root.getWorldQuaternion(hq3));
             for (const [b, f] of [[neckBone, 0.4], [headBone, 0.6]]) {
-              if (!b) continue; b.updateWorldMatrix(true, false);
+              if (!b) continue; b.updateWorldMatrix(true, false); if (!turned.has(b)) turned.set(b, b.quaternion.clone());
               const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(ax, props.headPitch * f));
               b.quaternion.copy(b.parent.getWorldQuaternion(hq2).invert().multiply(w));
             }
@@ -1143,8 +1144,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   pointLight: {
     label: 'Point light', category: 'Lights',
     params: { position: P.vec3([0, 18, -90]), color: P.color('#ff2030'), intensity: P.num(900, 0, 20000), distance: P.num(160, 0, 2000) },
-    props: { intensity: -1 },
-    create({ scene }, p) { const l = new THREE.PointLight(p.color, p.intensity, p.distance, 1.6); l.position.copy(v3(p.position)); scene.add(l); return { object: l, update(props) { l.intensity = props.intensity >= 0 ? props.intensity : p.intensity; } }; },
+    props: { intensity: -1, dx: 0, dy: 0, dz: 0 },   // dx/dy/dz: moves it from its position (m)
+    create({ scene }, p) { const l = new THREE.PointLight(p.color, p.intensity, p.distance, 1.6); l.position.copy(v3(p.position)); scene.add(l); return { object: l, update(props) { l.intensity = props.intensity >= 0 ? props.intensity : p.intensity; l.position.set(p.position[0] + props.dx, p.position[1] + props.dy, p.position[2] + props.dz); } }; },
   },
 
   primitive: {
