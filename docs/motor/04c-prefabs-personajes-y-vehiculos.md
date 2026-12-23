@@ -39,6 +39,7 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 | `sleeves` | select | `short` | long · short · none | Mangas. |
 | `hair` / `hairColor` | select / color | `none` / `#1b1512` | none · short · buzz · spiky · braids · bun · long | Pelo. |
 | `hat` / `hatColor` | select / color | `none` / `#e0b21c` | none · beanie · trapper · cap | Gorro. |
+| `hatKnit` | número | 0 | 0–2 | Puntos de lana en los gorros `beanie` y `trapper` (0 = liso). También en `avatar`. |
 | `glasses` | select | `none` | none · sunglasses | Gafas. |
 | `hood` / `hoodColor` | bool / color | false / `#8a8a90` | | Capucha sobre los hombros. |
 | `earrings`, `chain` / `chainColor` | bool / color | false / `#d8b04a` | | Aros, cadena. |

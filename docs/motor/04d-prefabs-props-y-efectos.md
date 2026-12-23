@@ -289,6 +289,29 @@ Una tarjeta siempre delante de la cámara, con un hueco de esquinas redondeadas;
 
 **Props:** `x/y` (m), `roll` (vueltas), `scale`.
 
+### bigHand — Mano para primeros planos (guante de punto o desnuda)
+
+Una mano modelada (palma, cuatro dedos, pulgar, puño y manga) que se abre y se cierra. En `engine/grab.js`. Una sola malla.
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `on` | entidad | | Avatar cuya cabeza sigue (`position` se mide desde ese hueso). Vacío = quieta en el mundo. |
+| `position` / `rotation` / `size` | vec3 / grados / número | 0 / 0 / 0.1 | Sitio, giro y ancho de la palma (m). Con giro 0, los dedos van hacia arriba y la palma mira a +z. |
+| `side` | select | `right` | `right` o `left`. |
+| `color` / `tips` / `sleeve` | color | | Guante, puntas gastadas de los dedos y manga. |
+| `knit` / `stitch` | número | 1 / 20 | Cuánto se marcan los puntos (0 = piel lisa) y cuántas filas hay en la palma. De lejos se funden solos para que no parpadeen. |
+
+**Props:** `x/y/z`, `grip` (0 abierta, 1 cerrada), `twist` (gira la muñeca, en vueltas).
+
+### microbot — Robot diminuto (metal, garras, pecho que brilla)
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `on` / `position` / `rotation` / `size` | | | Como en `bigHand`; `size` es el largo del cuerpo (m). |
+| `color` / `dark` / `plate` / `glow` / `roughness` | color / número | | Metal, juntas, placa con código de barras, luz del pecho y brillo. |
+
+**Props:** `x/y/z`, `charge` (fuerza de la luz; más de 1 deslumbra), `claw` (garras: 0 cerradas, 1 abiertas), `crawl` (mueve las patas, en vueltas). Su luz es un brillo dibujado, no ilumina lo de alrededor.
+
 ### gagFace — Cara de dibujo (ojo saltón, boca enorme, lengua)
 
 Se pone sobre un `avatar` y sigue el hueso de su cabeza. En el Studio está en Characters.

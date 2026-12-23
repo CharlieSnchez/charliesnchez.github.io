@@ -460,6 +460,16 @@
     "shot": "duelChase"
   },
   {
+    "t": 123.95,
+    "type": "shot",
+    "shot": "dancerSand"
+  },
+  {
+    "t": 124.75,
+    "type": "shot",
+    "shot": "duelChase"
+  },
+  {
     "t": 125.76,
     "type": "shot",
     "shot": "ants"
@@ -467,7 +477,7 @@
   {
     "t": 126.3,
     "type": "shot",
-    "shot": "fireDancerCU"
+    "shot": "dancerBack"
   },
   {
     "t": 127.15,
@@ -480,6 +490,11 @@
     "shot": "duelLow"
   },
   {
+    "t": 130.78,
+    "type": "shot",
+    "shot": "dancerHair"
+  },
+  {
     "t": 131.27,
     "type": "shot",
     "shot": "wheelMacro"
@@ -487,7 +502,7 @@
   {
     "t": 133.1,
     "type": "shot",
-    "shot": "fireDancerFeet"
+    "shot": "dancerBust"
   },
   {
     "t": 133.95,
@@ -498,6 +513,11 @@
     "t": 135.35,
     "type": "shot",
     "shot": "fireDancerWide"
+  },
+  {
+    "t": 135.75,
+    "type": "shot",
+    "shot": "dancerLow"
   },
   {
     "t": 136.2,
@@ -621,17 +641,22 @@
     "shot": "beanieGrab"
   },
   {
-    "t": 176.0,
+    "t": 174.1,
     "type": "shot",
-    "shot": "climaxSide"
+    "shot": "grabPress"
   },
   {
-    "t": 177.0,
+    "t": 176.45,
     "type": "shot",
-    "shot": "driverGrin"
+    "shot": "fistLight"
   },
   {
-    "t": 178.6,
+    "t": 177.1,
+    "type": "shot",
+    "shot": "driverSide"
+  },
+  {
+    "t": 178.1,
     "type": "shot",
     "shot": "climaxSide"
   },

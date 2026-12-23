@@ -27,6 +27,7 @@ import { conesPrefab } from './cones.js';
 import { eyeMacroPrefab } from './eyeball.js';
 import { mouthMacroPrefab } from './mouthmacro.js';
 import { gagFacePrefab } from './gagface.js';
+import { bigHandPrefab, microbotPrefab, knitted } from './grab.js';
 import { rearMirrorPrefab } from './rearview.js';
 import { lampFlare, underside } from './flare.js';
 import { painted } from './splash.js';
@@ -510,13 +511,13 @@ function accessories(p) {
     if (p.hair === 'long') add(new THREE.CylinderGeometry(r * 1.02, r * 1.25, r * 2.4, 18, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: p.hairColor, roughness: 0.9, side: THREE.DoubleSide }), 0, -r * 0.75, -r * 0.08);
   }
   if (p.hat === 'beanie' || p.hat === 'trapper') {   // a knitted hood: down over the ears, a turned-up rim and a bobble
-    const m = std(p.hatColor, { roughness: 1 });
+    const m = std(p.hatColor, { roughness: 1 }), cord = p.hatKnit > 0 ? 0.075 : 0.035; if (p.hatKnit > 0) knitted(m, p.hatKnit, 11, [6.3, 2]);
     add(capGeo(1.14, 0.6), m, 0, r * 0.3, -r * 0.12, -0.42).scale.set(1, 1.05, 1.05);
     add(new THREE.TorusGeometry(r * 1.1, r * 0.13, 8, 26), m, 0, r * 0.3, r * 0.02, Math.PI / 2 - 0.42);
     add(new THREE.SphereGeometry(r * 0.24, 10, 8), m, 0, r * 1.42, -r * 0.42);
     if (p.hat === 'trapper') for (const sx of [-1, 1]) {   // ear flaps down to the jaw, a cord and a tassel hanging from each
       add(new THREE.SphereGeometry(r * 0.5, 12, 10), m, sx * r * 1.0, -r * 0.35, -r * 0.05).scale.set(0.42, 1.25, 0.95);
-      add(new THREE.CylinderGeometry(r * 0.035, r * 0.035, r * 1.3, 5), m, sx * r * 0.98, -r * 1.35, r * 0.05);
+      add(new THREE.CylinderGeometry(r * cord, r * cord, r * 1.3, 8), m, sx * r * 0.98, -r * 1.35, r * 0.05);
       add(new THREE.ConeGeometry(r * 0.12, r * 0.35, 7), m, sx * r * 0.98, -r * 2.05, r * 0.05);
     }
   } else if (p.hat === 'hood') {   // a sweatshirt's hood, worn up: a soft shell round the head, open at the face, gathered at the neck
@@ -894,7 +895,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
-      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
+      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
       floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01) },
@@ -913,7 +914,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // face anime: big drawn eyes (irisColor, two highlights), brows (browColor) and a mouth line, unlit like a cel; faceDepth: how far out
     //   on the skull they sit (1 = on the head's sphere; more if they sink into the face, less if they float) · eyeSize scales the eyes
     // hair none | short | buzz | spiky (anime locks) | braids (twists) | bun | long (fringe and side locks) (hairColor)
-    // hat … | trapper (beanie with ear flaps and tassels) · glasses sunglasses (wraparound) · hood (hoodColor): a hood on the shoulders · hat none | beanie | cap (hatColor) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
+    // hat … | trapper (beanie with ear flaps and tassels) · glasses sunglasses (wraparound) · hood (hoodColor): a hood on the shoulders · hat none | beanie | cap (hatColor) · hatKnit: wool stitches on a beanie or trapper hat (0 = smooth) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
@@ -2020,6 +2021,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   eyeMacro: eyeMacroPrefab(P),
   mouthMacro: mouthMacroPrefab(P),
   gagFace: gagFacePrefab(P),
+  bigHand: bigHandPrefab(P),
+  microbot: microbotPrefab(P),
   rearMirror: rearMirrorPrefab(P),
   tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
