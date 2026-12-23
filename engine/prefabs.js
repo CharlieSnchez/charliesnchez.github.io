@@ -27,7 +27,6 @@ import { conesPrefab } from './cones.js';
 import { eyeMacroPrefab } from './eyeball.js';
 import { mouthMacroPrefab } from './mouthmacro.js';
 import { gagFacePrefab } from './gagface.js';
-import { bigHandPrefab, microbotPrefab } from './grab.js';
 import { rearMirrorPrefab } from './rearview.js';
 import { lampFlare, underside } from './flare.js';
 import { painted } from './splash.js';
@@ -2021,8 +2020,6 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   eyeMacro: eyeMacroPrefab(P),
   mouthMacro: mouthMacroPrefab(P),
   gagFace: gagFacePrefab(P),
-  bigHand: bigHandPrefab(P),
-  microbot: microbotPrefab(P),
   rearMirror: rearMirrorPrefab(P),
   tendrils: tendrilsPrefab(P),
   fire: firePrefab(P),
