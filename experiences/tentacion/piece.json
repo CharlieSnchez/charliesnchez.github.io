@@ -1894,29 +1894,6 @@
         }
       },
       {
-        "id": "riskTower",
-        "type": "slabTower",
-        "params": {
-          "position": [
-            -16,
-            0,
-            2978
-          ],
-          "count": 22,
-          "slab": [
-            7,
-            2.2,
-            6
-          ],
-          "turnJitter": 0.25,
-          "offsetJitter": 1.2,
-          "color": "#c9ccd2",
-          "colorB": "#2a2d33",
-          "roughness": 0.6,
-          "seed": 7
-        }
-      },
-      {
         "id": "riskGiant",
         "type": "character",
         "params": {
@@ -1946,7 +1923,8 @@
           "clipRoot": "inPlace",
           "refine": 1,
           "anatomy": 1.5,
-          "clipSmooth": 0.07
+          "clipSmooth": 0.07,
+          "floor": "riskDunes"
         },
         "props": {
           "clipSpeed": 0.33
@@ -3676,6 +3654,159 @@
           "toolSize": 1.9,
           "chips": 80,
           "seed": 1
+        }
+      },
+      {
+        "id": "riskDunes",
+        "type": "terrain",
+        "params": {
+          "position": [
+            0,
+            -0.02,
+            2550
+          ],
+          "size": [
+            900,
+            0,
+            900
+          ],
+          "segments": 170,
+          "height": 11,
+          "feature": 120,
+          "roundness": 0.45,
+          "level": "0 450 24; 42 492 9; 44 462 16; 44 425 22; 44 360 26; 44 290 30; 44 235 34",
+          "color": "#c9a46b",
+          "colorB": "#8a6640",
+          "roughness": 1,
+          "seed": 6,
+          "calmFrom": 0,
+          "calmOver": 80,
+          "calm": 1,
+          "model": "",
+          "modelSize": [
+            100,
+            40,
+            400
+          ],
+          "modelAt": 0,
+          "smooth": 3,
+          "detail": 0,
+          "detailSize": 18,
+          "fill": 0,
+          "fillWidth": 50,
+          "fillFrom": -1000,
+          "sway": 0,
+          "swayLength": 300,
+          "swayFrom": 0,
+          "armsOut": 0,
+          "legsOut": 0,
+          "sculpt": "",
+          "creases": "",
+          "road": "",
+          "roadWidth": 20,
+          "roadSmooth": 9,
+          "lift": 0,
+          "liftAt": 0,
+          "liftOver": 60,
+          "folds": 0,
+          "foldSize": 40,
+          "foldAt": 0,
+          "polish": 0,
+          "shade": 0.35,
+          "shadeFrom": [
+            -10,
+            12,
+            24
+          ],
+          "shadeSoft": 3,
+          "cavity": 0,
+          "cavitySize": 9,
+          "reach": 1100,
+          "farHeight": 20,
+          "bare": 0,
+          "ripples": 0.2,
+          "rippleSize": 1,
+          "grain": 0,
+          "castShadow": false
+        }
+      },
+      {
+        "id": "riskTower",
+        "type": "wreck",
+        "params": {
+          "position": [
+            -16,
+            0,
+            2978
+          ],
+          "count": 13,
+          "piece": [
+            8,
+            4.2,
+            6.5
+          ],
+          "sizeJitter": 0.35,
+          "turnJitter": 0.14,
+          "offsetJitter": 1.6,
+          "taper": 0.4,
+          "center": [
+            0,
+            15,
+            3000
+          ],
+          "clear": 32,
+          "spread": 70,
+          "rise": 13,
+          "color": "#94867a",
+          "colorB": "#4a3a34",
+          "roughness": 0.7,
+          "seed": 7,
+          "shadows": true,
+          "arcs": "52 138; 218 318"
+        }
+      },
+      {
+        "id": "riskBits",
+        "type": "wreck",
+        "params": {
+          "position": [
+            0,
+            0,
+            3000
+          ],
+          "count": 10,
+          "piece": [
+            1.7,
+            1.3,
+            1.5
+          ],
+          "sizeJitter": 0.7,
+          "turnJitter": 0.15,
+          "offsetJitter": 1,
+          "taper": 0.3,
+          "center": [
+            0,
+            8,
+            3000
+          ],
+          "clear": 9,
+          "spread": 15,
+          "rise": 6,
+          "color": "#94867a",
+          "colorB": "#4a3a34",
+          "roughness": 0.7,
+          "seed": 12,
+          "shadows": true,
+          "arcs": "58 132; 224 312"
+        }
+      },
+      {
+        "id": "riskAmbBlue",
+        "type": "hemiLight",
+        "params": {
+          "sky": "#79b4ea",
+          "ground": "#26343f",
+          "intensity": 2.4
         }
       }
     ]
@@ -6831,11 +6962,11 @@
     },
     {
       "target": "sand.visible",
-      "expr": "(t >= 37.55 && t < 75.63) || (t >= 120.63 && t < 148.9) ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "dunes.visible",
-      "expr": "(t >= 37.55 && t < 75.63) || (t >= 120.63 && t < 148.9) ? 1 : 0"
+      "expr": "t >= 37.55 && t < 75.63 ? 1 : 0"
     },
     {
       "target": "tombs.visible",
@@ -7365,7 +7496,7 @@
     },
     {
       "target": "riskAmbDawn.intensity",
-      "expr": "blueSky.visible ? 2.2 : 1.8 * riskSky.dawn"
+      "expr": "blueSky.visible ? 2.2 * smoothstep(146.8, 148.9, t) : 1.8 * riskSky.dawn"
     },
     {
       "target": "riskGiant.visible",
@@ -8568,6 +8699,43 @@
     {
       "target": "skyCoupleB.x",
       "expr": "keys(t, 185, 1.45, 200, 1.75)"
+    },
+    {
+      "target": "riskDunes.visible",
+      "expr": "t >= 120.63 && t < 148.9 ? 1 : 0"
+    },
+    {
+      "target": "riskTower.loose",
+      "expr": "smoothstep(0.1, 1, risk.progress)",
+      "smooth": 0.9
+    },
+    {
+      "target": "riskTower.fall",
+      "expr": "risk.broken ? clamp((t - risk.brokeT) / 1.6, 0, 1) : 0"
+    },
+    {
+      "target": "riskBits.visible",
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
+    },
+    {
+      "target": "riskBits.loose",
+      "expr": "1"
+    },
+    {
+      "target": "riskBits.fall",
+      "expr": "risk.broken ? clamp((t - risk.brokeT) / 1.2, 0, 1) : 0"
+    },
+    {
+      "target": "riskAmbBlue.visible",
+      "expr": "blueSky.visible"
+    },
+    {
+      "target": "riskKey.power",
+      "expr": "blueSky.visible ? lerp(0.25, 1, smoothstep(146.8, 148.9, t)) : 1"
+    },
+    {
+      "target": "riskAmbBlue.intensity",
+      "expr": "2.4 * (1 - smoothstep(146.8, 148.9, t))"
     }
   ],
   "rules": [

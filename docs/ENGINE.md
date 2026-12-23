@@ -491,6 +491,14 @@ Based on the pottery minigame of The Red Strings Club: a block turns on a wheel,
 - **Pacing**, with a simulated player: reacting in 0.3 s it takes 7.4 s, in 0.45 s 9.7 s, in 0.6 s 11.3 s, of the 13.4 s there are; at 0.8 s it is not finished. Only pushing, and letting go in time, also gets there, later. The autoplay ends at 134.6 s.
 - `slabTower` keeps its own `carved` / `chiselAt` / `chisel` props for other pieces; Tentación no longer uses them.
 
+### Wreckage and long dunes (Risk's place)
+- **Prefab `wreck`** (`engine/wreck.js`): broken cabinets (windows with slats, keys on a ledge, louvred doors, bare corners) piled up in a tower.
+  - props: `loose` 0..1 (it comes apart from the top down and each piece goes to hang in the air), `drift` (how much they wander there), `fall` 0..1 (everything drops). While it stands still it costs nothing.
+  - params `center`, `clear`, `spread`, `rise`: where the loose pieces hang. `arcs` ("50 140; 215 320", degrees, 0 = +z): only in those directions, so the sides the camera looks from stay free.
+- **`terrain.level`** ("x z radius; …", from its position): places kept flat for whatever stands there; the dunes grow back around them.
+- In Risk the tower (`riskTower`) comes apart with `risk.progress`, small pieces (`riskBits`) hang round the couple, and `riskDunes` replaces the flat sand and the rocks, which stay in Provocation and Longing. The blue part has its own cold light (`riskAmbBlue`), which turns to day during the shot from above: at 148.9 its lights go off while the picture is still on screen (live transition), so they must end alike.
+- When two characters hold each other, set how far each stands back with keys on `x` (`coupleA.x` / `coupleB.x`): their clips do not know about each other's size.
+
 ### Bodies: finer models, anatomy, surface, hands (`engine/body.js`, prefab `character`)
 - `refine` (0–2): the model is cut finer along its own curves when it loads (1 = × 4 triangles). Leave it at 0 for bodies that are small in the picture: a refined one costs 45k triangles, twice with its shadow.
 - `anatomy` (0–2.5): collarbones, back, belly, knees and calves worked into the mesh, found from the joints.

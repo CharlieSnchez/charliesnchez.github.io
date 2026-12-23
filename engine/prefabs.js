@@ -16,6 +16,7 @@ import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mirrorFloorPrefab } from './mirror.js';
 import { lathePrefab } from './lathe.js';
+import { wreckPrefab } from './wreck.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
@@ -1673,6 +1674,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   buggy: buggyPrefab(P),
   mirrorFloor: mirrorFloorPrefab(P),
   lathe: lathePrefab(P),
+  wreck: wreckPrefab(P),
   mist: mistPrefab(P),
   cloudscape: cloudscapePrefab(P),
   cloudbank: cloudbankPrefab(P),
@@ -1989,7 +1991,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   terrain: {
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
-      roundness: P.num(0.6, 0, 1, 0.05), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
+      roundness: P.num(0.6, 0, 1, 0.05), level: P.text(''), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
       model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), castShadow: P.bool(true) },
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
@@ -2010,6 +2012,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // bare: how much the dunes leave the figure uncovered (1 = they only lie around it)
     // ripples: wind ripples drawn on the sand, one every rippleSize m, and grain: specks: a smooth hill gives no sense of speed, these rush by under the wheels (seen only from near)
     // breathe (prop): the whole relief swells (0.03 = 3 % higher): a slow sine makes the ground breathe, with everything that stands on it
+    // level: places kept flat (at the terrain's own height 0) for whatever stands there: "x z radius; …" (m, from its position); the dunes grow back over the next radius
     // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
@@ -2021,7 +2024,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
         return lerp(lerp(hash(xi, zi), hash(xi + 1, zi), u), lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v); };
       const fold = (x, z) => { const u = ((z - p.foldAt + 5 * Math.sin(x * 0.045) + 0.0016 * x * x) / p.foldSize) * Math.PI * 2, m = 0.75 + 0.5 * vnoise(x * 0.03 + 9, z * 0.02); return p.folds * m * (0.5 + 0.5 * Math.cos(u + 0.47 - 0.55 * Math.cos(u + 0.47))); };
-      const h = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
+      const flats = String(p.level || '').split(';').map((q) => q.trim().split(/[\s,]+/).map(Number)).filter((q) => q.length >= 3 && q.every(Number.isFinite));
+      const h = !flats.length ? (x, z) => shape(x, z) : (x, z) => { let k = 1; for (const [a, b, r] of flats) k *= THREE.MathUtils.smoothstep(Math.hypot(x - a, z - b), r, r * 2.4); return k > 0 ? shape(x, z) * k : 0; };
+      const shape = (x, z) => { let s = 0, a = 0.6, f = 1 / p.feature; for (let o = 0; o < 3; o++) { s += a * vnoise(x * f, z * f); a *= 0.38; f *= 2.1; }
         const r = s / 0.888; const q = p.calm < 1 ? THREE.MathUtils.smoothstep(z, p.calmFrom, p.calmFrom + p.calmOver) : 0; const lying = relief(x, z), body = lying + (p.folds > 0 && lying > 0 ? fold(x, z) * THREE.MathUtils.smoothstep(lying, p.modelSize[1] * 0.2, p.modelSize[1] * 0.5) : 0); return body + (p.bare > 0 ? 1 - p.bare * THREE.MathUtils.smoothstep(body, 0, p.modelSize[1] * 0.2) : 1) * p.height * lerp(1, p.calm, q) * lerp(1 - Math.abs(r * 2 - 1), r * r * (3 - 2 * r), p.roundness); };
       const geo = new THREE.PlaneGeometry(W, L, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, L / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c = new THREE.Color();
