@@ -138,21 +138,30 @@ function grayTexture(tex) {
 }
 
 /** Glass / gel skin: clear coat, a sheen and a fresnel edge that goes pale and bright, the middle deeper and tinted (the cyclops's look). */
-function glassMaterial(color) {
+function glassMaterial(color, light) {
   const c = new THREE.Color(color), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
     sheen: 0.7, sheenColor: new THREE.Color('#e6ffff'), sheenRoughness: 0.35, emissive: c.clone().multiplyScalar(0.12), envMapIntensity: 1.6, specularIntensity: 1 });
   m.userData.noToon = true;
+  const u = m.userData.spirit = { uSpirit: { value: 0 }, uSpiritT: { value: 0 }, uSpiritC: { value: new THREE.Color(light) } };
   m.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRest = position;');
+    sh.fragmentShader = `uniform float uSpirit, uSpiritT; uniform vec3 uSpiritC; varying vec3 vRest;
+      float spW(vec3 q) { return abs(sin(q.x) * cos(q.y) + sin(q.y * 1.3 + 1.) * cos(q.z) + sin(q.z * 1.1 + 2.) * cos(q.x * 1.2)); }\n` + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       { float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb * vec3(0.8, 0.95, 1.0), vec3(0.88, 1.0, 1.0), fr * 0.5); }`);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb * vec3(0.8, 0.95, 1.0), vec3(0.88, 1.0, 1.0), fr * 0.5);
+        if (uSpirit > 0.001) {   // made of light: a deep glowing body, bright edges, currents running up inside
+          vec3 q = vRest * 26. - vec3(0., uSpiritT * 5., 0.); float w = exp(-spW(q + 0.6 * sin(q.zxy * 0.7)) * 7.);
+          vec3 l = uSpiritC * (0.3 + 0.35 * dot(gl_FragColor.rgb, vec3(0.333))) + mix(uSpiritC, vec3(1.), 0.55) * (0.95 * pow(fr, 0.75) + 0.6 * w);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, l * max(1., uSpirit), min(1., uSpirit)); } }`);
   };
   return m;
 }
 
 /** Restyles a VRM: per material-name fragment a colour (tints the part), 'hide', or 'chrome'; and the outline on / off. */
 function applyLook(vrm, p) {
-  const look = parseLook(p.look), chromeM = p.finish === 'chrome' ? new THREE.MeshStandardMaterial({ color: p.chromeColor, metalness: 1, roughness: 0.12 }) : p.finish === 'glass' ? glassMaterial(p.chromeColor) : null;
+  const look = parseLook(p.look), chromeM = p.finish === 'chrome' ? new THREE.MeshStandardMaterial({ color: p.chromeColor, metalness: 1, roughness: 0.12 }) : p.finish === 'glass' ? glassMaterial(p.chromeColor, p.spiritColor) : null;
+  vrm.scene.userData.spirit = chromeM?.userData.spirit;
   vrm.scene.traverse((o) => {
     if (!o.isMesh || o.userData.wear) return;   // the extra pieces keep their own materials
     const mats = [].concat(o.material), main = mats[0], name = main.name || '';
@@ -310,7 +319,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
       gaze: P.entity(''), autoBlink: P.bool(true), physics: P.bool(true), slots: P.text(''),
-      look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), outline: P.bool(true),
+      look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'),
       glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
       eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
@@ -332,9 +341,10 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1,
-      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0,
+      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
+    // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
     // prism (0..1): the irises turn into rings of rainbow
     // eyeGlow (0..): the eyes turn into pure light in the param eyeGlowColor (above ~1 they bloom)
     // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
@@ -519,6 +529,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             for (const n of EXPRESSIONS) E.setValue(n, Math.min(1, Math.max(0, n === 'blink' ? blink * (1 - Math.max(props.surprised || 0, sh, 0)) : v(n))));
           }
           prism?.userData.set(props.prism, t);
+          const sp = vrm.scene.userData.spirit; if (sp) { sp.uSpirit.value = Math.max(0, props.spirit || 0); sp.uSpiritT.value = t; }
           if (glowEyes) { const k = Math.max(0, props.eyeGlow || 0); glowEyes.visible = k > 0.01; glowEyes.material.color.set(p.eyeGlowColor).multiplyScalar(k); }
           const target = props.gazeOn > 0.5 && p.gaze && entities.get(p.gaze)?.inst?.object;
           if (vrm.lookAt) { vrm.lookAt.target = target || null; vrm.lookAt.autoUpdate = !!target; if (!target) vrm.lookAt.reset?.(); }

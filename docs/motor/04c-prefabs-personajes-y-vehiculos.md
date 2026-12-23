@@ -122,6 +122,7 @@ Materiales VRoid habituales para `look`: `Hair`, `HairBack`, `Tops`, `Bottoms`, 
 | Cabeza / giro | `gazeOn` 0, `headYaw` 0, `headPitch` 0, `spin` 0, `tumble` 0 (medias vueltas), `pitch` 0, `flip` 0, `look` 0, `shout` 0 |
 | Slots | `s1…s8` 0 (peso 0..1), `s1t…s8t` −1 (progreso 0..1; < 0 = en bucle con la canción) |
 | Cara | `happy`, `angry`, `sad`, `relaxed`, `surprised`, `aa`, `ih`, `ou`, `ee`, `oh`, `blink` (0..1), `prism` 0 (iris de arcoíris, 0..1) |
+| Acabado | `spirit` 0 (con `finish: glass`: el cuerpo se vuelve luz del color `spiritColor`, `#3f9cff`; más de 1, más brillo) |
 
 Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace` solo conserva su altura.
 

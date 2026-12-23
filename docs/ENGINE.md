@@ -1415,3 +1415,9 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Barba e iris irisado (`avatar`: `beard`, `beardColor`, `beardFit`; prop `prism`; `engine/faceextras.js`)**: una segunda piel sobre la malla de la cara o del iris (mismos huesos y gestos), pintada según la forma en reposo: se mueve con la boca y no toca las texturas del modelo. **Boca en primer plano (`mouthMacro`, `engine/mouthmacro.js`)**: labios, dientes, bigote, perilla y aros de nariz en una tarjeta plana, como `eyeMacro`.
 - **KIZAO, primeros planos del protagonista**, en el decorado de las gigantes: `heroGaze` (106,2–107,35, iris irisado), `heroOut` (110,18–111,15, brazos abiertos entre los edificios) y `mouthBigShot` (111,15–111,95).
   - El control del aterrizaje empieza en 111,95 (antes, en 110,18): `watch` de `fly` llega hasta ahí y `lx` no se mueve mientras tanto. El coche toca suelo en 113,62, como antes.
+- **Cuerpo de luz (`avatar` con `finish: glass`: prop `spirit`, param `spiritColor`)**: la piel de gel pasa a ser luz: interior de color profundo, bordes casi blancos y corrientes que suben por dentro. De 0 a 1; por encima de 1, más brillo (para un golpe). Con 0 no cambia nada.
+- **KIZAO, la pelea de luz (179,3–191,8)**:
+  - `heroHang` (179,3–181,15): el protagonista cuelga cabeza abajo junto al coche, agarrado al canto de la puerta (`hangDoor`), con los ojos encendidos y el fuego detrás.
+  - Explosión a su espalda hasta 185,2 (`blast`, `blastSmoke` y `bigBoom`, que se reutiliza).
+  - Dentro del coche, el cíclope es de luz azul y destella con cada puñetazo acertado (`onfoot.punchT`). `lightFaces` (188,75) sustituye a `girlScream`, y `lightKick` (190,18) a `coupeInside`, que se sigue usando en 49,6.
+  - Los tiempos y teclas de `onfoot` no cambian.
