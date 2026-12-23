@@ -248,3 +248,17 @@ Truco: con `blend: normal`, `scanlines` 0, `flicker` 0 y sin `billboard` es una 
 | `position` | vec3 | `[0,1,0]` | |
 
 **Props:** `x/y/z`, `rotY`, `tilt` (vueltas; `tilt` 0.25 = tumbado en el suelo), `scale`, `glow`.
+
+### eyeMacro — Ojo en primerísimo plano
+
+Una tarjeta plana que mira a +z, con un ojo dibujado por shader. Pon la cámara delante.
+
+| Param | Tipo | Defecto | Rango / opciones | Qué hace |
+| --- | --- | --- | --- | --- |
+| `position` | vec3 | `[0,0,0]` | | La pupila. |
+| `size` | número | 1 | 0.01–100 | Diámetro del iris, en metros; la tarjeta mide 10 × 6 iris. |
+| `roll` | número | 0 | −180–180 | Inclinación, en grados. |
+| `skin` / `iris` / `rim` / `lash` | color | `#a8714c` / `#9fc4cc` / `#16262c` / `#0c0706` | | Piel, iris, borde del iris, pestañas. |
+| `fringe` | número | 0.06 | 0–0.5 | Cuánto se separan los colores en los bordes. |
+
+**Props:** `x/y/z`, `open` (párpados, 0 = cerrado), `pupil` (radio; 1 = todo el iris), `burn` (sobreexposición, 0..1).

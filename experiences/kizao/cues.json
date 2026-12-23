@@ -365,7 +365,17 @@
     "id": "fly"
   },
   {
-    "t": 101.6,
+    "t": 101.9,
+    "type": "shot",
+    "shot": "eyeDive"
+  },
+  {
+    "t": 102.96,
+    "type": "shot",
+    "shot": "eyeIris"
+  },
+  {
+    "t": 103.2,
     "type": "shot",
     "shot": "flyChase"
   },

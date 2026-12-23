@@ -191,10 +191,10 @@ export async function createPlayer({ container = document.body, base = location.
         if (!sheets.defs.has(c.id)) break;
         sheets.start(c.id, c.t);
         const d = sheets.defs.get(c.id);
-        if (d.input && !replay && !simulating) ui.teach(d.teach);
+        if (d.input && !replay && !simulating) live.teach = c.id;   // the hint waits until the player can steer (controlFrom, watch)
         break;
       }
-      case 'sheet.end': case 'mechanic.end': sheets.end(c.id, c.t); break;
+      case 'sheet.end': case 'mechanic.end': sheets.end(c.id, c.t); if (live.teach === c.id) live.teach = null; break;
       case 'event': live.events[c.name] = c.t; break;
       case 'end': live.ended = true; if (!replay && !simulating) finish(); break;
     }
@@ -576,6 +576,7 @@ export async function createPlayer({ container = document.body, base = location.
     toon.update(scene.userData.look);
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
+    if (live.teach && sheets.controls(live.teach, live.t)) { ui.teach(sheets.defs.get(live.teach).teach); live.teach = null; }
     if (post) { post.motionFrame = cabinOf(live.shot); post.interactive = playable(); }   // a camera inside a car: motion blur in the car's frame
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched
