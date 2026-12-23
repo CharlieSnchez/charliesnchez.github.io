@@ -16,7 +16,7 @@ Ver también: `01-vision-general.md` · `05-camara-y-planos.md` · `07-mecanicas
 
 | `type` | Campos | Efecto |
 | --- | --- | --- |
-| `shot` | `shot` (nombre), `blend?`, `transition?`, `fade?`, `zoom?`, `dir?`, `edge?`, `amount?`, `live?` | Cambia el plano activo. Ver `05-camara-y-planos.md`. |
+| `shot` | `shot` (nombre), `blend?`, `transition?`, `fade?`, `zoom?`, `dir?`, `edge?`, `amount?`, `at?`, `size?`, `live?` | Cambia el plano activo. Ver `05-camara-y-planos.md`. |
 | `mechanic.start` (alias `sheet.start`) | `id` | Arranca la hoja `id`: inicializa sus variables; si usa input, muestra la enseñanza de controles (`teach`). |
 | `mechanic.end` (alias `sheet.end`) | `id` | Termina la hoja: evalúa sus desenlaces (`outcome.<id>`). |
 | `event` | `name` | Guarda el instante: las fórmulas leen `event.<name>` (segundo en que ocurrió; `undefined` antes). |

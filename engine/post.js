@@ -49,6 +49,7 @@ const UP = /* glsl */`uniform sampler2D tSrc, tFine; uniform vec2 texel; uniform
 //   1 dissolve · 2 zoom (the old frame grows, as if flown through) · 3 luma (the new shot appears brightest-first)
 //   4 whip (whip pan: both frames slide along trDir under a motion smear) · 5 burn (noise dissolve with a glowing edge)
 //   6 warp (both frames bend through a flow field and the new one takes over in soft patches; trZoom = amount)
+//   7 window (the new shot shows inside a frame of the old one, a mirror or a screen, and the camera flies into it; trRect = the frame's centre and size on screen)
 // depth of field, as a lens does it (half resolution): every pixel spreads into a disc whose size grows with its
 // distance from the focus plane (circle of confusion); each output pixel gathers the discs that reach it. Pixels behind
 // a sharper one cannot spread over it (no blurred background bleeding onto the subject); an out-of-focus foreground
@@ -94,7 +95,7 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
     gl_FragColor = vec4(vec3(mix(ao, 1.0, smoothstep(60.0, 140.0, z))), 1.0);
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
-  uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge;
+  uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
   uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
@@ -123,6 +124,11 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
       vec2 w = vec2(noise(q), noise(q + vec2(4.3, 1.7))) - 0.5;
       w += (vec2(noise(q * 2.7 + 8.0), noise(q * 2.7 + 2.0)) - 0.5) * 0.5;
       uv = clamp(uv + w * flow * (0.05 + 0.07 * length(vUv - 0.5)), 0.0, 1.0);
+    }
+    vec2 wq = vec2(0.0);
+    if (trType > 6.5) {   // window: the frame grows (evenly, as when approaching) until it fills the picture; the old image grows with it, the new one fits its width
+      vec2 S = pow(trRect.zw, vec2(1.0 - trK)), C = mix(trRect.xy, vec2(0.5), clamp((S.x - trRect.z) / max(1.0 - trRect.z, 1e-3), 0.0, 1.0));
+      wq = (uv - C) / S; uv = clamp(0.5 + (uv - C) / S.x, 0.0, 1.0);
     }
     // the picture's own frame (inside the letterbox bars): gate, vignette and the lens edges fit it
     float asp = texel.y / texel.x, bar = (letterbox > asp ? 0.5 * (1.0 - asp / letterbox) : 0.0) * bars;   // bars: how far they are closed (0 = open)
@@ -191,6 +197,9 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
         vec3 a = smear(tPrev, uv - trDir * k * 0.6, trDir * blur), b = grade(addBloom(smear(tScene, uv + trDir * (1.0 - k) * 0.6, trDir * blur), uv));
         if (prevGraded < 0.5) a = grade(a);
         c = mix(a, b, smoothstep(0.35, 0.65, k));
+      } else if (trType > 6.5) {
+        vec2 e = abs(wq) * 2.0; float r = pow(pow(e.x, 12.0) + pow(e.y, 12.0), 1.0 / 12.0);   // window: outside the frame (rounded corners), the old image
+        c = mix(c, old(trRect.xy + wq * trRect.zw), k > 0.985 ? 0.0 : smoothstep(0.97, 1.0, r));
       } else if (trType > 5.5) {
         // warp: both frames flow through one smooth displacement field (strongest mid-way) and the new one
         // takes over in soft patches, so shapes bend into each other instead of crossfading
@@ -229,7 +238,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
-export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5, warp: 6 };
+export const TRANSITION_TYPES = { dissolve: 1, zoom: 2, luma: 3, whip: 4, burn: 5, warp: 6, window: 7 };
 const WHIP_DIRS = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
 
 export class PostFX {
@@ -250,7 +259,7 @@ export class PostFX {
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 },
       grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
-      tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() },
+      tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() }, trRect: { value: new THREE.Vector4(0.5, 0.5, 0.3, 0.1) },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
     };
     Object.assign(this.u, { tAO: { value: null }, occlusion: { value: 0 }, occlusionColor: { value: new THREE.Color(0, 0, 0) } });
@@ -416,7 +425,7 @@ export class PostFX {
     u.tPrev.value = out === this.prev ? this.blurs[0].texture : this.prev.texture;   // never read the target being drawn (a feedback loop draws nothing)
     if (tr) {
       u.tPrev.value = this.prev.texture; u.prevGraded.value = this.prevGraded ? 1 : 0; u.trK.value = tr.k; u.trZoom.value = tr.type === 'warp' ? (tr.amount ?? 1) : (tr.zoom ?? 3);
-      const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB();
+      const d = WHIP_DIRS[tr.dir] || WHIP_DIRS.left; u.trDir.value.set(d[0], d[1]); u.trEdge.value.set(tr.edge || '#ff7a20').convertLinearToSRGB(); u.trRect.value.set(...(tr.at || [0.5, 0.5]), ...(tr.size || [0.3, 0.2]));
     }
     u.saturation.value = p.saturation * Math.max(0, props.chroma ?? 1); u.contrast.value = p.contrast;
     // the picked colours as they look (display values; three would otherwise turn them linear)

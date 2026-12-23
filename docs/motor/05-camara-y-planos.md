@@ -124,12 +124,13 @@ Se configuran en el **cue** `shot` (`06-tiempo-cues-y-capitulos.md`):
 | Campo del cue | Qué hace |
 | --- | --- |
 | `blend` (s) | Mueve la cámara del plano anterior al nuevo (paneo). Solo tiene sentido dentro del mismo mundo. |
-| `transition` | Mezcla de **imágenes** (sirve entre mundos lejanos): `dissolve` · `zoom` · `luma` · `whip` · `burn` · `warp`. Sin campo = corte. |
+| `transition` | Mezcla de **imágenes** (sirve entre mundos lejanos): `dissolve` · `zoom` · `luma` · `whip` · `burn` · `warp` · `window`. Sin campo = corte. |
 | `fade` (s) | Duración de la transición (defecto 0.8). |
 | `zoom` | (zoom) cuánto crece la imagen saliente (defecto 3). |
 | `dir` | (whip) `left` · `right` · `up` · `down` (defecto left). |
 | `edge` | (burn) color del borde incandescente (defecto `#ff7a20`). |
 | `amount` | (warp) cuánto se doblan las formas (defecto 1). |
+| `at`, `size` | (window) centro `[x, y]` y tamaño `[ancho, alto]` del marco dentro de la imagen saliente, en fracciones de la pantalla (y hacia arriba; defecto `[0.5, 0.5]` y `[0.3, 0.2]`). |
 | `live` | `true`: el plano saliente sigue **moviéndose** (se dibuja en su mundo, con su niebla, su look y lo que era visible) en lugar de congelarse en su último fotograma. |
 
 | Transición | Aspecto |
@@ -140,6 +141,7 @@ Se configuran en el **cue** `shot` (`06-tiempo-cues-y-capitulos.md`):
 | `whip` | Barrido con desenfoque de movimiento en la dirección `dir`. |
 | `burn` | La imagen saliente se quema con ruido y un borde de color `edge`. |
 | `warp` | Las dos imágenes fluyen por un campo de desplazamiento y la nueva toma el control a manchas. Mejor con `live` y dos encuadres parecidos. |
+| `window` | El plano nuevo se ve dentro de un marco de la imagen saliente (un retrovisor, una pantalla) y la cámara entra por él. Pon `at` y `size` donde esté el marco en el último fotograma. |
 
 Notas: todas se mezclan en la GPU (`post.js`); con `?nofx` se reducen a fundido (dissolve/zoom con un lienzo superpuesto). Las bindings que posan el mundo saliente deben durar hasta que acabe la transición, o cambiará bajo el fundido. Un `hold` en el plano entrante permite mantener un encuadre durante la transición y luego moverse (un `blend` no puede: parte de una pose congelada).
 

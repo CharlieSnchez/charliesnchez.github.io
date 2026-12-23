@@ -5,7 +5,7 @@
 //        EVENTS     every other cue as a marker
 // Drag any cue to retime it (snaps to 0.1 s; hold Shift for free), click to inspect/edit its JSON,
 // "+ Cue" adds one at the playhead, Delete removes the selection, Save writes cues.json.
-// Shot blocks are marked ◐ dissolve, ⤢ zoom-through, ☀ luma, ⇶ whip, ✸ burn, ≈ warp, ↝ camera blend (cue fields transition/fade/zoom/dir/edge, blend).
+// Shot blocks are marked ◐ dissolve, ⤢ zoom-through, ☀ luma, ⇶ whip, ✸ burn, ≈ warp, ▣ window, ↝ camera blend (cue fields transition/fade/zoom/dir/edge, blend).
 // Wheel scrubs, Ctrl/⌘ + wheel zooms. Every edit calls onChange(cues) so the experience can
 // rebuild its state deterministically.
 
@@ -56,11 +56,12 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
       <select data-a="type"><option value="shot">shot</option><option value="mechanic.start">mechanic.start</option>
         <option value="mechanic.end">mechanic.end</option><option value="custom">custom event</option><option value="end">end</option></select>
       <button data-a="add">+ Cue at playhead</button><button data-a="del">Delete</button><button data-a="undo">Undo</button>
-      <span data-a="tr" style="display:none">· transition <select data-a="trType"><option value="">cut</option><option>dissolve</option><option>zoom</option><option>luma</option><option>whip</option><option>burn</option><option>warp</option></select>
+      <span data-a="tr" style="display:none">· transition <select data-a="trType"><option value="">cut</option><option>dissolve</option><option>zoom</option><option>luma</option><option>whip</option><option>burn</option><option>warp</option><option>window</option></select>
         <input data-a="trFade" type="number" min="0.1" max="5" step="0.1" style="width:4em" title="seconds">
         <select data-a="trDir" title="whip direction"><option>left</option><option>right</option><option>up</option><option>down</option></select>
         <input data-a="trEdge" type="color" title="burn edge colour">
         <input data-a="trAmount" type="number" min="0" max="3" step="0.1" style="width:3.5em" title="warp: how far shapes bend (1 = default)">
+        <input data-a="trRect" type="text" style="width:9em" title="window: the frame in the old picture the new shot shows through: centre x y, width, height (0..1 of the screen, y upwards)">
         <label title="keep the outgoing shot moving (drawn live in its own world) instead of a frozen last frame"><input data-a="trLive" type="checkbox"> live</label></span>
       <label data-a="ifBox" style="display:none" title="a formula: the cue is skipped if it is false when its time comes (empty = always)">only if <input data-a="cueIf" type="text" placeholder="verdict.score &lt; 6" style="width:11em"></label>
       <span class="info" data-a="info"></span>
@@ -87,13 +88,14 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
     $('trDir').value = sel.dir || 'left'; $('trDir').style.display = ty === 'whip' ? '' : 'none';
     $('trEdge').value = sel.edge || '#ff7a20'; $('trEdge').style.display = ty === 'burn' ? '' : 'none';
     $('trAmount').value = sel.amount ?? 1; $('trAmount').style.display = ty === 'warp' ? '' : 'none';
+    $('trRect').value = [...(sel.at || [0.5, 0.5]), ...(sel.size || [0.3, 0.2])].join(' '); $('trRect').style.display = ty === 'window' ? '' : 'none';
     $('trLive').checked = !!sel.live; $('trLive').disabled = !ty;
   };
   const select = (c) => { sel = c; ta.value = c ? JSON.stringify(c, null, 2) : ''; ta.classList.remove('err'); syncTr(); $('ifBox').style.display = c ? '' : 'none'; $('cueIf').value = c?.when ?? ''; };
   const setTr = (patch) => {
     if (sel?.type !== 'shot') return; snapshot();
     for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete sel[k]; else sel[k] = v; }
-    if (!sel.transition) ['fade', 'dir', 'edge', 'live', 'amount'].forEach((k) => delete sel[k]);
+    if (!sel.transition) ['fade', 'dir', 'edge', 'live', 'amount', 'at', 'size'].forEach((k) => delete sel[k]);
     select(sel); changed();
   };
   $('cueIf').onchange = (e) => { if (!sel) return; snapshot(); const v = e.target.value.trim(); if (v) sel.when = v; else delete sel.when; select(sel); changed(); };
@@ -101,6 +103,7 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
   $('trFade').onchange = (e) => setTr({ fade: Math.max(0.1, +e.target.value || 0.8) });
   $('trDir').onchange = (e) => setTr({ dir: e.target.value });
   $('trEdge').onchange = (e) => setTr({ edge: e.target.value });
+  $('trRect').onchange = (e) => { const v = e.target.value.trim().split(/[\s,]+/).map(Number); if (v.length === 4 && v.every(Number.isFinite) && v[2] > 0 && v[3] > 0) setTr({ at: v.slice(0, 2), size: v.slice(2) }); else syncTr(); };
   $('trAmount').onchange = (e) => setTr({ amount: e.target.value === '' ? null : Math.max(0, +e.target.value) });
   $('trLive').onchange = (e) => setTr({ live: e.target.checked || null });
 
@@ -191,7 +194,7 @@ export function createCueEditor({ director, cues, from, to, colors = {}, onChang
       const x1 = xOf(c.t), x2 = xOf(shots[i + 1]?.t ?? to), y = RULER + 3;
       g.fillStyle = c === sel ? 'rgba(255,90,90,.55)' : i % 2 ? 'rgba(120,160,200,.28)' : 'rgba(120,160,200,.18)';
       g.fillRect(x1, y, Math.max(2, x2 - x1 - 1), rh - 6);
-      g.fillStyle = '#ddd'; g.save(); g.beginPath(); g.rect(x1, y, Math.max(0, x2 - x1 - 4), rh - 6); g.clip(); g.fillText((c.transition ? ({ zoom: '⤢ ', luma: '☀ ', whip: '⇶ ', burn: '✸ ', warp: '≈ ' }[c.transition] || '◐ ') : c.blend ? '↝ ' : '') + (c.shot || '?'), x1 + 4, y + (rh - 6) / 2); g.restore();
+      g.fillStyle = '#ddd'; g.save(); g.beginPath(); g.rect(x1, y, Math.max(0, x2 - x1 - 4), rh - 6); g.clip(); g.fillText((c.transition ? ({ zoom: '⤢ ', luma: '☀ ', whip: '⇶ ', burn: '✸ ', warp: '≈ ', window: '▣ ' }[c.transition] || '◐ ') : c.blend ? '↝ ' : '') + (c.shot || '?'), x1 + 4, y + (rh - 6) / 2); g.restore();
     });
     list.filter(isStart).forEach((s) => {
       const e = list.find((c) => isEnd(c) && c.id === s.id && c.t >= s.t);

@@ -72,7 +72,7 @@ export async function createPlayer({ container = document.body, base = location.
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
   stage.append(renderer.domElement);
-  // Shot transitions (cue "transition": "dissolve" | "zoom" | "luma" | "whip" | "burn", "fade": seconds): the last frame of the
+  // Shot transitions (cue "transition": "dissolve" | "zoom" | "luma" | "whip" | "burn" | "warp" | "window", "fade": seconds): the last frame of the
   // outgoing shot is kept on this canvas and melts into the new one (zoom: it also grows, as if the
   // camera flew through it). Works between distant worlds, where a camera "blend" can't.
   const veil = document.createElement('canvas');
@@ -373,7 +373,7 @@ export async function createPlayer({ container = document.body, base = location.
     if (!post) return;
     const playing = running || STUDIO, sh = live.shot, c = sh?.cue, fade = c?.fade ?? 0.8;
     post.trans = playing && c && c === veilCue && t - sh.t0 < fade
-      ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge, amount: c.amount } : null;
+      ? { type: c.transition, k: easeInOut(Math.max(0, Math.min(1, (t - sh.t0) / fade))), zoom: c.zoom, dir: c.dir, edge: c.edge, amount: c.amount, at: c.at, size: c.size } : null;
   }
   function transition(t, dt) {
     // Grab the outgoing frame while a transition cue is about to fire (right after rendering, the
