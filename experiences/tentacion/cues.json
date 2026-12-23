@@ -198,11 +198,28 @@
     "note": "Vista de conducción"
   },
   {
-    "t": 101.62,
+    "t": 99.28,
+    "type": "shot",
+    "shot": "pursQuarter",
+    "note": "A tres cuartos por detrás"
+  },
+  {
+    "t": 101.59,
     "type": "shot",
     "shot": "pursLow",
-    "blend": 1.2,
-    "note": "Walls of old TVs, giant statues of her"
+    "note": "A ras de suelo entre las teles y las estatuas"
+  },
+  {
+    "t": 103.9,
+    "type": "shot",
+    "shot": "pursChase",
+    "note": "Desde arriba: se ve la curva que viene"
+  },
+  {
+    "t": 106.2,
+    "type": "shot",
+    "shot": "pursLow",
+    "note": "A ras de suelo hasta el final de la carretera"
   },
   {
     "t": 108.41,

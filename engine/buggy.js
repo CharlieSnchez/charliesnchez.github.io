@@ -17,10 +17,13 @@ const both = (f) => [1, -1].flatMap(f);
 export function buggyPrefab(P) {
   return {
     label: 'Dune buggy (tube frame, real suspension)', category: 'Characters',
-    params: { ground: P.entity('', ['terrain', 'street']), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.02, 20, 0.01), color: P.color('#2b2b2e'), wheelColor: P.color('#1d1d1f'), lampColor: P.color('#fff4e0'),
-      stiffness: P.num(11, 2, 40, 0.5), damping: P.num(0.32, 0, 2, 0.01), travel: P.num(0.34, 0.02, 1, 0.01), lean: P.num(1, 0, 5, 0.05) },
+    params: { ground: P.entity('', ['terrain', 'street']), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), color: P.color('#2b2b2e'), wheelColor: P.color('#1d1d1f'), lampColor: P.color('#fff4e0'),
+      stiffness: P.num(11, 2, 40, 0.5), damping: P.num(0.32, 0, 2, 0.01), travel: P.num(0.34, 0.02, 1, 0.01), lean: P.num(1, 0, 5, 0.05),
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), lightColor: P.color('#7ff0ff'), lightIntensity: P.num(0, 0, 2000) },
     // stiffness: how fast the springs bounce (rad/s: 6 = a boat, 11 = a dune buggy, 20 = a racing car) · damping: how soon they settle (0.2 = it keeps bobbing, 1 = never bounces)
     // travel: how far a wheel moves up and down (m, before scale) · lean: how much it rolls outwards in a turn and dives when it brakes
+    // attach / attachPart: it drives over a character's body part instead of the ground (x/y/z, heading and tilt in that part's own axes; no suspension): a toy car on a blindfold
+    // lightColor / lightIntensity: a lamp hanging over it, so a dark car reads in a dark world (0 = no lamp at all)
     // x/y/z: offset (m; with a ground, y is the height above it: the wheels drop in the air) · heading: direction (turns, 0 = +z) · steer: front wheels (rad, + = to its left)
     // tilt / pitch: extra roll (turns, + = its left side up) / nose up (turns) · lamps: brightness
     props: { x: 0, y: 0, z: 0, heading: 0, steer: 0, tilt: 0, pitch: 0, lamps: 1 },
@@ -45,6 +48,7 @@ export function buggyPrefab(P) {
       const wheelGeo = build([new THREE.TorusGeometry(R - 0.15, 0.15, 10, 20).rotateY(Math.PI / 2).scale(1.25, 1, 1), ...Array.from({ length: 12 }, (_, i) => box(0.36, 0.06, 0.1, 0, R - 0.01, 0).rotateX((i / 12) * Math.PI * 2)), ...Array.from({ length: 5 }, (_, i) => box(0.06, 0.34, 0.07, 0, 0.17, 0).rotateX((i / 5) * Math.PI * 2)), new THREE.CylinderGeometry(0.09, 0.09, 0.24, 10).rotateZ(Math.PI / 2)]);
       const wheels = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([sx, sz]) => ({ sx, sz, y: R, v: 0, o: add(wheelGeo, rub, g) }));
       const arms = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), mat, 12); arms.castShadow = true; arms.frustumCulled = false; g.add(arms);
+      if (p.lightIntensity > 0) { const l = new THREE.PointLight(p.lightColor, p.lightIntensity, 18 * S, 1.6); l.position.set(0, 2.6, -1.2); g.add(l); }
       frame.position.y = 0; g.add(frame); g.scale.setScalar(S); g.rotation.order = 'YXZ'; frame.rotation.order = 'YXZ'; scene.add(g);
       // the springs' state: s / sv = how far the frame hangs above (+) or below (−) its rest (m) · roll, pitch: against the wheels
       let st = null; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), d = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), one = V(1, 1, 1);
@@ -67,10 +71,18 @@ export function buggyPrefab(P) {
         }
         arms.instanceMatrix.needsUpdate = true; lamps.material.color.copy(lampC).multiplyScalar(Math.max(0, props.lamps));
       };
+      const X = V(0, 0, 0), Y = V(0, 0, 0), Z = V(0, 0, 0), basis = new THREE.Matrix4(), hostOf = () => (p.attach && entities.get(p.attach)?.inst?.part?.(p.attachPart)) || null;
+      const ride = (props, host) => {   // on a body part: posed in its axes, then into the world (a stretched part skews them: keep the heading and an up square to it)
+        const x = base.x + props.x, z = base.z + props.z, far = st ? Math.hypot(x - st.x, z - st.z) : 0;
+        st = snap({ x, z, y: base.y + props.y, yaw: props.heading * Math.PI * 2, pit: 0, rol: 0 }); st.spin = (st.spin + (far < 4 * S ? far / (R * S) : 0)) % (Math.PI * 2);
+        for (const w of wheels) { w.y = R; w.v = 0; } g.scale.setScalar(S); show(props);
+        g.updateMatrix(); host.updateWorldMatrix(true, false); g.matrix.premultiply(host.matrixWorld); g.matrix.decompose(g.position, g.quaternion, g.scale);
+        const e = g.matrix.elements; Z.set(e[8], e[9], e[10]).normalize(); Y.set(e[4], e[5], e[6]); X.crossVectors(Y, Z).normalize(); Y.crossVectors(Z, X); g.quaternion.setFromRotationMatrix(basis.makeBasis(X, Y, Z));
+      };
       return {
         object: g, reset() { st = null; }, anchor: () => g.position.clone(),
         step(props, dt) {
-          const o = pose(props), far = st && Math.hypot(o.x - st.x, o.z - st.z) > 12; if (!st || far || !(dt > 0) || dt > 0.3) { if (!st || far || dt > 0.3) st = snap(o); return; }
+          if (hostOf()) return; const o = pose(props), far = st && Math.hypot(o.x - st.x, o.z - st.z) > 12; if (!st || far || !(dt > 0) || dt > 0.3) { if (!st || far || dt > 0.3) st = snap(o); return; }
           const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = o.x - st.x, dz = o.z - st.z, vf = (dx * s + dz * c) / dt, vy = (o.y - st.y) / dt, yr = Math.atan2(Math.sin(o.yaw - st.yaw), Math.cos(o.yaw - st.yaw)) / dt;
           const jolt = clamp((vy - st.vy) / S, -9, 9), acc = clamp((vf - st.vf) / dt / S, -40, 40), side = clamp((vf * yr) / S, -40, 40), T = p.travel, w = p.stiffness, n = Math.max(1, Math.ceil(dt * 120)), e = dt / n;
           const ease = 1 - Math.exp(-14 * dt), gp = st.gp + (o.pit - st.gp) * ease * (1 - 0.85 * o.air), gr = st.gr + (o.rol - st.gr) * ease * (1 - 0.85 * o.air);
@@ -83,7 +95,7 @@ export function buggyPrefab(P) {
           }
           Object.assign(st, { x: o.x, y: o.y, z: o.z, yaw: o.yaw, gp, gr, vf, vy, yr, spin: (st.spin + (vf * dt) / (R * S)) % (Math.PI * 2) });
         },
-        update(props) { if (!st) st = snap(pose(props)); show(props); },
+        update(props) { const host = hostOf(); if (host) { ride(props, host); return; } if (!st) st = snap(pose(props)); show(props); },
         dispose() { arms.dispose(); },
       };
     },

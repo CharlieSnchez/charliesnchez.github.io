@@ -1255,26 +1255,6 @@
         }
       },
       {
-        "id": "pursCar",
-        "type": "vehicle",
-        "params": {
-          "kind": "car",
-          "color": "#2b3236",
-          "windowColor": "#9ff3ff",
-          "trailColor": "#ffffff",
-          "lightColor": "#7ff0ff",
-          "lightIntensity": 35,
-          "position": [
-            -6000,
-            0,
-            0
-          ],
-          "scale": 0.8,
-          "trailLength": 45,
-          "trailWidth": 0.22
-        }
-      },
-      {
         "id": "pursHeart",
         "type": "primitive",
         "params": {
@@ -1331,16 +1311,16 @@
           "count": 16,
           "color": "#ff3fd0",
           "colorB": "#b44bff",
-          "size": 0.8,
-          "speed": 8,
-          "life": 0.9,
-          "gravity": -4,
+          "size": 0.42,
+          "speed": 4.2,
+          "life": 0.7,
+          "gravity": -3,
           "direction": [
             0,
-            0,
-            0
+            0.5,
+            1
           ],
-          "spread": 1,
+          "spread": 0.75,
           "position": [
             -6000,
             1.3,
@@ -2604,29 +2584,6 @@
         }
       },
       {
-        "id": "fallCar",
-        "type": "vehicle",
-        "params": {
-          "kind": "car",
-          "color": "#2b3236",
-          "windowColor": "#9ff3ff",
-          "trailColor": "#ffffff",
-          "lightColor": "#7ff0ff",
-          "lightIntensity": 0,
-          "position": [
-            0,
-            0,
-            0
-          ],
-          "scale": 0.0139,
-          "trailLength": 220,
-          "trailWidth": 0.3,
-          "ground": "",
-          "attach": "martyr",
-          "attachPart": "head"
-        }
-      },
-      {
         "id": "pursStreaks",
         "type": "streaks",
         "params": {
@@ -3503,6 +3460,92 @@
           "speed": 5,
           "seed": 1
         }
+      },
+      {
+        "id": "fallCar",
+        "type": "buggy",
+        "params": {
+          "ground": "",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.0139,
+          "color": "#e6f6f8",
+          "wheelColor": "#5b6f75",
+          "lampColor": "#eaffff",
+          "stiffness": 11,
+          "damping": 0.32,
+          "travel": 0.34,
+          "lean": 1,
+          "attach": "martyr",
+          "attachPart": "head",
+          "lightColor": "#7ff0ff",
+          "lightIntensity": 0
+        }
+      },
+      {
+        "id": "pursCar",
+        "type": "buggy",
+        "params": {
+          "ground": "",
+          "position": [
+            -6000,
+            0,
+            0
+          ],
+          "scale": 0.85,
+          "color": "#6f8a92",
+          "wheelColor": "#2c3a3f",
+          "lampColor": "#eaffff",
+          "stiffness": 10,
+          "damping": 0.26,
+          "travel": 0.34,
+          "lean": 1.8,
+          "attach": "",
+          "attachPart": "head",
+          "lightColor": "#7ff0ff",
+          "lightIntensity": 13
+        }
+      },
+      {
+        "id": "pursTrail",
+        "type": "trail",
+        "params": {
+          "target": "pursCar",
+          "color": "#e8fbff",
+          "colorB": "#2f7dff",
+          "width": 0.07,
+          "length": 60,
+          "offset": [
+            0,
+            0.16,
+            0
+          ]
+        }
+      },
+      {
+        "id": "pursSpray",
+        "type": "dust",
+        "params": {
+          "target": "pursCar",
+          "offset": [
+            0.75,
+            0.08,
+            -1.1
+          ],
+          "color": "#9ff3ff",
+          "count": 1400,
+          "size": 0.17,
+          "life": 0.45,
+          "back": 5,
+          "up": 3,
+          "spread": 1.4,
+          "gravity": -9,
+          "puffCount": 140,
+          "seed": 3
+        }
       }
     ]
   },
@@ -4214,12 +4257,12 @@
       "roll": 0,
       "toOffset": [
         0,
-        9,
+        6.4,
         -12
       ],
       "toLookOffset": [
         0,
-        0,
+        0.4,
         14
       ],
       "toFov": 56,
@@ -4234,15 +4277,15 @@
       "part": "root",
       "offset": [
         0,
-        9,
+        6.4,
         -12
       ],
       "lookOffset": [
         0,
-        0,
+        0.4,
         14
       ],
-      "fov": 56,
+      "fov": 54,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -4250,23 +4293,24 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.3
+      "lag": 0.32,
+      "handheld": 0.12
     },
     "pursLow": {
       "type": "chase",
       "target": "pursCar",
       "part": "root",
       "offset": [
-        0.6,
-        7,
-        -11
+        0,
+        1.55,
+        -5.4
       ],
       "lookOffset": [
         0,
-        0,
+        1.45,
         14
       ],
-      "fov": 58,
+      "fov": 62,
       "roll": 0,
       "toOffset": null,
       "toLookOffset": null,
@@ -4274,7 +4318,8 @@
       "toRoll": null,
       "duration": 0,
       "easing": "inOut",
-      "lag": 0.22
+      "lag": 0.22,
+      "handheld": 0.35
     },
     "pursEyes": {
       "type": "static",
@@ -5204,6 +5249,43 @@
       "doubleMix": 0.6,
       "doubleMode": "screen",
       "handheld": 0.25
+    },
+    "pursQuarter": {
+      "type": "chase",
+      "target": "pursCar",
+      "part": "root",
+      "offset": [
+        2.9,
+        2.9,
+        -7.2
+      ],
+      "lookOffset": [
+        -0.3,
+        0.7,
+        10
+      ],
+      "fov": 56,
+      "roll": 0,
+      "toOffset": null,
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.3,
+      "heave": 0,
+      "ground": "",
+      "clearance": 1.5,
+      "lowSide": false,
+      "near": 0.1,
+      "duration": 0,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0.25
     }
   },
   "sheets": [
@@ -5636,11 +5718,10 @@
         "Z4": 206,
         "Z5": 257,
         "Z6": 283,
-        "maxYaw": 0.5,
-        "follow": 5,
-        "steerIn": 6,
-        "steerOut": 5,
-        "accel": 1.6,
+        "maxYaw": 0.6,
+        "steerIn": 11,
+        "steerOut": 10,
+        "accel": 2.4,
         "calm0": 30,
         "calm1": 90,
         "push": 5,
@@ -5648,7 +5729,14 @@
         "fast": 1.18,
         "line": 1.5,
         "grip0": 1.2,
-        "grip1": 2.4
+        "grip1": 2.4,
+        "turn": 1.9,
+        "counter": 2.2,
+        "straighten": 1.2,
+        "tyres": 4.4,
+        "surge": 0.14,
+        "edgeFrom": 6,
+        "pace": 21.5
       },
       "vars": {
         "x": 0,
@@ -5677,7 +5765,12 @@
         "cleanT": -10,
         "curves": 0,
         "nrg": 0.5,
-        "bend": -1
+        "bend": -1,
+        "dir": 0,
+        "slip": 0,
+        "sideX": 0,
+        "boost": 0,
+        "thump": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -5692,7 +5785,19 @@
         },
         {
           "set": "yaw",
-          "expr": "yaw + (steer * maxYaw - yaw) * min(1, follow * dt)"
+          "expr": "clamp(yaw + (steer * turn * (steer * yaw < 0 ? counter : 1) - (input == 0 ? straighten : 0) * yaw - (x * yaw > 0 ? 12 * smoothstep(edgeFrom, wall, abs(x)) * yaw : 0)) * dt, -maxYaw, maxYaw)"
+        },
+        {
+          "set": "dir",
+          "expr": "dir + (yaw - dir) * min(1, tyres * dt)"
+        },
+        {
+          "set": "slip",
+          "expr": "yaw - dir"
+        },
+        {
+          "set": "boost",
+          "expr": "clamp(boost + (abs(slip) > 0.06 ? 1.6 : -0.4) * dt, 0, 1)"
         },
         {
           "set": "nrg",
@@ -5700,15 +5805,19 @@
         },
         {
           "set": "spd",
-          "expr": "spd + ((t - hitT < 0.7 ? 0.55 : 1) * speed * lerp(slow, fast, nrg) * (1 - 0.12 * abs(steer)) - spd) * min(1, accel * dt)"
+          "expr": "spd + ((t - hitT < 0.7 ? 0.6 : 1) * speed * lerp(slow, fast, nrg) * (1 + surge * boost) * (1 + clamp((14 + since * pace - z) / 60, -0.15, 0.15)) - spd) * min(1, accel * dt)"
+        },
+        {
+          "set": "sideX",
+          "expr": "sin(dir) * spd"
         },
         {
           "set": "x",
-          "expr": "clamp(x + sin(yaw) * spd * dt, -wall, wall)"
+          "expr": "clamp(x + sideX * dt, -wall, wall)"
         },
         {
           "set": "z",
-          "expr": "z + cos(yaw) * spd * dt"
+          "expr": "z + cos(dir) * spd * dt"
         },
         {
           "set": "roadX",
@@ -5793,6 +5902,10 @@
         {
           "set": "b6",
           "expr": "b6 == 0 && hit && hitZ > Z6 - breakR && hitZ < Z6 + 8 ? t : b6"
+        },
+        {
+          "set": "thump",
+          "expr": "hit ? 1 : max(0, thump - 2.6 * dt)"
         }
       ],
       "outcomes": [
@@ -5807,13 +5920,13 @@
       ],
       "default": "lost",
       "auto": {
-        "left": "hx - x > 0.5",
-        "right": "hx - x < -0.5"
+        "left": "hx - x - 0.35 * sideX > 0.5",
+        "right": "hx - x - 0.35 * sideX < -0.5"
       },
       "assist": {
-        "while": "since < 3.4",
-        "left": "roadX - x > 0.4",
-        "right": "roadX - x < -0.4"
+        "while": "since < 3.6",
+        "left": "amp * smoothstep(calm0, calm1, z + 12) * sin(2 * PI() * (z + 12) / wave) - x - 0.4 * sideX > 0.4",
+        "right": "amp * smoothstep(calm0, calm1, z + 12) * sin(2 * PI() * (z + 12) / wave) - x - 0.4 * sideX < -0.4"
       }
     },
     {
@@ -6412,7 +6525,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.015 + (t - pursuit.hitT < 0.6 ? 0.08 : 0) : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
     },
     {
       "target": "frame.fade",
@@ -6917,11 +7030,11 @@
     },
     {
       "target": "pursCar.heading",
-      "expr": "(pursuit.yaw + pursuit.steer * 0.12) / (2 * PI())"
+      "expr": "(pursuit.yaw + pursuit.slip * 0.7 + pursuit.steer * 0.08) / (2 * PI())"
     },
     {
       "target": "pursCar.tilt",
-      "expr": "-pursuit.steer * 0.03"
+      "expr": "0"
     },
     {
       "target": "pursHeart.x",
@@ -6953,11 +7066,11 @@
     },
     {
       "target": "pursHeartBurst.x",
-      "expr": "pursuit.hitX"
+      "expr": "pursuit.x"
     },
     {
       "target": "pursHeartBurst.z",
-      "expr": "pursuit.hitZ"
+      "expr": "pursuit.z + 1.6"
     },
     {
       "target": "crtSky.visible",
@@ -7476,12 +7589,12 @@
     },
     {
       "target": "frame.zoom",
-      "expr": "active.pursuit ? 1 + 0.16 * clamp((pursuit.spd - 14) / 10, 0, 1) : (active.limo ? 1 + 0.02 * clamp(limo.spd - 14, 0, 12) + 0.05 * limo.boost + 0.02 * clamp(limo.air, 0, 3) - 0.05 * limo.thump : 1)",
+      "expr": "active.pursuit ? 1 + 0.1 * clamp((pursuit.spd - 14) / 10, 0, 1) + 0.05 * pursuit.boost - 0.05 * pursuit.thump : (active.limo ? 1 + 0.02 * clamp(limo.spd - 14, 0, 12) + 0.05 * limo.boost + 0.02 * clamp(limo.air, 0, 3) - 0.05 * limo.thump : 1)",
       "smooth": 4
     },
     {
       "target": "frame.roll",
-      "expr": "active.pursuit ? pursuit.steer * 0.07 : (active.limo ? limo.bank * 0.35 + limo.slip * 0.1 : 0)",
+      "expr": "active.pursuit ? pursuit.steer * 0.03 + pursuit.slip * 0.14 : (active.limo ? limo.bank * 0.35 + limo.slip * 0.1 : 0)",
       "smooth": 6
     },
     {
@@ -7667,10 +7780,6 @@
     {
       "target": "martyr.shade",
       "expr": "t >= 93.47 && t < 96.27 ? 1 - 0.9 * smoothstep(93.47, 94.67, t) : 1"
-    },
-    {
-      "target": "pursCar.trail",
-      "expr": "t < 97.47 ? smoothstep(96.27, 97.47, t) : 1"
     },
     {
       "target": "pursHeartTrail.opacity",
@@ -8006,6 +8115,43 @@
     {
       "target": "outMist.visible",
       "expr": "t >= 148.9 && t < 180.63 ? 1 : 0"
+    },
+    {
+      "target": "pursTrail.visible",
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
+    },
+    {
+      "target": "pursTrail.opacity",
+      "expr": "(t < 97.47 ? smoothstep(96.27, 97.47, t) : 1) * (0.7 + 0.3 * pursuit.boost)"
+    },
+    {
+      "target": "pursSpray.visible",
+      "expr": "active.pursuit ? 1 : 0"
+    },
+    {
+      "target": "pursSpray.rate",
+      "expr": "active.pursuit ? (t < 96.27 ? 0 : 90 + 1800 * abs(pursuit.slip)) : 0"
+    },
+    {
+      "target": "pursSpray.side",
+      "expr": "-pursuit.slip * 10"
+    },
+    {
+      "target": "pursSpray.puff",
+      "expr": "pursuit.hits"
+    },
+    {
+      "target": "pursSpray.opacity",
+      "expr": "0.4"
+    },
+    {
+      "target": "pursCar.steer",
+      "expr": "pursuit.steer * 0.45 - pursuit.slip * 0.9"
+    },
+    {
+      "target": "pursCar.pitch",
+      "expr": "0.012 * pursuit.boost",
+      "smooth": 7
     }
   ],
   "rules": [
@@ -8694,7 +8840,7 @@
       },
       {
         "when": "t >= 96.07 && t < 108.21",
-        "note": "clamp((pursuit.spd - 8) / 18, 0, 1.2)",
+        "note": "clamp((pursuit.spd - 8) / 18 + 0.2 * pursuit.boost + 0.1 * abs(pursuit.steer), 0, 1.4)",
         "voice": "engine",
         "gain": "0.2 * smoothstep(96.07, 97.67, t) * (1 - smoothstep(107.4, 108.21, t))",
         "snap": "none",
@@ -9057,6 +9203,20 @@
         "duck": 0,
         "when": "active.limo && abs(limo.slip) > 0.06 && limo.air < 0.3",
         "voice": "grind"
+      },
+      {
+        "when": "active.pursuit && abs(pursuit.slip) > 0.07",
+        "note": "0.3 + abs(pursuit.slip)",
+        "voice": "grind",
+        "gain": "0.26 * clamp(abs(pursuit.slip) * 3, 0, 1)",
+        "snap": "none",
+        "length": 1,
+        "space": 0.3,
+        "pan": "0",
+        "tone": 0.7,
+        "chord": "",
+        "strum": 0.03,
+        "loop": true
       }
     ],
     "duck": 0.12
