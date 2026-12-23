@@ -25,7 +25,8 @@
     .slide.near { visibility: visible; }
     .slide .par { position: absolute; inset: 0; will-change: transform; }
     .slide .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; transform: scale(1.08); -webkit-user-drag: none; pointer-events: none; }
-    .slide.active .bg { animation: kenburns 9s ease-out forwards; }
+    /* .kb: the slow zoom starts when a slide comes to rest and is kept while it glides away (no snap back mid-move) */
+    .slide.kb .bg { animation: kenburns 9s ease-out forwards; }
     /* live slide (engine piece): a 16:9 box covering the hero holds the poster and, over it, the piece held on that
        same frame; it appears at once (no jump) and starts playing. No Ken Burns here: poster and piece must match. */
     .slide .par:has(.live) { container-type: size; }
@@ -35,7 +36,7 @@
     .slide .live > iframe.on { opacity: 1; transition: none; }
     .hero-info { transition: opacity .35s; }
     .hero-info.out { opacity: 0; }
-    @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1.0); } }
+    @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1.0); } }   /* from the resting scale of .bg: no jump */
     .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,5,.85) 0%, rgba(5,5,5,0) 45%), linear-gradient(to bottom, rgba(5,5,5,.55), rgba(5,5,5,0) 25%); pointer-events: none; }
     /* like About: the whole text block blends (difference) with the picture under it */
     .slide-text { position: absolute; inset: 0; z-index: 2; mix-blend-mode: difference; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 16px; pointer-events: none; }
@@ -190,10 +191,17 @@
     const ease = (k) => 1 - Math.pow(1 - k, 4);
     const wrap = (d) => (n > 1 ? d - n * Math.round(d / n) : d);
 
+    // Every slide on screen moves: a video plays as soon as any part of its slide shows (dragging, gliding), like the
+    // About page's videos, and pauses once it is fully off screen. The neighbours of the resting slide are fetched ahead.
+    const vidOf = (s) => s?.querySelector('video');
+    const wake = (s) => { const v = vidOf(s); if (!v || theatreOpen()) return; if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().catch(() => {}); };
+    const fetchAhead = (s) => { const v = vidOf(s); if (v && !v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
     function layout() {
       slides.forEach((s, i) => {
-        const d = wrap(i - pos), near = Math.abs(d) < 1;
+        const d = wrap(i - pos), near = Math.abs(d) < 1, was = s.classList.contains('near');
         s.classList.toggle('near', near);
+        if (near && !was) wake(s);
+        if (!near && was) { vidOf(s)?.pause(); if (i !== idx) s.classList.remove('kb'); }
         if (!near) return;
         s.style.transform = `translate3d(${d * 100}%,0,0)`;
         s.firstElementChild.style.transform = `translate3d(${-d * PARALLAX * 100}%,0,0)`;
@@ -227,12 +235,11 @@
       started = performance.now();
       if (i === idx) return;
       slides[idx]?.classList.remove('active');
-      slides[idx]?.querySelector('video')?.pause();
       idx = i;
       const s = slides[idx], x = hero[idx];
-      s.classList.add('active');
-      const v = s.querySelector('video');
-      if (v) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      s.classList.add('active', 'kb');
+      wake(s);
+      if (n > 1) { fetchAhead(slides[(idx + 1) % n]); fetchAhead(slides[(idx - 1 + n) % n]); }
       if (!theatreOpen()) liveBg(true);
       info.innerHTML = `<p>${esc(x.summary)}</p><div class="row">
         <a class="btn primary" href="${pageUrl(x)}" data-cursor="Play" data-play="${idx}">${ICONS.play} ${x.kind === 'hosted' ? 'Play' : x.kind === 'video' ? 'Watch' : 'Discover'}</a>
@@ -297,8 +304,8 @@
       const a = e.target.closest('[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
       const x = hero[+a.dataset.play]; if (!x || !theatreSrc(x)) return;   // protected / external: normal page
       e.preventDefault();
-      slides[idx]?.querySelector('video')?.pause(); liveBg(false);
-      openTheatre(x, { from: slides[+a.dataset.play] || slidesEl, onClose: () => { started = performance.now(); slides[idx]?.querySelector('video')?.play().catch(() => {}); liveBg(true); } });
+      slides.forEach((s) => vidOf(s)?.pause()); liveBg(false);
+      openTheatre(x, { from: slides[+a.dataset.play] || slidesEl, onClose: () => { started = performance.now(); slides.forEach((s) => { if (s.classList.contains('near')) wake(s); }); liveBg(true); } });
     });
 
     /* ---------- Archive with search + type filter ---------- */
