@@ -6,6 +6,7 @@
 // Bones are found by name suffix (mixamorig:Hips, mixamorigHips, Hips…).
 
 import * as THREE from 'three';
+import { refineBody } from './body.js';
 
 const DOWN = new THREE.Vector3(0, -1, 0);
 // full side+part names never collide by suffix ("LeftArm" is not a suffix of "LeftForeArm", nor "LeftLeg" of "LeftUpLeg")
@@ -17,7 +18,7 @@ export class ModelRig {
    * @param {import('./mannequin.js').Mannequin} m
    * @param {{ body?: THREE.Material, headwear?: THREE.Material, castShadow?: boolean, showHeadwear?: boolean, ownHeadwear?: boolean }} o   ownHeadwear false: hide the model's headwear and wear the mannequin's (road paint)
    */
-  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true, outfit = null, headScale = 1, slim = 0, smoothFace = false } = {}) {
+  constructor(model, m, { body, headwear, castShadow = true, showHeadwear = true, ownHeadwear = true, outfit = null, headScale = 1, slim = 0, smoothFace = false, refine = 0, anatomy = 0 } = {}) {
     this.m = m; this.model = model;
     const B = (n) => find(model, n);
     const hips = B('Hips');
@@ -51,6 +52,8 @@ export class ModelRig {
       }
       s.bind(main.skeleton, s.bindMatrix);
     }
+    if (main) this.unit = 1.75 / Math.max(1e-6, ...new THREE.Box3().setFromBufferAttribute(main.geometry.attributes.position).getSize(new THREE.Vector3()).toArray());   // metres per model unit
+    for (const s of skinned) refineBody(s, { levels: refine, detail: hwMeshes.has(s) ? 0 : anatomy });
     if (outfit) this._dress(skinned.filter((s) => !hwMeshes.has(s)), main, outfit, body);
     if (smoothFace) this._smoothFace(skinned.filter((s) => !hwMeshes.has(s)));
     // fit: hips at the mannequin's hip height, standing on the ground
@@ -231,6 +234,7 @@ export class ModelRig {
  * the procedural pose: mix 0 = the mannequin's pose, 1 = the clip. Time comes from the song, so seeking is exact.
  * Hips root motion is rescaled to the model's size (clips exported from another rig still fit).
  */
+const lagOf = (n) => (/Hand/.test(n) ? 1 : /ForeArm/.test(n) ? 0.66 : /Head$/.test(n) ? 0.7 : /Arm$/.test(n) ? 0.35 : /Neck/.test(n) ? 0.4 : 0);   // legs and hips are never late: the feet stay planted
 export class ClipPlayer {
   constructor(rig, gltf, { inPlace = false } = {}) {
     const clip = gltf.animations?.[0]; if (!clip) throw new Error('no animation in the clip file');
@@ -256,18 +260,23 @@ export class ClipPlayer {
     }
     // in place: keep only the hips' travel along the model's up axis (expressed in the hips' parent frame)
     this.up = inPlace ? new THREE.Vector3(0, 1, 0).applyQuaternion(parentW(rig.hips, rig.model).invert()) : null;
-    this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
+    this._q = new THREE.Quaternion(); this._q2 = new THREE.Quaternion(); this._v = new THREE.Vector3();
   }
 
   /** Blend the clip at `time` (s, looped) over the current pose by `mix` (0..1). Call after rig.apply(). */
-  apply(time, mix = 1) {
+  // overlap (s): the ends of the body arrive a little after its middle (shoulders, then forearms, then hands and head), as a moving
+  // body does · smooth (s): averages the clip over that long, which takes the steps out of clips stored at few frames per second
+  apply(time, mix = 1, { overlap = 0, smooth = 0 } = {}) {
     if (mix <= 0) return;
-    const t = ((time % this.duration) + this.duration) % this.duration, k = Math.min(1, mix);
+    const wrap = (x) => ((x % this.duration) + this.duration) % this.duration, t = wrap(time), k = Math.min(1, mix);
     for (const tr of this.tracks) {
-      const v = tr.it.evaluate(t);
-      if (tr.q) tr.bone.quaternion.slerp(this._q.fromArray(v).premultiply(tr.pre).multiply(tr.post), k);
+      if (tr.q) {
+        const at = time - (overlap ? overlap * (tr.lag ??= lagOf(tr.bone.name)) : 0);
+        if (smooth > 0) { this._q.fromArray(tr.it.evaluate(wrap(at - smooth / 2))); this._q2.fromArray(tr.it.evaluate(wrap(at + smooth / 2))); this._q.slerp(this._q2, 0.5); } else this._q.fromArray(tr.it.evaluate(wrap(at)));
+        tr.bone.quaternion.slerp(this._q.premultiply(tr.pre).multiply(tr.post), k);
+      }
       else {   // root motion, relative to the clip's rest, scaled to this model; added to where the mannequin put the hips
-        this._v.fromArray(v).sub(tr.rest).applyQuaternion(tr.pre).multiplyScalar(tr.k);
+        this._v.fromArray(tr.it.evaluate(t)).sub(tr.rest).applyQuaternion(tr.pre).multiplyScalar(tr.k);
         if (this.up) this._v.projectOnVector(this.up);
         this._v.add(tr.bone.position);
         tr.bone.position.lerp(this._v, k);

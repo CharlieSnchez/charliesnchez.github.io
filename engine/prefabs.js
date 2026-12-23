@@ -8,12 +8,14 @@
 import * as THREE from 'three';
 import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
+import { bodySurface, Hands, SURFACES } from './body.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
 import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
 import { mirrorFloorPrefab } from './mirror.js';
+import { lathePrefab } from './lathe.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
@@ -284,7 +286,8 @@ function rockGeometry(seed = 1) {
 function skinMaterial(p) {
   if (p.glitter > 0) return glitterMaterial(p);
   const mat = new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness });
-  if (!p.rimColor && !(p.scatter > 0)) return mat;
+  const surf = p.surface && p.surface !== 'plain' && p.surfaceAmount > 0 ? p.surface : ''; mat.userData.unit = { value: 1, isUnit: true };
+  if (!p.rimColor && !(p.scatter > 0) && !surf) return mat;
   const rim = new THREE.Color(p.rimColor || '#000000'), sc = new THREE.Color(p.skin).lerp(new THREE.Color('#ff3018'), 0.55);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.rimC = { value: rim.multiplyScalar(p.rimColor ? p.rimStrength : 0) }; sh.uniforms.scC = { value: sc.multiplyScalar(p.scatter || 0) };
@@ -293,7 +296,8 @@ function skinMaterial(p) {
         float edge = pow(1.0 - nv, 3.0);
         reflectedLight.directDiffuse += (rimC * edge + scC * (0.35 + 0.65 * edge) * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * 2.0) * diffuseColor.rgb; }`);
   };
-  mat.customProgramCacheKey = () => 'skin-fx';
+  if (surf) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { prev(sh); bodySurface(sh, surf, p.surfaceAmount, mat.userData.unit); }; }
+  mat.customProgramCacheKey = () => 'skin-fx' + surf;
   return mat;
 }
 
@@ -863,7 +867,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
-      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16') },
+      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
+      floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01) },
+    // floor: a terrain this one stands on (its height is added to position / lift)
+    // refine: the model cut finer along its own curves (1 = × 4 triangles, 2 = × 16) · anatomy: collarbones, back, belly, knees, calves worked into it (1 = natural; use with refine 1+)
+    // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
+    // handL / handR (props): how closed the fingers are, −1 = as modelled, 0 straight … 1 a fist · overlap (s): forearms, hands and head arrive a little after the body (≈ 0.06)
+    // ground (0..1): lets the body down (or up) until its lowest foot stands on the floor, whatever the pose or clip does
     // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them) · ponytail: its length in m, hung from the back of the head (needs a model)
     // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
@@ -881,7 +891,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -903,8 +913,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const dressed = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime' || p.hood || p.glasses === 'sunglasses');
       const acc = dressed ? accessories(p) : null;
       const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, loose: p.loose || 0, accessories: acc } : null;
-      if (g) try { rig = new ModelRig(g.scene, m, { outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
+      if (g) try { rig = new ModelRig(g.scene, m, { refine: p.refine || 0, anatomy: p.anatomy || 0, outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
       if (p.glitter > 0) fitGlitter(m.head.material, rig?.model);
+      if (rig?.unit && m.head.material.userData.unit) m.head.material.userData.unit.value = rig.unit;
       const held = heldItem(p.hold); if (held) m.R.hand.add(held);   // in the right fist (placed on the model's hand bone each frame)
       let handBone = null, headBone = null, neckBone = null;
       let chestBone = null, spineBone = null;
@@ -913,6 +924,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
       const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
+      const hands = rig ? new Hands(rig.model, seed) : null, feet = [];
+      if (rig) { rig.model.updateMatrixWorld(true); rig.model.traverse((n) => { if (n.isBone && /(Foot|ToeBase|Toe_?End)$/.test(n.name)) feet.push([n, m.root.worldToLocal(n.getWorldPosition(new THREE.Vector3())).y]); }); }   // how high each sits when it stands on the floor
       let clip = null;
       const cg = rig && p.clip && model?.(p.clip);
       if (cg) try { clip = new ClipPlayer(rig, cg, { inPlace: p.clipRoot === 'inPlace' }); } catch (e) { console.warn(`character clip "${p.clip}":`, e.message); }
@@ -951,6 +964,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             m.root.position.x += Math.cos(path.heading) * (props.lateral || 0); m.root.position.z -= Math.sin(path.heading) * (props.lateral || 0);
             m.root.position.y += props.lift || 0;
           }
+          if (p.floor) { const h = entities.get(p.floor)?.inst?.heightAt?.(m.root.position.x, m.root.position.z); if (Number.isFinite(h)) m.root.position.y += h; }
         },
         update(props, dt, t) {                   // presentation
           inst.place(props);
@@ -970,7 +984,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           m.pose({ run, caught: props.caught, reach: props.reach, time: t, armL: props.armL, armR: props.armR, legL: props.legL, legR: props.legR, legOutL: props.legOutL, legOutR: props.legOutR, bend: props.bend, hug: props.hug,
             punchL: props.punchL, punchR: props.punchR, crouch: props.crouch, spread: props.spread, pitch: props.pitch, flip: props.flip, sit: props.sit,
             guard: props.guard, windL: props.windL, windR: props.windR, recoil: props.recoil, look: props.look, tuck: props.tuck, flail: props.flail, reachUp: props.reachUp, kick: props.kick });
-          if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix); }
+          if (rig && m.root.visible) { rig.apply(); clip?.apply(((p.clipClock === 'distance' ? inst.travel : t || 0) - props.clipOffset) * props.clipSpeed, props.clipMix, { overlap: props.overlap * props.clipSpeed, smooth: p.clipSmooth }); clip2?.apply(((t || 0) - props.clip2Offset) * props.clip2Speed, props.clip2Mix, { smooth: p.clipSmooth });
+            if (hands && (props.handL >= 0 || props.handR >= 0)) hands.apply(Math.max(0, props.handL), Math.max(0, props.handR), t || 0, Math.min(1, 0.4 + (props.alive || 0)));
+            if (props.ground > 0 && feet.length) {
+              rig.model.updateWorldMatrix(true, true); let low = Infinity; for (const [b, y] of feet) low = Math.min(low, m.root.worldToLocal(b.getWorldPosition(hv)).y - y);
+              if (Number.isFinite(low)) { rig.hips.getWorldPosition(hv); m.root.worldToLocal(hv); hv.y -= low * Math.min(1, props.ground); rig.hips.position.copy(rig.hips.parent.worldToLocal(m.root.localToWorld(hv))); }
+            }
+          }
           const turnBone = (b, axis, ang) => {   // rotate a bone about a world axis, on top of what it already does
             if (!b || !ang) return; b.updateWorldMatrix(true, false);
             const w = b.getWorldQuaternion(hq).premultiply(hq3.setFromAxisAngle(axis, ang));
@@ -1649,6 +1669,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   tracks: tracksPrefab(P),
   buggy: buggyPrefab(P),
   mirrorFloor: mirrorFloorPrefab(P),
+  lathe: lathePrefab(P),
   mist: mistPrefab(P),
   cloudscape: cloudscapePrefab(P),
   cloudbank: cloudbankPrefab(P),

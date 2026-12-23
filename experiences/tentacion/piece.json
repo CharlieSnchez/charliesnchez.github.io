@@ -136,7 +136,11 @@
           "rimStrength": 1.4,
           "modelHeadwear": "procedural",
           "bandLine": "#dffbff",
-          "clip2": "assets/clips/idle.glb"
+          "clip2": "assets/clips/idle.glb",
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 0.187
@@ -160,7 +164,11 @@
           "clipRoot": "inPlace",
           "shards": 160,
           "rimColor": "#ff3040",
-          "rimStrength": 0.8
+          "rimStrength": 0.8,
+          "refine": 1,
+          "anatomy": 1.5,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 0.48
@@ -266,7 +274,11 @@
           "clip": "",
           "rimColor": "#ff5a5a",
           "rimStrength": 0.9,
-          "scatter": 0.25
+          "scatter": 0.25,
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "armR": 0.85,
@@ -300,7 +312,12 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose3.glb",
           "rimColor": "#ff5a5a",
-          "rimStrength": 0.9
+          "rimStrength": 0.9,
+          "refine": 0,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07,
+          "clip2": "assets/clips/pose5.glb"
         },
         "props": {
           "armL": 0.9,
@@ -332,7 +349,12 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose-male.glb",
           "rimColor": "#ff5a5a",
-          "rimStrength": 0.9
+          "rimStrength": 0.9,
+          "refine": 0,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07,
+          "clip2": "assets/clips/pose-male2.glb"
         },
         "props": {
           "armR": 1,
@@ -363,7 +385,12 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose4.glb",
           "rimColor": "#ff5a5a",
-          "rimStrength": 0.9
+          "rimStrength": 0.9,
+          "refine": 0,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07,
+          "clip2": "assets/clips/pose1.glb"
         },
         "props": {
           "armL": 0.6,
@@ -395,7 +422,12 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose1.glb",
           "rimColor": "#ff5a5a",
-          "rimStrength": 0.9
+          "rimStrength": 0.9,
+          "refine": 0,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07,
+          "clip2": "assets/clips/pose3.glb"
         },
         "props": {
           "armR": 0.95,
@@ -540,7 +572,11 @@
           "clip": "assets/clips/idle.glb",
           "rimColor": "#cfd8ff",
           "rimStrength": 0.8,
-          "scatter": 0.2
+          "scatter": 0.2,
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "armL": 0.55,
@@ -936,7 +972,11 @@
             0.002,
             0.04,
             0.066
-          ]
+          ],
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "armL": -1,
@@ -1085,7 +1125,11 @@
           "rimColor": "#9fe8ff",
           "rimStrength": 1.3,
           "scatter": 0.2,
-          "clip": "assets/clips/pose3.glb"
+          "clip": "assets/clips/pose3.glb",
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "armL": 1,
@@ -1399,7 +1443,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose2.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1433,7 +1478,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose-male2.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1467,7 +1513,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose6.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1501,7 +1548,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose0.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1535,7 +1583,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose3.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1569,7 +1618,8 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose1.glb",
           "rimColor": "#9ffaff",
-          "rimStrength": 3
+          "rimStrength": 3,
+          "surface": "metal"
         },
         "props": {
           "scale": 6.6,
@@ -1602,7 +1652,11 @@
           "shards": 0,
           "model": "assets/models/executioner.glb",
           "rimColor": "#ff2a14",
-          "rimStrength": 1
+          "rimStrength": 1,
+          "refine": 1,
+          "anatomy": 1.5,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "scale": 4.2
@@ -1889,7 +1943,10 @@
           "rimStrength": 0.8,
           "clip": "assets/clips/drunk-run.glb",
           "clipClock": "distance",
-          "clipRoot": "inPlace"
+          "clipRoot": "inPlace",
+          "refine": 1,
+          "anatomy": 1.5,
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 0.33
@@ -1920,7 +1977,11 @@
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
           "rimColor": "#9ab8ff",
-          "rimStrength": 1.1
+          "rimStrength": 1.1,
+          "refine": 1,
+          "anatomy": 1.5,
+          "surface": "stone",
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 0.6,
@@ -1953,7 +2014,11 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
           "rimColor": "#9ab8ff",
-          "rimStrength": 1.1
+          "rimStrength": 1.1,
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "stone",
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 0.6,
@@ -2013,29 +2078,6 @@
         }
       },
       {
-        "id": "riskMold",
-        "type": "slabTower",
-        "params": {
-          "position": [
-            0,
-            4.6,
-            3000
-          ],
-          "count": 9,
-          "slab": [
-            6.2,
-            1.15,
-            4.2
-          ],
-          "turnJitter": 0.18,
-          "offsetJitter": 0.45,
-          "color": "#8c5a3e",
-          "colorB": "#2a1410",
-          "roughness": 0.75,
-          "seed": 3
-        }
-      },
-      {
         "id": "riskDebris",
         "type": "burst",
         "params": {
@@ -2087,20 +2129,6 @@
           ],
           "unlit": false,
           "seed": 9
-        }
-      },
-      {
-        "id": "riskMarker",
-        "type": "marker",
-        "params": {
-          "color": "#6ff4ff",
-          "size": 1.5,
-          "thickness": 0.09,
-          "position": [
-            6,
-            9,
-            3003
-          ]
         }
       },
       {
@@ -2349,7 +2377,12 @@
           "clip": "assets/clips/bellydance.glb",
           "rimColor": "#ffffff",
           "rimStrength": 0.9,
-          "scatter": 0.5
+          "scatter": 0.5,
+          "refine": 1,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07,
+          "floor": "beachSand"
         },
         "props": {
           "clipOffset": 195.4,
@@ -2404,7 +2437,9 @@
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
           "rimColor": "#ffffff",
-          "rimStrength": 1.3
+          "rimStrength": 1.3,
+          "refine": 0,
+          "anatomy": 0
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2436,7 +2471,9 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
           "rimColor": "#ffffff",
-          "rimStrength": 1.3
+          "rimStrength": 1.3,
+          "refine": 0,
+          "anatomy": 0
         },
         "props": {
           "clipSpeed": 0.05,
@@ -3190,7 +3227,11 @@
           "glitterColor": "#dcecff",
           "glitterColorB": "#ffe08a",
           "ponytail": 0,
-          "ponytailColor": "#0d0f16"
+          "ponytailColor": "#0d0f16",
+          "refine": 0,
+          "anatomy": 1.5,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "clipSpeed": 1.22,
@@ -3281,7 +3322,11 @@
           "glitterColor": "#dcecff",
           "glitterColorB": "#ffe08a",
           "ponytail": 0,
-          "ponytailColor": "#0d0f16"
+          "ponytailColor": "#0d0f16",
+          "refine": 0,
+          "anatomy": 1,
+          "surface": "skin",
+          "clipSmooth": 0.07
         },
         "props": {
           "clip2Speed": 0.6,
@@ -3606,6 +3651,31 @@
           "screenImage": "assets/ui/tv-scenes.webp",
           "screenCols": 4,
           "screenRows": 5
+        }
+      },
+      {
+        "id": "riskLathe",
+        "type": "lathe",
+        "params": {
+          "position": [
+            0,
+            2.2,
+            3000
+          ],
+          "height": 10,
+          "profile": "0 1.9; 0.18 1.95; 0.33 2.7; 0.48 2.9; 0.63 2.9; 0.74 3.5; 0.84 3.3; 0.94 1.8; 1 0.9",
+          "bulk": 1.7,
+          "bands": 6,
+          "color": "#a0705a",
+          "colorB": "#3a1c16",
+          "colorCore": "#ff4a30",
+          "colorReady": "#58e8c8",
+          "roughness": 0.75,
+          "rough": 0.55,
+          "toolColor": "#6ff4ff",
+          "toolSize": 1.9,
+          "chips": 80,
+          "seed": 1
         }
       }
     ]
@@ -4601,9 +4671,9 @@
       "type": "orbit",
       "target": "riskHeart",
       "part": "root",
-      "radius": 25,
-      "height": -3,
-      "lookHeight": -1,
+      "radius": 21,
+      "height": -1.6,
+      "lookHeight": -1.6,
       "angle": -30,
       "toAngle": 40,
       "toRadius": null,
@@ -6174,31 +6244,41 @@
       "teach": "holdTap",
       "color": "#ffd23a",
       "params": {
-        "count": 9,
-        "speed": 0.1,
-        "pushRate": 3.2,
-        "back": 3.5,
-        "scrape": 0.9,
-        "gouge": 1.6,
-        "heal": 0.2,
-        "limit": 1,
+        "count": 6,
+        "speed": 0.22,
+        "slow": 0.7,
         "skip": 5,
-        "grace": 0.4
+        "reachIn": 7,
+        "reachOut": 8,
+        "rate": 2.4,
+        "graze": 0.45,
+        "width": 0.16,
+        "snap": 9,
+        "ready": 0.3,
+        "gouge": 0.95,
+        "heal": 0.25,
+        "grace": 0.6,
+        "limit": 1
       },
       "vars": {
-        "ph": 0,
-        "y": 1,
-        "slab": 8,
-        "last": 8,
+        "stone": "shape(36, 0, 1, 0.14, 0.8, 0.24, 1.6, 0.36, 0.85, 0.5, 0.9, 0.62, 1.75, 0.74, 0.9, 0.88, 0.85, 1, 1.2)",
+        "y": 0.92,
+        "dir": -1,
+        "slab": 5,
+        "open": false,
         "pinned": false,
         "depth": 0,
+        "cutting": false,
+        "done": false,
         "carved": 0,
+        "digging": false,
         "damage": 0,
         "pressure": 0,
         "progress": 0,
         "broken": false,
         "brokeT": -10,
-        "tapT": -10
+        "tapT": -10,
+        "spin": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -6208,36 +6288,52 @@
           "expr": "held(0) && !broken"
         },
         {
-          "set": "ph",
-          "expr": "pinned ? ph : ph + speed * dt * (bit(carved, slab) ? skip : 1)"
-        },
-        {
-          "set": "y",
-          "expr": "1 - abs(1 - 2 * fract(ph + 0.5))"
-        },
-        {
           "set": "slab",
           "expr": "min(count - 1, floor(y * count))"
         },
         {
-          "set": "depth",
-          "expr": "slab != last ? 0 : (held(1) && !broken ? min(1, depth + pushRate * dt) : max(0, depth - back * dt))"
+          "set": "open",
+          "expr": "bit(carved, slab)"
         },
         {
-          "set": "last",
-          "expr": "slab"
+          "set": "depth",
+          "expr": "held(1) && !broken && progress < 1 ? min(1, depth + reachIn * dt) : max(0, depth - reachOut * dt)"
+        },
+        {
+          "set": "cutting",
+          "expr": "depth >= 1 && !open"
+        },
+        {
+          "set": "dir",
+          "expr": "progress >= 1 ? dir : (y <= firstoff(carved, count) / count + 0.01 ? 1 : (y >= (lastoff(carved, count) + 1) / count - 0.01 ? -1 : dir))"
+        },
+        {
+          "set": "y",
+          "expr": "broken || progress >= 1 ? y : pinned ? (open ? y : y + ((slab + 0.5) / count - y) * min(1, snap * dt)) : clamp(y + dir * speed * (cutting ? slow : (open && depth <= 0 ? skip : 1)) * dt, 0, 0.999)"
+        },
+        {
+          "set": "stone",
+          "expr": "cutting ? carve(stone, y, width, rate * (pinned ? 1 : graze) * dt) : stone"
+        },
+        {
+          "set": "done",
+          "expr": "cutting && mean(stone, slab / count, (slab + 1) / count) < ready"
         },
         {
           "set": "tapT",
-          "expr": "depth >= 1 && !bit(carved, slab) ? t : tapT"
+          "expr": "done ? t : tapT"
         },
         {
           "set": "carved",
-          "expr": "depth >= 1 ? setbit(carved, slab) : carved"
+          "expr": "done ? setbit(carved, slab) : carved"
+        },
+        {
+          "set": "digging",
+          "expr": "open && depth >= 1 && t - tapT > grace && progress < 1 && !broken"
         },
         {
           "set": "damage",
-          "expr": "broken ? damage : max(0, damage + ((held(1) && !pinned ? scrape : 0) + (bit(carved, slab) && t - tapT > grace ? depth * gouge : 0) - heal) * dt)"
+          "expr": "broken ? damage : max(0, damage + ((digging ? gouge : 0) - heal) * dt)"
         },
         {
           "set": "pressure",
@@ -6254,6 +6350,10 @@
         {
           "set": "progress",
           "expr": "bits(carved) / count"
+        },
+        {
+          "set": "spin",
+          "expr": "spin + (cutting ? 0.42 : 0.3) * dt"
         }
       ],
       "outcomes": [
@@ -6268,11 +6368,11 @@
       ],
       "default": "unfinished",
       "auto": {
-        "left": "!bit(carved, slab) || depth > 0",
-        "right": "held(0) && !bit(carved, slab)"
+        "left": "!open && depth > 0.3",
+        "right": "!open && progress < 1"
       },
       "assist": {
-        "while": "bits(carved) < 2 && since < 1.6"
+        "while": "bits(carved) < 1 && since < 2"
       }
     },
     {
@@ -6586,7 +6686,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.06 * clamp(1 - (t - risk.tapT) / 0.25, 0, 1) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
+      "expr": "active.escape ? 0.04 + (1 - escape.progress) * 0.06 : (active.pursuit ? 0.01 + 0.025 * abs(pursuit.slip) + 0.13 * pursuit.thump : (active.limo ? (limo.air > 0.4 ? 0.002 : 0.012 + 0.03 * abs(limo.slip)) + 0.13 * limo.thump + (t - limo.hitT < 0.5 ? 0.05 : 0) : (active.risk ? 0.05 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1) + (risk.digging ? 0.03 : (risk.cutting ? 0.006 : 0)) + (risk.broken && t - risk.brokeT < 0.8 ? 0.1 : 0) : 0)))"
     },
     {
       "target": "frame.fade",
@@ -6699,7 +6799,7 @@
     },
     {
       "target": "introKey.intensity",
-      "expr": "t < 17.93 ? 60 * smoothstep(0.34, 5.04, t) : 45 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
+      "expr": "t < 17.93 ? 24 * smoothstep(0.34, 5.04, t) : 20 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
     },
     {
       "target": "elusFog.visible",
@@ -7336,19 +7436,6 @@
       "expr": "risk.broken ? t - risk.brokeT - 0.6 : 0"
     },
     {
-      "target": "riskMold.visible",
-      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
-    },
-    {
-      "target": "riskMold.peel",
-      "expr": "0",
-      "smooth": 3
-    },
-    {
-      "target": "riskMold.collapse",
-      "expr": "risk.broken ? clamp((t - risk.brokeT) / 1.2, 0, 1) : 0"
-    },
-    {
       "target": "riskHeart.visible",
       "expr": "t >= 129.28 && t < 148.9 && !(risk.broken && t - risk.brokeT > 0.6) ? 1 : 0"
     },
@@ -7375,22 +7462,6 @@
     {
       "target": "riskBreak.time",
       "expr": "risk.broken ? t - risk.brokeT : 0"
-    },
-    {
-      "target": "riskMarker.visible",
-      "expr": "0"
-    },
-    {
-      "target": "riskMarker.rotY",
-      "expr": "t * 0.3"
-    },
-    {
-      "target": "riskMarker.y",
-      "expr": "0.4 * sin(t * 1.3)"
-    },
-    {
-      "target": "riskMarker.glow",
-      "expr": "1 + 2 * clamp(1 - (t - risk.tapT) / 0.3, 0, 1)"
     },
     {
       "target": "bodyTerrain.visible",
@@ -7949,32 +8020,20 @@
       "expr": "t >= 129.28 ? 1 : 0"
     },
     {
-      "target": "riskMold.carved",
-      "expr": "risk.carved"
-    },
-    {
-      "target": "riskMold.chiselAt",
-      "expr": "active.risk && !risk.broken ? risk.slab : -1"
-    },
-    {
-      "target": "riskMold.chisel",
-      "expr": "active.risk ? risk.depth : 0"
-    },
-    {
       "target": "ui.iconX",
-      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.5, 0.88, ease((t - 129.75) / 0.6)) : (t < 143.8 ? 0.88 - 0.27 * risk.depth : lerp(0.88 - 0.27 * risk.depth, 0.5, ease((t - 143.8) / 0.7))))"
+      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.5, 0.74, ease((t - 129.75) / 0.6)) : lerp(0.74, 0.5, ease((t - 143.8) / 0.7)))"
     },
     {
       "target": "ui.iconY",
-      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.06, 0.155, ease((t - 129.75) / 0.6)) - 0.08 * sin(PI() * clamp((t - 129.75) / 0.6, 0, 1)) : (t < 143.8 ? 0.632 - 0.477 * risk.y : lerp(0.632 - 0.477 * risk.y, 0.06, ease((t - 143.8) / 0.7))))"
+      "expr": "t < 129.75 || t >= 144.5 ? -1 : (t < 130.35 ? lerp(0.06, 0.2, ease((t - 129.75) / 0.6)) - 0.08 * sin(PI() * clamp((t - 129.75) / 0.6, 0, 1)) : lerp(0.2, 0.06, ease((t - 143.8) / 0.7)))"
     },
     {
       "target": "ui.iconRot",
-      "expr": "t >= 129.75 && t < 130.35 ? 360 * ease((t - 129.75) / 0.6) : (active.risk ? -8 * risk.depth : 0)"
+      "expr": "t >= 129.75 && t < 130.35 ? 360 * ease((t - 129.75) / 0.6) : 0"
     },
     {
       "target": "ui.iconScale",
-      "expr": "t >= 129.75 && t < 144.5 ? 1 + 0.5 * smoothstep(129.75, 130.35, t) * (1 - smoothstep(143.8, 144.5, t)) + 0.25 * (active.risk ? risk.depth : 0) : 1"
+      "expr": "t >= 129.75 && t < 144.5 ? (1 + 0.8 * smoothstep(129.75, 130.35, t)) * (1 - smoothstep(130.25, 130.5, t) * (1 - smoothstep(143.7, 143.9, t))) : 1"
     },
     {
       "target": "crtLook.chroma",
@@ -8253,6 +8312,246 @@
     {
       "target": "pursSky.dawn",
       "expr": "smoothstep(107.6, 108.5, t)"
+    },
+    {
+      "target": "martyr.handL",
+      "expr": "0.5"
+    },
+    {
+      "target": "martyr.handR",
+      "expr": "0.5"
+    },
+    {
+      "target": "executioner.handL",
+      "expr": "0.6"
+    },
+    {
+      "target": "executioner.handR",
+      "expr": "0.6"
+    },
+    {
+      "target": "provMartyr.handL",
+      "expr": "0.45"
+    },
+    {
+      "target": "provMartyr.handR",
+      "expr": "0.5"
+    },
+    {
+      "target": "beachMartyr.handL",
+      "expr": "0.2"
+    },
+    {
+      "target": "beachMartyr.handR",
+      "expr": "0.2"
+    },
+    {
+      "target": "dancerE.handL",
+      "expr": "0.22"
+    },
+    {
+      "target": "dancerE.handR",
+      "expr": "0.22"
+    },
+    {
+      "target": "d1.handL",
+      "expr": "0.2"
+    },
+    {
+      "target": "d1.handR",
+      "expr": "0.16"
+    },
+    {
+      "target": "d2.handL",
+      "expr": "0.25"
+    },
+    {
+      "target": "d2.handR",
+      "expr": "0.2"
+    },
+    {
+      "target": "d3.handL",
+      "expr": "0.3"
+    },
+    {
+      "target": "d3.handR",
+      "expr": "0.3"
+    },
+    {
+      "target": "d4.handL",
+      "expr": "0.2"
+    },
+    {
+      "target": "d4.handR",
+      "expr": "0.26"
+    },
+    {
+      "target": "d5.handL",
+      "expr": "0.26"
+    },
+    {
+      "target": "d5.handR",
+      "expr": "0.2"
+    },
+    {
+      "target": "coupleA.handL",
+      "expr": "0.3"
+    },
+    {
+      "target": "coupleA.handR",
+      "expr": "0.3"
+    },
+    {
+      "target": "coupleB.handL",
+      "expr": "0.26"
+    },
+    {
+      "target": "coupleB.handR",
+      "expr": "0.26"
+    },
+    {
+      "target": "skyCoupleA.handL",
+      "expr": "0.3"
+    },
+    {
+      "target": "skyCoupleA.handR",
+      "expr": "0.3"
+    },
+    {
+      "target": "skyCoupleB.handL",
+      "expr": "0.26"
+    },
+    {
+      "target": "skyCoupleB.handR",
+      "expr": "0.26"
+    },
+    {
+      "target": "riskGiant.handL",
+      "expr": "0.7"
+    },
+    {
+      "target": "riskGiant.handR",
+      "expr": "0.7"
+    },
+    {
+      "target": "betrayA.handL",
+      "expr": "0.3"
+    },
+    {
+      "target": "betrayA.handR",
+      "expr": "0.3"
+    },
+    {
+      "target": "betrayB.handL",
+      "expr": "0.3"
+    },
+    {
+      "target": "betrayB.handR",
+      "expr": "0.3"
+    },
+    {
+      "target": "beachMartyr.overlap",
+      "expr": "0.05"
+    },
+    {
+      "target": "provMartyr.overlap",
+      "expr": "0.05"
+    },
+    {
+      "target": "coupleA.overlap",
+      "expr": "0.05"
+    },
+    {
+      "target": "coupleB.overlap",
+      "expr": "0.05"
+    },
+    {
+      "target": "d1.ground",
+      "expr": "t < 17.3 || t > 202 ? 1 : 0"
+    },
+    {
+      "target": "d2.ground",
+      "expr": "t < 17.3 ? 1 : 0"
+    },
+    {
+      "target": "d3.ground",
+      "expr": "t < 17.3 ? 1 : 0"
+    },
+    {
+      "target": "d4.ground",
+      "expr": "t < 17.3 ? 1 : 0"
+    },
+    {
+      "target": "d5.ground",
+      "expr": "t < 17.3 ? 1 : 0"
+    },
+    {
+      "target": "dancerE.ground",
+      "expr": "elusion.fallen ? 0 : 1"
+    },
+    {
+      "target": "beachMartyr.ground",
+      "expr": "1"
+    },
+    {
+      "target": "d2.clip2Mix",
+      "expr": "smoothstep(10.35, 11.05, t) - smoothstep(14.95, 15.65, t)"
+    },
+    {
+      "target": "d3.clip2Mix",
+      "expr": "smoothstep(12.65, 13.4, t)"
+    },
+    {
+      "target": "d4.clip2Mix",
+      "expr": "smoothstep(12.95, 13.6, t) - smoothstep(16.1, 16.8, t)"
+    },
+    {
+      "target": "d5.clip2Mix",
+      "expr": "smoothstep(14.95, 15.7, t)"
+    },
+    {
+      "target": "riskLathe.visible",
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
+    },
+    {
+      "target": "riskLathe.cut",
+      "expr": "risk.stone"
+    },
+    {
+      "target": "riskLathe.carved",
+      "expr": "risk.carved"
+    },
+    {
+      "target": "riskLathe.spin",
+      "expr": "risk.spin"
+    },
+    {
+      "target": "riskLathe.tool",
+      "expr": "smoothstep(130.25, 130.6, t) * (1 - smoothstep(143.7, 143.9, t)) * (risk.progress >= 1 ? 1 - smoothstep(0.5, 1, t - risk.tapT) : 1) * (risk.broken ? 0 : 1)"
+    },
+    {
+      "target": "riskLathe.toolY",
+      "expr": "risk.y"
+    },
+    {
+      "target": "riskLathe.press",
+      "expr": "risk.depth"
+    },
+    {
+      "target": "riskLathe.cutting",
+      "expr": "active.risk && risk.cutting ? 1 : 0"
+    },
+    {
+      "target": "riskLathe.gouge",
+      "expr": "active.risk && risk.digging ? 1 : 0"
+    },
+    {
+      "target": "riskLathe.collapse",
+      "expr": "risk.broken ? clamp((t - risk.brokeT) / 1.2, 0.03, 1) : 0"
+    },
+    {
+      "target": "riskLathe.glow",
+      "expr": "0.9 + 0.35 * kick(6)"
     }
   ],
   "rules": [
@@ -9018,15 +9317,15 @@
         "duck": 0.15
       },
       {
-        "when": "active.risk && risk.depth > 0.02 && !risk.broken",
-        "note": "risk.depth",
+        "when": "active.risk && (risk.cutting || risk.digging)",
+        "note": "risk.digging ? 1 : 0.35 + 0.3 * min(1, at(risk.stone, risk.y))",
         "voice": "grind",
-        "gain": "0.3 + 0.2 * risk.depth",
+        "gain": "risk.digging ? 0.55 : 0.34",
         "snap": "none",
         "length": 1,
         "space": 0.25,
         "pan": "0",
-        "tone": 0.9,
+        "tone": "risk.digging ? 1 : 0.45 + 0.4 * (1 - min(1, at(risk.stone, risk.y)))",
         "loop": true,
         "duck": 0
       },
@@ -9318,6 +9617,36 @@
         "chord": "",
         "strum": 0.03,
         "loop": true
+      },
+      {
+        "when": "bits(risk.carved) + 0 * t",
+        "note": "4 + bits(risk.carved)",
+        "voice": "glass",
+        "gain": "0.42",
+        "snap": "quarter",
+        "length": 1.6,
+        "space": 0.5,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 2",
+        "strum": 0.05,
+        "loop": false,
+        "duck": 0.1
+      },
+      {
+        "when": "active.risk && risk.progress >= 1 ? 1 : 0",
+        "note": "5",
+        "voice": "choir",
+        "gain": "0.4",
+        "snap": "beat",
+        "length": 2.4,
+        "space": 0.7,
+        "pan": "0",
+        "tone": 1,
+        "chord": "0 2 4",
+        "strum": 0.09,
+        "loop": false,
+        "duck": 0.12
       }
     ],
     "duck": 0.12

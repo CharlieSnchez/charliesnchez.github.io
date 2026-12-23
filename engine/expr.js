@@ -32,6 +32,18 @@ const FUNCS = {
   bit: (m, i) => i >= 0 && Math.floor(m / 2 ** Math.floor(i)) % 2 === 1,
   setbit: (m, i, on = 1) => { if (i < 0) return m; const k = 2 ** Math.floor(i), has = Math.floor(m / k) % 2 === 1; return on ? (has ? m : m + k) : has ? m - k : m; },
   bits: (m) => { let n = 0; for (let x = Math.floor(m); x > 0; x = Math.floor(x / 2)) n += x % 2; return n; },
+  // firstoff(m, n) / lastoff(m, n) → the lowest / highest of the first n bits still off (−1 = none left)
+  firstoff: (m, n) => { for (let i = 0; i < n; i++) if (Math.floor(m / 2 ** i) % 2 < 1) return i; return -1; },
+  lastoff: (m, n) => { for (let i = n - 1; i >= 0; i--) if (Math.floor(m / 2 ** i) % 2 < 1) return i; return -1; },
+  // lists (something with a value at each height, step or place — a block being carved, a wall being painted): a var that holds many numbers. Places run 0..1 along the list.
+  // list(n, v) → n times v · shape(n, x0, v0, x1, v1, …) → n numbers along a curve through those points · at(l, x) → the value at x
+  // carve(l, x, w, amount) → a new list with amount taken off around x (w = reach to each side, soft at its edges), never under 0 · most(l, a, b) / mean(l, a, b) → the largest / the average between a and b
+  list: (n, v = 0) => new Array(Math.max(1, Math.min(512, Math.floor(n) || 1))).fill(v),
+  shape: (n, ...k) => { const m = Math.max(2, Math.min(512, Math.floor(n) || 2)); return Array.from({ length: m }, (_, i) => FUNCS.keys(i / (m - 1), ...k)); },
+  at: (l, x) => { if (!Array.isArray(l)) return 0; const u = Math.min(1, Math.max(0, x || 0)) * (l.length - 1), i = Math.floor(u), j = Math.min(l.length - 1, i + 1); return l[i] + (l[j] - l[i]) * (u - i); },
+  carve: (l, x, w, amount) => (Array.isArray(l) && amount ? l.map((v, i) => { const d = Math.abs(i / (l.length - 1) - x) / (w || 1e-6); return d >= 1 ? v : Math.max(0, v - amount * Math.cos(d * Math.PI / 2) ** 2); }) : l),
+  most: (l, a = 0, b = 1) => { let m = 0; if (Array.isArray(l)) l.forEach((v, i) => { const x = i / (l.length - 1); if (x >= a && x <= b) m = Math.max(m, v); }); return m; },
+  mean: (l, a = 0, b = 1) => { let s = 0, n = 0; if (Array.isArray(l)) l.forEach((v, i) => { const x = i / (l.length - 1); if (x >= a && x <= b) { s += v; n++; } }); return n ? s / n : 0; },
 };
 export const FUNCTION_NAMES = Object.keys(FUNCS);
 

@@ -473,30 +473,31 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - the martyr's fast run (0.187) was already at its best.
   - the Risk giant no longer slides towards the camera like a statue. It strides with the drunk run in slow motion (`clipSpeed` 0.33, in place, on the distance clock). When it rises (129.4–129.9) it blends into its arms-up pose, and from then on it breathes (`alive`).
 
-### Risk: the giant tears the ◇ off the HUD and you sculpt with it
-Based on the pottery minigame of The Red Strings Club: a tool slides along the side of the piece, you pin it at a height and push it in.
-- **Bindings `ui.iconX` / `ui.iconY`** (0..1 across the picture, inside the aspect bars; −1 = in its place on the HUD):
-  - they tear the phase icon off the HUD and move it over the picture as a game piece;
-  - `ui.iconRot` (degrees) and `ui.iconScale` turn and size it.
-- **slabTower props**:
-  - `carved`: a bitmask of slabs knocked off one at a time (bit 0 = the bottom one; a sheet var built with `setbit`). Each slab flies off when its bit turns on, and comes back if time runs backwards past that moment.
-  - `chiselAt` (the slab a tool presses on, −1 none) and `chisel` (0..1): that slab gives way and trembles.
-- **Tentación, the `risk` sheet**:
-  - **Rip (129.9–130.5)**: as the giant leaps with its arms up, the ◇ spins off the top of the HUD to the right edge of the picture.
-  - **Sweep**: the ◇ sweeps up and down the mould (`ph`, a triangle wave at `speed` 0.1 sweeps per second, `skip` ×5 faster across bands already carved). `y` maps onto screen heights 0.632–0.155, where the 9 slabs of the mould fall in the `riskOrbit` shot, which keeps their height on screen as it turns.
-  - **Left — pin**: hold it to stop the ◇ where it is.
-  - **Right — push**: the ◇ moves in towards the mould (`depth`, `pushRate` 3.2) and the slab under it gives way. At full depth it comes off (`carved`). If the ◇ changes slab, the push starts over, so you must pin it to carve.
-  - **The risk**:
-    - keep pushing into a band that is already open, after a `grace` of 0.4 s, and you gouge the couple;
-    - push while it slides and you scrape them.
-    - Either adds `damage`, which heals slowly; above `limit` the sculpture breaks (`broken`, the same ending as before).
-  - **Outcome**: all 9 slabs off → `carved` (dawn, blue sky).
-  - **Pacing**, tuned with a simulated player who pins as soon as they see an uncarved slab, after a reaction time, then lets go just after it comes off:
-    - at first the sweep was 0.22, leaving 0.25 s per slab, shorter than a human reaction. A player reacting in 0.3 s finished none of 20 runs.
-    - now a player reacting in 0.3 s carves all 9 slabs by 138.5 s, and one reacting in 0.45 s by 139.6 s, both before the dawn at 140.5 s.
-    - the autoplay carves them by 137.1 s.
-  - At 143.5–144.2 the ◇ flies back to the HUD.
-  - The old 3D marker is hidden.
+### Risk: the giant tears the ◇ off the HUD and you sculpt with it (`lathe`)
+Based on the pottery minigame of The Red Strings Club: a block turns on a wheel, the final shape is seen inside it, and a tool at its side takes off what is left over.
+- **Prefab `lathe`** (`engine/lathe.js`): a turning block with the final shape inside.
+  - params: `profile` (the final shape, "height radius; …"), `bulk` (metres of stone where the list says 1), `bands` (into how many zones it cracks), `rough`, `chips`, colours (`colorCore` = the shape while there is stone over it, `colorReady` = when it is reached).
+  - props: `cut` (a **list**: how much is left at each height), `carved` (bit mask of the open zones), `tool` / `toolY` / `press` / `cutting` / `gouge` (the ◇ in the world: always on the right of the picture, resting on the surface, never hidden), `spin`, `collapse`, `glow`.
+  - untouched stone is hewn and faceted; where the tool has been it is turned clay with its marks. Each zone's last shell cracks off in plates.
+- **Lists in formulas**: a sheet var may hold many numbers. `list(n, v)`, `shape(n, x0, v0, …)`, `at(l, x)`, `carve(l, x, width, amount)`, `most(l, a, b)`, `mean(l, a, b)`; places run 0..1. `firstoff(mask, n)` / `lastoff(mask, n)`: the lowest / highest bit still off (−1 = none).
+- **Bindings `ui.iconX` / `ui.iconY`** (0..1 across the picture, −1 = in its place on the HUD), `ui.iconRot`, `ui.iconScale`: they tear the phase icon off the HUD. In Risk it flies to the block and becomes the lathe's tool, and flies back at 143.8.
+- **The `risk` sheet** (6 zones):
+  - the ◇ travels up and down the block, only over the part that still has stone, and hurries past open zones.
+  - **left — pin**: it stops and settles in the middle of its zone (`snap`), where it cuts deep.
+  - **right — push**: it goes in and takes stone off while held. Without the pin it only grazes (`graze` 0.45).
+  - when what is left in a zone is under `ready` on average, the zone opens: plates fly, a note one step higher sounds, the sky gets lighter.
+  - **the risk**: keep pushing into an open zone after `grace` (0.6 s) and you gouge the couple: the ◇ turns red, the grind rises, `damage` grows and heals slowly. Over `limit` the sculpture falls apart (`broken`). Pushing without ever letting go gets there only at 140.1 s, badly hurt; holding both at once breaks it in about 2 s.
+  - the first 2 s play by themselves until the first zone opens.
+- **Pacing**, with a simulated player: reacting in 0.3 s it takes 7.4 s, in 0.45 s 9.7 s, in 0.6 s 11.3 s, of the 13.4 s there are; at 0.8 s it is not finished. Only pushing, and letting go in time, also gets there, later. The autoplay ends at 134.6 s.
+- `slabTower` keeps its own `carved` / `chiselAt` / `chisel` props for other pieces; Tentación no longer uses them.
+
+### Bodies: finer models, anatomy, surface, hands (`engine/body.js`, prefab `character`)
+- `refine` (0–2): the model is cut finer along its own curves when it loads (1 = × 4 triangles). Leave it at 0 for bodies that are small in the picture: a refined one costs 45k triangles, twice with its shadow.
+- `anatomy` (0–2.5): collarbones, back, belly, knees and calves worked into the mesh, found from the joints.
+- `surface` (`plain`, `skin`, `stone`, `metal`, `marble`) and `surfaceAmount`: what the body is made of; it moves with the body.
+- `clipSmooth` (s): takes the steps out of clips stored at few frames per second.
+- Bindable: `handL` / `handR` (how closed the fingers are, 0..1; −1 = as modelled), `overlap` (s: forearms, hands and head arrive a little late), `ground` (0..1: the lowest foot stands on the floor whatever the pose does). `floor`: a terrain to stand on.
+- Tentación: the still dancers of the intro move from one pose to another on the bars (`clip2Mix`), and the intro spotlight went from 60 to 24 because it burnt the bodies out.
 
 ### Cue colour (a press cue that reads on a red sky)
 
