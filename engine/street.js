@@ -182,7 +182,7 @@ export function streetPrefab(P) {
       signs: P.num(0.55, 0, 1, 0.01), signColors: P.text('#ff4a3a,#ffcf3a,#3ac8ff,#ff6ad0,#ffffff,#7dff9a'), signInk: P.color('#262626'), whiteSigns: P.num(0.5, 0, 1, 0.01),
       roof: P.color(''), plants: P.num(0, 0, 1, 0.01), greenery: P.color('#4f7a3a'),
       age: P.num(0, 0, 1, 0.01), ivy: P.num(0, 0, 1, 0.01), volume: P.num(0, 0, 1, 0.01),
-      windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01),
+      windowGlow: P.color('#ffc98a'), litWindows: P.num(0.25, 0, 1, 0.01), shadows: P.bool(true),   // shadows: it throws shadows (off for a city far below: nothing would show them, and they cost time)
       neon: P.text(''), neonHeight: P.num(0.3, 0.02, 2, 0.01), neonEvery: P.num(60, 1, 1000, 1), neonTail: P.num(0.5, 0.05, 1, 0.01),
       poles: P.num(16, 0, 200, 0.5), wires: P.color('#1d1f22'),
       obstacles: P.num(0, 0, 60, 1), obstacleKind: P.select('mixed', ['mixed', 'crate', 'bin', 'barrier', 'cone', 'roadblock']), obstacleStart: P.num(60, 0, 3000, 0.5), obstacleGap: P.num(30, 1, 500, 0.5), obstacleOffset: P.num(1.4, 0, 20, 0.05), obstacleWidth: P.num(2.4, 0.5, 30, 0.1),
@@ -446,6 +446,7 @@ export function streetPrefab(P) {
             return new THREE.Matrix4().compose(at(z, obstacleSide(i) * p.obstacleOffset, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, frame(z).yaw + (block ? 0 : Math.sin(i * 3.7) * 0.25), 0)), block ? new THREE.Vector3(p.obstacleWidth, 1, 1) : new THREE.Vector3(k[0], k[1], k[2])); }) };
         });
       }
+      if (!p.shadows) group.traverse((o) => { o.castShadow = false; });
       const zero = new THREE.Matrix4().makeScale(0, 0, 0);
       const inst = {
         object: group,

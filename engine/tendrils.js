@@ -32,9 +32,10 @@ export function tendrilsPrefab(P) {
       const W = new THREE.Vector3().crossVectors(D, U), q = new THREE.Quaternion(), off = new THREE.Vector3();
       const a = new THREE.Vector3(), prev = new THREE.Vector3(), dir = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), nn = new THREE.Vector3();
       const place = (props) => {
+        if (!root.visible) return;   // hidden: nothing to carry
         const he = p.attach ? entities.get(p.attach) : null, host = he?.inst?.object; if (he?.inst?.place) he.inst.place(he.props);
         off.set(p.position[0] + props.x, p.position[1] + props.y, p.position[2] + props.z);
-        if (host) { host.updateMatrixWorld(true); host.getWorldQuaternion(q); root.quaternion.copy(q); root.position.copy(off.applyQuaternion(q)).add(host.getWorldPosition(a)); } else root.position.copy(off);
+        if (host) { host.updateWorldMatrix(true, false); host.getWorldQuaternion(q); root.quaternion.copy(q); root.position.copy(off.applyQuaternion(q)).add(host.getWorldPosition(a)); } else root.position.copy(off);
       };
       return { object: root, step: place, update(props, dt, t = 0) {
         place(props); const g = Math.max(0, props.grow); mesh.visible = g > 0.001; if (!mesh.visible || !root.visible) return;

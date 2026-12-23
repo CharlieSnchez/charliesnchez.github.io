@@ -65,8 +65,9 @@ export function roadsidePrefab(P) {
       const every = (step, z0, z1, first, fn) => { if (!(step > 0)) return; for (let k = Math.max(0, Math.ceil((z0 - first) / step)), z = first + k * step; z < z1; z = first + ++k * step) fn(z, k); };
       const texts = String(p.signText || '').split(',').map((s) => s.trim()).filter(Boolean), signTex = p.gantries > 0 && texts.length ? signTexture(texts, p.signColor, p.signInk) : null, mSign = signTex && new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.6 });
       const add = (g, m, shadow) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.receiveShadow = shadow; group.add(o); return o; };
+      const lamp = solids(), paint = solids(), sp = [], su = [];   // a few triangles each: one mesh for the whole road (cut in stretches they would only be more draw calls)
       for (let z0 = 0; z0 < p.length; z0 += CHUNK) {
-        const z1 = Math.min(p.length, z0 + CHUNK), b = solids(), lamp = solids(), paint = solids(), wp = [], wu = [];
+        const z1 = Math.min(p.length, z0 + CHUNK), b = solids(), wp = [], wu = [];
         for (const s of [1, -1]) {
           const x = s * (hw + T / 2);
           if (p.wall > 0) {
@@ -94,11 +95,13 @@ export function roadsidePrefab(P) {
           const H = p.gantryHeight, X = hw + T + 0.3; for (const s of [1, -1]) b.box(s * X, H / 2, z, 0.4, H, 0.4, cL);
           for (const y of [H, H - 0.9]) b.box(0, y, z, 2 * X, 0.2, 0.2, cL); for (let x = -X + 1; x < X; x += 1.4) b.box(x, H - 0.45, z, 0.08, 0.9, 0.08, cL);
           const w = Math.min(4.6, hw * 0.72), h = w / 2; for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(w, h), i = (k * 2 + (s > 0 ? 0 : 1)) % texts.length, uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setY(j, 1 - (i + 1 - uv.getY(j)) / texts.length);
-            const m = add(g, mSign, false); m.rotation.y = Math.PI; m.position.set(s * hw * 0.46, H - 0.45, z - 0.2); b.box(s * hw * 0.46, H - 0.45, z - 0.13, w + 0.1, h + 0.1, 0.08, cL); }
+            const f = g.rotateY(Math.PI).translate(s * hw * 0.46, H - 0.45, z - 0.2).toNonIndexed(); sp.push(...f.attributes.position.array); su.push(...f.attributes.uv.array); g.dispose(); f.dispose(); b.box(s * hw * 0.46, H - 0.45, z - 0.13, w + 0.1, h + 0.1, 0.08, cL); }
         });
-        if (!b.empty) add(b.geometry(), mSolid, true); if (!lamp.empty) add(lamp.geometry(), mLamp, false); if (!paint.empty) { const m = add(paint.geometry(), mPaint, false); m.receiveShadow = true; }
+        if (!b.empty) add(b.geometry(), mSolid, true);
         if (wp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2)); add(g, mWire, false); }
       }
+      if (!lamp.empty) add(lamp.geometry(), mLamp, false); if (!paint.empty) add(paint.geometry(), mPaint, false).receiveShadow = true;
+      if (sp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(sp.map((v, i) => i % 3 === 2 ? -1 : 0), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); add(g, mSign, false); }
       return { object: group, update(props) { group.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mLamp.color.setScalar(Math.max(0, props.glow)); }, anchor: () => group.position.clone(),
         dispose() { group.traverse((o) => o.geometry?.dispose()); for (const m of [mSolid, mPaint, mLamp, mWire, mSign]) m?.dispose(); wire?.dispose(); signTex?.dispose(); } };
     },

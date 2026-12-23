@@ -483,7 +483,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           if (held) held.visible = (props.armed ?? 1) > 0.5;   // armed 0: the held prop is put away
           const rv = Math.round(props.riding ?? 1), car = rv > 0 && entities.get(rv === 2 ? p.ride2 : p.ride);
           if (car?.inst) {
-            car.inst.place?.(car.props); car.inst.object.updateMatrixWorld(true);
+            car.inst.place?.(car.props); car.inst.object.updateWorldMatrix(true, false);
             const st = (rv === 2 ? p.seat2 : p.seat) || [0, 0, 0];
             root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)); car.inst.carry(root.position, root.quaternion);
           } else {

@@ -63,6 +63,10 @@ La calidad tiene escalones (`perf.steps`). Primero se quita lo que menos se nota
 - **Composite a medida**: `post.js` compila el último paso solo con los efectos que están activos. Hasta que está listo, dibuja con el completo, que da la misma imagen.
 - **Transiciones en vivo**: el plano que sale se dibuja al 60 % de resolución.
 - **Fórmulas**: `expr.js` convierte cada una en una sola función de JavaScript.
+- **Lo oculto no se recalcula**: la escena se salta las posiciones de todo lo que tiene `visible` a 0 (huesos, piezas de coches). Quien necesite el sitio de algo oculto debe pedirlo (`getWorldPosition`, `updateWorldMatrix(true, false)`), no leer `matrixWorld` a secas.
+- **Sombras a la medida**: `moonLight.shadowDetail` (metros por píxel, 0 = apagado) usa un mapa más pequeño cuando `reach` es corto. Con 0,016 y `reach` 8 baja de 2048 a 1024.
+- **Ciudades sin sombra**: `street.shadows: false` para una ciudad que queda debajo o detrás, donde nadie ve la sombra que proyecta.
+- **`roadside`**: farolas, líneas y carteles van en una sola malla por material.
 
 ## 5. Costes medidos (ENGINE.md, Iris Xe)
 
@@ -74,6 +78,9 @@ La calidad tiene escalones (`perf.steps`). Primero se quita lo que menos se nota
 | Composite completo → a medida (Tentación, 1920×1080) | 4,5 ms → 2,0–2,4 ms |
 | Suavizado de bordes, 4 → 2 muestras (1920×1080) | −2 ms |
 | Composite sin efectos (copia) | ≈ el MSAA del lienzo |
+| Lo oculto sin recalcular (KIZAO, 3000 objetos) | −2 ms |
+| Mapa de sombras 2048 → 1024 (KIZAO, `reach` 8) | −3 a −5 ms |
+| Sombra de una ciudad entera bajo la autopista (KIZAO) | −2 a −4 ms |
 | Avatares KIZAO tras atlas | ~430 → ~255 draw calls, ~270 → ~12 texturas |
 | Cara VRoid tras `vrm-slim` | ~2,7 MB → ~0,2 MB |
 

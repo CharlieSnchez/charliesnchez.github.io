@@ -237,7 +237,8 @@
             6,
             16
           ],
-          "shadowMap": 2048
+          "shadowMap": 2048,
+          "shadowDetail": 0.016
         },
         "props": {
           "dawn": 1
@@ -1632,7 +1633,8 @@
           "obstacleGap": 30,
           "obstacleOffset": 1.4,
           "obstacleWidth": 2.4,
-          "seed": 21
+          "seed": 21,
+          "shadows": false
         }
       },
       {
@@ -1770,7 +1772,8 @@
           "obstacleOffset": 1.4,
           "obstacleWidth": 2.4,
           "seed": 31,
-          "texSeed": 11
+          "texSeed": 11,
+          "shadows": false
         }
       },
       {
@@ -5446,7 +5449,8 @@
           "obstacleOffset": 1.4,
           "obstacleWidth": 2.4,
           "seed": 14,
-          "texSeed": 11
+          "texSeed": 11,
+          "shadows": false
         }
       },
       {

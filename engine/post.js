@@ -399,7 +399,7 @@ export class PostFX {
     // motionFrame: an object the camera rides inside (a car's cabin). The blur then follows the camera's movement in its frame, not
     // the world's: what rides along stays sharp (the road through the windows smears less too)
     const f = this.motionFrame; this.prevFrame = f || null;
-    if (f) { f.updateMatrixWorld(); this.prevLocal = (this.prevLocal || new THREE.Matrix4()).copy(f.matrixWorld).invert().multiply(camera.matrixWorld); }
+    if (f) { f.updateWorldMatrix(true, false); this.prevLocal = (this.prevLocal || new THREE.Matrix4()).copy(f.matrixWorld).invert().multiply(camera.matrixWorld); }
     this.prevVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.prevCam = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, proj: camera.projectionMatrix.clone() };
   }

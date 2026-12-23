@@ -79,6 +79,8 @@ export async function createPlayer({ container = document.body, base = location.
   const veilG = veil.getContext('2d');
   let veilCue = null;   // the transition cue the veil currently holds a frame for
   const scene = new THREE.Scene();
+  // what is hidden keeps its old place: its hundreds of bones and parts are only worked out again when it shows (whoever needs a hidden thing's place asks for it: getWorldPosition, updateWorldMatrix)
+  scene.updateMatrixWorld = function (force) { for (const o of this.children) if (o.visible) o.updateMatrixWorld(force); };
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1500);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
@@ -299,11 +301,11 @@ export async function createPlayer({ container = document.body, base = location.
   function shotInCabin(shot) {
     const def = shot && doc.shots[shot.name]; if (def?.type !== 'chase' || !def.target || !def.offset) return false;
     const o = kit.entities.get(def.target)?.inst?.object; if (!o) return false;
-    o.updateMatrixWorld(); const w = o.localToWorld(_cab.w.fromArray(def.offset));   // the camera, roughly (a rider's frame works too)
+    o.updateWorldMatrix(true, false); const w = o.localToWorld(_cab.w.fromArray(def.offset));   // the camera, roughly (a rider's frame works too)
     for (const e of kit.entities.values()) {
       const v = e.type === 'vehicle' && e.props?.visible !== 0 && e.inst?.object; if (!v) continue;
       const lb = localBox(v); if (lb.isEmpty()) continue;
-      v.updateMatrixWorld(); if (lb.containsPoint(_cab.v.copy(w).applyMatrix4(_cab.inv.copy(v.matrixWorld).invert()))) return true;
+      v.updateWorldMatrix(true, false); if (lb.containsPoint(_cab.v.copy(w).applyMatrix4(_cab.inv.copy(v.matrixWorld).invert()))) return true;
     }
     return false;
   }
@@ -312,7 +314,7 @@ export async function createPlayer({ container = document.body, base = location.
     const o = kit.entities.get(id)?.inst?.object; if (!o) return null;
     const lb = localBox(o);
     if (lb.isEmpty()) return null;
-    o.updateMatrixWorld(); _cab.inv.copy(o.matrixWorld).invert();
+    o.updateWorldMatrix(true, false); _cab.inv.copy(o.matrixWorld).invert();
     return lb.containsPoint(_cab.v.copy(camera.position).applyMatrix4(_cab.inv)) ? o : null;
   }
   function applyCamera(t, dt = 0) {

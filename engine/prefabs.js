@@ -965,7 +965,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         place(props) {                           // position on the path (needed by shots during simulation too)
           const rv = Math.round(props.riding ?? 1), car = rv > 0 && entities.get(rv === 2 ? p.ride2 : p.ride);
           if (car?.inst) {   // in the car's frame: placed after the car this frame, so it never lags behind its seat
-            car.inst.place(car.props); car.inst.object.updateMatrixWorld(true);
+            car.inst.place(car.props); car.inst.object.updateWorldMatrix(true, false);
             const st = (rv === 2 ? p.seat2 : p.seat) || [0, 0, 0];
             m.root.position.set(st[0] + (props.x || 0), st[1] + (props.lift || 0), st[2] + (props.z || 0)); car.inst.carry(m.root.position, m.root.quaternion); m.root.rotateY(Math.PI * (props.turn || 0)); m.root.rotateZ(-(props.lean || 0) * 0.9);
             m.root.scale.setScalar(props.scale ?? 1); return;
@@ -1069,12 +1069,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   moonLight: {
     label: 'Key light (follows a target, night ↔ dawn)', category: 'Lights',
     params: { target: P.entity('', 'character'), nightColor: P.color('#9cc3d6'), dawnColor: P.color('#ffa070'), nightIntensity: P.num(1.6, 0, 20), dawnIntensity: P.num(2.6, 0, 20),
-      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01), altOffset: P.vec3([-20, 8, 4]), shadowMap: P.num(1024, 512, 4096, 512) },
+      nightOffset: P.vec3([18, 26, 14]), dawnOffset: P.vec3([0, 10, -40]), shadows: P.bool(true), sky: P.entity('', 'sky'), sunLift: P.num(0.12, 0, 1, 0.01), altOffset: P.vec3([-20, 8, 4]), shadowMap: P.num(1024, 512, 4096, 512), shadowDetail: P.num(0, 0, 0.2, 0.001) },
     // altOffset + prop alt (0..1): a second place it can come from (e.g. low through the side windows while the camera is in a car)
     // sky + prop sunFollow (0..1): the light comes from that sky's sun instead of the offsets (backlight when the camera faces the sun);
     // sunLift: the least height it comes from (a sun on the horizon would only graze the ground)
     // props reach: half the width (m) of the ground that gets shadows round the target (8 = only close by; ~30 for a whole street, with shadowMap 2048) ·
     //   ahead: that area moved along z (+ = where the camera drives) · shadowMap: the shadows' resolution (px)
+    // shadowDetail: the finest shadow detail worth drawing (metres per pixel; 0 = always the whole shadowMap): a small reach then uses a smaller, faster map (0.016 with reach 8 → 1024)
     props: { dawn: 0, sunFollow: 0, alt: 0, power: 1, reach: 8, ahead: 0 },   // power: × its intensity (a dimmed sun)
     create({ scene, entities }, p) {
       const l = new THREE.DirectionalLight(p.nightColor, p.nightIntensity);
@@ -1093,6 +1094,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         if (sd) { const d = sd.clone(); d.y = Math.max(d.y, p.sunLift); off.lerp(d.normalize().multiplyScalar(off.length()), Math.min(1, props.sunFollow)); }
         const R = Math.max(1, props.reach || 8);
         if (R !== reach && p.shadows) { reach = R; const c = l.shadow.camera; Object.assign(c, { left: -R, right: R, top: R, bottom: -R, far: Math.max(80, R * 5) }); c.updateProjectionMatrix(); l.shadow.normalBias = 0.03 * Math.max(1, R / 16); }
+        if (p.shadows && p.shadowDetail > 0) {   // the smallest map that still shows that detail over this reach
+          const max = p.shadowMap || 1024, n = Math.min(max, Math.max(512, 2 ** Math.ceil(Math.log2(2 * R / p.shadowDetail))));
+          if (n !== l.shadow.mapSize.x) { l.shadow.mapSize.set(n, n); l.shadow.map?.dispose(); l.shadow.map = null; }
+        }
         if (R > 8) {   // a wide area: seen from further away, and moved in whole shadow pixels so the edges don't crawl
           tgt.z += props.ahead || 0; off.setLength(Math.max(off.length(), R * 2.2));
           Z.copy(off).normalize(); X.set(0, 1, 0).cross(Z).normalize(); Y.crossVectors(Z, X); const px = 2 * R / l.shadow.mapSize.x, dx = tgt.dot(X), dy = tgt.dot(Y);
@@ -1457,7 +1462,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         reset() { trails.forEach((t) => { t.pts.length = 0; }); rubber?.reset(); },
         /** A point in the car's axes → the world, and that spot's turn (a rubber car moves its seats). */
         get room() { return rubber ? rubber.room : 1; },
-        carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateMatrixWorld(true); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
+        carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateWorldMatrix(true, false); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
           g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); flare?.set(props.flare || 0); lining.visible = props.lining !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0;
