@@ -24,6 +24,7 @@ import { helixRampPrefab, pavingTexture } from './helix.js';
 import { splashPrefab, cupMesh } from './splash.js';
 import { conesPrefab } from './cones.js';
 import { eyeMacroPrefab } from './eyeball.js';
+import { mouthMacroPrefab } from './mouthmacro.js';
 import { gagFacePrefab } from './gagface.js';
 import { rearMirrorPrefab } from './rearview.js';
 import { lampFlare, underside } from './flare.js';
@@ -1993,6 +1994,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   splash: splashPrefab(P),
   cones: conesPrefab(P),
   eyeMacro: eyeMacroPrefab(P),
+  mouthMacro: mouthMacroPrefab(P),
   gagFace: gagFacePrefab(P),
   rearMirror: rearMirrorPrefab(P),
   tendrils: tendrilsPrefab(P),

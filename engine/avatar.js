@@ -17,6 +17,7 @@
 // turn / lean / scale props, so choreography written for characters carries over.
 
 import * as THREE from 'three';
+import { drawBeard, drawPrism } from './faceextras.js';
 
 /** Mixamo bone → VRM humanoid bone. */
 const MIXAMO = {
@@ -312,7 +313,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'),
       glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
-      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
+      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
     //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it). VRoid names its
@@ -331,8 +332,10 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1,
-      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0,
+      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0,
     },
+    // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
+    // prism (0..1): the irises turn into rings of rainbow
     // eyeGlow (0..): the eyes turn into pure light in the param eyeGlowColor (above ~1 they bloom)
     // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
     //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
@@ -373,6 +376,9 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       for (const o of gone) o.parent?.remove(o);
       if (p.finish === 'toon') atlasVRM(vrm);
       if (!slimmed.has(vrm)) { slimVRM(vrm); slimmed.add(vrm); }
+      const worn = []; vrm.scene.traverse((o) => { if (o.userData.faceExtra) worn.push(o); }); for (const o of worn) { o.parent?.remove(o); o.material.dispose(); }   // rebuilt in the Studio
+      if (p.beard !== 'none') drawBeard(vrm.scene, p.beard, p.beardColor, p.beardFit);
+      const prism = drawPrism(vrm.scene);   // hidden until the prop asks for it (made now, so its shader is ready)
       // shade: how much the MToon light models the shapes. VRoid's shades sit close to the lit colour, so a face looks flat
       // whatever the light does: this darkens the shade (a little cooler) and lets more of the shape fall into it
       const toonMats = []; vrm.scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && m.shadeColorFactor && !toonMats.some((e) => e.m === m)) toonMats.push({ m, shade: m.shadeColorFactor.clone(), shift: m.shadingShiftFactor ?? 0, gi: m.giEqualizationFactor ?? 0.9 }); });
@@ -512,6 +518,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             const sh = Math.max(0, props.shout || 0), v = (n) => n === 'aa' ? Math.max(props.aa || 0, sh) : n === 'angry' ? Math.max(props.angry || 0, sh * 0.8) : props[n] || 0;
             for (const n of EXPRESSIONS) E.setValue(n, Math.min(1, Math.max(0, n === 'blink' ? blink * (1 - Math.max(props.surprised || 0, sh, 0)) : v(n))));
           }
+          prism?.userData.set(props.prism, t);
           if (glowEyes) { const k = Math.max(0, props.eyeGlow || 0); glowEyes.visible = k > 0.01; glowEyes.material.color.set(p.eyeGlowColor).multiplyScalar(k); }
           const target = props.gazeOn > 0.5 && p.gaze && entities.get(p.gaze)?.inst?.object;
           if (vrm.lookAt) { vrm.lookAt.target = target || null; vrm.lookAt.autoUpdate = !!target; if (!target) vrm.lookAt.reset?.(); }

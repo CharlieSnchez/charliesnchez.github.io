@@ -264,6 +264,18 @@ Una tarjeta plana que mira a +z, con un ojo dibujado por shader. Pon la cámara 
 
 **Props:** `x/y/z`, `open` (párpados, 0 = cerrado), `pupil` (radio; 1 = todo el iris), `burn` (sobreexposición, 0..1), `glint` (destello en el iris, 0..1).
 
+### mouthMacro — Boca en primer plano
+
+Una boca que llena la pantalla, en una tarjeta plana que mira a +z (seis bocas de ancho).
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `position` / `size` / `roll` | vec3 / número / grados | 0 / 1 / 0 | Centro, ancho de la boca (m) e inclinación. |
+| `skin` / `shade` / `lip` / `hair` / `ringColor` | color | | Piel iluminada y en sombra, labios, vello y aros. |
+| `beard` / `rings` | número | 1 / 0 | Cuánto se ven el bigote y la perilla, y los aros de la nariz (0–1). |
+
+**Props:** `x/y/z`, `open` (0 cerrada, 1 abierta: síguela con la voz).
+
 ### rearMirror — Retrovisor (el plano visto en él)
 
 Una tarjeta siempre delante de la cámara, con un hueco de esquinas redondeadas; lo que se ve dentro es el plano normal (no se invierte).

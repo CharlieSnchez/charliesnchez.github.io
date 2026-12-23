@@ -98,6 +98,7 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `finish` / `chromeColor` | select / color | `toon` / `#e8eef4` | toon · chrome | Metal pulido (salvo partes `keep`). |
 | `outline` | bool | true | | Contorno anime del MToon. |
 | `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · spiky · buzz · bun | Accesorios ajustados a la cabeza medida. |
+| `beard` / `beardColor` / `beardFit` | select / color / vec3 | none / `#1c100c` / `[0,0,1]` | none · moustache · goatee (bigote y perilla) | Vello dibujado sobre la cara; sigue a la boca. `beardFit`: a lo ancho, arriba (m) y tamaño. |
 | `wearFit` / `wearScale` | vec3 / número | `[0,0,0]` / 1 | 0.5–2 | Ajuste fino de los accesorios. |
 
 Materiales VRoid habituales para `look`: `Hair`, `HairBack`, `Tops`, `Bottoms`, `Shoes`, `Body…SKIN`, `Face…SKIN`, `EyeIris`, `EyeWhite`, `FaceBrow`, `FaceMouth`, `Accessory`.
@@ -120,7 +121,7 @@ Materiales VRoid habituales para `look`: `Hair`, `HairBack`, `Tops`, `Bottoms`, 
 | Cuerpo | `x` 0, `z` 0, `lift` 0, `turn` 0, `lean` 0, `bend` 0 (pliega columna y pecho; negativo arquea), `scale` 1, `riding` 1 |
 | Cabeza / giro | `gazeOn` 0, `headYaw` 0, `headPitch` 0, `spin` 0, `tumble` 0 (medias vueltas), `pitch` 0, `flip` 0, `look` 0, `shout` 0 |
 | Slots | `s1…s8` 0 (peso 0..1), `s1t…s8t` −1 (progreso 0..1; < 0 = en bucle con la canción) |
-| Cara | `happy`, `angry`, `sad`, `relaxed`, `surprised`, `aa`, `ih`, `ou`, `ee`, `oh`, `blink` (0..1) |
+| Cara | `happy`, `angry`, `sad`, `relaxed`, `surprised`, `aa`, `ih`, `ou`, `ee`, `oh`, `blink` (0..1), `prism` 0 (iris de arcoíris, 0..1) |
 
 Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace` solo conserva su altura.
 

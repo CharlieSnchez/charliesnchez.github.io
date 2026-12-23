@@ -385,6 +385,11 @@
     "shot": "womanOrbit"
   },
   {
+    "t": 106.2,
+    "type": "shot",
+    "shot": "heroGaze"
+  },
+  {
     "t": 107.35,
     "type": "shot",
     "shot": "giants"
@@ -397,11 +402,17 @@
   {
     "t": 110.18,
     "type": "shot",
-    "shot": "aerial",
-    "transition": "warp",
-    "fade": 0.7,
-    "live": true,
-    "amount": 1
+    "shot": "heroOut"
+  },
+  {
+    "t": 111.15,
+    "type": "shot",
+    "shot": "mouthBigShot"
+  },
+  {
+    "t": 111.95,
+    "type": "shot",
+    "shot": "aerial"
   },
   {
     "t": 113.07,
