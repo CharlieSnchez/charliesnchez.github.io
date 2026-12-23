@@ -8046,6 +8046,431 @@
           "roughness": 1,
           "detail": 48
         }
+      },
+      {
+        "id": "plungeCity",
+        "type": "skyline",
+        "params": {
+          "position": [
+            6000,
+            -44,
+            -190
+          ],
+          "turn": 0,
+          "length": 400,
+          "side": "both",
+          "near": 4,
+          "far": 190,
+          "rows": 8,
+          "gap": 8,
+          "widthMin": 11,
+          "widthMax": 24,
+          "heightMin": 8,
+          "heightMax": 34,
+          "growth": 1.0,
+          "office": 0.55,
+          "setbacks": 0.35,
+          "clutter": 1,
+          "masts": 0.3,
+          "signs": 0.35,
+          "colors": "#8f9bb4,#aab4c8,#6f7b98,#c6cedd,#7c86a0,#5d6884",
+          "signColors": "#d8322a,#f2f0ea,#1f5fa8,#e8b23a",
+          "litWindows": 0,
+          "glow": "#ffc98a",
+          "seed": 23,
+          "texSeed": 0,
+          "keepClear": "-112:200:36;74:112:20"
+        }
+      },
+      {
+        "id": "plungeRoad",
+        "type": "road",
+        "params": {
+          "position": [
+            5953,
+            80,
+            -30
+          ],
+          "turn": 85,
+          "length": 170,
+          "width": 18,
+          "amplitude": 16,
+          "wavelength": 300,
+          "barrier": 1.1,
+          "deck": 3,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 90,
+          "fog": true,
+          "asphalt": "#565a6b",
+          "barrierColor": "#8d94ab",
+          "wet": 0,
+          "shaded": true,
+          "radius": -90
+        }
+      },
+      {
+        "id": "plungeRoadLow",
+        "type": "road",
+        "params": {
+          "position": [
+            5985,
+            20,
+            95
+          ],
+          "turn": 52,
+          "length": 260,
+          "width": 15,
+          "amplitude": 12,
+          "wavelength": 360,
+          "barrier": 1.1,
+          "deck": 2,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 70,
+          "fog": true,
+          "asphalt": "#77757c",
+          "barrierColor": "#cfc8c0",
+          "wet": 0,
+          "shaded": true,
+          "radius": 0
+        }
+      },
+      {
+        "id": "plungeRoadFar",
+        "type": "road",
+        "params": {
+          "position": [
+            6075,
+            -6,
+            -190
+          ],
+          "turn": -20,
+          "length": 330,
+          "width": 16,
+          "amplitude": 6,
+          "wavelength": 260,
+          "barrier": 1.1,
+          "deck": 2,
+          "dash": 3,
+          "gap": 5,
+          "lineWidth": 0.2,
+          "color": "#eceae2",
+          "edgeColor": "#e2ded2",
+          "segments": 70,
+          "fog": true,
+          "asphalt": "#77757c",
+          "barrierColor": "#cfc8c0",
+          "wet": 0,
+          "shaded": true,
+          "radius": 0
+        }
+      },
+      {
+        "id": "plungeRing",
+        "type": "primitive",
+        "params": {
+          "shape": "cylinder",
+          "model": "",
+          "size": [
+            62,
+            14,
+            62
+          ],
+          "position": [
+            5888,
+            -38,
+            10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8796b4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "detail": 40
+        }
+      },
+      {
+        "id": "plungeDome",
+        "type": "primitive",
+        "params": {
+          "shape": "cone",
+          "model": "",
+          "size": [
+            52,
+            9,
+            52
+          ],
+          "position": [
+            5888,
+            -26.5,
+            10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#2f8272",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "detail": 22
+        }
+      },
+      {
+        "id": "plungeTower",
+        "type": "landmark",
+        "params": {
+          "kind": "lattice",
+          "position": [
+            6074,
+            -44,
+            -78
+          ],
+          "turn": 0,
+          "height": 70,
+          "width": 16,
+          "color": "#c8432f",
+          "colorB": "#e6e2da",
+          "text": "",
+          "ink": "#c8201c",
+          "vertical": true,
+          "lights": false
+        }
+      },
+      {
+        "id": "plungeFog",
+        "type": "fog",
+        "params": {
+          "nightColor": "#6d84b6",
+          "dawnColor": "#6d84b6",
+          "nightDensity": 0.0046,
+          "dawnDensity": 0.0046
+        }
+      },
+      {
+        "id": "plungeRib0",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeRib1",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            30,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeRib2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            60,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeRib3",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeRib4",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            120,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeRib5",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "model": "",
+          "size": [
+            50,
+            0.8,
+            0.9
+          ],
+          "position": [
+            5888,
+            -24.5,
+            10
+          ],
+          "rotation": [
+            0,
+            150,
+            0
+          ],
+          "color": "#a9c9c4",
+          "glowColor": "#ff2a3a",
+          "roughness": 0.9,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0
+        }
+      },
+      {
+        "id": "plungeFire",
+        "type": "fire",
+        "params": {
+          "position": [
+            -2.5,
+            1.6,
+            -2.4
+          ],
+          "attach": "flipCar",
+          "area": [
+            1.7,
+            0.4,
+            3.2
+          ],
+          "height": 1.6,
+          "count": 70,
+          "size": 1.5,
+          "rise": 2.5,
+          "sway": 0.6,
+          "core": "#fff3b0",
+          "body": "#ffa41f",
+          "tip": "#e0461a",
+          "seed": 4,
+          "style": "sprites"
+        }
       }
     ]
   },
@@ -12770,6 +13195,95 @@
       "hold": 0,
       "aperture": 0.35,
       "focus": 2.9
+    },
+    "plunge": {
+      "type": "static",
+      "pos": [
+        6000,
+        130,
+        0.4
+      ],
+      "look": [
+        6000,
+        80,
+        -1
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": null,
+      "toLook": null,
+      "toFov": null,
+      "toRoll": null,
+      "duration": 0.66,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
+    },
+    "driverFire": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        -0.12,
+        1.2,
+        1.2
+      ],
+      "lookOffset": [
+        0.12,
+        1.02,
+        0.1
+      ],
+      "fov": 54,
+      "roll": 0.12,
+      "toOffset": [
+        -0.1,
+        1.19,
+        1.12
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.1,
+      "duration": 0.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.2,
+      "focus": 0
+    },
+    "plungeDive": {
+      "type": "static",
+      "pos": [
+        6000,
+        130,
+        0.4
+      ],
+      "look": [
+        6000,
+        80,
+        -1
+      ],
+      "fov": 50,
+      "roll": 0,
+      "toPos": [
+        6009.4,
+        93,
+        -7.4
+      ],
+      "toLook": [
+        6009.4,
+        80,
+        -7.8
+      ],
+      "toFov": 50,
+      "toRoll": 0.16,
+      "duration": 0.18,
+      "easing": "in",
+      "hold": 0,
+      "aperture": 0,
+      "focus": 0
     }
   },
   "sheets": [
@@ -14329,7 +14843,7 @@
     },
     {
       "target": "frame.shake",
-      "expr": "t >= 172.4 && t < 178.1 ? (0.006 + 0.01 * min(1, climax.mash / 8)) : (active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.96 ? 0.8 * (1 - (t - 195.24) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 195.24 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? ((t >= 170 && t < 171.6) || t >= 179.3 ? 0.25 : 1) * (0.03 + 0.13 * min(1, climax.mash / 8)) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)))))"
+      "expr": "t >= 188.05 && t < 188.55 ? (0.01) : (t >= 187.22 && t < 188.05 ? (0.004) : (t >= 172.4 && t < 178.1 ? (0.006 + 0.01 * min(1, climax.mash / 8)) : (active.onfoot && t < 198.1 ? (t > 195.24 && t < 195.96 ? 0.8 * (1 - (t - 195.24) / 0.71) : 0) + ((t - onfoot.hurtT < 0.35 ? 0.5 : 0) + (t - onfoot.punchT > 0.1 && t - onfoot.punchT < 0.3 ? 0.3 : 0)) * (t >= 185.77 && t < 195.24 ? 0.12 : 1) + (t - onfoot.fallT < 0.4 ? 0.4 : 0) : (active.cruise ? (t - cruise.hitT < 0.45 ? 0.7 * (1 - (t - cruise.hitT) / 0.45) : 0) : (active.climax ? (t > 160.38 && t < 161.2 ? 0.9 * (1 - (t - 160.38) / 0.82) : 0) + (t >= climax.A1 && t < climax.A2 && !climax.won ? ((t >= 170 && t < 171.6) || t >= 179.3 ? 0.25 : 1) * (0.03 + 0.13 * min(1, climax.mash / 8)) : 0) + (t - climax.crashT < 0.6 ? 0.8 * (1 - (t - climax.crashT) / 0.6) : 0) + 0.25 * climax.charge * (climax.released ? 0 : 1) : (active.shoot ? (t - shoot.boomT < 0.5 ? (shoot.hit ? 0.9 : 0.3) * (1 - (t - shoot.boomT) / 0.5) : 0) + (t - shoot.shotT < 0.12 ? 0.15 : 0) : (active.duel && t - duel.hitT < 0.35 ? (duel.blocked ? 0.25 : 0.6) * (1 - (t - duel.hitT) / 0.35) : 0)))))))"
     },
     {
       "target": "sparks.time",
@@ -14561,7 +15075,7 @@
     },
     {
       "target": "alienFire.scale",
-      "expr": "t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 195.24 ? 0.3 : 1))"
+      "expr": "t >= 188.05 && t < 188.55 ? (1) : (t > 186.0 && t < 188.85 ? 0 : (smoothstep(160.38, 161, t) * (active.onfoot && t < 195.24 ? 0.3 : 1)))"
     },
     {
       "target": "alienSmoke.scale",
@@ -14737,7 +15251,7 @@
     },
     {
       "target": "hero.x",
-      "expr": "t >= 188.75 && t < 189.66 ? (-0.2) : (t >= 179.3 && t < 181.15 ? (climax.x + 1.9) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (-3000) : (t >= 139.31 && t < 141.4 ? (3000) : (t >= 84.27 && t < 92.06 ? (-0.76) : (t >= 200.16 ? -6000.2 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx)))))))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.2) : (t >= 179.3 && t < 181.15 ? (climax.x + 1.9) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (-3000) : (t >= 139.31 && t < 141.4 ? (3000) : (t >= 84.27 && t < 92.06 ? (-0.76) : (t >= 200.16 ? -6000.2 : ((t < 181.15 || (t >= 185.77 && t < 195.24)) ? 0 : (onfoot.hx)))))))"
     },
     {
       "target": "hero.z",
@@ -14761,7 +15275,7 @@
     },
     {
       "target": "thug.bend",
-      "expr": "t >= 188.75 && t < 189.66 ? (0) : (t >= 146 && t < 147 ? (0.08 * sin(t * 22)) : ((t >= 185.77 && t < 191.77 ? 0.35 * (max(0, 1 - abs(t - 186.34) / 0.3) + max(0, 1 - abs(t - 187.49) / 0.3) + max(0, 1 - abs(t - 188.54) / 0.3)) - 0.5 * (onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.28, onfoot.punchT + 0.36, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.95, t)) : 0) : 0) - 0.5 * smoothstep(191.55, 191.65, t) * (1 - smoothstep(191.7, 191.77, t))))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0) : (t >= 146 && t < 147 ? (0.08 * sin(t * 22)) : ((t >= 185.77 && t < 191.77 ? 0.35 * (max(0, 1 - abs(t - 186.34) / 0.3) + max(0, 1 - abs(t - 187.49) / 0.3) + max(0, 1 - abs(t - 188.54) / 0.3)) - 0.5 * (onfoot.punchT > 185.7 ? smoothstep(onfoot.punchT + 0.28, onfoot.punchT + 0.36, t) * (1 - smoothstep(onfoot.punchT + 0.6, onfoot.punchT + 0.95, t)) : 0) : 0) - 0.5 * smoothstep(191.55, 191.65, t) * (1 - smoothstep(191.7, 191.77, t))))"
     },
     {
       "target": "hero.flip",
@@ -14773,27 +15287,27 @@
     },
     {
       "target": "girl.visible",
-      "expr": "(t >= 188.75 && t < 189.66) || (t >= 190.18 && t < 191.22) ? (0) : (t >= 98.7 && t < 99.93 ? (0) : (t >= 82.05 && t < 82.8 ? (0) : (t >= 162.2 && t < 167.51 ? 1 : (t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0)))))"
+      "expr": "t >= 187.22 && t < 188.05 ? (1) : ((t >= 188.55 && t < 189.66) || (t >= 190.18 && t < 191.22) ? (0) : (t >= 98.7 && t < 99.93 ? (0) : (t >= 82.05 && t < 82.8 ? (0) : (t >= 162.2 && t < 167.51 ? 1 : (t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0))))))"
     },
     {
       "target": "girl.x",
-      "expr": "t >= 154.52 && t < 155.02 ? (3030) : (t >= 162.2 && t < 167.51 ? 3000 : (t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx))))"
+      "expr": "t >= 187.22 && t < 188.05 ? (2999.75) : (t >= 154.52 && t < 155.02 ? (3030) : (t >= 162.2 && t < 167.51 ? 3000 : (t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx)))))"
     },
     {
       "target": "girl.z",
-      "expr": "t >= 154.52 && t < 155.02 ? (0) : (t >= 162.2 && t < 167.51 ? 0 : (t >= 200.16 ? -1329.7 : (t < 195.24 ? 0 : (onfoot.gz))))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : (t >= 154.52 && t < 155.02 ? (0) : (t >= 162.2 && t < 167.51 ? 0 : (t >= 200.16 ? -1329.7 : (t < 195.24 ? 0 : (onfoot.gz)))))"
     },
     {
       "target": "girl.lift",
-      "expr": "t >= 154.52 && t < 155.02 ? (120) : ((t >= 66 && t < 69.77) ? 0.2 : (0 + t >= 162.2 && t < 167.51 ? 64 - 9 * ((t - 163.41) / 4.1) : (t >= 200.16 ? 2.07 : (t < 195.24 ? 0 : (onfoot.gy)))))"
+      "expr": "t >= 187.22 && t < 188.05 ? (127.9 - 0.7 * (t - 187.22)) : (t >= 154.52 && t < 155.02 ? (120) : ((t >= 66 && t < 69.77) ? 0.2 : (0 + t >= 162.2 && t < 167.51 ? 64 - 9 * ((t - 163.41) / 4.1) : (t >= 200.16 ? 2.07 : (t < 195.24 ? 0 : (onfoot.gy))))))"
     },
     {
       "target": "girl.flip",
-      "expr": "t < 195.24 ? 0 : (t < 196.96 ? (t - 195.24) * 0.3 * (1 - smoothstep(196.38, 196.96, t)) : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : (t < 195.24 ? 0 : (t < 196.96 ? (t - 195.24) * 0.3 * (1 - smoothstep(196.38, 196.96, t)) : 0))"
     },
     {
       "target": "girl.turn",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.02 * sin(t * 0.8) : (t >= 200.16 ? 0.7 : (t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.7 : 0)))"
+      "expr": "t >= 187.22 && t < 188.05 ? (-0.6) : (t >= 162.2 && t < 167.51 ? 0.02 * sin(t * 0.8) : (t >= 200.16 ? 0.7 : (t < 195.24 ? 0 : (t >= 196.96 && onfoot.caught ? 0.7 : 0))))"
     },
     {
       "target": "thug.visible",
@@ -14801,11 +15315,11 @@
     },
     {
       "target": "thug.x",
-      "expr": "t >= 188.75 && t < 189.66 ? (-0.08) : (t >= 146 && t < 147 ? (3020) : (t >= 82.05 && t < 82.8 ? (-0.08) : (t < 191.77 ? 0 : (onfoot.ax))))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.08) : (t >= 146 && t < 147 ? (3020) : (t >= 82.05 && t < 82.8 ? (-0.08) : (t < 191.77 ? 0 : (onfoot.ax))))"
     },
     {
       "target": "thug.z",
-      "expr": "t >= 188.75 && t < 189.66 ? (-0.42) : (t >= 146 && t < 147 ? (0) : (t < 191.77 ? 0 : (onfoot.az + 0.4)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.42) : (t >= 146 && t < 147 ? (0) : (t < 191.77 ? 0 : (onfoot.az + 0.4)))"
     },
     {
       "target": "thug.lift",
@@ -14953,7 +15467,7 @@
     },
     {
       "target": "girl.riding",
-      "expr": "t >= 154.52 && t < 155.02 ? (0) : (t >= 162.2 && t < 167.51 ? 0 : (t < 195.24 ? 1 : 0))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : (t >= 154.52 && t < 155.02 ? (0) : (t >= 162.2 && t < 167.51 ? 0 : (t < 195.24 ? 1 : 0)))"
     },
     {
       "target": "thug.riding",
@@ -14961,7 +15475,7 @@
     },
     {
       "target": "thug.turn",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.12) : (t >= 146 && t < 147 ? (0) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -0.2, 0.4, -0.16, 0.55, -0.06)) : ((t >= 185.77 && t < 191.77) ? 0.85 : 0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.12) : (t >= 146 && t < 147 ? (0) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -0.2, 0.4, -0.16, 0.55, -0.06)) : ((t >= 185.77 && t < 191.77) ? 0.85 : 0)))"
     },
     {
       "target": "driver.riding",
@@ -14993,11 +15507,11 @@
     },
     {
       "target": "hero.look",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.25) : (t >= 179.3 && t < 181.15 ? (0.12 * sin(t * 4)) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (0.12 + 0.03 * sin(t * 13)) : (t >= 101.9 && t < 103.2 ? (0) : (t >= 84.27 && t < 92.06 ? (0.15 * sin(t * 0.8)) : ((t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)))))))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.25) : (t >= 179.3 && t < 181.15 ? (0.12 * sin(t * 4)) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (0.12 + 0.03 * sin(t * 13)) : (t >= 101.9 && t < 103.2 ? (0) : (t >= 84.27 && t < 92.06 ? (0.15 * sin(t * 0.8)) : ((t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)))))))"
     },
     {
       "target": "girl.look",
-      "expr": "(t >= 185.77 && t < 195.24) ? 0.55 + 0.1 * sin(t * 5) : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : ((t >= 185.77 && t < 195.24) ? 0.55 + 0.1 * sin(t * 5) : 0)"
     },
     {
       "target": "hero.shout",
@@ -15005,7 +15519,7 @@
     },
     {
       "target": "girl.shout",
-      "expr": "t >= 162.2 && t < 167.51 ? 0 : ((t > 188.75 && t < 196.85 ? 1 - 0.4 * smoothstep(196.38, 196.85, t) : (t >= 185.77 && t < 188.75 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t)))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.35) : (t >= 162.2 && t < 167.51 ? 0 : ((t > 188.55 && t < 196.85 ? 1 - 0.4 * smoothstep(196.38, 196.85, t) : (t >= 185.77 && t < 188.55 ? 0.3 : 0)) + 0.4 * smoothstep(148.25, 148.4, t) * (1 - smoothstep(149.23, 149.38, t))))"
     },
     {
       "target": "beanie.shout",
@@ -15089,11 +15603,11 @@
     },
     {
       "target": "girl.s2",
-      "expr": "t >= 162.2 && t < 167.51 ? 1 : (t >= 196.28 && (t < 196.96 || (!onfoot.caught && t < 197.9)) ? 1 : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (1) : (t >= 162.2 && t < 167.51 ? 1 : (t >= 196.28 && (t < 196.96 || (!onfoot.caught && t < 197.9)) ? 1 : 0))"
     },
     {
       "target": "girl.s2t",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.5 + 0.12 * sin(t * 0.9) : (-1)"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.45 + 0.1 * (t - 187.22)) : (t >= 162.2 && t < 167.51 ? 0.5 + 0.12 * sin(t * 0.9) : (-1))"
     },
     {
       "target": "girl.s3",
@@ -15161,7 +15675,7 @@
     },
     {
       "target": "girl.surprised",
-      "expr": "t >= 154.52 && t < 155.02 ? (0.8) : (t >= 162.2 && t < 167.51 ? 0.6 : ((0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.3 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.7 * smoothstep(162.35, 162.6, t) * (1 - smoothstep(167.3, 167.51, t))))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.6) : (t >= 154.52 && t < 155.02 ? (0.8) : (t >= 162.2 && t < 167.51 ? 0.6 : ((0.35 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t))) + 0.3 * smoothstep(75.75, 75.9, t) * (1 - smoothstep(76.75999999999999, 76.91, t)) + 0.7 * smoothstep(162.35, 162.6, t) * (1 - smoothstep(167.3, 167.51, t)))))"
     },
     {
       "target": "beanie.angry",
@@ -15297,11 +15811,11 @@
     },
     {
       "target": "thug.armed",
-      "expr": "(t >= 188.75 && t < 189.66) || (t >= 190.18 && t < 191.22) ? (0) : (t >= 146 && t < 147 ? (0) : (t >= 82.05 && t < 82.8 ? (0) : (t < 18.24 ? 0 : 1)))"
+      "expr": "(t >= 188.55 && t < 189.66) || (t >= 190.18 && t < 191.22) ? (0) : (t >= 146 && t < 147 ? (0) : (t >= 82.05 && t < 82.8 ? (0) : (t < 18.24 ? 0 : 1)))"
     },
     {
       "target": "thug.look",
-      "expr": "t >= 188.75 && t < 189.66 ? (-0.2) : (t >= 146 && t < 147 ? (0.1) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -1, 0.4, -0.9, 0.55, -0.35)) : (t > 8.6 && t < 10 ? 0.6 * smoothstep(8.6, 9.0, t) : 0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.2) : (t >= 146 && t < 147 ? (0.1) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -1, 0.4, -0.9, 0.55, -0.35)) : (t > 8.6 && t < 10 ? 0.6 * smoothstep(8.6, 9.0, t) : 0)))"
     },
     {
       "target": "ui.caption",
@@ -15337,15 +15851,15 @@
     },
     {
       "target": "hero.happy",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.7) : (0.9 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.7) : (0.9 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t)))"
     },
     {
       "target": "flipCar.visible",
-      "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (1) : (t >= 51.4 && t < 53.6 ? 1 : 0)"
     },
     {
       "target": "flipFire.visible",
-      "expr": "t >= 51.4 && t < 53.6 ? 1 : 0"
+      "expr": "t >= 188.05 && t < 188.55 ? (1) : (t >= 187.22 && t < 188.05 ? (1) : (t >= 51.4 && t < 53.6 ? 1 : 0))"
     },
     {
       "target": "flipSmoke.visible",
@@ -15357,27 +15871,27 @@
     },
     {
       "target": "flipCar.x",
-      "expr": "-3000 + 5.0"
+      "expr": "t >= 188.05 && t < 188.55 ? (car.x - 2.3) : (t >= 187.22 && t < 188.05 ? (5953 + 0.0872 * (-90 + 94 * cos(((30 + 38 * (t - 187.22)) / 90))) + 0.9962 * (94 * sin(((30 + 38 * (t - 187.22)) / 90)))) : (-3000 + 5.0))"
     },
     {
       "target": "flipCar.z",
-      "expr": "car.z + 21 - 8 * (t - 51.4)"
+      "expr": "t >= 188.05 && t < 188.55 ? (car.z - 0.4) : (t >= 187.22 && t < 188.05 ? (-30 - 0.9962 * (-90 + 94 * cos(((30 + 38 * (t - 187.22)) / 90))) + 0.0872 * (94 * sin(((30 + 38 * (t - 187.22)) / 90)))) : (car.z + 21 - 8 * (t - 51.4)))"
     },
     {
       "target": "flipCar.y",
-      "expr": "1.8 * sin(3.14159 * clamp((t - 51.7) / 0.8, 0, 1))"
+      "expr": "t >= 188.05 && t < 188.55 ? (0) : (t >= 187.22 && t < 188.05 ? (80) : (1.8 * sin(3.14159 * clamp((t - 51.7) / 0.8, 0, 1))))"
     },
     {
       "target": "flipCar.tilt",
-      "expr": "0.5 * smoothstep(51.7, 52.5, t)"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : (0.5 * smoothstep(51.7, 52.5, t))"
     },
     {
       "target": "flipCar.heading",
-      "expr": "0.06 * smoothstep(51.7, 52.5, t)"
+      "expr": "t >= 187.22 && t < 188.05 ? ((1.4835 - ((30 + 38 * (t - 187.22)) / 90)) / 6.28318) : (0.06 * smoothstep(51.7, 52.5, t))"
     },
     {
       "target": "flipFire.scale",
-      "expr": "smoothstep(52.35, 52.55, t)"
+      "expr": "t >= 188.05 && t < 188.55 ? (0.6) : (t >= 187.22 && t < 188.05 ? (1.1) : (smoothstep(52.35, 52.55, t)))"
     },
     {
       "target": "flipSmoke.scale",
@@ -15509,7 +16023,7 @@
     },
     {
       "target": "girl.shade",
-      "expr": "t >= 154.52 && t < 155.02 ? (0.25) : (t >= 162.2 && t < 167.51 ? 0.35 : (cabin ? 0.6 : -1))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.35) : (t >= 154.52 && t < 155.02 ? (0.25) : (t >= 162.2 && t < 167.51 ? 0.35 : (cabin ? 0.6 : -1)))"
     },
     {
       "target": "driver.shade",
@@ -15617,35 +16131,35 @@
     },
     {
       "target": "girl.pitch",
-      "expr": "t >= 162.2 && t < 167.51 ? -1.3 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (-1.7 - 0.12 * (t - 187.22)) : (t >= 162.2 && t < 167.51 ? -1.3 : 0)"
     },
     {
       "target": "girl.arms",
-      "expr": "t >= 162.2 && t < 167.51 ? 1 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.8) : (t >= 162.2 && t < 167.51 ? 1 : 0)"
     },
     {
       "target": "girl.armsUp",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.12 + 0.06 * sin(t * 1.3) : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.1 * sin(t * 3)) : (t >= 162.2 && t < 167.51 ? 0.12 + 0.06 * sin(t * 1.3) : 0)"
     },
     {
       "target": "girl.armsFront",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.5 - 0.3 * smoothstep(163.41, 167.2, t) : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.45) : (t >= 162.2 && t < 167.51 ? 0.5 - 0.3 * smoothstep(163.41, 167.2, t) : 0)"
     },
     {
       "target": "girl.windX",
-      "expr": "t >= 154.52 && t < 155.02 ? (0.5) : (t >= 162.2 && t < 167.51 ? 0.7 + 0.35 * sin(t * 2.1) : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (-0.5) : (t >= 154.52 && t < 155.02 ? (0.5) : (t >= 162.2 && t < 167.51 ? 0.7 + 0.35 * sin(t * 2.1) : 0))"
     },
     {
       "target": "girl.windY",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.25 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (1.1) : (t >= 162.2 && t < 167.51 ? 0.25 : 0)"
     },
     {
       "target": "girl.windZ",
-      "expr": "t >= 162.2 && t < 167.51 ? -0.35 + 0.2 * sin(t * 1.6) : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (-0.3 + 0.2 * sin(t * 9)) : (t >= 162.2 && t < 167.51 ? -0.35 + 0.2 * sin(t * 1.6) : 0)"
     },
     {
       "target": "girl.headPitch",
-      "expr": "t >= 162.2 && t < 167.51 ? 0.05 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.05) : (t >= 162.2 && t < 167.51 ? 0.05 : 0)"
     },
     {
       "target": "fallRoadA.visible",
@@ -15673,11 +16187,11 @@
     },
     {
       "target": "girl.oh",
-      "expr": "t >= 154.52 && t < 155.02 ? (0.45) : (t >= 162.2 && t < 167.51 ? 0.35 + 0.1 * sin(t * 2.3) : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.4) : (t >= 154.52 && t < 155.02 ? (0.45) : (t >= 162.2 && t < 167.51 ? 0.35 + 0.1 * sin(t * 2.3) : 0))"
     },
     {
       "target": "fallGround.visible",
-      "expr": "t >= 163.41 && t < 167.51 ? 1 : 0"
+      "expr": "t >= 187.22 && t < 188.05 ? (1) : (t >= 163.41 && t < 167.51 ? 1 : 0)"
     },
     {
       "target": "car.pitch",
@@ -16037,7 +16551,7 @@
     },
     {
       "target": "duskFog.visible",
-      "expr": "t >= 172.4 && t < 177.1 ? (0) : (t >= 120.58 && t < 200.16 && !(t >= 163.41 && t < 167.51) ? 1 : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (0) : (t >= 172.4 && t < 177.1 ? (0) : (t >= 120.58 && t < 200.16 && !(t >= 163.41 && t < 167.51) ? 1 : 0))"
     },
     {
       "target": "duelSide.visible",
@@ -16473,15 +16987,15 @@
     },
     {
       "target": "thug.armsFront",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.75) : (t >= 146 && t < 147 ? (0.55) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.48, 0.42)) : (0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.75) : (t >= 146 && t < 147 ? (0.55) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.48, 0.42)) : (0)))"
     },
     {
       "target": "thug.armsUp",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.1 + 0.08 * sin(t * 19)) : (t >= 146 && t < 147 ? (0.35) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.48, 0.75)) : (0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.1 + 0.08 * sin(t * 19)) : (t >= 146 && t < 147 ? (0.35) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.48, 0.75)) : (0)))"
     },
     {
       "target": "thug.arms",
-      "expr": "t >= 188.75 && t < 189.66 ? (1) : (t >= 146 && t < 147 ? (0.8) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.5, 1)) : (0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (1) : (t >= 146 && t < 147 ? (0.8) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0.3, 0, 0.5, 1)) : (0)))"
     },
     {
       "target": "beanie.turn",
@@ -16693,7 +17207,7 @@
     },
     {
       "target": "hero.aa",
-      "expr": "t >= 188.75 && t < 189.66 ? (0.4) : (t >= 101.9 && t < 103.2 ? (1) : (0))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.4) : (t >= 101.9 && t < 103.2 ? (1) : (0))"
     },
     {
       "target": "hero.oh",
@@ -16737,7 +17251,7 @@
     },
     {
       "target": "hero.headPitch",
-      "expr": "t >= 188.75 && t < 189.66 ? (-0.05) : (t >= 110.18 && t < 111.15 ? (-0.05) : (t >= 139.31 && t < 141.4 ? (-0.06) : (0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.05) : (t >= 110.18 && t < 111.15 ? (-0.05) : (t >= 139.31 && t < 141.4 ? (-0.06) : (0)))"
     },
     {
       "target": "duelLook.edge",
@@ -17237,7 +17751,7 @@
     },
     {
       "target": "thug.aa",
-      "expr": "t >= 188.75 && t < 189.66 ? (1) : (0)"
+      "expr": "t >= 188.55 && t < 189.66 ? (1) : (0)"
     },
     {
       "target": "beanie.headYaw",
@@ -17442,6 +17956,70 @@
     {
       "target": "lampPoles2.visible",
       "expr": "t < 6.9 ? 1 : 0"
+    },
+    {
+      "target": "plungeCity.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRoad.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRoadLow.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRoadFar.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRing.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeDome.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeTower.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeFog.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "flipCar.grow",
+      "expr": "t >= 187.22 && t < 188.05 ? 1.7 : 1"
+    },
+    {
+      "target": "plungeRib0.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRib1.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRib2.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRib3.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRib4.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeRib5.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "plungeFire.visible",
+      "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
     }
   ],
   "rules": [

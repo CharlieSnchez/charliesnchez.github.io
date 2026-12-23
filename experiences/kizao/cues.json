@@ -696,7 +696,22 @@
     "shot": "fightInside"
   },
   {
-    "t": 188.75,
+    "t": 187.22,
+    "type": "shot",
+    "shot": "plunge"
+  },
+  {
+    "t": 187.88,
+    "type": "shot",
+    "shot": "plungeDive"
+  },
+  {
+    "t": 188.05,
+    "type": "shot",
+    "shot": "driverFire"
+  },
+  {
+    "t": 188.55,
     "type": "shot",
     "shot": "lightFaces"
   },
