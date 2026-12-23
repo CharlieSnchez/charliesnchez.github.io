@@ -1134,11 +1134,11 @@
         "id": "pursSky",
         "type": "sky",
         "params": {
-          "nightTop": "#000000",
-          "nightHorizon": "#3a0508",
-          "dawnTop": "#1a1229",
-          "dawnHorizon": "#d95c38",
-          "sunColor": "#ffa066",
+          "nightTop": "#3a0608",
+          "nightHorizon": "#a01812",
+          "dawnTop": "#000000",
+          "dawnHorizon": "#0a0102",
+          "sunColor": "#000000",
           "sunDirection": [
             0,
             0.02,
@@ -1161,18 +1161,18 @@
         "id": "pursCeiling",
         "type": "sea",
         "params": {
-          "deep": "#123a42",
-          "crest": "#7cc6ce",
+          "deep": "#1c5560",
+          "crest": "#a9e6ea",
           "vein": "#730d14",
           "veinAmount": 0,
           "dawnTint": "#4d1f0f",
           "scale": 0.05,
           "speed": 0.05,
-          "size": 900,
+          "size": 230,
           "position": [
             -6000,
             15,
-            171
+            0
           ],
           "sharpness": 0.3
         }
@@ -1294,7 +1294,7 @@
           "target": "pursHeart",
           "color": "#ff4fd8",
           "colorB": "#ffd23a",
-          "width": 0.16,
+          "width": 0.07,
           "length": 50,
           "offset": [
             0,
@@ -1335,19 +1335,19 @@
         "type": "scatter",
         "params": {
           "shape": "tv",
-          "count": 260,
+          "count": 110,
           "center": [
             -6000,
             3,
             214
           ],
           "area": [
-            46,
-            7,
+            120,
+            9,
             343
           ],
           "clear": 0,
-          "lane": 9.5,
+          "lane": 26,
           "screenColor": "#8ff8ff",
           "size": [
             2.6,
@@ -1378,7 +1378,7 @@
         "id": "pursStatue1",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1387,22 +1387,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5989.897450576732,
+            -5988.4,
             0,
             94
           ],
           "facing": -130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose2.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": 1,
           "armR": 0.4,
           "bend": 0.2
@@ -1412,7 +1412,7 @@
         "id": "pursStatue2",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1421,22 +1421,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6005.535898384862,
+            -6011.4,
             0,
             120
           ],
           "facing": 130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose-male2.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": 0.3,
           "armR": 1,
           "bend": 0
@@ -1446,7 +1446,7 @@
         "id": "pursStatue3",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1455,22 +1455,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5991,
+            -5988.5,
             0,
             180
           ],
           "facing": -130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose6.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": -1,
           "armR": 0.8,
           "bend": 0.4
@@ -1480,7 +1480,7 @@
         "id": "pursStatue4",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1489,22 +1489,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6005.118817094896,
+            -6011.6,
             0,
             206
           ],
           "facing": 130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose0.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": 1,
           "armR": -1,
           "bend": 0.1
@@ -1514,7 +1514,7 @@
         "id": "pursStatue5",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1523,22 +1523,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -5994.152043014426,
+            -5988.6,
             0,
             257
           ],
           "facing": -130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose3.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": 0.6,
           "armR": 1,
           "bend": 0.3
@@ -1548,7 +1548,7 @@
         "id": "pursStatue6",
         "type": "character",
         "params": {
-          "skin": "#14191c",
+          "skin": "#0d1316",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#1a1d20",
@@ -1557,22 +1557,22 @@
           "start": 30,
           "leader": "",
           "position": [
-            -6005.847956985574,
+            -6011.5,
             0,
             283
           ],
           "facing": 130,
           "castShadow": false,
-          "roughness": 0.18,
-          "metalness": 0.35,
+          "roughness": 0.16,
+          "metalness": 0.6,
           "shards": 70,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose1.glb",
-          "rimColor": "#6ff4ff",
-          "rimStrength": 0.7
+          "rimColor": "#9ffaff",
+          "rimStrength": 3
         },
         "props": {
-          "scale": 3.4,
+          "scale": 6.6,
           "armL": 1,
           "armR": 0.2,
           "bend": 0
@@ -2595,9 +2595,9 @@
             110
           ],
           "length": 4.5,
-          "width": 0.035,
+          "width": 0.02,
           "color": "#bff6ff",
-          "clear": 2.8,
+          "clear": 4.5,
           "seed": 4
         }
       },
@@ -3545,6 +3545,67 @@
           "gravity": -9,
           "puffCount": 140,
           "seed": 3
+        }
+      },
+      {
+        "id": "pursFloor",
+        "type": "mirrorFloor",
+        "params": {
+          "position": [
+            -6000,
+            -0.03,
+            200
+          ],
+          "size": 1400,
+          "color": "#010203",
+          "resolution": 0.5,
+          "blur": 0.4,
+          "ripple": 0.3,
+          "rippleSize": 1.4,
+          "grazing": 0.4
+        }
+      },
+      {
+        "id": "pursWalls",
+        "type": "scatter",
+        "params": {
+          "shape": "tv",
+          "count": 90,
+          "center": [
+            -6000,
+            0,
+            196
+          ],
+          "area": [
+            48,
+            0,
+            270
+          ],
+          "clear": 0,
+          "lane": 17,
+          "facing": "back",
+          "pile": 5,
+          "pileCols": 2,
+          "screenColor": "#62f4ee",
+          "size": [
+            4.6,
+            4.6,
+            3.6
+          ],
+          "sizeJitter": 0.18,
+          "turnJitter": 0.01,
+          "tiltJitter": 0.02,
+          "color": "#1b2326",
+          "colorB": "#0d1214",
+          "roughness": 0.6,
+          "seed": 5,
+          "shadows": false,
+          "sweepAxis": "z",
+          "sweepWidth": 60,
+          "sweepEvery": 0,
+          "screenImage": "assets/ui/tv-scenes.webp",
+          "screenCols": 4,
+          "screenRows": 5
         }
       }
     ]
@@ -6970,7 +7031,7 @@
     },
     {
       "target": "pursCeiling.visible",
-      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 108.51 ? 1 : 0"
     },
     {
       "target": "pursAmb.visible",
@@ -6990,7 +7051,7 @@
     },
     {
       "target": "pursRoad.visible",
-      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 108.51 ? 1 : 0"
     },
     {
       "target": "pursCar.visible",
@@ -6998,7 +7059,7 @@
     },
     {
       "target": "pursTVs.visible",
-      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
+      "expr": "t >= 94.67 && t < 108.51 ? 1 : 0"
     },
     {
       "target": "pursExec.visible",
@@ -8152,6 +8213,46 @@
       "target": "pursCar.pitch",
       "expr": "0.012 * pursuit.boost",
       "smooth": 7
+    },
+    {
+      "target": "pursFloor.visible",
+      "expr": "t >= 94.67 && t < 112.55 ? 1 : 0"
+    },
+    {
+      "target": "pursFloor.strength",
+      "expr": "0.85 * smoothstep(95.7, 96.6, t)"
+    },
+    {
+      "target": "pursWalls.visible",
+      "expr": "t >= 94.67 && t < 108.51 ? 1 : 0"
+    },
+    {
+      "target": "pursWalls.glow",
+      "expr": "1.5 * (0.85 + 0.3 * kick(6))"
+    },
+    {
+      "target": "pursWalls.pictures",
+      "expr": "0.5 * smoothstep(96.07, 97.47, t)"
+    },
+    {
+      "target": "pursWalls.frame",
+      "expr": "t * 6"
+    },
+    {
+      "target": "pursWalls.fill",
+      "expr": "smoothstep(95.9, 96.6, t)"
+    },
+    {
+      "target": "pursCeiling.z",
+      "expr": "max(60, pursuit.z + 40)"
+    },
+    {
+      "target": "rim.intensity",
+      "expr": "t >= 88.9 && t < 94.67 ? lerp(25, 5, smoothstep(90.3, 91.5, t)) : 25"
+    },
+    {
+      "target": "pursSky.dawn",
+      "expr": "smoothstep(107.6, 108.5, t)"
     }
   ],
   "rules": [

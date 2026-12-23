@@ -538,6 +538,13 @@ While the player answers the chat on the gravestone, the enemy (`betrayA`, the e
 - **Walk to kiss**: `clip` (`texting-walk`, on the distance clock) fades into `clip2` (`kiss-executioner`) with `clipMix` / `clip2Mix`. He has no path: `x` moves him, and `speed` only feeds the walk's clock, so keep the two at the same metres per second.
 - **Room for both screen shapes**: a shot keeps its vertical field of view, so a phone held upright sees far less to the sides. The couple stands close to the stone's edge: inside the picture upright (up to 0.92 of the width) and left of the right-hand button in 16:9. Upright, that button covers them until the choice ends (48.5); the embrace comes after.
 
+### Mirror floor, piles and a sea that follows (Tentación's Pursuit)
+
+- **`mirrorFloor`** (new prefab, `engine/mirror.js`): a flat floor that reflects the scene, by drawing it a second time from below. `resolution` is the size of that second picture (0.5 = half, halved again on touch), `blur` smears it downwards, `ripple` / `rippleSize` make it water, `grazing` makes it stronger at low angles. Prop `strength` (0 = no reflection); hide it with `visible` when it is not on screen. Measured in Pursuit at 960×540 on the development PC: about 1.2 ms a frame.
+- **`scatter` `pile` / `pileCols`**: things stand in piles of `pile`, in `pileCols` columns, every other column half a step higher. Piles alternate sides and are spread evenly along z. **`facing: 'back'`** turns them towards someone coming along +z.
+- **`sea` props `x`, `y`, `z`**: an offset, so a small sheet can follow someone.
+- In Pursuit: `pursWalls` are piles of 5 TVs from 17 m to each side (the car's limit is 8.5 m), `pursTVs` is the background, `pursCeiling` follows the car, the statues are black against a red band of sky, and from 108.51 s only the executioner's mask is left.
+
 ### Pictures on the TVs (`scatter`, shape `tv`)
 
 The TVs' screens can show pictures instead of plain light. `screenImage` is one sheet of 4:3 cells: each row is a scene (`screenRows`), its columns the frames of a short loop (`screenCols`). `screenColor` tints them, and `glow` and `sweep` still light them.

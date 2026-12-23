@@ -13,6 +13,7 @@ import { streetPrefab } from './street.js';
 import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
 import { dustPrefab, tracksPrefab } from './sand.js';
 import { buggyPrefab } from './buggy.js';
+import { mirrorFloorPrefab } from './mirror.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
@@ -627,7 +628,7 @@ export const PREFABS = {
     params: { deep: P.color('#04121a'), crest: P.color('#175459'), vein: P.color('#730d14'), veinAmount: P.num(0.85, 0, 1),
       dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50),
       position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1) },   // sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
-    props: { dawn: 0, veinGlow: 1, veins: 1 },   // veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
+    props: { dawn: 0, veinGlow: 1, veins: 1, x: 0, y: 0, z: 0 },   // x/y/z: offset (m): a small sheet can follow who is under it, its waves stay where they are · veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
     create({ scene }, p) {
       const mat = new THREE.ShaderMaterial({
         fog: true,
@@ -658,8 +659,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       });
       mat.side = THREE.DoubleSide;   // also seen from below: a sea overhead
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
-      mesh.rotation.x = -Math.PI / 2; mesh.position.copy(v3(p.position)); scene.add(mesh);
-      return { object: mesh, update(props, dt, t) { mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); } };
+      mesh.rotation.x = -Math.PI / 2; const base = v3(p.position); mesh.position.copy(base); scene.add(mesh);
+      return { object: mesh, update(props, dt, t) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); } };
     },
   },
 
@@ -1484,12 +1485,13 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   scatter: {
     label: 'Scatter (tombstones, rocks, debris, pillars, old TVs, papers)', category: 'Props',
     params: { shape: P.select('tombstone', ['tombstone', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
-      clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane']), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
+      clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane', 'back']), pile: P.num(0, 0, 24, 1), pileCols: P.num(2, 1, 8, 1), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
       color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
       sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
       screenImage: P.image(''), screenCols: P.num(1, 1, 16, 1), screenRows: P.num(1, 1, 16, 1) },
     // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
-    // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety)
+    // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety) · back = towards −z, and a little towards the strip: whoever drives along +z sees their fronts
+    // pile: they stand in piles of this many instead (0 = loose), pileCols side by side, every other column half a step higher; the piles are spread evenly along z, on one side and the other of the strip, from the ground (center y) up
     // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
     // sweep: 0..1 a wave of light runs over the TVs' screens and those it has left (or not reached) go this dark (1 = off) · sweepAt: where its front is (m from
     //   center along sweepAxis; out = distance from it), e.g. barPhase() * 90 · sweepWidth: how long the lit tail is · sweepEvery: another wave every so many metres (0 = one)
@@ -1506,13 +1508,20 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const screenMat = new THREE.MeshBasicMaterial({ color: p.screenColor }), screenC = new THREE.Color(p.screenColor), hasScreen = parts.some((q) => q[2] === 'screen');
       const g = new THREE.Group(); scene.add(g);
       let seed = (p.seed * 9301 + 49297) % 233280; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-      const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c0 = v3(p.center), items = [];
+      const ca = new THREE.Color(p.color), cb = new THREE.Color(p.colorB), c0 = v3(p.center), items = []; let pile = null;
       for (let i = 0; i < p.count; i++) {
         let x, z, tries = 0;
         do { x = (rnd() - 0.5) * p.area[0]; z = (rnd() - 0.5) * p.area[2]; } while (((p.clear && Math.hypot(x, z) < p.clear) || (p.lane && Math.abs(x) < p.lane)) && ++tries < 30);
-        const k = 1 + (rnd() * 2 - 1) * p.sizeJitter, y = (rnd() - 0.5) * p.area[1];
+        let k = 1 + (rnd() * 2 - 1) * p.sizeJitter, y = (rnd() - 0.5) * p.area[1];
+        let yaw = p.facing === 'back' ? Math.PI + (x > 0 ? 0.35 : -0.35) : p.facing === 'lane' ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : 0;
+        if (p.pile > 0) {   // its place in its pile; the first of each pile chooses where it stands
+          const j = i % p.pile, gi = Math.floor(i / p.pile), n = Math.ceil(p.count / p.pile), cols = Math.max(1, p.pileCols | 0), sd1 = gi % 2 ? -1 : 1;
+          if (!j) pile = { x: sd1 * (p.lane + rnd() * Math.max(0, p.area[0] / 2 - p.lane)), z: ((gi + 0.5 + (rnd() - 0.5) * 0.5) / n - 0.5) * p.area[2], k };
+          k = pile.k; yaw = p.facing === 'back' ? Math.PI + sd1 * 0.35 : p.facing === 'lane' ? -sd1 * Math.PI / 2 : 0;
+          const col = j % cols, side = (col - (cols - 1) / 2) * sw * k * 1.06; x = pile.x + Math.cos(yaw) * side; z = pile.z - Math.sin(yaw) * side; y = (Math.floor(j / cols) + (col % 2) * 0.5) * sh * k * (p.shape === 'tv' ? 0.82 : 1.02);
+        }
         items.push({ pos: new THREE.Vector3(c0.x + x, c0.y + y, c0.z + z), scl: new THREE.Vector3(sw * k, sh * k, sd * k),
-          q: new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * p.tiltJitter * 2, (p.facing === 'lane' ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : 0) + (rnd() - 0.5) * p.turnJitter * Math.PI * 2, (rnd() - 0.5) * p.tiltJitter * 2, 'YXZ')),
+          q: new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * p.tiltJitter * 2, yaw + (rnd() - 0.5) * p.turnJitter * Math.PI * 2, (rnd() - 0.5) * p.tiltJitter * 2, 'YXZ')),
           col: ca.clone().lerp(cb, rnd()), rank: rnd() });
       }
       const meshes = parts.map(([geo, y, kind]) => { geo.translate(0, y, 0); const m = new THREE.InstancedMesh(geo, kind === 'screen' ? screenMat : mat, p.count); m.userData.screen = kind === 'screen';
@@ -1638,6 +1647,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   dust: dustPrefab(P),
   tracks: tracksPrefab(P),
   buggy: buggyPrefab(P),
+  mirrorFloor: mirrorFloorPrefab(P),
   mist: mistPrefab(P),
   cloudscape: cloudscapePrefab(P),
   cloudbank: cloudbankPrefab(P),
