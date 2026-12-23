@@ -668,10 +668,12 @@ export async function createPlayer({ container = document.body, base = location.
     const t1 = performance.now(), soon = (params.has('from') ? +params.get('from') : FROM()) + 20, first = shots.filter((x) => x.t <= soon && x.t > soon - 40);
     warming = shots.filter((x) => !first.includes(x));
     for (const x of first) { warmAsk(x, Infinity); await rest(0.95); }
+    const patience = STUDIO ? 0 : 4000, late = [];   // the first time, with nothing in the browser's cache, compiling can take many seconds: what is not ready by then follows between frames
     for (const [k, x] of first.entries()) {
-      while (!warmReady(x) && performance.now() - t1 < 8000) { await breathe(); await new Promise((r) => setTimeout(r, 10)); }
-      warmDraw(x); await rest(0.95 + 0.05 * (k / first.length));
+      while (!warmReady(x) && performance.now() - t1 < patience) { const w = performance.now(); while (performance.now() - w < 10) await breathe(); }   // (no timer: a page in the background may hold it back for a whole minute)
+      if (warmReady(x)) { warmDraw(x); await rest(0.95 + 0.05 * (k / first.length)); } else late.push(x);
     }
+    warming.unshift(...late);
     if (DEBUG) console.info(`[warmUp] ${shots.length} moments (${warming.length} left for later), ${(renderer.info.programs?.length ?? 0) - before} programs, ${textures.size} textures, ${Math.round(t1 - t0)} + ${Math.round(performance.now() - t1)} ms`);
   }
   /** Has the driver finished the programs this moment needs? */

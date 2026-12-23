@@ -55,7 +55,7 @@ La calidad tiene escalones (`perf.steps`). Primero se quita lo que menos se nota
 
 - **Descargas a la vez**: `boot.js` pide three.js y los módulos del motor desde el principio; `piece.json`, `cues.json` y el análisis se bajan en paralelo.
 - **Recorrido**: el reproductor pasa la canción entera a pasos rápidos, una vez jugando y otra perdiendo. Solo evalúa los bindings que hacen falta para saber qué se ve (`bindings.essential`). Cada combinación nueva de luces y entidades es un «momento», y se piden sus programas, que se compilan en paralelo.
-- **La carga solo espera a los primeros 20 s** de la pieza. Los demás momentos se preparan en la pantalla de título y, poco a poco, mientras se juega, empezando por el más próximo (`warmNext`). Mientras el jugador tiene el control, solo se dibuja lo que hará falta en los 8 s siguientes.
+- **La carga solo espera a los primeros 20 s** de la pieza. Los demás momentos se preparan en la pantalla de título y, poco a poco, mientras se juega, empezando por el más próximo (`warmNext`). La espera tiene un tope de 4 s (en el Studio, ninguna): lo que no esté listo sigue preparándose después. Mientras el jugador tiene el control, solo se dibuja lo que hará falta en los 8 s siguientes.
 - Cada momento se dibuja una vez en una imagen de 8×8 píxeles: algunos controladores no terminan el trabajo hasta que se dibuja.
 - Un `mirrorFloor` necesita programas propios para lo que refleja; también se preparan.
 
