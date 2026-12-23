@@ -34,9 +34,9 @@ export function glitterMaterial(p) {
 }
 
 /** The flakes' size is in metres of a 1.75 m body, whatever units the model was made in. */
-export function fitGlitter(mat, model) {
+export function fitGlitter(mat, model, size = 1) {
   let h = 0; model?.traverse((o) => { if (o.isSkinnedMesh && o.material === mat) { o.geometry.computeBoundingBox(); const s = o.geometry.boundingBox.getSize(new THREE.Vector3()); h = Math.max(h, s.x, s.y, s.z); } });
-  if (h > 0) mat.userData.glitter.gUnit.value = 1.75 / h;
+  if (h > 0) mat.userData.glitter.gUnit.value = 1.75 / h / Math.max(0.1, size || 1);
 }
 
 export class Ponytail {

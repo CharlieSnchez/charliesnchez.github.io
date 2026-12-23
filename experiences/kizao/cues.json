@@ -380,11 +380,6 @@
     "shot": "flyChase"
   },
   {
-    "t": 104.45,
-    "type": "shot",
-    "shot": "debrisSide"
-  },
-  {
     "t": 105.64,
     "type": "shot",
     "shot": "womanOrbit"
@@ -392,12 +387,12 @@
   {
     "t": 107.35,
     "type": "shot",
-    "shot": "flyChase"
+    "shot": "giants"
   },
   {
-    "t": 108.52,
+    "t": 109.65,
     "type": "shot",
-    "shot": "womanLow"
+    "shot": "womanTail"
   },
   {
     "t": 110.18,

@@ -145,6 +145,15 @@ function modelGeometry(root, w, h, d) {
   return geo.translate(-c.x, -c.y, -c.z).scale(w / Math.max(1e-6, s.x), h / Math.max(1e-6, s.y), d / Math.max(1e-6, s.z));
 }
 
+/** Vertex colours running from a to b along dir (in the shape's own axes), over the whole of it. */
+function paintGradient(geo, a, b, dir) {
+  const pos = geo.attributes.position, ca = new THREE.Color(a), cb = new THREE.Color(b), c = new THREE.Color(), d = v3(dir), q = new THREE.Vector3(), k = new Float32Array(pos.count), out = new Float32Array(pos.count * 3);
+  if (d.lengthSq() < 1e-9) d.set(0, 1, 0); d.normalize();
+  let lo = Infinity, hi = -Infinity; for (let i = 0; i < pos.count; i++) { k[i] = q.fromBufferAttribute(pos, i).dot(d); lo = Math.min(lo, k[i]); hi = Math.max(hi, k[i]); }
+  for (let i = 0; i < pos.count; i++) c.copy(ca).lerp(cb, (k[i] - lo) / Math.max(1e-9, hi - lo)).toArray(out, i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(out, 3));
+}
+
 function heartShape() {
   const s = new THREE.Shape();
   s.moveTo(0, -0.5); s.bezierCurveTo(-0.15, -0.36, -0.5, -0.12, -0.5, 0.15); s.bezierCurveTo(-0.5, 0.42, -0.18, 0.55, 0, 0.3);
@@ -871,14 +880,14 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
-      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
+      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
       floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01) },
     // floor: a terrain this one stands on (its height is added to position / lift)
     // refine: the model cut finer along its own curves (1 = × 4 triangles, 2 = × 16) · anatomy: collarbones, back, belly, knees, calves worked into it (1 = natural; use with refine 1+)
     // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
     // handL / handR (props): how closed the fingers are, −1 = as modelled, 0 straight … 1 a fist · overlap (s): forearms, hands and head arrive a little after the body (≈ 0.06)
     // ground (0..1): lets the body down (or up) until its lowest foot stands on the floor, whatever the pose or clip does
-    // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them) · ponytail: its length in m, hung from the back of the head (needs a model)
+    // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them; glitterSize: how big, 2+ = sequins to be seen from close) · ponytail: its length in m, hung from the back of the head (needs a model)
     // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
@@ -918,7 +927,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const acc = dressed ? accessories(p) : null;
       const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, loose: p.loose || 0, accessories: acc } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { refine: p.refine || 0, anatomy: p.anatomy || 0, outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }
-      if (p.glitter > 0) fitGlitter(m.head.material, rig?.model);
+      if (p.glitter > 0) fitGlitter(m.head.material, rig?.model, p.glitterSize);
       if (rig?.unit && m.head.material.userData.unit) m.head.material.userData.unit.value = rig.unit;
       const held = heldItem(p.hold); if (held) m.R.hand.add(held);   // in the right fist (placed on the model's hand bone each frame)
       let handBone = null, headBone = null, neckBone = null;
@@ -1117,7 +1126,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
     params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid']), patternSize: P.num(0.9, 0.05, 50, 0.05) },   // pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid']), patternSize: P.num(0.9, 0.05, 50, 0.05), colorB: P.color(''), gradient: P.vec3([0, 1, 0]) },   // colorB: the colour fades into this one along gradient (a direction in the shape's own axes; empty = one colour) · pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0 },
     create({ scene, entities, model }, p) {
@@ -1131,8 +1140,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
       if (p.fog === false) mat.fog = false;
       if (p.pattern && p.pattern !== 'none') { mat.map = pavingTexture(p.pattern); metreUVs(geo, p.patternSize); }
+      if (p.colorB) paintGradient(geo, p.color, p.colorB, p.gradient), mat.vertexColors = true, mat.color.set('#ffffff');
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
-      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.color), hueC = new THREE.Color();
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.colorB ? '#ffffff' : p.color), hueC = new THREE.Color();
       const place = (props) => {
         const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
         mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); if (a) mesh.position.add(a);
