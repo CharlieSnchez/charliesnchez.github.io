@@ -1712,8 +1712,8 @@
         "id": "riskSky",
         "type": "sky",
         "params": {
-          "nightTop": "#0c0002",
-          "nightHorizon": "#b01020",
+          "nightTop": "#0a0003",
+          "nightHorizon": "#c2121f",
           "dawnTop": "#120a06",
           "dawnHorizon": "#ffe0b4",
           "sunColor": "#000000",
@@ -1725,7 +1725,7 @@
           "sunRise": 0.05,
           "height": 0.95,
           "bandColor": "#ff2a30",
-          "bandWidth": 0.09
+          "bandWidth": 0.2
         }
       },
       {
@@ -1752,9 +1752,9 @@
         "id": "riskFog",
         "type": "fog",
         "params": {
-          "nightColor": "#8a0c16",
+          "nightColor": "#a30f1b",
           "dawnColor": "#e2b88e",
-          "nightDensity": 0.0045,
+          "nightDensity": 0.0075,
           "dawnDensity": 0.0105
         }
       },
@@ -2775,7 +2775,8 @@
           ],
           "sunHazeDepth": 90,
           "sunHazeSpread": 1.5,
-          "sunHazeHeight": 6
+          "sunHazeHeight": 6,
+          "voidColor": "#ece9e6"
         }
       },
       {
@@ -2811,7 +2812,8 @@
           "raysLength": 0.85,
           "raysSpread": 0.42,
           "raysStreaks": 0.22,
-          "raysDepth": 22
+          "raysDepth": 22,
+          "voidColor": "#ece9e6"
         }
       },
       {
@@ -5342,32 +5344,36 @@
       "easing": "linear"
     },
     "riskLeap": {
-      "type": "follow",
-      "target": "riskGiant",
-      "part": "chest",
-      "offset": [
-        -14,
-        -6,
-        26
+      "type": "static",
+      "pos": [
+        31,
+        3,
+        3001
       ],
-      "lookOffset": [
-        0,
-        0,
-        0
+      "look": [
+        45,
+        13,
+        2955
       ],
-      "fov": 55,
+      "fov": 50,
       "roll": 0,
-      "toOffset": [
-        -11,
-        -4,
-        21
+      "toPos": null,
+      "toLook": [
+        45,
+        19,
+        2975
       ],
-      "toLookOffset": null,
-      "toFov": 50,
+      "toFov": 54,
       "toRoll": null,
       "duration": 1.15,
-      "easing": "out",
-      "aperture": 0.3
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.08,
+      "focus": 0,
+      "double": "",
+      "doubleMix": 0.6,
+      "doubleMode": "screen",
+      "handheld": 0
     },
     "riskOrbit": {
       "type": "orbit",
@@ -8477,23 +8483,23 @@
     },
     {
       "target": "riskGiant.lift",
-      "expr": "t < 129.28 ? 0 : 60 * (t - 129.28) - 30 * pow(t - 129.28, 2)"
+      "expr": "t < 129.28 ? 0 : 26 * (t - 129.28) - 12 * pow((t - 129.28), 2)"
     },
     {
       "target": "riskGiant.armL",
-      "expr": "t < 129.28 ? 0 : 1"
+      "expr": "0.12 * smoothstep(129.25, 129.62, t)"
     },
     {
       "target": "riskGiant.armR",
-      "expr": "t < 129.28 ? 0 : 1"
+      "expr": "smoothstep(129.25, 129.62, t)"
     },
     {
       "target": "riskGiant.legL",
-      "expr": "t < 129.28 ? 0 : 0.6"
+      "expr": "0.95 * smoothstep(129.25, 129.7, t)"
     },
     {
       "target": "riskGiant.legR",
-      "expr": "t < 129.28 ? 0 : -0.7"
+      "expr": "-0.75 * smoothstep(129.25, 129.7, t)"
     },
     {
       "target": "riskGiant.scale",
@@ -9097,7 +9103,7 @@
     },
     {
       "target": "riskGiant.clipMix",
-      "expr": "t < 129.08 ? 1 : 1 - smoothstep(129.08, 129.75, t)"
+      "expr": "t < 129.18 ? 1 : 1 - smoothstep(129.18, 129.5, t)"
     },
     {
       "target": "riskGiant.alive",
@@ -9966,7 +9972,7 @@
     },
     {
       "target": "riskSky.band",
-      "expr": "0.8 * (1 - riskSky.dawn)"
+      "expr": "0.5 * (1 - riskSky.dawn)"
     },
     {
       "target": "riskTowerLight.visible",
@@ -10055,6 +10061,26 @@
     {
       "target": "beachSea.y",
       "expr": "t >= 192.74 && t < 195.05 ? 0.12 : 0"
+    },
+    {
+      "target": "riskGiant.lean",
+      "expr": "0.18 * smoothstep(129.25, 129.7, t)"
+    },
+    {
+      "target": "blueLook.void",
+      "expr": "0.002 + 0.998 * smoothstep(147.2, 148.4, t)"
+    },
+    {
+      "target": "blueLook.voidAt",
+      "expr": "25 - 7.4 * pow(clamp((t - 146.59) / 1.61, 0, 1), 3)"
+    },
+    {
+      "target": "riskLook.void",
+      "expr": "0.002 + 0.998 * smoothstep(147.2, 148.4, t)"
+    },
+    {
+      "target": "riskLook.voidAt",
+      "expr": "25 - 7.4 * pow(clamp((t - 146.59) / 1.61, 0, 1), 3)"
     }
   ],
   "rules": [
