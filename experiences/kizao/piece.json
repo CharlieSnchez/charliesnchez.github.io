@@ -2401,6 +2401,12 @@
             0.012,
             0.034,
             1.15
+          ],
+          "wearScale": 0.9,
+          "wearFit": [
+            0,
+            0.006,
+            0
           ]
         }
       },
@@ -15881,7 +15887,7 @@
     },
     {
       "target": "driverHead.grit",
-      "expr": "smoothstep(189.66, 189.76, t) * (1 - smoothstep(190.08, 190.18, t))"
+      "expr": "0.4 * smoothstep(189.66, 189.76, t) * (1 - smoothstep(190.08, 190.18, t))"
     },
     {
       "target": "driverHead.fill",
@@ -16221,7 +16227,7 @@
     },
     {
       "target": "heroHead.open",
-      "expr": "0.62 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.42 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
     },
     {
       "target": "heroHead.nod",
@@ -16245,7 +16251,7 @@
     },
     {
       "target": "heroHead.blink",
-      "expr": "-1 * smoothstep(41.9, 42.0, t) * (1 - smoothstep(42.9, 43.0, t))"
+      "expr": "-0.45 * smoothstep(41.9, 42.0, t) * (1 - smoothstep(42.9, 43.0, t))"
     },
     {
       "target": "heroHead.tilt",
