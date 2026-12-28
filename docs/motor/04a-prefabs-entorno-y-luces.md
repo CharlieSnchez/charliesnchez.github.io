@@ -45,12 +45,14 @@ Rodea siempre a la cámara. La prop `dawn` mezcla los colores de noche y amanece
 | `lineWidth` | número | 0.12 | 0.01–5 | Grosor de esas líneas (m); la prop `veins` lo multiplica. |
 | `relief` | número | 1 | 0–4 | Cuánto relieve aparenta ese suelo. |
 | `shine` | número | 0 | 0–4 | Brillos mojados, del color `crest`. |
+| `web` | número | 0 | 0–1 | 1 = red de hilos finos y brillantes (`crest`) sobre agua oscura. Las vetas corren entonces por los hilos, a trozos. Cuesta ~1 ms si llena la pantalla. |
+| `webSize` | número | 12 | 0.5–200 | Ancho aproximado de las mallas (m). |
 | `lightFrom` | entidad | '' | – | La lámpara (`light`) sigue a esa entidad en vez de quedarse en `lightAt` (el resplandor de un coche en el suelo). |
 | `lightColor` | color | `#ffc477` | | Color de una lámpara cercana al agua. |
 | `lightAt` | vec3 | `[0,0,0]` | | Dónde está, en metros desde `position`. |
 | `lightReach` | número | 20 | 1–500 | Hasta dónde llega (m). |
 
-**Props:** `dawn`, `light` (0; fuerza de esa lámpara), `veinGlow` (1; brillo de las vetas, para pulsarlo con la música), `veins` (1 = grietas finas, 3+ = se extienden).
+**Props:** `dawn`, `light` (0; fuerza de esa lámpara), `veinGlow` (1; brillo de las vetas, para pulsarlo con la música), `veins` (1 = grietas finas, 3+ = se extienden), `murk` (con `web`: 0 = agua oscura entre los hilos … 1 = se llena del color `crest`).
 Notas: se ve también por debajo (sirve de techo / superficie). Su shader escribe color lineal: los colores se ven más oscuros que el hex, usa tonos más claros.
 
 ## fog — Niebla

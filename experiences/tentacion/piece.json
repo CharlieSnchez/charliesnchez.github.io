@@ -33,8 +33,12 @@
         "id": "sea",
         "type": "sea",
         "params": {
-          "crest": "#96d4dc",
-          "deep": "#3f7f8a"
+          "crest": "#7fd6dc",
+          "deep": "#02141a",
+          "web": 1,
+          "webSize": 10,
+          "vein": "#a00a10",
+          "veinAmount": 1
         }
       },
       {
@@ -80,9 +84,11 @@
           "slabLength": 3.2,
           "width": 5.2,
           "stepWidth": 1,
-          "color": "#2a1416",
+          "color": "#756f6d",
           "height": 0.5,
-          "glowColor": "#c01019"
+          "glowColor": "#c01019",
+          "wear": 0.8,
+          "stainColor": "#3a0406"
         }
       },
       {
@@ -1049,8 +1055,8 @@
         "id": "pursCeiling",
         "type": "sea",
         "params": {
-          "deep": "#1c5560",
-          "crest": "#a9e6ea",
+          "deep": "#123c46",
+          "crest": "#c4f0f2",
           "vein": "#730d12",
           "veinAmount": 0,
           "dawnTint": "#4d1f0f",
@@ -1062,7 +1068,9 @@
             15,
             0
           ],
-          "sharpness": 0.3
+          "sharpness": 0.3,
+          "web": 0.6,
+          "webSize": 14
         }
       },
       {
@@ -7820,7 +7828,7 @@
     },
     {
       "target": "sea.veins",
-      "expr": "1 + 1.3 * smoothstep(78.51, 82.47, t) * (t < 93.67 ? 1 : 0)"
+      "expr": "0.05 + 1.7 * smoothstep(81.4, 82.6, t) * (t < 93.67 ? 1 : 0)"
     },
     {
       "target": "fallMartyr.lift",
@@ -9080,7 +9088,7 @@
     },
     {
       "target": "rim.intensity",
-      "expr": "t >= 88.9 && t < 94.67 ? lerp(25, 5, smoothstep(90.3, 91.5, t)) : 25"
+      "expr": "t >= 88.9 && t < 94.67 ? lerp(25, 5, smoothstep(90.3, 91.5, t)) : 9 + 16 * smoothstep(81.6, 82.4, t)"
     },
     {
       "target": "pursSky.dawn",
@@ -9636,6 +9644,18 @@
     {
       "target": "longTombs.visible",
       "expr": "t >= 61.2 && t < 75.63 ? 1 : 0"
+    },
+    {
+      "target": "sea.murk",
+      "expr": "smoothstep(81.4, 82.6, t) * (1 - 0.8 * smoothstep(88.9, 90, t))"
+    },
+    {
+      "target": "causeway.stain",
+      "expr": "smoothstep(81.6, 82.4, t)"
+    },
+    {
+      "target": "pursCeiling.murk",
+      "expr": "0.45"
     }
   ],
   "rules": [

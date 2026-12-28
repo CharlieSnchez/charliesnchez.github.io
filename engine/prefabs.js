@@ -668,23 +668,25 @@ export const PREFABS = {
       dawnTint: P.color('#4d1f0f'), scale: P.num(0.06, 0.005, 0.3, 0.005), speed: P.num(0.06, 0, 1), size: P.num(1600, 100, 4000, 50),
       position: P.vec3([0, 0, 0]), sharpness: P.num(0, 0, 1),
       lightColor: P.color('#ffc477'), lightAt: P.vec3([0, 0, 0]), lightReach: P.num(20, 1, 500, 1), lightFrom: P.entity(''),
-      contour: P.num(0, 0, 1, 0.01), lineWidth: P.num(0.12, 0.01, 5, 0.01), relief: P.num(1, 0, 4, 0.05), shine: P.num(0, 0, 4, 0.05) },
+      contour: P.num(0, 0, 1, 0.01), lineWidth: P.num(0.12, 0.01, 5, 0.01), relief: P.num(1, 0, 4, 0.05), shine: P.num(0, 0, 4, 0.05),
+      web: P.num(0, 0, 1, 0.01), webSize: P.num(12, 0.5, 200, 0.5) },
+    // web: 1 = a net of thin bright threads (crest) on dark water, its meshes about webSize m wide; the veins then run along the threads, in pieces, eating them as they widen
     // contour: 1 = the veins become clean closed lines, like a map's contours, of one width (lineWidth, m), on smooth wet ground · relief: how bumpy that ground looks · shine: its wet highlights (in the crest colour)
     // lightFrom: the lamp follows that entity (a car's glow on the ground) instead of staying at lightAt
       // light (prop, 0..): a lamp near the water, at lightAt (m, from the sea's position), reaching lightReach m · sharpness: 0 soft waves … 1 thin bright crests (glossy terrain)
-    props: { dawn: 0, light: 0, veinGlow: 1, veins: 1, x: 0, y: 0, z: 0 },   // x/y/z: offset (m): a small sheet can follow who is under it, its waves stay where they are · veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
+    props: { dawn: 0, light: 0, veinGlow: 1, veins: 1, murk: 0, x: 0, y: 0, z: 0 },   // murk (web): 0 dark water between the threads … 1 it fills with the crest colour, half as bright · x/y/z: offset (m): a small sheet can follow who is under it, its waves stay where they are · veinGlow: brightness of the red veins (pulse it with the music) · veins: their width (1 = thin cracks, 3+ = spreading)
     create({ scene, entities }, p) {
       const mat = new THREE.ShaderMaterial({
-        fog: true, defines: p.contour > 0 ? { CONTOUR: 1 } : {},
+        fog: true, defines: { ...(p.contour > 0 && { CONTOUR: 1 }), ...(p.web > 0 && { WEB: 1 }) },
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, dawn: { value: 0 }, glow: { value: 1 }, deep: { value: new THREE.Color(p.deep) },
           crest: { value: new THREE.Color(p.crest) }, vein: { value: new THREE.Color(p.vein) }, veinAmt: { value: p.veinAmount }, tint: { value: new THREE.Color(p.dawnTint) },
-          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness }, ct: { value: new THREE.Vector4(p.contour, p.lineWidth, p.relief, p.shine) }, vw: { value: 1 }, lp: { value: new THREE.Vector4(p.position[0] + p.lightAt[0], p.position[2] + p.lightAt[2], p.lightReach, 0) }, lc: { value: new THREE.Color(p.lightColor) } }]),
+          sc: { value: p.scale }, sp: { value: p.speed }, sharp: { value: p.sharpness }, ct: { value: new THREE.Vector4(p.contour, p.lineWidth, p.relief, p.shine) }, vw: { value: 1 }, wb: { value: new THREE.Vector3(p.web, 1 / Math.max(0.5, p.webSize), 0) }, lp: { value: new THREE.Vector4(p.position[0] + p.lightAt[0], p.position[2] + p.lightAt[2], p.lightReach, 0) }, lc: { value: new THREE.Color(p.lightColor) } }]),
         vertexShader: `varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp, vw; uniform vec4 lp, ct; uniform vec3 deep, crest, vein, tint, lc; varying vec3 vW;
+        fragmentShader: `uniform float time, dawn, veinAmt, sc, sp, glow, sharp, vw; uniform vec4 lp, ct; uniform vec3 wb, deep, crest, vein, tint, lc; varying vec3 vW;
 #include <common>
 #include <fog_pars_fragment>
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -714,6 +716,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     c = mix(c, vein * glow, (1. - smoothstep(w, w + aa * 1.5, d)) * veinAmt * min(1., glow * 2.));
     base = mix(base, c, ct.x); }
 #endif
+#ifdef WEB
+  { vec2 q = vW.xz * wb.y; float s = t * 1.5; vec2 w = vec2(fbm(q * .6 + s), fbm(q * .6 + 19.3 - s)) - .5; q += w * 2.2;   // threads: where two slow noises cross their middle, thin and frayed
+    float a = 1. - abs(2. * noise(q + s * .4) - 1.), b = 1. - abs(2. * noise(q * 1.7 + 31.7 - s * .5) - 1.), fr = fbm(q * vec2(5., 5.) + w * 9.);
+    float far = clamp(1. - fwidth(q.x + q.y) * 1.2, 0., 1.);   // far away the threads are thinner than a pixel: an even tone
+    float e = 1. - abs(2. * noise(q * 3.1 + 11.3) - 1.), net = max(max(pow(a, 6.), pow(b, 7.) * .85), pow(e, 8.) * .5) * smoothstep(.12, .75, fr) * 1.35 + .16 * smoothstep(.45, .8, fr); net = mix(.3, net, far);
+    vec3 c = mix(deep, crest, clamp(mix(net, .2 + .3 * fr + net * .38, wb.z), 0., 1.));
+    float cut = smoothstep(.34, .42, noise(q * 2.1 + 57.)) * smoothstep(.34, .44, fr), r = max(max(a, b * .985), e * .97), lim = 1. - .035 * vw;
+    c = mix(c, vein * glow, smoothstep(lim, lim + .015 + (1. - far) * .05, r + (fr - .5) * .1) * cut * veinAmt * smoothstep(.05, .4, vw) * mix(.4, 1., far));
+    base = mix(base, c, wb.x); }
+#endif
   base += tint * dawn * smoothstep(0.4,0.9,n);
   if (lp.w > 0.) { vec2 l = (vW.xz - lp.xy) / lp.z; base += lc * lp.w * exp(-dot(l, l) * 2.) * (.15 + .9 * smoothstep(.3, .8, n)); }
   gl_FragColor = vec4(base, 1.0);
@@ -723,7 +735,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       mat.side = THREE.DoubleSide;   // also seen from below: a sea overhead
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.size, p.size), mat);
       mesh.rotation.x = -Math.PI / 2; const base = v3(p.position); mesh.position.copy(base); scene.add(mesh);
-      return { object: mesh, update(props, dt, t) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); mat.uniforms.lp.value.w = Math.max(0, props.light || 0);
+      return { object: mesh, update(props, dt, t) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mat.uniforms.dawn.value = props.dawn; mat.uniforms.time.value = t; mat.uniforms.glow.value = Math.max(0, props.veinGlow); mat.uniforms.vw.value = Math.max(0.05, props.veins); mat.uniforms.wb.value.z = clamp01(props.murk); mat.uniforms.lp.value.w = Math.max(0, props.light || 0);
         const lamp = p.lightFrom && entities.get(p.lightFrom)?.inst?.anchor?.(); if (lamp) { mat.uniforms.lp.value.x = lamp.x; mat.uniforms.lp.value.y = lamp.z; } } };
     },
   },
@@ -889,10 +901,21 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   causeway: {
     label: 'Stepped causeway', category: 'Architecture',
     params: { start: P.vec3([0, 0, -100]), slabs: P.num(70, 1, 400, 1), slabLength: P.num(3.2, 0.5, 20, 0.1), width: P.num(5.2, 1, 40, 0.1),
-      stepWidth: P.num(1, 0, 10, 0.1), color: P.color('#7e5258'), height: P.num(0.5, 0.05, 5, 0.05), glowColor: P.color('') },   // glowColor empty = the stone's own colour
-    props: { glow: 0 },   // glow: the stone lights up (0..1) — e.g. on the kick
+      stepWidth: P.num(1, 0, 10, 0.1), color: P.color('#7e5258'), height: P.num(0.5, 0.05, 5, 0.05), glowColor: P.color(''),
+      wear: P.num(0, 0, 1, 0.01), stainColor: P.color('#5a0508') },   // glowColor empty = the stone's own colour · wear: worn stone, dark streaks along it
+    props: { glow: 0, stain: 0 },   // stain 0..1: the stone turns stainColor · glow: the stone lights up (0..1) — e.g. on the kick
     create({ scene }, p) {
       const cmat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.92, emissive: p.glowColor || p.color, emissiveIntensity: 0 });
+      if (p.wear > 0) { cmat.onBeforeCompile = (sh) => { sh.uniforms.uWear = { value: p.wear };
+        sh.vertexShader = 'varying vec3 vWear;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWear = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;');
+        sh.fragmentShader = `uniform float uWear; varying vec3 vWear;
+float wh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(wh(i), wh(i + vec2(1, 0)), f.x), mix(wh(i + vec2(0, 1)), wh(i + vec2(1, 1)), f.x), f.y); }
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{ vec2 q = vec2(vWear.x + (wn(vWear.xz * vec2(.5, .12)) - .5) * 1.6, vWear.z); float a = wn(q * vec2(5., .22)) * .6 + wn(q * vec2(13., .6)) * .4, b = wn(q * vec2(1.6, .09) + 40.), c = wn(q * vec2(.5, .35) + 9.);
+  float d = smoothstep(.5, .75, a) * .5 + smoothstep(.62, .74, b) * smoothstep(.4, .7, a) * .8 + (c - .5) * .5; diffuseColor.rgb *= clamp(1. - uWear * d, .08, 1.3); }`); };
+        cmat.customProgramCacheKey = () => 'causeway-wear'; }
+      const stone = new THREE.Color(p.color), stained = new THREE.Color(p.stainColor);
       const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cmat, p.slabs * 2);
       mesh.receiveShadow = true;
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s0 = v3(p.start);
@@ -903,7 +926,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         m4.compose(new THREE.Vector3(s0.x, s0.y - 0.24, z), q, new THREE.Vector3(w + 3.3 - (i % 3) * 0.9, 0.6, p.slabLength * 0.94)); mesh.setMatrixAt(i * 2 + 1, m4);
       }
       scene.add(mesh);
-      return { object: mesh, update(props) { cmat.emissiveIntensity = Math.max(0, props.glow); } };
+      return { object: mesh, update(props) { cmat.emissiveIntensity = Math.max(0, props.glow); cmat.color.copy(stone).lerp(stained, clamp01(props.stain)); } };
     },
   },
 

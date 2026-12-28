@@ -33,8 +33,10 @@ Ver también: `04-escena-y-prefabs.md` · `04c-prefabs-personajes-y-vehiculos.md
 | `color` | color | `#7e5258` | | Piedra. |
 | `height` | número | 0.5 | 0.05–5 | Grosor. |
 | `glowColor` | color | vacío | | Color del brillo (vacío = el de la piedra). |
+| `wear` | número | 0 | 0–1 | Piedra gastada: vetas oscuras a lo largo. |
+| `stainColor` | color | `#5a0508` | | Color al que se tiñe con `stain`. |
 
-**Props:** `glow` (0..1, la piedra se ilumina; p. ej. con `kick()`).
+**Props:** `glow` (0..1, la piedra se ilumina; p. ej. con `kick()`), `stain` (0..1, la piedra pasa a `stainColor`).
 
 ## pagoda — Torre pagoda (plantas con habitaciones que se encienden)
 
