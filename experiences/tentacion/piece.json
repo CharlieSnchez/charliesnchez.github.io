@@ -1582,7 +1582,7 @@
         "id": "crtFog",
         "type": "fog",
         "params": {
-          "nightColor": "#1d1812",
+          "nightColor": "#2c2a22",
           "dawnColor": "#3a2328",
           "nightDensity": 0.012,
           "dawnDensity": 0.012
@@ -1592,10 +1592,10 @@
         "id": "crtOcean",
         "type": "sea",
         "params": {
-          "deep": "#241d16",
-          "crest": "#54808c",
+          "deep": "#1c2422",
+          "crest": "#c4e2e2",
           "vein": "#ffb45a",
-          "veinAmount": 0.04,
+          "veinAmount": 0,
           "dawnTint": "#4d1f0f",
           "scale": 0.17,
           "speed": 0.18,
@@ -1606,22 +1606,24 @@
             0
           ],
           "sharpness": 0.3,
-          "lightColor": "#e0a35c",
+          "lightColor": "#f2bc6a",
           "lightAt": [
             -8,
             0,
             -4
           ],
-          "lightReach": 13
+          "lightReach": 18,
+          "web": 0.9,
+          "webSize": 6
         }
       },
       {
         "id": "crtAmb",
         "type": "hemiLight",
         "params": {
-          "sky": "#8fb4bd",
-          "ground": "#4a3014",
-          "intensity": 0.7
+          "sky": "#c2d2d4",
+          "ground": "#6e5a42",
+          "intensity": 1.7
         }
       },
       {
@@ -1653,7 +1655,7 @@
             0
           ],
           "size": 4,
-          "caseColor": "#4a4038",
+          "caseColor": "#6e655c",
           "screen": "breakout",
           "rows": 3,
           "cols": 7,
@@ -1687,17 +1689,20 @@
         "id": "riskSky",
         "type": "sky",
         "params": {
-          "nightTop": "#2a0002",
-          "nightHorizon": "#ff1420",
-          "dawnTop": "#2a1610",
-          "dawnHorizon": "#ffd9a8",
+          "nightTop": "#0c0002",
+          "nightHorizon": "#b01020",
+          "dawnTop": "#120a06",
+          "dawnHorizon": "#ffe0b4",
           "sunColor": "#000000",
           "sunDirection": [
             0,
             0.02,
             -1
           ],
-          "sunRise": 0.05
+          "sunRise": 0.05,
+          "height": 0.95,
+          "bandColor": "#ff2a30",
+          "bandWidth": 0.09
         }
       },
       {
@@ -1710,31 +1715,34 @@
           "dawnHorizon": "#7fa9c6",
           "sunColor": "#ffd59a",
           "sunDirection": [
-            0.3,
+            0.13,
             0.03,
             1
           ],
-          "sunRise": 0.05
+          "sunRise": 0.05,
+          "sunSize": 0.42,
+          "sunHalo": 0.45,
+          "height": 0.6
         }
       },
       {
         "id": "riskFog",
         "type": "fog",
         "params": {
-          "nightColor": "#a80c14",
-          "dawnColor": "#e8c4a0",
+          "nightColor": "#8a0c16",
+          "dawnColor": "#e2b88e",
           "nightDensity": 0.0045,
-          "dawnDensity": 0.008
+          "dawnDensity": 0.0105
         }
       },
       {
         "id": "blueFog",
         "type": "fog",
         "params": {
-          "nightColor": "#8fb2c8",
-          "dawnColor": "#8fb2c8",
-          "nightDensity": 0.006,
-          "dawnDensity": 0.006
+          "nightColor": "#8aa9bb",
+          "dawnColor": "#8aa9bb",
+          "nightDensity": 0.016,
+          "dawnDensity": 0.016
         }
       },
       {
@@ -1816,8 +1824,8 @@
           "shards": 60,
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
-          "rimColor": "#9ab8ff",
-          "rimStrength": 1.1,
+          "rimColor": "#c4d0e4",
+          "rimStrength": 0.6,
           "refine": 1,
           "anatomy": 1.5,
           "surface": "stone",
@@ -1853,8 +1861,8 @@
           "shards": 60,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
-          "rimColor": "#9ab8ff",
-          "rimStrength": 1.1,
+          "rimColor": "#c4d0e4",
+          "rimStrength": 0.6,
           "refine": 1,
           "anatomy": 1,
           "surface": "stone",
@@ -3495,8 +3503,8 @@
           "feature": 120,
           "roundness": 0.45,
           "level": "0 450 24; 42 492 9; 44 462 16; 44 425 22; 44 360 26; 44 290 30; 44 235 34",
-          "color": "#c9a46b",
-          "colorB": "#8a6640",
+          "color": "#b99a7c",
+          "colorB": "#7e6350",
           "roughness": 1,
           "seed": 6,
           "calmFrom": 0,
@@ -3544,7 +3552,7 @@
           "reach": 1100,
           "farHeight": 20,
           "bare": 0,
-          "ripples": 0.2,
+          "ripples": 0.1,
           "rippleSize": 1,
           "grain": 0,
           "castShadow": false
@@ -3624,9 +3632,9 @@
         "id": "riskAmbBlue",
         "type": "hemiLight",
         "params": {
-          "sky": "#79b4ea",
-          "ground": "#26343f",
-          "intensity": 2.4
+          "sky": "#b4c0ca",
+          "ground": "#3c444a",
+          "intensity": 1.9
         }
       },
       {
@@ -4374,6 +4382,20 @@
           "screenCols": 1,
           "screenRows": 1,
           "floor": "provDunes"
+        }
+      },
+      {
+        "id": "riskTowerLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            -3,
+            9,
+            2998
+          ],
+          "color": "#b8aebc",
+          "intensity": 380,
+          "distance": 34
         }
       }
     ]
@@ -8154,7 +8176,7 @@
     },
     {
       "target": "riskAmb.intensity",
-      "expr": "blueSky.visible ? 0 : 0.9 * (1 - riskSky.dawn)"
+      "expr": "blueSky.visible ? 0 : (t < 129.28 ? 0.3 : 0.9) * (1 - riskSky.dawn)"
     },
     {
       "target": "riskAmbDawn.intensity",
@@ -8732,7 +8754,7 @@
     },
     {
       "target": "crtGlow.intensity",
-      "expr": "6 + 14 * exp(-8 * max(0, t - constriction.brickT))"
+      "expr": "0.6 + 7 * exp(-8 * max(0, t - constriction.brickT))"
     },
     {
       "target": "escShaft.glow",
@@ -9365,7 +9387,7 @@
     },
     {
       "target": "riskKey.power",
-      "expr": "blueSky.visible ? lerp(0.25, 1, smoothstep(146.8, 148.9, t)) : 1"
+      "expr": "blueSky.visible ? lerp(0.25, 1, smoothstep(146.8, 148.9, t)) : (t < 129.28 ? 0.1 : 1)"
     },
     {
       "target": "riskAmbBlue.intensity",
@@ -9656,6 +9678,22 @@
     {
       "target": "pursCeiling.murk",
       "expr": "0.45"
+    },
+    {
+      "target": "crtOcean.murk",
+      "expr": "0.55"
+    },
+    {
+      "target": "riskSky.band",
+      "expr": "0.8 * (1 - riskSky.dawn)"
+    },
+    {
+      "target": "riskTowerLight.visible",
+      "expr": "t >= 120.63 && t < 124.09 ? 1 : 0"
+    },
+    {
+      "target": "blueSky.dawn",
+      "expr": "1"
     }
   ],
   "rules": [
