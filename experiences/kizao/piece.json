@@ -2298,7 +2298,7 @@
           "ride": "car",
           "seat": [
             -0.38,
-            0.0,
+            -0.1,
             0.04
           ],
           "seat2": [
@@ -2335,16 +2335,24 @@
               "fade": 0.12
             }
           ],
-          "look": "Hair=hide, HairBack=hide, Tops=#1b1b22, Bottoms=#1b1b22, SKIN=#7a4a32, EyeIris=#2a1a12, Accessory=hide",
-          "hair": "braids",
-          "hairColor": "#e0567a",
-          "glasses": "sunglasses",
-          "earrings": true,
+          "look": "Hair=hide, HairBack=hide, Bottoms=#2a2930, SKIN=#7a4a32, EyeIris=#2a1a12, Accessory=hide",
+          "hair": "locs",
+          "hairColor": "#c79ab4",
+          "glasses": "shades",
+          "earrings": false,
           "outline": false,
           "shade": 0.3,
           "slots": "1=sit:full:still",
           "gloves": "#eceaf0",
-          "sleeves": "#1f1f27"
+          "sleeves": "#434147",
+          "hairRoot": "#1c1214",
+          "glassesFrame": "#a4aeb8",
+          "beads": "#b8bcc4",
+          "beadsFit": [
+            0.012,
+            0.034,
+            1.15
+          ]
         }
       },
       {
@@ -10655,19 +10663,19 @@
       "part": "root",
       "offset": [
         0.85,
-        1.05,
+        1.15,
         0.75
       ],
       "lookOffset": [
         0,
-        0.82,
+        0.87,
         0.05
       ],
       "fov": 48,
       "roll": 0,
       "toOffset": [
         0.78,
-        1.03,
+        1.13,
         0.66
       ],
       "toLookOffset": null,
@@ -10754,7 +10762,7 @@
       "part": "root",
       "offset": [
         -0.8,
-        1.12,
+        1.22,
         0.45
       ],
       "lookOffset": [
@@ -10766,7 +10774,7 @@
       "roll": 0,
       "toOffset": [
         -0.75,
-        1.12,
+        1.22,
         0.3
       ],
       "toLookOffset": null,
@@ -10919,7 +10927,7 @@
       "part": "root",
       "offset": [
         0.05,
-        1.22,
+        1.32,
         0.6
       ],
       "lookOffset": [
@@ -10927,11 +10935,11 @@
         1.13,
         0
       ],
-      "fov": 44,
+      "fov": 36,
       "roll": 0,
       "toOffset": [
         0.05,
-        1.2,
+        1.3,
         0.5
       ],
       "toLookOffset": null,
@@ -11298,7 +11306,7 @@
       "part": "root",
       "offset": [
         0.05,
-        1.2,
+        1.3,
         0.6
       ],
       "lookOffset": [
@@ -11310,7 +11318,7 @@
       "roll": 0,
       "toOffset": [
         0.05,
-        1.19,
+        1.29,
         0.56
       ],
       "toLookOffset": null,
@@ -11533,19 +11541,19 @@
       "part": "root",
       "offset": [
         0.35,
-        0.98,
+        1.08,
         0.6
       ],
       "lookOffset": [
         0,
-        0.82,
+        0.94,
         0.35
       ],
       "fov": 40,
       "roll": 0,
       "toOffset": [
         0.3,
-        0.96,
+        1.06,
         0.52
       ],
       "toLookOffset": null,
@@ -12763,7 +12771,7 @@
       ],
       "lookOffset": [
         -0.56,
-        1.165,
+        1.085,
         0.04
       ],
       "fov": 36,
@@ -13164,19 +13172,19 @@
       "part": "root",
       "offset": [
         0.95,
-        0.92,
+        1.02,
         0.26
       ],
       "lookOffset": [
         0,
-        1.0,
+        1.05,
         0.2
       ],
       "fov": 60,
       "roll": 0,
       "toOffset": [
         0.9,
-        0.94,
+        1.04,
         0.3
       ],
       "toLookOffset": null,
@@ -13406,7 +13414,7 @@
       "part": "root",
       "offset": [
         -0.12,
-        1.2,
+        1.3,
         1.2
       ],
       "lookOffset": [
@@ -13418,7 +13426,7 @@
       "roll": 0.12,
       "toOffset": [
         -0.1,
-        1.19,
+        1.29,
         1.12
       ],
       "toLookOffset": null,
@@ -13464,6 +13472,39 @@
       "hold": 0,
       "aperture": 0,
       "focus": 0
+    },
+    "driverWheel": {
+      "type": "chase",
+      "target": "driver",
+      "part": "root",
+      "offset": [
+        -0.26,
+        1.22,
+        0.5
+      ],
+      "lookOffset": [
+        -0.09,
+        1.145,
+        0.05
+      ],
+      "fov": 50,
+      "roll": 0.14,
+      "toOffset": [
+        -0.25,
+        1.2,
+        0.45
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0.05,
+      "near": 0.1,
+      "duration": 0.5,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.6,
+      "focus": 0.55
     }
   },
   "sheets": [

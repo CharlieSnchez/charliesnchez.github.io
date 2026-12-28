@@ -37,10 +37,10 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 | `shards` | número | 0 | 0–400 | Trozos en que se rompe (prop `shatter`). |
 | `shirt`, `pants`, `shoes`, `gloves` | color | vacío | | Ropa pintada por hueso (necesita `model`; vacío = piel). |
 | `sleeves` | select | `short` | long · short · none | Mangas. |
-| `hair` / `hairColor` | select / color | `none` / `#1b1512` | none · short · buzz · spiky · braids · bun · long | Pelo. |
+| `hair` / `hairColor` | select / color | `none` / `#1b1512` | none · short · buzz · spiky · braids · locs · bun · long | Pelo. `locs`: rastas cortas y rizadas, oscuras en la raíz. |
 | `hat` / `hatColor` | select / color | `none` / `#e0b21c` | none · beanie · trapper · cap | Gorro. |
 | `hatKnit` | número | 0 | 0–2 | Puntos de lana en los gorros `beanie` y `trapper` (0 = liso). También en `avatar`. |
-| `glasses` | select | `none` | none · sunglasses · oval | Gafas. `oval`: pequeñas, de cristal de color. |
+| `glasses` | select | `none` | none · sunglasses · shades · oval | Gafas. `shades`: dos cristales almendrados con montura pulida. `oval`: pequeñas, de cristal de color. |
 | `glassesColor`, `glassesFit`, `glassesSize` | color / vec3 / número | `#c8102a` / 0, 0.065, 0.1 / 1 | | Solo `oval`: cristal, posición desde el hueso de la cabeza (lado, arriba, delante; m) y tamaño. |
 | `ponytailWidth`, `ponytailFray`, `ponytailSticks` | número / número / bool | 0.028 / 0 / false | | Coleta (`ponytail` > 0): grosor (m), mechones sueltos (0–1), palillos en el nudo. |
 | `silverColor`, `silverTint` | color | `#dff2ff` / `#f0a9bd` | | Reflejos de la piel de plata (prop `silver`, con `glitter` > 0). |
@@ -117,7 +117,9 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `look` | texto | `''` | | Recolorea por material VRoid: `"Hair=#e0567a, Tops=#1b1b22, SKIN=#7a4a32, HairBack=hide, Tops=keep"`. |
 | `finish` / `chromeColor` | select / color | `toon` / `#e8eef4` | toon · chrome | Metal pulido (salvo partes `keep`). |
 | `outline` | bool | true | | Contorno anime del MToon. |
-| `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · spiky · buzz · bun | Accesorios ajustados a la cabeza medida. |
+| `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · locs · spiky · buzz · bun; glasses: none · sunglasses · shades | Accesorios ajustados a la cabeza medida. |
+| `hairRoot` / `glassesFrame` | color | `#1c1214` / `#cfd6dc` | | Raíz de las `locs` y montura de las `shades`. |
+| `beads` / `beadsFit` | color / vec3 | vacío / `[0,0,1]` | | Collar de cuentas (vacío = sin él). `beadsFit`: arriba, adelante (m) y tamaño. Va con el pecho, no con la cabeza. |
 | `beard` / `beardColor` / `beardFit` | select / color / vec3 | none / `#1c100c` / `[0,0,1]` | none · moustache · goatee (bigote y perilla) | Vello dibujado sobre la cara; sigue a la boca. `beardFit`: a lo ancho, arriba (m) y tamaño. |
 | `wearFit` / `wearScale` | vec3 / número | `[0,0,0]` / 1 | 0.5–2 | Ajuste fino de los accesorios. |
 | `gloves` / `sleeves` | color | vacío | | Guantes y mangas largas sobre los brazos desnudos del modelo (vacío = sin ellos; solo con `finish` toon). Un draw call cada uno. |

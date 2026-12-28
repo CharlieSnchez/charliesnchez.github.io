@@ -36,6 +36,7 @@ import { painted } from './splash.js';
 import { stainMesh, mirrorMesh, headliner, darkCabin } from './stain.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
 import { avatarPrefab } from './avatar.js';
+import { locsHair, wrapShades } from './trinkets.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
 import { propPrefab } from './props.js';
@@ -488,7 +489,8 @@ function accessories(p) {
     const m = new THREE.Mesh(lock, hairM); m.position.copy(n).multiplyScalar(r * 1.0); m.position.y += r * 0.05; m.quaternion.setFromUnitVectors(up, d);
     m.rotateY(Math.atan2(n.x, n.z)); m.scale.set(w, len, w); m.castShadow = true; grp.add(m); };
   if (p.hair !== 'none' && p.hat === 'none' || p.hair === 'long') {
-    if (p.hair === 'buzz') add(capGeo(1.03, 0.38), hairM, 0, 0.004, -0.008, -0.3);
+    if (p.hair === 'locs') { const m = locsHair(r, p.hairColor, p.hairRoot || undefined); m.castShadow = true; grp.add(m); }
+    else if (p.hair === 'buzz') add(capGeo(1.03, 0.38), hairM, 0, 0.004, -0.008, -0.3);
     else if (p.hair === 'spiky') {   // anime hair: a cap and flat locks lying on the skull, falling down and back, a fringe over the brow
       add(capGeo(1.07, 0.44), hairM, 0, 0.008, -0.012, -0.32);
       for (let i = 0; i < 11; i++) { const a = -2.4 + (i / 10) * 4.8; lockAt(new THREE.Vector3(Math.sin(a), 0.55, Math.cos(a) * 0.8 - 0.35), 1.1, 1); }   // round the head
@@ -543,6 +545,7 @@ function accessories(p) {
     const m = std(p.hoodColor || '#8a8a90', { roughness: 0.95, side: THREE.DoubleSide });
     add(new THREE.SphereGeometry(r * 1.35, 18, 12, Math.PI * 0.15, Math.PI * 1.7, Math.PI * 0.3, Math.PI * 0.55), m, 0, -r * 1.1, -r * 0.55, 0.3, Math.PI).scale.set(1.05, 0.8, 0.9);
   }
+  if (p.glasses === 'shades') { const g = wrapShades(r, { frame: p.glassesFrame || undefined }); g.traverse((o) => { o.castShadow = true; }); grp.add(...g.children); }   // two almond lenses in a polished frame
   if (p.glasses === 'sunglasses') {   // wraparound shades: one curved dark lens across the eyes, a thin frame
     add(new THREE.CylinderGeometry(r * 1.13, r * 1.13, r * 0.36, 20, 1, true, -1.0, 2.0), new THREE.MeshStandardMaterial({ color: '#0d0d12', roughness: 0.05, metalness: 0.6, side: THREE.DoubleSide }), 0, r * 0.02, -r * 0.02);
     add(new THREE.CylinderGeometry(r * 1.15, r * 1.15, r * 0.05, 20, 1, true, -1.05, 2.1), std('#d8d8dc', { metalness: 1, roughness: 0.2, side: THREE.DoubleSide }), 0, r * 0.2, -r * 0.02);
@@ -604,7 +607,7 @@ function accessories(p) {
   // one mesh per material: a full head of hair, a face and a hat cost a few draw calls, not dozens
   const by = new Map(); for (const c of grp.children) { c.updateMatrix(); const g = c.geometry.clone().applyMatrix4(c.matrix); (by.get(c.material) || by.set(c.material, []).get(c.material)).push(g); }
   const out = new THREE.Group();
-  for (const [mat, list] of by) { const mesh = new THREE.Mesh(mergeGeo(list), mat); mesh.castShadow = !mat.isMeshBasicMaterial; out.add(mesh); }
+  for (const [mat, list] of by) { const mesh = new THREE.Mesh(mat.vertexColors && list.length === 1 ? list[0] : mergeGeo(list), mat); mesh.castShadow = !mat.isMeshBasicMaterial; out.add(mesh); }
   if (grp.userData.mouth) { out.add(grp.userData.mouth); out.userData.setShout = grp.userData.setShout; }
   return out;
 }
@@ -922,7 +925,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
-      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses', 'oval']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
+      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'locs', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses', 'shades', 'oval']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'), ponytailWidth: P.num(0.028, 0.005, 0.12, 0.001), ponytailFray: P.num(0, 0, 1, 0.05), ponytailSticks: P.bool(false),
       silverColor: P.color('#dff2ff'), silverTint: P.color('#f0a9bd'), glassesColor: P.color('#c8102a'), glassesFit: P.vec3([0, 0.065, 0.1]), glassesSize: P.num(1, 0.3, 3, 0.05),
@@ -948,8 +951,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // headScale: head size (anime ≈ 1.15–1.3) · slim 0..1: slimmer neck, waist, arms and legs (needs a model)
     // face anime: big drawn eyes (irisColor, two highlights), brows (browColor) and a mouth line, unlit like a cel; faceDepth: how far out
     //   on the skull they sit (1 = on the head's sphere; more if they sink into the face, less if they float) · eyeSize scales the eyes
-    // hair none | short | buzz | spiky (anime locks) | braids (twists) | bun | long (fringe and side locks) (hairColor)
-    // hat … | trapper (beanie with ear flaps and tassels) · glasses sunglasses (wraparound) · hood (hoodColor): a hood on the shoulders · hat none | beanie | cap (hatColor) · hatKnit: wool stitches on a beanie or trapper hat (0 = smooth) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
+    // hair none | short | buzz | spiky (anime locks) | braids (twists) | locs (short, curled, dark at the root) | bun | long (fringe and side locks) (hairColor)
+    // hat … | trapper (beanie with ear flaps and tassels) · glasses sunglasses (one wraparound lens) | shades (two almond lenses, silver frame) · hood (hoodColor): a hood on the shoulders · hat none | beanie | cap (hatColor) · hatKnit: wool stitches on a beanie or trapper hat (0 = smooth) · earrings, chain (gold) · eye normal | cyclops (one big eye, eyeSize)
     // model: a rigged character (.glb, Mixamo skeleton) worn over the procedural body — every pose/prop still applies; its "headwear" mesh takes headwearColor
     // clip: an animation (.glb, Mixamo, retargeted) played on the model — clipMix 0..1 blends it over the pose, clipSpeed, clipOffset: its time is (t - clipOffset) × clipSpeed
     //   clipClock distance: t is the metres walked instead of the song time (steps follow the speed: clipSpeed = clip seconds per metre)
@@ -975,7 +978,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       m.root.traverse((n) => { if (n.isMesh) n.castShadow = p.castShadow; });
       let rig = null;
       const g = p.model && model?.(p.model);
-      const dressed = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime' || p.hood || p.glasses === 'sunglasses');
+      const dressed = g && (p.shirt || p.pants || p.shoes || p.gloves || p.hair !== 'none' || p.hat !== 'none' || p.earrings || p.chain || p.eye === 'cyclops' || p.face === 'anime' || p.hood || p.glasses === 'sunglasses' || p.glasses === 'shades');
       const acc = dressed ? accessories(p) : null;
       const outfit = dressed ? { skin: p.skin, shirt: p.shirt, pants: p.pants, shoes: p.shoes, gloves: p.gloves, sleeves: p.sleeves, loose: p.loose || 0, accessories: acc } : null;
       if (g) try { rig = new ModelRig(g.scene, m, { refine: p.refine || 0, anatomy: p.anatomy || 0, outfit, headScale: p.headScale ?? 1, slim: p.slim || 0, smoothFace: p.face === 'anime', body: m.head.material, headwear: new THREE.MeshStandardMaterial({ color: p.headwearColor, roughness: 0.7, side: THREE.DoubleSide }), castShadow: p.castShadow, showHeadwear: p.headwear !== 'none', ownHeadwear: p.modelHeadwear !== 'procedural' }); } catch (e) { console.warn(`character model "${p.model}":`, e.message); }

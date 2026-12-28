@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 const PIECES = {   // which bones carry it · how far it stands off the skin (m), and further towards its open end
   gloves: { from: 'Hand', until: null, off: 0.0025, flare: 0.004 },
-  sleeves: { from: 'UpperArm', until: 'Hand', off: 0.009, flare: 0.007 },
+  sleeves: { from: 'UpperArm', until: 'Hand', off: 0.014, flare: 0.006 },
 };
 
 /** Puts gloves and / or sleeves on a VRM ({ gloves, sleeves }: colours, '' = none). The meshes are marked faceExtra: the avatar takes them off when it is rebuilt. */

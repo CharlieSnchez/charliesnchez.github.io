@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { drawBeard, drawPrism } from './faceextras.js';
 import { dressArms } from './wardrobe.js';
+import { beadNecklace } from './trinkets.js';
 
 /** Mixamo bone → VRM humanoid bone. */
 const MIXAMO = {
@@ -321,8 +322,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
       gaze: P.entity(''), autoBlink: P.bool(true), physics: P.bool(true), slots: P.text(''),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
-      hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
-      glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
+      hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
+      glasses: P.select('none', ['none', 'sunglasses', 'shades']), glassesFrame: P.color('#cfd6dc'), hairRoot: P.color('#1c1214'), beads: P.color(''), beadsFit: P.vec3([0, 0, 1]), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
       eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01), gloves: P.color(''), sleeves: P.color(''),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
@@ -331,6 +332,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · glass: a clear gel skin in chromeColor (pale, bright edges) · outline: the anime ink line
     // hair … eye: extra pieces on the head (the same as a character's: braids, trapper beanie, sunglasses, chain…), fitted to
     //   the model's head; wearFit (m) / wearScale nudge them
+    // hair locs: short curled locs, dark at the scalp (hairRoot) and hairColor further out · glasses shades: two almond lenses in a polished frame (glassesFrame)
+    // beads: a bead necklace in this colour (empty = none); beadsFit: up, forward (m), size
     // gloves / sleeves: colours of gloves and long sleeves put on over the model's bare arms (empty = none; finish toon)
     // acts: [{ t, clip, speed, from, fade, layer: 'full' | 'upper', dur, loop }] — see the top of engine/avatar.js
     // slots: clips driven by props — "1=cross:upper, 2=jump:full:still": slot 1 plays clip cross on the torso with weight s1 at
@@ -366,13 +369,18 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       if (hf && rawHead) {
         root.updateMatrixWorld(true);
         const none = { glasses: 'none', earrings: false, chain: false, eye: 'normal', hair: 'none', hat: 'none', hood: false, face: 'none' };
-        for (const [w, at] of [[accessories({ ...p, ...none, hair: p.hair, hat: p.hat, hood: p.hood }), hf.center],
-          [accessories({ ...p, ...none, glasses: p.glasses, earrings: p.earrings, chain: p.chain, eye: p.eye, eyeSize: p.eyeSize, eyeIris: p.eyeIris, lid: p.lid, lidColor: p.lidColor }), hf.face]]) {
+        for (const [w, at] of [[accessories({ ...p, ...none, hair: p.hair, hairRoot: p.hairRoot, hat: p.hat, hood: p.hood }), hf.center],
+          [accessories({ ...p, ...none, glasses: p.glasses, glassesFrame: p.glassesFrame, earrings: p.earrings, chain: p.chain, eye: p.eye, eyeSize: p.eyeSize, eyeIris: p.eyeIris, lid: p.lid, lidColor: p.lidColor }), hf.face]]) {
           if (!w) continue;
           w.position.copy(at).add(new THREE.Vector3(...p.wearFit)); w.scale.setScalar((hf.radius / 0.104) * p.wearScale);
           root.getWorldQuaternion(w.quaternion); scene.add(w); rawHead.attach(w);   // the character's front (+z), not the VRM node's (turned round for VRM 0.x)
           w.traverse((o) => { if (o.isMesh) { o.castShadow = p.castShadow; o.userData.wear = true; } });
         }
+      }
+      const nape = p.beads && hf && vrm.humanoid.getRawBoneNode('neck');
+      if (nape) {   // carried by the chest, not the head: it stays on the collar when the head turns
+        const w = beadNecklace(hf.radius, p.beads), at = nape.getWorldPosition(new THREE.Vector3()); w.position.set(at.x, at.y + p.beadsFit[0], at.z + p.beadsFit[1]); w.scale.setScalar(p.beadsFit[2]);
+        root.getWorldQuaternion(w.quaternion); w.castShadow = p.castShadow; w.userData.wear = true; scene.add(w); (vrm.humanoid.getRawBoneNode('upperChest') || vrm.humanoid.getRawBoneNode('chest') || nape).attach(w);
       }
       let glowEyes = null;
       if (hf?.eyes && rawHead) {   // two almonds of light just in front of the eyes, carried by the head (hidden = no draw call)
