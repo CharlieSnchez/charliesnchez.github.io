@@ -30,7 +30,7 @@ export function firePrefab(P) {
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('rnd', new THREE.BufferAttribute(rnd, 4));
       const u = { time: { value: 0 }, glow: { value: 1 }, scale: { value: 1 }, size: { value: p.size }, height: { value: p.height }, rise: { value: p.rise }, sway: { value: p.sway },
         cCore: { value: new THREE.Color(p.core) }, cBody: { value: new THREE.Color(p.body) }, cTip: { value: new THREE.Color(p.tip) },
-        px: { value: renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5 } };
+        px: { value: renderer.getPixelRatio() * renderer.getSize(new THREE.Vector2()).y * 0.5 } }, size = new THREE.Vector2();
       const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: `attribute vec4 rnd; uniform float time, scale, size, height, rise, sway, px; uniform vec3 cCore, cBody, cTip; varying vec3 vC; varying float vA; varying float vSeed;
           void main() {
@@ -63,7 +63,7 @@ export function firePrefab(P) {
           pts.position.copy(a || new THREE.Vector3()).add(base).add(new THREE.Vector3(props.x || 0, props.y || 0, props.z || 0));
           if (!pts.visible) return;
           u.time.value = t || 0; u.glow.value = props.glow; u.scale.value = props.scale;
-          u.px.value = renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5;
+          u.px.value = renderer.getPixelRatio() * renderer.getSize(size).y * 0.5;
         },
         anchor: () => pts.position.clone(),
         dispose() { geo.dispose(); mat.dispose(); },

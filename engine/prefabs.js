@@ -67,12 +67,13 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const v3 = (a) => new THREE.Vector3(...(a || [0, 0, 0]));
 const clamp01 = (x) => Math.max(0, Math.min(1, x || 0));
 
+const SIZE = new THREE.Vector2();
 /** A flat glowing ribbon that follows a moving point (light trails, comet tails). push() it every frame. */
 function makeRibbon(scene, { length = 60, width = 0.09, color = '#ffffff', colorB = null, minStep = 0.2 }) {
   const N = Math.max(2, length | 0), pos = new Float32Array(N * 6), col = new Float32Array(N * 6), idx = [];
   for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, forceSinglePass: true }));
   mesh.frustumCulled = false; scene.add(mesh);
   const ca = new THREE.Color(color), cb = new THREE.Color(colorB || color), c = new THREE.Color(), side = new THREE.Vector3(), pts = [];
   return {
@@ -855,7 +856,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('rnd', new THREE.BufferAttribute(rnd, 4));
       const c2 = new THREE.Color(p.colorB || p.color);
       const u = { time: { value: 0 }, glow: { value: 1 }, size: { value: p.size }, h: { value: Math.max(0.01, p.area[1]) }, rise: { value: p.rise }, drift: { value: p.drift }, tw: { value: p.twinkle },
-        cA: { value: new THREE.Color(p.color) }, cB: { value: c2 }, px: { value: renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5 } };
+        cA: { value: new THREE.Color(p.color) }, cB: { value: c2 }, px: { value: renderer.getPixelRatio() * renderer.getSize(SIZE).y * 0.5 } };
       const petal = p.shape === 'petal', stir = !!p.target; if (stir) Object.assign(u, { bA: { value: new THREE.Vector3() }, bB: { value: new THREE.Vector3() }, reach: { value: p.reach }, push: { value: 0 } });
       const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: petal ? THREE.NormalBlending : THREE.AdditiveBlending, defines: { ...(petal ? { PETAL: 1 } : {}), ...(stir ? { STIR: 1 } : {}) },
         vertexShader: `attribute vec4 rnd; uniform float time, size, h, rise, drift, px; varying vec3 vT; varying float vA; varying vec3 vC; uniform vec3 cA, cB; uniform float tw;
@@ -902,7 +903,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
           if (at) { now.copy(at); const d = seen == null ? 9 : t - seen; if (d < 0 || d > 0.4 || now.distanceTo(was) > p.reach * 8) was.copy(now); else was.lerp(now, 1 - Math.exp(-d / 0.55)); seen = t; u.bA.value.copy(now).sub(pts.position); u.bB.value.copy(was).sub(pts.position); }
           else seen = null; u.push.value = at ? Math.max(0, props.push) : 0;
         }
-        u.time.value = t || 0; u.glow.value = props.glow; u.px.value = renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5;
+        u.time.value = t || 0; u.glow.value = props.glow; u.px.value = renderer.getPixelRatio() * renderer.getSize(SIZE).y * 0.5;   // (asking the canvas itself would make the browser lay out the page, every frame)
       } };
     },
   },
@@ -1578,7 +1579,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
         const pos = new Float32Array(N * 2 * 3), col = new Float32Array(N * 2 * 3), idx = [];
         for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
-        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, forceSinglePass: true }));
         mesh.frustumCulled = false; scene.add(mesh); return { mesh, pos, col, pts: [] };
       });
       const tc = new THREE.Color(p.trailColor), base = v3(p.position), tmp = new THREE.Vector3(), side = new THREE.Vector3(), winC = new THREE.Color(p.windowColor);
@@ -2271,7 +2272,9 @@ export class SceneKit {
     // a model chosen in the Studio that is not loaded yet: build now without it, rebuild when it arrives
     if (this.assets) for (const f of Assets.filesOf([{ type: e.type, params }], PREFABS)) if (!this.assets.has(f)) this.assets.load(f).then(() => { if (this.entities.get(e.id) === e) this.rebuild(e.def); });
     const texture = (f, onLoad) => this.assets?.texture(f, onLoad) || null;
+    const had = new Set(this.scene.children);
     e.inst = proto.create({ scene: this.scene, entities: this.entities, renderer: this.renderer, model, texture, id: e.id }, params);
+    e.extras = this.scene.children.filter((o) => !had.has(o) && o !== e.inst?.object && !o.isLight && o !== e.inst?.object?.target);   // what it keeps in the scene on its own (light trails, flying pieces): drawn ahead with it (player warmUp)
     if (e.inst?.object && e.def.visible === false) e.inst.object.visible = false;
   }
 

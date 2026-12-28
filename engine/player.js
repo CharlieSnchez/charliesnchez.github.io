@@ -677,6 +677,7 @@ export async function createPlayer({ container = document.body, base = location.
     const all = [...kit.entities.values()].map((e) => { let light = false; e.inst?.object?.traverse?.((o) => { light ||= !!o.isLight; }); return { e, light, mirror: !!e.inst?.object?.userData?.mirror }; });
     const lite = bindings.essential((JSON.stringify(doc.sheets || []).match(/[A-Za-z_]\w*\.[A-Za-z_]\w*/g) || []));
     const runs = ['auto', (doc.simulate || []).find((s) => s.pattern === 'none')?.id ?? null];
+    const kinds = new Set(); let lookWas = null;   // the finishing passes each look needs, as it is really seen (lens, transition)
     const lit = (c, root) => { for (let a = c; a && a !== root.parent; a = a.parent) if (!a.visible) return false; return true; };
     const cuts = cues.cues.filter((c) => c.type === 'shot').map((c) => c.t + 0.02), span = Math.max(1, TO() - FROM());
     for (const [n, run] of runs.entries()) {
@@ -694,12 +695,23 @@ export async function createPlayer({ container = document.body, base = location.
             const vis = [], mats = new Set();
             for (const { e, light } of on) {
               const o = e.inst?.object; if (!o) continue; o.visible = true; const isNew = fresh.some((x) => x.e === e);
+              if (isNew) for (const x of e.extras || []) x.traverse((c) => { vis.push(c, true); if (c.material) for (const m of [].concat(c.material)) mats.add(m); });
               if (isNew || e.type === 'sky') e.inst.update?.(e.props, 0, t, t);
               if (!isNew && !light) { o.visible = false; continue; }   // (the sky sets the fog, which is part of every material's program)
               o.traverse((c) => { if (c.isLight) { if (!lit(c, o)) return; vis.push(c, true); } else { vis.push(c, true); if (isNew && c.material) for (const m of [].concat(c.material)) mats.add(m); } });   // the parts it keeps hidden for now (a car about to drive in, a piece that breaks off) come too, unless they are lights
             }
             shots.push({ t, mats, mirror: on.some((x) => x.mirror), todo: null, vis, fog: scene.fog });
           }
+        }
+        const lk = post && on.find((x) => x.e.type === 'look')?.e;
+        if (lk) {
+          const sh = live.shot, c = sh?.cue, def = doc.shots?.[sh?.name], ap = (def?.aperture || 0) > 0 || (sh?.blend && sh.prev?.aperture > 0 && t - sh.t0 < sh.blend), tr = c && TRANSITIONS[c.transition] && t - sh.t0 < (c.fade ?? 0.8) ? c.transition : null;
+          const kind = [lk.id, ap, !!tr, tr && c.live ? lookWas?.id : ''].join();
+          if (!kinds.has(kind)) {
+            kinds.add(kind); bindings.evaluate(env, 0, setTarget); const as = (e) => ({ p: e.params, props: e.props });
+            try { post.expect(camera, as(lk), { aperture: ap ? 0.05 : 0, trans: tr ? { type: tr, k: 0.5 } : null }); if (tr && c.live && lookWas) for (const aperture of [0, 0.05]) post.expect(camera, as(lookWas), { aperture, live: true }); } catch (e) { /* they compile when they are first used */ }
+          }
+          if (!tr) lookWas = lk;
         }
         const big = n ? 0.4 : playable() ? 1 / 12 : 0.25;   // finer while something is being played: the autoplay needs its rhythm
         const next = i < cuts.length && cuts[i] < t + big ? cuts[i++] : t + big; dt = next - t; t = next;
@@ -721,6 +733,10 @@ export async function createPlayer({ container = document.body, base = location.
       if (warmReady(x)) { warmDraw(x); await rest(0.95 + 0.05 * (k / first.length)); } else late.push(x);
     }
     warming.unshift(...late);
+    if (!STUDIO) {   // and, for a moment more, what comes later: asked for now, it compiles while the title is up
+      const until = performance.now() + 1500; for (const x of warming) { if (performance.now() > until) break; if (!x.todo) { warmAsk(x, Infinity); await rest(1); } }
+      const end = performance.now() + 1200; for (const x of [...warming]) { if (performance.now() > end) break; if (x.todo && !x.todo.length && warmReady(x) && warmDraw(x, end - performance.now())) warming.splice(warming.indexOf(x), 1); await rest(1); }
+    }
     if (DEBUG) console.info(`[warmUp] ${shots.length} moments (${warming.length} left for later), ${(renderer.info.programs?.length ?? 0) - before} programs, ${textures.size} textures, ${Math.round(t1 - t0)} + ${Math.round(performance.now() - t1)} ms`);
   }
   /** Has the driver finished the programs this moment needs? */
@@ -771,12 +787,15 @@ export async function createPlayer({ container = document.body, base = location.
   }
   /** Between frames: one more moment, once it is ready (often on the title, now and then while playing; what comes next first). */
   function warmNext(now, dt) {
-    if (!warming.length || now - warmedAt < (running ? Math.max(100, dt * 8000) : 30) || post?.trans) return; warmedAt = now;
+    const still = !running && !cd && !title.on && !STUDIO;   // the title on a quiet picture: nobody notices a slower frame, so everything is finished here
+    if (now - warmedAt < (running ? Math.max(100, dt * 8000) : still ? 0 : 30) || post?.trans) return;
+    if (!warming.length) { if (!running && post?.waiting) { warmedAt = now; post.warmPass(); } return; } warmedAt = now;
+    if (!running && post?.warmPass()) return;
     const i = warming.findIndex((x) => x.t > lastT), ahead = [...warming.slice(Math.max(0, i)), ...warming.slice(0, Math.max(0, i))];
     const ask = ahead.find((x) => !x.todo || x.todo.length);   // first ask for everything (it compiles in parallel), then draw
-    if (ask) { warmAsk(ask, running ? 4 : 12); return; }
+    if (ask) { warmAsk(ask, running ? 4 : still ? 24 : 12); return; }
     if (running && playable() && !(ahead[0].t - lastT < 8)) return;   // hands on the controls: only what is about to be needed
-    const x = ahead.find(warmReady); if (x && warmDraw(x, running ? 3 : 10)) warming.splice(warming.indexOf(x), 1);
+    const x = ahead.find(warmReady); if (x && warmDraw(x, running ? 3 : still ? 30 : 10)) warming.splice(warming.indexOf(x), 1);
   }
   if (VIS) {
     ui.showStart(false); start(VIS_FROM());
@@ -818,7 +837,8 @@ export async function createPlayer({ container = document.body, base = location.
     /** Replace the song analysis (Studio: Analyze / edit BPM). */
     setAnalysis(data) { audio.set(data); simulateTo(lastT); },
     get director() { return director; }, directorReady,
-    get t() { return lastT; }, get song() { return song; }, get simPreset() { return simPreset; },
+    get t() { return lastT; }, get warming() { return warming.length + (post?.asked.filter((x) => !x.drawn).length || 0); },   // moments and passes still to be got ready (see warmUp)
+    get song() { return song; }, get simPreset() { return simPreset; },
     set simPreset(v) { simPreset = v; simulateTo(lastT); },
     simulateTo, start, prepareAudio, step,   // step(t, dt): advance logic one tick (tests, tools)
     /** Re-apply a part of the document after an edit (Studio). */

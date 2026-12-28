@@ -429,6 +429,9 @@ A formula can read another entity's prop (`redSky.dawn`). Props go back to their
   - Why: three.js builds a program per light setup, so each world used to compile on the frame it first appeared, which caused a hitch right on the cut.
   - Loading waits only for the first 20 seconds of the piece. The rest is prepared on the title screen and, a little at a time, while playing, starting with what comes next.
   - `mirrorFloor` needs programs of its own for what it reflects: they are prepared too.
+  - It also covers what an entity keeps in the scene on its own (`extras`: light trails, flying pieces) and the finishing passes of each look (`PostFX.expect`: with its lens blur, in a transition, as the outgoing shot of a live one).
+  - Loading asks for everything; the title on a quiet picture (no title ride) draws the rest, so little is left for the song. `player.warming` tells how many things are left.
+  - An entity must not read the canvas's `clientHeight` while playing (the browser lays out the page every frame): use `renderer.getSize()`.
   - `?debug` logs `[warmUp]`.
 
 ### Elusion → Provocation: through the sky (one camera move)

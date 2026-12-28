@@ -300,7 +300,7 @@ export class PostFX {
     Object.assign(this.u, { tRays: { value: null }, rays: { value: 0 }, raysDepth: { value: 8 }, raysColor: { value: new THREE.Color(1, 1, 1) } });
     this.mRays = mat(RAYS, { tDepth: { value: null }, sun: { value: new THREE.Vector2() }, aspect: { value: 1 }, len: { value: 0.7 }, spread: { value: 0.5 }, streaks: { value: 0.5 }, time: { value: 0 } });
     this.mAo = mat(AO, { tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, radius: { value: 0.6 }, scale: { value: 1 }, aspect: { value: 1 }, px: { value: new THREE.Vector2() } });
-    this.mComp = mat(COMPOSITE, this.u); this.trims = new Map(); this.mat = mat;
+    this.mComp = mat(COMPOSITE, this.u); this.trims = new Map(); this.mat = mat; this.asked = []; this.known = new Set(); this.dry = false;   // asked: passes compiled ahead (see expect) · dry: a rehearsal, nothing is drawn
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
     this.samples = 4;   // edge smoothing (the perf meter lowers it first)
     this.size = new THREE.Vector2(); this.target = null; this.low = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
@@ -337,16 +337,38 @@ export class PostFX {
   }
 
   /** The composite with only the effects this frame uses (the full one while that copy compiles). */
-  _trim(out) {
-    const off = SWITCHES.filter((k) => !(this.u[k].value > 0)), key = (out ? 'o,' : '') + off.join();
+  _trim(out, keep = []) {   // keep: effects this look has, even if they do nothing this very frame (motion blur on a cut): no other copy for one frame
+    const off = SWITCHES.filter((k) => !(this.u[k].value > 0) && !keep.includes(k)), key = (out ? 'o,' : '') + off.join();
     let e = this.trims.get(key);
     if (!e) {
-      this.trims.set(key, e = { m: this.mat(trimmed(new Set(off)), this.u), ready: false });
-      this.quad.material = e.m; this.r.setRenderTarget(out);
-      this.r.compileAsync(this.qScene, this.qCam).then(() => { e.ready = true; }, () => {});
+      this.trims.set(key, e = this._ask(this.mat(trimmed(new Set(off)), this.u), out));
     }
-    return e.ready ? e.m : this.mComp;
+    if (this.dry) return null;
+    if (e.ready) { e.drawn = true; return e.m; }
+    return this.mComp;
   }
+
+  /** Start compiling a pass (in the background). */
+  _ask(m, out) {
+    const e = { m, out: !!out, ready: false, drawn: false }; this.asked.push(e); this.quad.material = m; this.r.setRenderTarget(out);
+    this.r.compileAsync(this.qScene, this.qCam).then(() => { e.ready = true; }, () => { e.drawn = true; }); this.r.setRenderTarget(null); return e;
+  }
+
+  /** Loading: compile the passes a look will need. how: { aperture, trans, live } (a lens blur · in a transition · as the outgoing shot of a live one). */
+  expect(camera, look, { aperture = 0, trans = null, live = false } = {}) {
+    const r = this.r, bars = this.barK, dbl = this.double; r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
+    this.dry = true; this.double = null;
+    try { this._compose(camera, look, live ? null : trans, live ? this.prev : null, { lens: { aperture, focus: 10 }, motion: !live }); } finally { this.dry = false; this.barK = bars; this.double = dbl; }
+  }
+
+  /** Draw one compiled pass that has not been drawn yet, out of sight (the driver finishes its work on the first draw). False when there is none ready. */
+  warmPass() {
+    const e = this.asked.find((x) => x.ready && !x.drawn); if (!e || !this.tiny || this.trans) return false;
+    const was = this.u.tPrev.value; if (this.blurs[0]) this.u.tPrev.value = this.blurs[0].texture;
+    e.drawn = true; this._pass(e.m, e.out ? this.prev : this.tiny); this.r.setRenderTarget(null); this.u.tPrev.value = was; return true;
+  }
+  /** Passes still to be compiled or drawn once. */
+  get waiting() { return this.asked.some((x) => !x.drawn); }
 
   /** Draw a scene a few pixels wide, so the driver has everything it needs before it is seen (loading). */
   warm(scene, camera) {
@@ -385,7 +407,10 @@ export class PostFX {
     this._compose(camera, look, null, this.dbl, { lens: { aperture: 0 }, motion: false });
   }
 
-  _pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam); }
+  _pass(material, target) {
+    if (this.dry) { if (material && !this.known.has(material)) { this.known.add(material); this._ask(material, target); } return; }
+    this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.qScene, this.qCam);
+  }
 
   /** True when a look changes nothing (then the frame is left as drawn). */
   static idle(p, props) {
@@ -464,11 +489,12 @@ export class PostFX {
     }
     u.occlusion.value = occ;
     let ray = depth && full ? Math.max(0, p.rays || 0) * Math.max(0, props.rays ?? 1) : 0;
+    const keep = []; if (ray > 0) keep.push('rays', 'useDepth'); if (motion && depth && full && p.motionBlur > 0) keep.push('mblur', 'useDepth');
     if (ray > 0) {
       const s = (this._sun ||= new THREE.Vector4()).set(...(look?.sun ? [look.sun.x, look.sun.y, look.sun.z] : p.raysDir || [0, 0, -1]), 0).applyMatrix4(camera.matrixWorldInverse), f = -s.z / Math.max(1e-6, Math.hypot(s.x, s.y, s.z)), P = camera.projectionMatrix.elements;
       const x = f > 0.05 ? 0.5 + 0.5 * (P[0] * s.x / -s.z - P[8]) : 9, y = f > 0.05 ? 0.5 + 0.5 * (P[5] * s.y / -s.z - P[9]) : 9, out = Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5)) - 0.5;
       ray *= Math.max(0, 1 - Math.max(0, out) / 0.45);   // they fade as the sun leaves the picture
-      if (ray > 0) {
+      if (ray > 0 || this.dry) {
         this.beams ||= new THREE.WebGLRenderTarget(Math.max(1, this.size.x >> 2), Math.max(1, this.size.y >> 2), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
         const b = this.mRays.uniforms; b.tDepth.value = this.target.depthTexture; b.sun.value.set(x, y); b.aspect.value = this.target.width / this.target.height; b.len.value = p.raysLength ?? 0.7; b.spread.value = p.raysSpread || 0.5; b.streaks.value = p.raysStreaks ?? 0.5; b.time.value = this.time || 0;
         this._pass(this.mRays, this.beams); u.tRays.value = this.beams.texture; u.raysDepth.value = p.raysDepth || 8; u.raysColor.value.set(p.raysColor || '#ffd9a0').convertLinearToSRGB();
@@ -512,6 +538,6 @@ export class PostFX {
     u.shadows.value.set(p.shadows).convertLinearToSRGB(); u.highlights.value.set(p.highlights).convertLinearToSRGB();
     u.lift.value.set(p.lift || '#000000').convertLinearToSRGB(); u.gamma.value = p.gamma || 1; u.temperature.value = p.temperature || 0;
     if (out) u.vignette.value = 0, u.grain.value = 0, u.gate.value = 0, u.leak.value = 0, u.weave.value = 0;   // the old frame of a transition: the new frame adds them once
-    this._pass(this._trim(out), out);
+    this._pass(this._trim(out, keep), out);
   }
 }

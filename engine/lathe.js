@@ -83,6 +83,7 @@ export function lathePrefab(P) {
       return {
         object: all,
         update(props, dt, t = 0) {
+          if (!(props.visible > 0.5) && cur.full) { cur.props = props; lastT = t; for (const f of fly) f.life = 0; return; }   // out of sight: nothing to work out
           cur.props = props; all.position.set(base.x + props.x, base.y + props.y, base.z + props.z); all.scale.setScalar(Math.max(0.001, props.scale)); u.axis.value.copy(all.position); u.scl.value = all.scale.x;
           stone.rotation.y = props.spin * Math.PI * 2; u.glow.value = Math.max(0, props.glow); const cv = Math.max(0, Math.floor(props.carved || 0)), co = clamp01(props.collapse), open = (b) => Math.floor(cv / 2 ** b) % 2 === 1;
           for (let b = 0; b < bands; b++) { if (!open(b)) openT[b] = null; else if (openT[b] === null || t < openT[b]) openT[b] = t; }
