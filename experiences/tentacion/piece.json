@@ -2156,8 +2156,8 @@
           "height": 0.5,
           "feature": 50,
           "roundness": 0.9,
-          "color": "#83705a",
-          "colorB": "#5c4c3e",
+          "color": "#6f6152",
+          "colorB": "#483d34",
           "roughness": 1,
           "seed": 11,
           "reach": 700,
@@ -2195,8 +2195,8 @@
         "params": {
           "nightTop": "#0a0a0e",
           "nightHorizon": "#3a3430",
-          "dawnTop": "#77645d",
-          "dawnHorizon": "#e4deda",
+          "dawnTop": "#4d4847",
+          "dawnHorizon": "#e6e3e0",
           "sunColor": "#ffb868",
           "sunDirection": [
             -0.296,
@@ -2205,7 +2205,7 @@
           ],
           "sunRise": 0.03,
           "sunSize": 0.42,
-          "sunHalo": 0.35,
+          "sunHalo": 0.22,
           "height": 0.55,
           "bandColor": "#ffffff",
           "bandWidth": 0.05
@@ -2216,7 +2216,7 @@
         "type": "fog",
         "params": {
           "nightColor": "#1a1816",
-          "dawnColor": "#c8bdb5",
+          "dawnColor": "#b9b4b0",
           "nightDensity": 0.01,
           "dawnDensity": 0.0095
         }
@@ -2225,8 +2225,8 @@
         "id": "beachAmb",
         "type": "hemiLight",
         "params": {
-          "sky": "#e6dcd6",
-          "ground": "#6a5648",
+          "sky": "#dcdcde",
+          "ground": "#5a5049",
           "intensity": 1.35
         }
       },
@@ -2280,7 +2280,7 @@
         "params": {
           "target": "beachMartyr",
           "nightColor": "#6a7a9a",
-          "dawnColor": "#ffcf9c",
+          "dawnColor": "#ffd8b4",
           "nightIntensity": 0.4,
           "dawnIntensity": 2,
           "nightOffset": [
@@ -2397,8 +2397,8 @@
           "sizeJitter": 0.3,
           "turnJitter": 0.05,
           "tiltJitter": 0.05,
-          "color": "#dcd8d2",
-          "colorB": "#b8b2aa",
+          "color": "#a9a49d",
+          "colorB": "#8a857e",
           "roughness": 0.85,
           "seed": 21,
           "shadows": true,
@@ -2410,7 +2410,7 @@
         "type": "scatter",
         "params": {
           "shape": "box",
-          "count": 110,
+          "count": 70,
           "center": [
             14993.5,
             0.04,
@@ -2426,9 +2426,9 @@
           "facing": "random",
           "screenColor": "#8ff8ff",
           "size": [
-            0.34,
+            0.26,
             0.05,
-            0.2
+            0.15
           ],
           "sizeJitter": 0.6,
           "turnJitter": 0.08,
@@ -2805,12 +2805,12 @@
           "sunHazeDepth": 70,
           "sunHazeSpread": 8,
           "sunHazeHeight": 3,
-          "rays": 0.5,
+          "rays": 0.36,
           "raysSky": "blueSky",
           "raysColor": "#ffa468",
           "raysLength": 0.85,
-          "raysSpread": 0.28,
-          "raysStreaks": 0.55,
+          "raysSpread": 0.42,
+          "raysStreaks": 0.22,
           "raysDepth": 22
         }
       },
@@ -2840,31 +2840,31 @@
           "bloomStrength": 0.55,
           "bloomThreshold": 0.88,
           "bloomRadius": 1,
-          "saturation": 1,
+          "saturation": 0.9,
           "contrast": 1.06,
-          "shadows": "#fff4ec",
+          "shadows": "#f6f4f4",
           "highlights": "#ffffff",
           "grain": 0.3,
-          "vignette": 0.35,
+          "vignette": 0.42,
           "occlusion": 0.7,
           "occlusionSize": 0.6,
           "occlusionColor": "#160c06",
-          "sunHaze": 0.45,
-          "sunHazeColor": "#ffb27a",
+          "sunHaze": 0.26,
+          "sunHazeColor": "#e8b896",
           "sunHazeDir": [
             -0.296,
             0.035,
             1
           ],
           "sunHazeDepth": 60,
-          "sunHazeSpread": 6,
+          "sunHazeSpread": 14,
           "sunHazeHeight": 4,
-          "rays": 0.42,
+          "rays": 0.3,
           "raysSky": "beachSky",
-          "raysColor": "#ffc48e",
+          "raysColor": "#f0c8a4",
           "raysLength": 0.85,
-          "raysSpread": 0.3,
-          "raysStreaks": 0.55,
+          "raysSpread": 0.36,
+          "raysStreaks": 0.3,
           "raysDepth": 8
         }
       },
@@ -3264,9 +3264,9 @@
           "bloomStrength": 0.35,
           "bloomThreshold": 0.9,
           "bloomRadius": 1,
-          "saturation": 1,
+          "saturation": 0.95,
           "contrast": 1.05,
-          "shadows": "#fff4ec",
+          "shadows": "#f6f4f4",
           "highlights": "#ffffff",
           "lift": "#000000",
           "gamma": 1,
@@ -4452,12 +4452,12 @@
         "type": "pointLight",
         "params": {
           "position": [
-            15001.6,
-            1.2,
-            21.4
+            15002.1,
+            1.5,
+            23.3
           ],
           "color": "#ffa468",
-          "intensity": 4.5,
+          "intensity": 3.6,
           "distance": 9
         }
       },
@@ -4622,7 +4622,7 @@
           "seed": 1
         },
         "props": {
-          "opacity": 0.34
+          "opacity": 0.24
         }
       },
       {
@@ -4832,7 +4832,8 @@
       "toLookOffset": null,
       "toFov": null,
       "duration": 7,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.12
     },
     "introA": {
       "type": "static",
@@ -5398,7 +5399,8 @@
       "fov": 44,
       "roll": 0,
       "duration": 5.77,
-      "easing": "inOut"
+      "easing": "inOut",
+      "aperture": 0.08
     },
     "nadir": {
       "type": "static",
@@ -5540,27 +5542,27 @@
       "part": "chest",
       "offset": [
         0.5,
-        -0.9,
-        -1.9
+        -0.5,
+        -1.12
       ],
       "lookOffset": [
         0,
-        0.15,
+        0.2,
         0
       ],
-      "fov": 50,
-      "roll": 0,
+      "fov": 56,
+      "roll": 0.07,
       "toOffset": [
-        0.35,
-        -0.8,
-        -1.55
+        0.36,
+        -0.46,
+        -0.94
       ],
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "duration": 1.71,
       "easing": "inOut",
-      "aperture": 0.12
+      "aperture": 0.14
     },
     "seaLimo": {
       "type": "static",
@@ -5592,21 +5594,21 @@
       "target": "beachMartyr",
       "part": "root",
       "offset": [
-        1.2,
         0.5,
-        -2.6
+        0.42,
+        -1.55
       ],
       "lookOffset": [
-        0,
-        0.55,
+        -0.42,
+        0.36,
         0
       ],
-      "fov": 42,
+      "fov": 40,
       "roll": 0,
       "toOffset": [
-        0.8,
-        0.45,
-        -2.2
+        0.4,
+        0.4,
+        -1.42
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -5664,7 +5666,7 @@
       "toRoll": null,
       "duration": 9.44,
       "easing": "linear",
-      "aperture": 0,
+      "aperture": 0.06,
       "focus": 3.4
     },
     "fallDive": {
@@ -5859,7 +5861,7 @@
       "duration": 2.31,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0,
+      "aperture": 0.08,
       "focus": 0,
       "double": "",
       "doubleMix": 0.6,
@@ -6186,7 +6188,7 @@
       "duration": 3.6,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0.15,
+      "aperture": 0.16,
       "focus": 0,
       "double": "",
       "doubleMix": 0.6,
@@ -7949,11 +7951,11 @@
     },
     {
       "target": "introRed.intensity",
-      "expr": "(t < 17.93 ? 6 * clamp(1 - t / 7, 0, 1) * (1 - 0.5 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)) : 6 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
+      "expr": "(t < 17.93 ? 4.2 * clamp(1 - t / 7, 0, 1) * (1 - 0.5 * (fromTitle && t < 2.6 ? 1 - smoothstep(0, 2.4, t) : 0)) : 4.2 * smoothstep(202.83, 204.6, t)) * (0.8 + 0.4 * kick(5))"
     },
     {
       "target": "introKey.intensity",
-      "expr": "t < 17.36 ? 50 * smoothstep(0.34, 5.04, t) : t < 17.93 ? 18 : 40 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
+      "expr": "t < 17.36 ? 36 * smoothstep(0.34, 5.04, t) : t < 17.93 ? 18 : 28 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
     },
     {
       "target": "elusFog.visible",
@@ -8696,11 +8698,11 @@
     },
     {
       "target": "beachTombs.visible",
-      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 && !(t >= 192.74 && t < 195.05) ? 1 : 0"
     },
     {
       "target": "beachEmbers.visible",
-      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 && !(t >= 192.74 && t < 195.05) ? 1 : 0"
     },
     {
       "target": "beachEmbers.glow",
@@ -8708,7 +8710,7 @@
     },
     {
       "target": "beachLimo.visible",
-      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
+      "expr": "t >= 184.67 && t < 200.24 && !(t >= 192.74 && t < 195.05) ? 1 : 0"
     },
     {
       "target": "beachLimo.glow",
@@ -10045,6 +10047,14 @@
     {
       "target": "escSteps.visible",
       "expr": "t >= 75.63 && t < 91 ? 1 : 0"
+    },
+    {
+      "target": "beachSea.z",
+      "expr": "t >= 192.74 && t < 195.05 ? -115 : 0"
+    },
+    {
+      "target": "beachSea.y",
+      "expr": "t >= 192.74 && t < 195.05 ? 0.12 : 0"
     }
   ],
   "rules": [
