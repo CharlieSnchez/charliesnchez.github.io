@@ -120,6 +120,7 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · spiky · buzz · bun | Accesorios ajustados a la cabeza medida. |
 | `beard` / `beardColor` / `beardFit` | select / color / vec3 | none / `#1c100c` / `[0,0,1]` | none · moustache · goatee (bigote y perilla) | Vello dibujado sobre la cara; sigue a la boca. `beardFit`: a lo ancho, arriba (m) y tamaño. |
 | `wearFit` / `wearScale` | vec3 / número | `[0,0,0]` / 1 | 0.5–2 | Ajuste fino de los accesorios. |
+| `gloves` / `sleeves` | color | vacío | | Guantes y mangas largas sobre los brazos desnudos del modelo (vacío = sin ellos; solo con `finish` toon). Un draw call cada uno. |
 
 Materiales VRoid habituales para `look`: `Hair`, `HairBack`, `Tops`, `Bottoms`, `Shoes`, `Body…SKIN`, `Face…SKIN`, `EyeIris`, `EyeWhite`, `FaceBrow`, `FaceMouth`, `Accessory`.
 

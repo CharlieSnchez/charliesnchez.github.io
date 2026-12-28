@@ -306,8 +306,9 @@ Una mano modelada (palma, cuatro dedos, pulgar, puño y manga) que se abre y se 
 | `side` | select | `right` | `right` o `left`. |
 | `color` / `tips` / `sleeve` | color | | Guante, puntas gastadas de los dedos y manga. |
 | `knit` / `stitch` | número | 1 / 20 | Cuánto se marcan los puntos (0 = piel lisa) y cuántas filas hay en la palma. De lejos se funden solos para que no parpadeen. |
+| `charm` / `charmColor` | select / color | `none` / `#c01030` | none · eye. `eye`: una joya en la palma, un ojo con aro de metal y cadena. Se mantiene derecha aunque la mano gire. |
 
-**Props:** `x/y/z`, `grip` (0 abierta, 1 cerrada), `twist` (gira la muñeca, en vueltas).
+**Props:** `x/y/z`, `grip` (0 abierta, 1 cerrada), `point` (0..1, el índice sigue estirado aunque la mano se cierre), `splay` (cuánto se separan los dedos abiertos; 1 = natural), `twist` (gira la muñeca, en vueltas), `charmGlow` (luz que sale de la joya, 0..).
 
 ### microbot — Robot diminuto (metal, garras, pecho que brilla)
 

@@ -1171,7 +1171,8 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **KIZAO, 160–181 s cortado como el vídeo**: la toma larga (`longTake`) dura ahora solo hasta 162,35 s.
   - **162,35 s** (`girlFall`): la chica a cámara lenta entre pétalos, ladeada y sorprendida.
   - **170 s**: el cíclope con el bazuca, riéndose (`thug.happy`).
-  - **172,4 s** (`beanieGrab`): la chica del gorro, furiosa, al volante.
+  - **172,4 s** (`beanieGrab`, `grabPress`): una mano con guante de lana (`gloveHand`) cae sobre la cara de la chica del gorro, con los dedos abiertos alrededor del ojo, y el robot se le acerca (`bot`).
+  - **176,45 s** (`fistLight`): puño de cuero blanco (`leatherHand`) con un medallón en forma de ojo que estalla en luz.
   - **177 s**: la conductora.
   - **179,3 s** (`heroHang`): el héroe boca abajo, con roll π.
   - **Entre ellos** (`climaxSide`): los dos coches de lado, para que se vea el forcejeo del clímax.
@@ -1417,6 +1418,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Degradado en las formas (`primitive`: `colorB`, `gradient`)**: el color pasa a `colorB` a lo largo de una dirección, en los ejes de la forma. **Tamaño de las lentejuelas (`character`: `glitterSize`)**: 1 = purpurina fina; 2 o más para cuerpos vistos de cerca.
 - **KIZAO, las gigantes (107,35–109,65 s, no interactivo)**: cámara a ras de suelo (`giants`, y = 400) y cuatro bailarinas (`giant0`–`giant3`) que pasan por encima en bucle. La fase `keys(...)` de `giantN.z` vale un entero cada vez que una está sobre la cámara. Parecen gigantes por la perspectiva: miden 1,7 m. `giantSun` (con degradado), `giantCity`, `giantSky` y `giantLook` solo existen en ese plano, y `frame.twist` se anula (torcía el sol, por lejano). Después, `womanTail` hasta 110,18.
   - El vuelo se conduce de 103,2 a 105,64 con dos obstáculos (`D0` 844, `G` 29) y siempre con `flyChase`. Antes eran seis, y tres caían mientras la cámara miraba a la bailarina. Si se cambian `D0`, `G` o `N`, hay que cambiar igual `start`, `gap` y `count` de `floaters`.
+- **Guantes y mangas (`avatar`: `gloves`, `sleeves`; `engine/wardrobe.js`)**: se recortan del propio cuerpo del VRM según los huesos de cada vértice y se separan unos milímetros de la piel, así que siguen cualquier clip. En KIZAO los llevan el conductor y la del gorro.
 - **Barba e iris irisado (`avatar`: `beard`, `beardColor`, `beardFit`; prop `prism`; `engine/faceextras.js`)**: una segunda piel sobre la malla de la cara o del iris (mismos huesos y gestos), pintada según la forma en reposo: se mueve con la boca y no toca las texturas del modelo. **Boca en primer plano (`mouthMacro`, `engine/mouthmacro.js`)**: labios, dientes, bigote, perilla y aros de nariz en una tarjeta plana, como `eyeMacro`.
 - **KIZAO, primeros planos del protagonista**, en el decorado de las gigantes: `heroGaze` (106,2–107,35, iris irisado), `heroOut` (110,18–111,15, brazos abiertos entre los edificios) y `mouthBigShot` (111,15–111,95).
   - El control del aterrizaje empieza en 111,95 (antes, en 110,18): `watch` de `fly` llega hasta ahí y `lx` no se mueve mientras tanto. El coche toca suelo en 113,62, como antes.

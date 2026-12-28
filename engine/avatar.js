@@ -18,6 +18,7 @@
 
 import * as THREE from 'three';
 import { drawBeard, drawPrism } from './faceextras.js';
+import { dressArms } from './wardrobe.js';
 
 /** Mixamo bone → VRM humanoid bone. */
 const MIXAMO = {
@@ -322,7 +323,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
       glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
-      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01),
+      eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01), gloves: P.color(''), sleeves: P.color(''),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
     //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it). VRoid names its
@@ -330,6 +331,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · glass: a clear gel skin in chromeColor (pale, bright edges) · outline: the anime ink line
     // hair … eye: extra pieces on the head (the same as a character's: braids, trapper beanie, sunglasses, chain…), fitted to
     //   the model's head; wearFit (m) / wearScale nudge them
+    // gloves / sleeves: colours of gloves and long sleeves put on over the model's bare arms (empty = none; finish toon)
     // acts: [{ t, clip, speed, from, fade, layer: 'full' | 'upper', dur, loop }] — see the top of engine/avatar.js
     // slots: clips driven by props — "1=cross:upper, 2=jump:full:still": slot 1 plays clip cross on the torso with weight s1 at
     //   progress s1t (0..1; -1 = looping), slot 2 the whole body with s2 / s2t; up to 8 (bind them to what the player does).
@@ -387,6 +389,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       if (p.finish === 'toon') atlasVRM(vrm);
       if (!slimmed.has(vrm)) { slimVRM(vrm); slimmed.add(vrm); }
       const worn = []; vrm.scene.traverse((o) => { if (o.userData.faceExtra) worn.push(o); }); for (const o of worn) { o.parent?.remove(o); o.material.dispose(); }   // rebuilt in the Studio
+      if (p.finish === 'toon') dressArms(vrm, { gloves: p.gloves, sleeves: p.sleeves });
       if (p.beard !== 'none') drawBeard(vrm.scene, p.beard, p.beardColor, p.beardFit);
       const prism = drawPrism(vrm.scene);   // hidden until the prop asks for it (made now, so its shader is ready)
       // shade: how much the MToon light models the shapes. VRoid's shades sit close to the lit colour, so a face looks flat

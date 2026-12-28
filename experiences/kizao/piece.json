@@ -2342,7 +2342,9 @@
           "earrings": true,
           "outline": false,
           "shade": 0.3,
-          "slots": "1=sit:full:still"
+          "slots": "1=sit:full:still",
+          "gloves": "#eceaf0",
+          "sleeves": "#1f1f27"
         }
       },
       {
@@ -2392,7 +2394,9 @@
           "hatColor": "#e2b423",
           "outline": false,
           "shade": 0.3,
-          "hatKnit": 1.2
+          "hatKnit": 1.2,
+          "gloves": "#e6e2dc",
+          "sleeves": "#1d1d22"
         }
       },
       {
@@ -5523,6 +5527,67 @@
         }
       },
       {
+        "id": "driverLook",
+        "type": "look",
+        "params": {
+          "bloomStrength": 0.8,
+          "bloomThreshold": 0.7,
+          "bloomRadius": 0.7,
+          "saturation": 1.1,
+          "contrast": 1.4,
+          "shadows": "#8a5058",
+          "highlights": "#fff0e6",
+          "grain": 0.32,
+          "vignette": 0.55,
+          "motionBlur": 0.8,
+          "halation": 0.7,
+          "weave": 0.35,
+          "gate": 0.18,
+          "toon": 1,
+          "toonSteps": 1,
+          "toonShadow": 0.78,
+          "toonSoft": 0.07,
+          "outline": 0.8,
+          "toonGradient": 0.45,
+          "toonRim": 0.55,
+          "toonSpecular": 0.45,
+          "outlineTint": 1,
+          "outlineDepth": 0.05,
+          "toonShadeColor": "#8f86b8",
+          "toonRimColor": "#ffc4a4",
+          "lift": "#0a0408",
+          "gamma": 0.88,
+          "temperature": 0.05,
+          "outlineAlpha": 0.45,
+          "letterbox": 2.39,
+          "grainSize": 1.8,
+          "grainColor": 0.5,
+          "diffusion": 0.22,
+          "softEdges": 0.45,
+          "sunHaze": 0.5,
+          "sunHazeColor": "#ffc4a8",
+          "sunHazeDir": [
+            0.2,
+            0.035,
+            -1
+          ],
+          "sunHazeDepth": 420,
+          "sunHazeSpread": 18,
+          "sunHazeHeight": 10,
+          "playBars": 0,
+          "gloss": 0.65,
+          "glossSky": "#5a3040",
+          "glossHorizon": "#c08a80",
+          "glossGround": "#1a0c10",
+          "wear": 0.55,
+          "relief": 0.45,
+          "sheen": 0.35,
+          "occlusion": 0.7,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#10141c"
+        }
+      },
+      {
         "id": "fireGlints",
         "type": "glints",
         "params": {
@@ -7853,7 +7918,7 @@
             0,
             3
           ],
-          "color": "#7a4212",
+          "color": "#3a1c08",
           "unlit": true,
           "shadows": false
         }
@@ -7898,9 +7963,34 @@
           ],
           "size": 0.088,
           "side": "right",
-          "color": "#f0d9a8",
-          "tips": "#c08f62",
+          "color": "#fff0cc",
+          "tips": "#d8a878",
           "sleeve": "#3a0f16"
+        }
+      },
+      {
+        "id": "leatherHand",
+        "type": "bigHand",
+        "params": {
+          "position": [
+            -3000,
+            941,
+            1000
+          ],
+          "rotation": [
+            0,
+            0,
+            -138
+          ],
+          "size": 0.19,
+          "side": "right",
+          "color": "#e6d6e6",
+          "tips": "#e6d6e6",
+          "knit": 0,
+          "roughness": 0.55,
+          "sleeve": "#d8c6dc",
+          "charm": "eye",
+          "charmColor": "#c01030"
         }
       },
       {
@@ -7917,7 +8007,9 @@
             -30,
             42
           ],
-          "size": 0.085
+          "size": 0.072,
+          "color": "#ffffff",
+          "roughness": 0.4
         }
       },
       {
@@ -7945,18 +8037,93 @@
         }
       },
       {
+        "id": "fistLamp3",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.09,
+            0.014,
+            0.01
+          ],
+          "position": [
+            -2999.62,
+            941.12,
+            999.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#c0a060",
+          "unlit": true,
+          "shadows": false
+        }
+      },
+      {
+        "id": "fistLamp2",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.018,
+            0.018,
+            0.01
+          ],
+          "position": [
+            -2999.7,
+            941.115,
+            999.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#8a7a90",
+          "unlit": true,
+          "shadows": false
+        }
+      },
+      {
+        "id": "fistLamp1",
+        "type": "primitive",
+        "params": {
+          "shape": "box",
+          "size": [
+            0.035,
+            0.05,
+            0.01
+          ],
+          "position": [
+            -2999.76,
+            941.12,
+            999.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#a01030",
+          "unlit": true,
+          "shadows": false
+        }
+      },
+      {
         "id": "grabLook",
         "type": "look",
         "params": {
           "bloomStrength": 0.75,
           "bloomThreshold": 0.82,
           "bloomRadius": 0.9,
-          "saturation": 1.12,
-          "contrast": 1.32,
-          "shadows": "#7a3c22",
-          "highlights": "#ffdca4",
+          "saturation": 1.0,
+          "contrast": 1.42,
+          "shadows": "#5a2a16",
+          "highlights": "#ffeabc",
           "grain": 0.25,
-          "vignette": 0.45,
+          "vignette": 0.5,
           "motionBlur": 0.5,
           "halation": 0.75,
           "weave": 0.35,
@@ -7971,11 +8138,11 @@
           "toonSpecular": 0.45,
           "outlineTint": 1,
           "outlineDepth": 0.05,
-          "toonShadeColor": "#7a3a20",
+          "toonShadeColor": "#6a3418",
           "toonRimColor": "#ffce84",
           "lift": "#0c0604",
-          "gamma": 1.0,
-          "temperature": 0.3,
+          "gamma": 0.92,
+          "temperature": 0.08,
           "outlineAlpha": 0.25,
           "letterbox": 2.39,
           "grainSize": 1.8,
@@ -7984,12 +8151,12 @@
           "softEdges": 0.45,
           "playBars": 0,
           "gloss": 0.75,
-          "occlusion": 0.5,
-          "occlusionSize": 0.12,
+          "occlusion": 0.9,
+          "occlusionSize": 0.05,
           "occlusionColor": "#140604",
-          "glossSky": "#c98a4a",
+          "glossSky": "#e8d8c8",
           "glossHorizon": "#ffe0a8",
-          "glossGround": "#1c0f0a"
+          "glossGround": "#4a2c28"
         }
       },
       {
@@ -7999,10 +8166,10 @@
           "bloomStrength": 0.8,
           "bloomThreshold": 0.85,
           "bloomRadius": 0.9,
-          "saturation": 1.0,
+          "saturation": 0.9,
           "contrast": 1.32,
-          "shadows": "#5a2c78",
-          "highlights": "#ffd2ea",
+          "shadows": "#3c2450",
+          "highlights": "#ffe2e6",
           "grain": 0.25,
           "vignette": 0.45,
           "motionBlur": 0.5,
@@ -8011,7 +8178,7 @@
           "gate": 0.18,
           "toon": 1,
           "toonSteps": 1,
-          "toonShadow": 0.7,
+          "toonShadow": 0.5,
           "toonSoft": 0.07,
           "outline": 0.4,
           "toonGradient": 0.45,
@@ -8019,11 +8186,11 @@
           "toonSpecular": 0.45,
           "outlineTint": 1,
           "outlineDepth": 0.05,
-          "toonShadeColor": "#6a3a8a",
+          "toonShadeColor": "#8a6a96",
           "toonRimColor": "#ff9ad0",
           "lift": "#12081c",
           "gamma": 1.0,
-          "temperature": -0.25,
+          "temperature": -0.05,
           "outlineAlpha": 0.25,
           "letterbox": 2.39,
           "grainSize": 1.8,
@@ -11614,19 +11781,19 @@
         0
       ],
       "fov": 40,
-      "roll": 0.18,
+      "roll": 0.1,
       "toOffset": [
-        0.0,
-        1.03,
+        0.03,
+        0.995,
         0.52
       ],
       "toLookOffset": [
-        -0.04,
-        1.01,
+        -0.01,
+        0.975,
         0
       ],
       "toFov": null,
-      "toRoll": -0.1,
+      "toRoll": 0.34,
       "align": "yaw",
       "lag": 0,
       "near": 0.03,
@@ -12939,29 +13106,29 @@
       "target": "beanie",
       "part": "root",
       "offset": [
-        0.0,
-        1.03,
-        0.52
+        0.03,
+        0.995,
+        0.5
       ],
       "lookOffset": [
-        -0.015,
-        1.005,
+        0.01,
+        0.965,
         0
       ],
       "fov": 40,
-      "roll": -0.1,
+      "roll": 0.34,
       "toOffset": [
-        0.04,
-        1.01,
-        0.46
+        0.05,
+        0.965,
+        0.42
       ],
       "toLookOffset": [
-        0.0,
-        1.0,
+        0.015,
+        0.955,
         0
       ],
       "toFov": null,
-      "toRoll": -0.2,
+      "toRoll": 0.46,
       "align": "yaw",
       "lag": 0,
       "near": 0.03,
@@ -12974,16 +13141,16 @@
     "fistLight": {
       "type": "static",
       "fov": 24,
-      "roll": 0.3,
+      "roll": 0.0,
       "duration": 0.65,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 0.3,
-      "focus": 0.7,
+      "aperture": 0.35,
+      "focus": 0.88,
       "pos": [
-        -3000.05,
-        941.05,
-        1000.75
+        -3000,
+        941,
+        1000.95
       ],
       "look": [
         -3000,
@@ -12996,21 +13163,21 @@
       "target": "driver",
       "part": "root",
       "offset": [
-        0.86,
-        1.12,
-        0.3
+        0.95,
+        0.92,
+        0.26
       ],
       "lookOffset": [
-        0.0,
+        0,
         1.0,
-        0.16
+        0.2
       ],
-      "fov": 58,
+      "fov": 60,
       "roll": 0,
       "toOffset": [
-        0.82,
-        1.12,
-        0.34
+        0.9,
+        0.94,
+        0.3
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -16004,7 +16171,7 @@
     },
     {
       "target": "ambient.intensity",
-      "expr": "t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, 0.3, 0.3, 0.26, 0.6, 0.16)) : (t >= 92.06 && t < 99.93 ? 1.25 : (t >= 84.27 && t < 92.06 ? 0.65 : (t < 6.9 ? 0.3 : (cabin ? 0.3 : -1))))"
+      "expr": "t >= 177.1 && t < 178.1 ? (0.32) : (t >= 177.1 && t < 178.1 ? (0.16) : (t >= 172.4 && t < 176.45 ? (0.18) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, 0.3, 0.3, 0.26, 0.6, 0.16)) : (t >= 92.06 && t < 99.93 ? 1.25 : (t >= 84.27 && t < 92.06 ? 0.65 : (t < 6.9 ? 0.3 : (cabin ? 0.3 : -1)))))))"
     },
     {
       "target": "openSun.visible",
@@ -16016,7 +16183,7 @@
     },
     {
       "target": "frame.exposure",
-      "expr": "cabin ? 1.12 : 1.05"
+      "expr": "t >= 172.4 && t < 176.45 ? (1.0) : (t >= 172.4 && t < 176.45 ? (0.9) : (cabin ? 1.12 : 1.05))"
     },
     {
       "target": "look.shadow",
@@ -16560,7 +16727,7 @@
     },
     {
       "target": "duelLook.visible",
-      "expr": "t >= 172.4 && t < 177.1 ? (0) : (t >= 120.58 && t < 200.16 ? 1 : 0)"
+      "expr": "t >= 177.1 && t < 178.1 ? (0) : (t >= 172.4 && t < 177.1 ? (0) : (t >= 120.58 && t < 200.16 ? 1 : 0))"
     },
     {
       "target": "duskFog.visible",
@@ -17244,7 +17411,7 @@
     },
     {
       "target": "driver.armsUp",
-      "expr": "t >= 101.9 && t < 103.2 ? (0.3) : (0)"
+      "expr": "t >= 177.1 && t < 178.1 ? (0.18) : (t >= 101.9 && t < 103.2 ? (0.3) : (0))"
     },
     {
       "target": "eyeBig.visible",
@@ -17780,39 +17947,39 @@
     },
     {
       "target": "gloveHand.x",
-      "expr": "t >= 176.45 && t < 177.1 ? (-0.02) : keys(t - 172.4, 0, -0.2, 1.3, -0.19, 1.75, -0.14, 2.1, -0.052, 4, -0.04)"
+      "expr": "keys(t - 172.4, 0, -0.2, 1.3, -0.19, 1.75, -0.13, 2.1, -0.018, 4, -0.01)"
     },
     {
       "target": "gloveHand.y",
-      "expr": "t >= 176.45 && t < 177.1 ? (40) : keys(t - 172.4, 0, 0.05, 1.3, 0.06, 1.75, 0.09, 2.1, 0.05, 4, 0.035)"
+      "expr": "keys(t - 172.4, 0, 0.05, 1.3, 0.06, 1.75, 0.09, 2.1, 0.05, 4, 0.04)"
     },
     {
       "target": "gloveHand.z",
-      "expr": "t >= 176.45 && t < 177.1 ? (0.1) : keys(t - 172.4, 0, 0.14, 1.3, 0.16, 1.75, 0.24, 2.1, 0.2, 4, 0.195)"
+      "expr": "keys(t - 172.4, 0, 0.14, 1.3, 0.16, 1.75, 0.22, 2.1, 0.165, 4, 0.155)"
     },
     {
       "target": "gloveHand.twist",
-      "expr": "t >= 176.45 && t < 177.1 ? (0.1) : keys(t - 172.4, 0, 0.3, 1.3, 0.27, 1.75, 0.17, 2.1, 0.07, 4, 0.05)"
+      "expr": "keys(t - 172.4, 0, 0.3, 1.3, 0.27, 1.75, 0.17, 2.1, 0.02, 4, 0.0)"
     },
     {
       "target": "gloveHand.grip",
-      "expr": "t >= 176.45 && t < 177.1 ? (0.62) : keys(t - 172.4, 0, 0.08, 1.3, 0.12, 1.75, 0.0, 2.1, 0.1, 4, 0.2) + 0.02 * sin(t * 19)"
+      "expr": "keys(t - 172.4, 0, 0.08, 1.3, 0.12, 1.75, 0.0, 2.1, 0.08, 4, 0.16) + 0.02 * sin(t * 19)"
     },
     {
       "target": "bot.x",
-      "expr": "t >= 176.45 && t < 177.1 ? (0.0) : keys(t - 172.4, 0, 0.13, 1.5, 0.14, 2.6, 0.19, 3.3, 0.175, 4, 0.14)"
+      "expr": "keys(t - 172.4, 0, 0.13, 1.5, 0.14, 2.1, 0.125, 3.0, 0.1, 4, 0.082)"
     },
     {
       "target": "bot.y",
-      "expr": "t >= 176.45 && t < 177.1 ? (39.93) : keys(t - 172.4, 0, -0.1, 1.5, -0.06, 2.6, 0.03, 3.3, 0.03, 4, 0.02)"
+      "expr": "keys(t - 172.4, 0, -0.1, 1.5, -0.06, 2.1, 0.02, 3.0, 0.045, 4, 0.04)"
     },
     {
       "target": "bot.z",
-      "expr": "t >= 176.45 && t < 177.1 ? (0.16) : keys(t - 172.4, 0, 0.12, 1.5, 0.16, 2.6, 0.18, 4, 0.24)"
+      "expr": "keys(t - 172.4, 0, 0.12, 1.5, 0.16, 2.6, 0.18, 4, 0.24)"
     },
     {
       "target": "bot.charge",
-      "expr": "t >= 176.45 && t < 177.1 ? keys(t - 176.45, 0, 3, 0.2, 1.6, 0.65, 0.9) : keys(t - 172.4, 0, 0.35, 2.6, 0.5, 3.6, 1.3, 4.05, 3)"
+      "expr": "keys(t - 172.4, 0, 0.35, 2.6, 0.7, 3.3, 1.5, 4.05, 3)"
     },
     {
       "target": "bot.claw",
@@ -17836,11 +18003,11 @@
     },
     {
       "target": "gloveHand.visible",
-      "expr": "t >= 172.4 && t < 177.1 ? 1 : 0"
+      "expr": "t >= 172.4 && t < 176.45 ? 1 : 0"
     },
     {
       "target": "bot.visible",
-      "expr": "t >= 172.4 && t < 177.1 ? 1 : 0"
+      "expr": "t >= 172.4 && t < 176.45 ? 1 : 0"
     },
     {
       "target": "grabLook.visible",
@@ -18049,6 +18216,54 @@
     {
       "target": "fireDancer.hairZ",
       "expr": "t >= 130.86 && t < 131.27 ? keys(t - 130.86, 0, 0, 0.08, -30, 0.14, -95, 0.23, -95, 0.28, 20) : 0"
+    },
+    {
+      "target": "gloveHand.splay",
+      "expr": "keys(t - 172.4, 0, 1, 1.75, 1.7, 4, 1.6)"
+    },
+    {
+      "target": "leatherHand.visible",
+      "expr": "t >= 176.45 && t < 177.1 ? 1 : 0"
+    },
+    {
+      "target": "leatherHand.grip",
+      "expr": "0.86"
+    },
+    {
+      "target": "leatherHand.point",
+      "expr": "0.85"
+    },
+    {
+      "target": "leatherHand.x",
+      "expr": "-0.05"
+    },
+    {
+      "target": "leatherHand.y",
+      "expr": "0.06"
+    },
+    {
+      "target": "leatherHand.charmGlow",
+      "expr": "keys(t - 176.45, 0, 3, 0.12, 2, 0.28, 0.5, 0.4, 0, 0.65, 0)"
+    },
+    {
+      "target": "fistLamp1.visible",
+      "expr": "t >= 176.45 && t < 177.1 ? 1 : 0"
+    },
+    {
+      "target": "fistLamp2.visible",
+      "expr": "t >= 176.45 && t < 177.1 ? 1 : 0"
+    },
+    {
+      "target": "fistLamp3.visible",
+      "expr": "t >= 176.45 && t < 177.1 ? 1 : 0"
+    },
+    {
+      "target": "driverLook.visible",
+      "expr": "t >= 177.1 && t < 178.1 ? 1 : 0"
+    },
+    {
+      "target": "driver.z",
+      "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (0)"
     }
   ],
   "rules": [
