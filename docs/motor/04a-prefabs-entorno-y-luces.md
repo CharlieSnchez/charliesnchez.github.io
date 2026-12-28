@@ -41,6 +41,11 @@ Rodea siempre a la cámara. La prop `dawn` mezcla los colores de noche y amanece
 | `size` | número | 1600 | 100–4000 | Tamaño del plano (m). |
 | `position` | vec3 | `[0,0,0]` | | Posición. |
 | `sharpness` | número | 0 | 0–1 | 0 = olas suaves … 1 = crestas finas y brillantes (terreno negro brillante). |
+| `contour` | número | 0 | 0–1 | 1 = las vetas pasan a ser líneas cerradas y limpias, como las curvas de nivel de un mapa, sobre un suelo liso y mojado. |
+| `lineWidth` | número | 0.12 | 0.01–5 | Grosor de esas líneas (m); la prop `veins` lo multiplica. |
+| `relief` | número | 1 | 0–4 | Cuánto relieve aparenta ese suelo. |
+| `shine` | número | 0 | 0–4 | Brillos mojados, del color `crest`. |
+| `lightFrom` | entidad | '' | – | La lámpara (`light`) sigue a esa entidad en vez de quedarse en `lightAt` (el resplandor de un coche en el suelo). |
 | `lightColor` | color | `#ffc477` | | Color de una lámpara cercana al agua. |
 | `lightAt` | vec3 | `[0,0,0]` | | Dónde está, en metros desde `position`. |
 | `lightReach` | número | 20 | 1–500 | Hasta dónde llega (m). |

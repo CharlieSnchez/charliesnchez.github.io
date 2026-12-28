@@ -525,11 +525,11 @@
         "type": "vehicle",
         "params": {
           "kind": "limo",
-          "color": "#f4efe8",
-          "windowColor": "#ff1420",
+          "color": "#4a4644",
+          "windowColor": "#ff2a12",
           "trailColor": "#4f9dff",
           "lightColor": "#ff1420",
-          "lightIntensity": 60,
+          "lightIntensity": 4,
           "position": [
             0,
             0,
@@ -538,7 +538,8 @@
           "scale": 1,
           "trailLength": 60,
           "model": "assets/models/limo.glb",
-          "bodyGlow": "#fff4ea"
+          "bodyGlow": "#2a0a06",
+          "metalness": 0.25
         }
       },
       {
@@ -556,11 +557,11 @@
         "type": "sea",
         "params": {
           "deep": "#000000",
-          "crest": "#7a7a7a",
+          "crest": "#8a8a8a",
           "vein": "#ff1420",
           "veinAmount": 1,
           "dawnTint": "#000000",
-          "scale": 0.22,
+          "scale": 0.2,
           "speed": 0.02,
           "size": 420,
           "position": [
@@ -568,14 +569,21 @@
             0,
             0
           ],
-          "sharpness": 1
+          "sharpness": 1,
+          "contour": 1,
+          "lineWidth": 0.13,
+          "relief": 0.9,
+          "shine": 1.1,
+          "lightFrom": "limoCar",
+          "lightColor": "#ff3a14",
+          "lightReach": 5
         }
       },
       {
         "id": "dancerE",
         "type": "character",
         "params": {
-          "skin": "#c4c4c4",
+          "skin": "#b4b4b4",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#0c0c0d",
@@ -593,12 +601,13 @@
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/pose6.glb",
           "rimColor": "#cfd8ff",
-          "rimStrength": 0.8,
+          "rimStrength": 0.4,
           "scatter": 0.2,
           "refine": 1,
           "anatomy": 1,
-          "surface": "skin",
-          "clipSmooth": 0.07
+          "surface": "marble",
+          "clipSmooth": 0.07,
+          "surfaceAmount": 0.7
         },
         "props": {
           "armL": 0.55,
@@ -648,8 +657,8 @@
             7,
             4
           ],
-          "color": "#d8e0ff",
-          "intensity": 40,
+          "color": "#f0f2f6",
+          "intensity": 60,
           "distance": 24
         }
       },
@@ -2599,8 +2608,8 @@
         "id": "elusLook",
         "type": "look",
         "params": {
-          "bloomStrength": 0.8,
-          "bloomThreshold": 0.85,
+          "bloomStrength": 0.95,
+          "bloomThreshold": 0.5,
           "bloomRadius": 1,
           "saturation": 1.1,
           "contrast": 1.08,
@@ -2608,7 +2617,8 @@
           "highlights": "#fff2ea",
           "grain": 0.2,
           "vignette": 0.4,
-          "motionBlur": 0.7
+          "motionBlur": 0.7,
+          "halation": 0.55
         }
       },
       {
@@ -7587,11 +7597,11 @@
     },
     {
       "target": "limoCar.glow",
-      "expr": "1.1 + 0.3 * kick(6)"
+      "expr": "t < 17.93 ? 2.2 : 2 + 0.6 * kick(6)"
     },
     {
       "target": "terrain.veinGlow",
-      "expr": "0.15 + 1.5 * downbeat(2.2)"
+      "expr": "0.05 + 1.9 * smoothstep(0, 0.07, barPhase()) * exp(-1.9 * barPhase())"
     },
     {
       "target": "dancerE.lean",
@@ -9439,6 +9449,10 @@
     {
       "target": "d4.clock",
       "expr": "0.6 * t"
+    },
+    {
+      "target": "terrain.light",
+      "expr": "0.35 + 0.15 * kick(6)"
     }
   ],
   "rules": [
