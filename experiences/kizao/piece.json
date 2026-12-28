@@ -2023,7 +2023,7 @@
           "ride": "alien",
           "seat": [
             0.4,
-            -0.04,
+            -0.13,
             0.04
           ],
           "hold": "shotgun",
@@ -2047,9 +2047,8 @@
           ],
           "slots": "1=jab:upper, 2=cross:upper, 3=hit:upper, 4=thrown:full:still",
           "finish": "glass",
-          "look": "FaceBrow=hide, FaceEyelash=hide, FaceEyeline=hide, EyeHighlight=hide, EyeIris=hide, HairBack=hide",
-          "eye": "cyclops",
-          "eyeSize": 0.75,
+          "look": "Face=hide, Eye=hide, HairBack=hide, Tops=hide, Tie=hide, Bottoms=hide, Shoes=hide",
+          "eye": "normal",
           "outline": false,
           "ride2": "car",
           "seat2": [
@@ -2057,10 +2056,7 @@
             -0.16,
             -0.82
           ],
-          "chromeColor": "#5fb2c6",
-          "lid": 0.34,
-          "lidColor": "#5fb2c6",
-          "eyeIris": "#8d9aa4"
+          "chromeColor": "#98b9ba"
         }
       },
       {
@@ -7196,25 +7192,37 @@
         }
       },
       {
-        "id": "gag",
-        "type": "gagFace",
+        "id": "cyclopsHead",
+        "type": "headModel",
         "params": {
           "on": "thug",
           "position": [
             0,
-            0.085,
-            0.035
+            0.1,
+            0.0
           ],
           "turn": 180,
-          "size": 0.14,
-          "eye": 0.64,
-          "lips": true,
-          "skin": "#7fc4c9",
-          "white": "#f2f2ee",
-          "iris": "#8d9aa4",
-          "inside": "#2a0a10",
-          "teeth": "#f6f1e2",
-          "tongue": "#c8202c"
+          "size": 0.1,
+          "finish": "glass",
+          "color": "#98b9ba",
+          "model": "assets/models/cyclops-calm.glb"
+        }
+      },
+      {
+        "id": "gag",
+        "type": "headModel",
+        "params": {
+          "on": "thug",
+          "position": [
+            0,
+            0.1,
+            0.0
+          ],
+          "turn": 180,
+          "size": 0.1,
+          "finish": "glass",
+          "color": "#98b9ba",
+          "model": "assets/models/cyclops-gag.glb"
         }
       },
       {
@@ -11058,29 +11066,29 @@
       "target": "car",
       "part": "root",
       "offset": [
-        0.22,
-        1.1,
-        -0.42
+        0.12,
+        1.12,
+        -0.3
       ],
       "lookOffset": [
         0.36,
-        0.9,
+        0.88,
         -0.96
       ],
-      "fov": 46,
-      "roll": 0,
+      "fov": 48,
+      "roll": -0.12,
       "toOffset": [
-        0.25,
-        1.08,
-        -0.5
+        0.2,
+        1.06,
+        -0.42
       ],
       "toLookOffset": [
-        0.36,
-        0.9,
+        0.35,
+        0.89,
         -0.96
       ],
       "toFov": null,
-      "toRoll": null,
+      "toRoll": -0.05,
       "align": "yaw",
       "lag": 0.05,
       "near": 0.1,
@@ -11088,7 +11096,7 @@
       "easing": "inOut",
       "hold": 0,
       "aperture": 1.0,
-      "focus": 0.55
+      "focus": 0.6
     },
     "syringeCU": {
       "type": "chase",
@@ -11273,20 +11281,20 @@
       "part": "root",
       "offset": [
         -0.05,
-        1.16,
-        0.62
+        1.3,
+        0.84
       ],
       "lookOffset": [
         0,
-        1.06,
+        1.0,
         0
       ],
       "fov": 40,
       "roll": 0,
       "toOffset": [
         -0.05,
-        1.15,
-        0.58
+        1.29,
+        0.8
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -11298,7 +11306,7 @@
       "easing": "inOut",
       "hold": 0,
       "aperture": 1.0,
-      "focus": 0.61
+      "focus": 0.82
     },
     "flashDriver": {
       "type": "chase",
@@ -11475,19 +11483,19 @@
       "part": "root",
       "offset": [
         0.3,
-        1.18,
+        1.24,
         0.95
       ],
       "lookOffset": [
         0,
-        0.92,
+        0.98,
         0
       ],
       "fov": 50,
       "roll": 0,
       "toOffset": [
         0.22,
-        1.15,
+        1.21,
         0.8
       ],
       "toLookOffset": null,
@@ -11816,21 +11824,21 @@
       "target": "thug",
       "part": "root",
       "offset": [
-        -0.55,
-        1.25,
-        1.3
+        -0.62,
+        1.2,
+        0.72
       ],
       "lookOffset": [
-        0.1,
-        1.1,
-        0
+        0.02,
+        1.13,
+        0.02
       ],
-      "fov": 46,
+      "fov": 40,
       "roll": 0.08,
       "toOffset": [
-        -0.45,
-        1.22,
-        1.05
+        -0.55,
+        1.18,
+        0.62
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -11842,7 +11850,7 @@
       "easing": "inOut",
       "hold": 0,
       "aperture": 1.0,
-      "focus": 1.33
+      "focus": 0.9
     },
     "syringeRack": {
       "type": "chase",
@@ -16036,7 +16044,7 @@
     },
     {
       "target": "thug.look",
-      "expr": "t >= 188.55 && t < 189.66 ? (-0.2) : (t >= 146 && t < 147 ? (0.1) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -1, 0.4, -0.9, 0.55, -0.35)) : (t > 8.6 && t < 10 ? 0.6 * smoothstep(8.6, 9.0, t) : 0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.2) : (t >= 146 && t < 147 ? (0.1) : (t >= 82.05 && t < 82.8 ? (keys(t - 82.05, 0, -1, 0.4, -0.9, 0.55, -0.35)) : (t > 8.6 && t < 10 ? 0.12 * smoothstep(8.6, 9.0, t) : 0)))"
     },
     {
       "target": "ui.caption",
@@ -17507,20 +17515,32 @@
       "expr": "0"
     },
     {
+      "target": "cyclopsHead.visible",
+      "expr": "(t >= 146 && t < 147) || (t >= 170 && t < 171.6) ? 0 : 1"
+    },
+    {
+      "target": "cyclopsHead.smile",
+      "expr": "smoothstep(28.4, 28.6, t) * (1 - smoothstep(28.7, 28.8, t))"
+    },
+    {
+      "target": "cyclopsHead.lookX",
+      "expr": "t < 10 ? -0.05 + 0.03 * smoothstep(8.4, 8.6, t) : 0.03 * sin(t * 0.9)"
+    },
+    {
       "target": "gag.visible",
-      "expr": "t >= 146 && t < 147 ? 1 : 0"
+      "expr": "(t >= 146 && t < 147) || (t >= 170 && t < 171.6) ? 1 : 0"
     },
     {
       "target": "gag.open",
-      "expr": "0.9 + 0.2 * sin(t * 22)"
+      "expr": "0.05 + 0.2 * sin(t * 22)"
     },
     {
       "target": "gag.wag",
-      "expr": "0.03 * sin(t * 17)"
+      "expr": "0.12 + 0.12 * sin(t * 17)"
     },
     {
       "target": "gag.lookX",
-      "expr": "0.08"
+      "expr": "(t < 150 ? 0.06 : -0.09) + 0.02 * sin(t * 31)"
     },
     {
       "target": "gag.lookY",

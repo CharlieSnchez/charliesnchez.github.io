@@ -35,7 +35,8 @@ import { lampFlare, underside } from './flare.js';
 import { painted } from './splash.js';
 import { stainMesh, mirrorMesh, headliner, darkCabin } from './stain.js';
 import { roadsidePrefab, scaffoldPrefab } from './roadside.js';
-import { avatarPrefab } from './avatar.js';
+import { avatarPrefab, glassMaterial } from './avatar.js';
+import { headModelPrefab } from './headmodel.js';
 import { locsHair, wrapShades } from './trinkets.js';
 import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
@@ -2033,6 +2034,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   eyeMacro: eyeMacroPrefab(P),
   mouthMacro: mouthMacroPrefab(P),
   gagFace: gagFacePrefab(P),
+  headModel: headModelPrefab(P, { glassMaterial }),
   bigHand: bigHandPrefab(P),
   microbot: microbotPrefab(P),
   rearMirror: rearMirrorPrefab(P),

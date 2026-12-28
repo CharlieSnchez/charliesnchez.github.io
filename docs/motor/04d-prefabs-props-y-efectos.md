@@ -320,6 +320,20 @@ Una mano modelada (palma, cuatro dedos, pulgar, puño y manga) que se abre y se 
 
 **Props:** `x/y/z`, `charge` (fuerza de la luz; más de 1 deslumbra), `claw` (garras: 0 cerradas, 1 abiertas), `crawl` (mueve las patas, en vueltas). Su luz es un brillo dibujado, no ilumina lo de alrededor.
 
+### headModel — Cabeza modelada (sustituye a la de un avatar)
+
+Una cabeza hecha a medida (`.glb`) que un `avatar` lleva en lugar de la suya: criaturas, máscaras, caras de dibujo. Sigue el hueso de la cabeza y desaparece con el avatar. En el Studio está en Characters.
+
+| Param | Tipo | Defecto | Qué hace |
+| --- | --- | --- | --- |
+| `on` | entidad | | El avatar que la lleva. Oculta su cabeza con su `look`: `Face=hide, Eye=hide, HairBack=hide`. |
+| `model` | modelo | | El `.glb`. La malla `skin` recibe el acabado, `eye` gira con la mirada y el resto conserva sus colores de vértice. |
+| `position` / `turn` / `size` | vec3 / número | `[0,0.095,0]` / 0 / 0.105 | Centro del cráneo desde el hueso (m); giro (180 en los VRM 0.x); metros por unidad del modelo. |
+| `finish` / `color` | select / color | `glass` | Piel: glass (el mismo gel del avatar) · chrome · matte. |
+| `spiritColor` / `gloss` | color / número | `#3f9cff` / 0.84 | Color cuando el avatar se vuelve de luz (`spirit`); brillo del ojo, los dientes y la lengua. |
+
+**Props:** `lookX/lookY` (vueltas), y las formas del modelo que tengan ese nombre: `open`, `smile`, `tongue`, `wag` (0 = como está modelado; admiten negativos).
+
 ### gagFace — Cara de dibujo (ojo saltón, boca enorme, lengua)
 
 Se pone sobre un `avatar` y sigue el hueso de su cabeza. En el Studio está en Characters.

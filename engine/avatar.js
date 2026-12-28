@@ -140,7 +140,7 @@ function grayTexture(tex) {
 }
 
 /** Glass / gel skin: clear coat, a sheen and a fresnel edge that goes pale and bright, the middle deeper and tinted (the cyclops's look). */
-function glassMaterial(color, light) {
+export function glassMaterial(color, light, rest = 1) {   // rest: metres per unit of the mesh (the currents' scale)
   const c = new THREE.Color(color), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
     sheen: 0.7, sheenColor: new THREE.Color('#e6ffff'), sheenRoughness: 0.35, emissive: c.clone().multiplyScalar(0.12), envMapIntensity: 1.6, specularIntensity: 1 });
   m.userData.noToon = true;
@@ -150,10 +150,15 @@ function glassMaterial(color, light) {
     sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRest = position;');
     sh.fragmentShader = `uniform float uSpirit, uSpiritT; uniform vec3 uSpiritC; varying vec3 vRest;
       float spW(vec3 q) { return abs(sin(q.x) * cos(q.y) + sin(q.y * 1.3 + 1.) * cos(q.z) + sin(q.z * 1.1 + 2.) * cos(q.x * 1.2)); }\n` + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
-      { float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb * vec3(0.8, 0.95, 1.0), vec3(0.88, 1.0, 1.0), fr * 0.5);
+      { float fr = pow(clamp(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0001, 1.0), 2.2);   // clamped: a rounding error under 0 would turn into a NaN and black out the picture
+        // thick glass: a made-up room mirrored on it (pale sky, a bright horizon, a dark floor) and light gathering on the far side
+        vec3 gn = normalize(vNormal), gv = normalize(vViewPosition), gr = (vec4(reflect(-gv, gn), 0.) * viewMatrix).xyz, gw = (vec4(gn, 0.) * viewMatrix).xyz;
+        float lum = dot(gl_FragColor.rgb, vec3(0.3, 0.5, 0.2)), sky = smoothstep(-0.12, 0.3, gr.y), band = exp(-36. * (gr.y - 0.16) * (gr.y - 0.16)), core = (1. - fr) * (1. - fr) * (1. - fr);
+        vec3 room = mix(vec3(0.10, 0.14, 0.16), vec3(0.62, 0.74, 0.78), sky) + band * vec3(0.34, 0.33, 0.30);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb * (0.72 + 0.4 * smoothstep(0.5, -0.7, gw.y)) * mix(vec3(1.), vec3(0.72, 0.9, 0.95), core), room * (0.35 + 1.1 * lum), 0.3 + 0.35 * fr);
+        gl_FragColor.rgb += fr * (0.12 + 0.35 * lum) * vec3(0.85, 1.0, 1.0);
         if (uSpirit > 0.001) {   // made of light: a deep glowing body, bright edges, currents running up inside
-          vec3 q = vRest * 26. - vec3(0., uSpiritT * 5., 0.); float w = exp(-spW(q + 0.6 * sin(q.zxy * 0.7)) * 7.);
+          vec3 q = vRest * ${(26 * rest).toFixed(3)} - vec3(0., uSpiritT * 5., 0.); float w = exp(-spW(q + 0.6 * sin(q.zxy * 0.7)) * 7.);
           vec3 l = uSpiritC * (0.3 + 0.35 * dot(gl_FragColor.rgb, vec3(0.333))) + mix(uSpiritC, vec3(1.), 0.55) * (0.95 * pow(fr, 0.75) + 0.6 * w);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, l * max(1., uSpirit), min(1., uSpirit)); } }`);
   };
