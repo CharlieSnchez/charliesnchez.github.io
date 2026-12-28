@@ -1941,14 +1941,40 @@
             }
           ],
           "slots": "1=climb:full:still, 2=jump:full:still, 3=grind:full:still, 4=fall:full:still, 5=carrying:full:still, 6=landing:full:still, 7=cross:upper, 8=jab:upper",
-          "look": "HairBack=#15100d, Tops=#dcdce0, SKIN=#a8714c, EyeIris=#2a1a12, Tie=hide",
-          "chain": true,
+          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=plain#e6e3df, Body=#ae7f61, Tie=hide",
+          "chain": false,
           "chainColor": "#e4e7ee",
-          "earrings": true,
+          "earrings": false,
           "outline": false,
           "shade": 0.3,
-          "beard": "goatee",
-          "beardColor": "#1a0f0b"
+          "beard": "none",
+          "beardColor": "#1a0f0b",
+          "beads": "#efe9dc",
+          "beadsFit": [
+            0,
+            0.02,
+            1.0
+          ]
+        }
+      },
+      {
+        "id": "heroHead",
+        "type": "headModel",
+        "params": {
+          "on": "hero",
+          "position": [
+            0,
+            0.078,
+            0.0
+          ],
+          "turn": 180,
+          "size": 0.095,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/hero-head.glb",
+          "gloss": 0.8,
+          "mimic": true,
+          "jaw": 1.0
         }
       },
       {
@@ -2003,9 +2029,30 @@
             }
           ],
           "slots": "1=thrown:full:still, 2=fall:full:still, 3=carried:full:still, 4=landing:full:still",
-          "look": "Hair=#d2522a, Tops=#8a8a90, Bottoms=#4b6596, Accessory=hide, EyeIris=#3a5a7a",
+          "look": "Hair=#c65f2c, Tops=#8d858a/#5450b4, Bottoms=#4b6596, Accessory=hide, Face=hide, Eye=hide, Body=#c9977a",
           "outline": false,
-          "shade": 0.3
+          "shade": 0.3,
+          "sleeves": "#7c757c"
+        }
+      },
+      {
+        "id": "girlHead",
+        "type": "headModel",
+        "params": {
+          "on": "girl",
+          "position": [
+            0,
+            0.0825,
+            0.0
+          ],
+          "turn": 180,
+          "size": 0.0945,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/girl-head.glb",
+          "gloss": 0.85,
+          "mimic": true,
+          "jaw": 0.7
         }
       },
       {
@@ -2201,38 +2248,26 @@
         }
       },
       {
-        "id": "portrait",
-        "type": "character",
+        "id": "ghostFace",
+        "type": "headModel",
         "params": {
-          "skin": "#e0b08e",
-          "scale": 1,
-          "headwear": "none",
-          "headwearColor": "#1a1a1a",
-          "eyeColor": "#ff2a2a",
-          "path": "",
-          "start": 30,
-          "leader": "",
+          "on": "",
           "position": [
             5000,
-            0,
+            1.5,
             0
           ],
-          "facing": 60,
-          "castShadow": true,
-          "roughness": 0.55,
-          "metalness": 0,
-          "shards": 0,
-          "bandLine": "",
-          "model": "assets/models/dancer.glb",
-          "clip": "",
-          "clipClock": "song",
-          "clipRoot": "full",
-          "modelHeadwear": "model",
-          "rimColor": "#ffd2a0",
-          "rimStrength": 1.6,
-          "scatter": 0,
-          "face": "anime",
-          "irisColor": "#2a4a6a"
+          "turn": 0,
+          "size": 1,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/boy-head.glb",
+          "gloss": 0.8,
+          "knit": 1.2,
+          "knitColor": "#dba428",
+          "stitches": 11,
+          "mimic": true,
+          "jaw": 0.8
         }
       },
       {
@@ -2256,7 +2291,7 @@
             0,
             0
           ],
-          "color": "#000000",
+          "color": "#f1eefa",
           "glowColor": "#ff2a3a",
           "roughness": 0.8,
           "unlit": true,
@@ -2270,13 +2305,13 @@
         "type": "pointLight",
         "params": {
           "position": [
-            5001.2,
-            2.2,
-            1.4
+            5002.4,
+            2.6,
+            3.0
           ],
-          "color": "#ffcfa0",
-          "intensity": 14,
-          "distance": 8
+          "color": "#ffd9b8",
+          "intensity": 9,
+          "distance": 12
         }
       },
       {
@@ -2331,8 +2366,8 @@
               "fade": 0.12
             }
           ],
-          "look": "Hair=hide, HairBack=hide, Bottoms=#2a2930, SKIN=#7a4a32, EyeIris=#2a1a12, Accessory=hide",
-          "hair": "locs",
+          "look": "Hair=hide, HairBack=hide, Face=hide, Eye=hide, Bottoms=#2a2930, Body=#95674e, Accessory=hide",
+          "hair": "none",
           "hairColor": "#c79ab4",
           "glasses": "shades",
           "earrings": false,
@@ -2341,7 +2376,6 @@
           "slots": "1=sit:full:still",
           "gloves": "#eceaf0",
           "sleeves": "#434147",
-          "hairRoot": "#1c1214",
           "glassesFrame": "#a4aeb8",
           "beads": "#b8bcc4",
           "beadsFit": [
@@ -2349,6 +2383,26 @@
             0.034,
             1.15
           ]
+        }
+      },
+      {
+        "id": "driverHead",
+        "type": "headModel",
+        "params": {
+          "on": "driver",
+          "position": [
+            0,
+            0.07,
+            0.0
+          ],
+          "turn": 180,
+          "size": 0.093,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/driver-head.glb",
+          "gloss": 0.8,
+          "mimic": true,
+          "jaw": 0.8
         }
       },
       {
@@ -2393,14 +2447,37 @@
             }
           ],
           "slots": "1=hit:upper",
-          "look": "HairBack=#1b1512, Tops=#1d1d22, Bottoms=#1d1d22, Tie=hide, SKIN=#e8c4a0, EyeIris=#3a2418",
-          "hat": "trapper",
+          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=#1d1d22, Bottoms=#1d1d22, Tie=hide, Body=#c99a7a",
+          "hat": "none",
           "hatColor": "#e2b423",
           "outline": false,
           "shade": 0.3,
           "hatKnit": 1.2,
           "gloves": "#e6e2dc",
           "sleeves": "#1d1d22"
+        }
+      },
+      {
+        "id": "beanieHead",
+        "type": "headModel",
+        "params": {
+          "on": "beanie",
+          "position": [
+            0,
+            0.09,
+            0
+          ],
+          "turn": 180,
+          "size": 0.111,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/boy-head.glb",
+          "gloss": 0.8,
+          "knit": 1.2,
+          "knitColor": "#dba428",
+          "stitches": 11,
+          "mimic": true,
+          "jaw": 0.8
         }
       },
       {
@@ -7170,28 +7247,6 @@
         }
       },
       {
-        "id": "gagHero",
-        "type": "gagFace",
-        "params": {
-          "on": "hero",
-          "position": [
-            0,
-            0.012,
-            0.066
-          ],
-          "turn": 180,
-          "size": 0.05,
-          "eye": 0,
-          "lips": false,
-          "skin": "#a8714c",
-          "white": "#f2f2ee",
-          "iris": "#8d9aa4",
-          "inside": "#2a0a10",
-          "teeth": "#f6f1e2",
-          "tongue": "#c8402c"
-        }
-      },
-      {
         "id": "cyclopsHead",
         "type": "headModel",
         "params": {
@@ -7355,28 +7410,6 @@
           "frame": "#0d0b0e",
           "cabin": "#7a4a5c",
           "glass": "#d9a8c4"
-        }
-      },
-      {
-        "id": "gagBeanie",
-        "type": "gagFace",
-        "params": {
-          "on": "beanie",
-          "position": [
-            0,
-            0.012,
-            0.066
-          ],
-          "turn": 180,
-          "size": 0.046,
-          "eye": 0,
-          "lips": false,
-          "skin": "#e8c4a0",
-          "white": "#f2f2ee",
-          "iris": "#8d9aa4",
-          "inside": "#2a0a10",
-          "teeth": "#f6f1e2",
-          "tongue": "#c8402c"
         }
       },
       {
@@ -10054,26 +10087,26 @@
     "portraitCam": {
       "type": "static",
       "pos": [
-        5000.14,
-        1.5,
-        0.7
+        5000.0,
+        1.0,
+        4.2
       ],
       "look": [
-        5000.1,
-        1.48,
+        5000.0,
+        1.12,
         0
       ],
-      "fov": 32,
+      "fov": 17,
       "roll": 0,
       "toPos": [
-        5000.13,
-        1.51,
-        0.55
+        5000.0,
+        1.02,
+        4.0
       ],
       "toLook": null,
       "toFov": null,
       "toRoll": null,
-      "duration": 6,
+      "duration": 2.4,
       "easing": "linear",
       "hold": 0,
       "aperture": 0,
@@ -11000,32 +11033,32 @@
       "target": "beanie",
       "part": "root",
       "offset": [
-        0.12,
-        1.0,
+        0.1,
+        1.16,
         0.5
       ],
       "lookOffset": [
         0,
-        0.95,
+        1.0,
         0
       ],
       "fov": 40,
       "roll": 0,
       "toOffset": [
-        0.1,
-        0.99,
+        0.08,
+        1.15,
         0.44
       ],
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.56,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
+      "aperture": 0.6,
       "focus": 0.48
     },
     "coupeSpeed": {
@@ -11214,32 +11247,32 @@
       "target": "beanie",
       "part": "root",
       "offset": [
-        0.1,
-        1.0,
+        0.08,
+        1.16,
         0.5
       ],
       "lookOffset": [
         0,
-        0.95,
+        1.0,
         0
       ],
       "fov": 40,
       "roll": 0,
       "toOffset": [
-        0.1,
-        0.99,
+        0.08,
+        1.15,
         0.46
       ],
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.25,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
+      "aperture": 0.6,
       "focus": 0.49
     },
     "flashHero": {
@@ -11253,7 +11286,7 @@
       ],
       "lookOffset": [
         0,
-        0.95,
+        1.02,
         0
       ],
       "fov": 40,
@@ -11455,7 +11488,7 @@
       ],
       "lookOffset": [
         0,
-        1.0,
+        1.05,
         0
       ],
       "fov": 38,
@@ -11469,13 +11502,13 @@
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.9,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
-      "focus": 0.58
+      "aperture": 0.35,
+      "focus": 0.42
     },
     "thugCoupe": {
       "type": "chase",
@@ -12707,8 +12740,8 @@
       "target": "hero",
       "part": "root",
       "offset": [
-        -0.3,
-        1.02,
+        0.14,
+        1.0,
         0.72
       ],
       "lookOffset": [
@@ -12719,9 +12752,9 @@
       "fov": 40,
       "roll": 2.75,
       "toOffset": [
-        -0.26,
-        1.03,
-        0.56
+        0.12,
+        1.02,
+        0.58
       ],
       "toLookOffset": null,
       "toFov": null,
@@ -13513,6 +13546,39 @@
       "hold": 0,
       "aperture": 0.6,
       "focus": 0.55
+    },
+    "beanieScream": {
+      "type": "chase",
+      "target": "beanie",
+      "part": "root",
+      "offset": [
+        0.13,
+        1.05,
+        0.42
+      ],
+      "lookOffset": [
+        0.0,
+        1.0,
+        0
+      ],
+      "fov": 42,
+      "roll": 0.1,
+      "toOffset": [
+        0.1,
+        1.04,
+        0.37
+      ],
+      "toLookOffset": null,
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.05,
+      "duration": 0.8,
+      "easing": "inOut",
+      "hold": 0,
+      "aperture": 0.35,
+      "focus": 0.33
     }
   },
   "sheets": [
@@ -15652,31 +15718,35 @@
     },
     {
       "target": "frame.double",
-      "expr": "(t > 143 && t < 148.6 ? smoothstep(143, 144.3, t) * (1 - smoothstep(147.4, 148.6, t)) : 0)"
+      "expr": "t > 141.6 && t < 144.1 ? smoothstep(141.6, 141.8, t) * (1 - smoothstep(143.9, 144.1, t)) : 0"
     },
     {
-      "target": "portrait.visible",
-      "expr": "t > 141 && t < 149 ? 1 : 0"
+      "target": "ghostFace.visible",
+      "expr": "t > 141.5 && t < 144.2 ? 1 : 0"
+    },
+    {
+      "target": "ghostFace.yaw",
+      "expr": "-0.035 + 0.012 * (t - 141.6)"
+    },
+    {
+      "target": "ghostFace.tilt",
+      "expr": "-0.012"
+    },
+    {
+      "target": "ghostFace.blink",
+      "expr": "0.12"
+    },
+    {
+      "target": "ghostFace.lookX",
+      "expr": "0.03"
     },
     {
       "target": "portraitBg.visible",
-      "expr": "t > 141 && t < 149 ? 1 : 0"
+      "expr": "t > 141.5 && t < 144.2 ? 1 : 0"
     },
     {
       "target": "portraitKey.visible",
-      "expr": "t > 141 && t < 149 ? 1 : 0"
-    },
-    {
-      "target": "portrait.turn",
-      "expr": "-0.06 + 0.05 * sin(t * 0.6)"
-    },
-    {
-      "target": "portrait.run",
-      "expr": "0"
-    },
-    {
-      "target": "portrait.bend",
-      "expr": "-0.1"
+      "expr": "t > 141.5 && t < 144.2 ? 1 : 0"
     },
     {
       "target": "frame.timeScale",
@@ -15736,7 +15806,7 @@
     },
     {
       "target": "hero.look",
-      "expr": "t >= 188.55 && t < 189.66 ? (0.25) : (t >= 179.3 && t < 181.15 ? (0.12 * sin(t * 4)) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (0.12 + 0.03 * sin(t * 13)) : (t >= 101.9 && t < 103.2 ? (0) : (t >= 84.27 && t < 92.06 ? (0.15 * sin(t * 0.8)) : ((t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)))))))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.25) : (t >= 179.3 && t < 181.15 ? (0.12 * sin(t * 4)) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (-0.04 + 0.012 * sin(t * 5)) : (t >= 101.9 && t < 103.2 ? (0) : (t >= 84.27 && t < 92.06 ? (0.15 * sin(t * 0.8)) : ((t < 181.15 ? 0.2 * sin(t * 0.37) : (onfoot.ph == 0 ? 0.6 * smoothstep(181.5, 181.9, t) : (onfoot.ph == 2 ? -0.25 * onfoot.bal : 0))) + (t > 44 && t < 46 ? -0.9 * smoothstep(44.5, 44.75, t) * (1 - smoothstep(45.45, 45.7, t)) : 0)))))))"
     },
     {
       "target": "girl.look",
@@ -15744,7 +15814,7 @@
     },
     {
       "target": "hero.shout",
-      "expr": "((onfoot.ph == 4 && t - onfoot.punchT > 0.05 && t - onfoot.punchT < 0.45 ? 0.9 : 0) + (onfoot.ph == 3 || onfoot.ph == 5 ? 0.6 : 0)) + 0.5 * smoothstep(192.39, 192.54, t) * (1 - smoothstep(193.35, 193.5, t))"
+      "expr": "t >= 139.31 && t < 141.4 ? (0.86 + 0.14 * smoothstep(139.31, 140.4, t)) : (((onfoot.ph == 4 && t - onfoot.punchT > 0.05 && t - onfoot.punchT < 0.45 ? 0.9 : 0) + (onfoot.ph == 3 || onfoot.ph == 5 ? 0.6 : 0)) + 0.5 * smoothstep(192.39, 192.54, t) * (1 - smoothstep(193.35, 193.5, t)))"
     },
     {
       "target": "girl.shout",
@@ -15752,7 +15822,39 @@
     },
     {
       "target": "beanie.shout",
-      "expr": "t >= 172.4 && t < 176.45 ? (keys(t - 172.4, 0, 0.1, 0.9, 0.2, 1.5, 0.35, 2.1, 0.7, 4, 0.75)) : (t >= 154 && t < 154.52 ? (0) : ((t >= 185.77 && t < 195.24 ? 0.4 + 0.4 * max(0, sin(t * 3)) : 0) + 0.7 * smoothstep(145.22, 145.37, t) * (1 - smoothstep(146.09, 146.24, t))))"
+      "expr": "t >= 172.4 && t < 176.45 ? (keys(t - 172.4, 0, 0.1, 0.9, 0.2, 1.5, 0.35, 2.1, 0.7, 4, 0.75)) : (t >= 154 && t < 154.52 ? (1) : ((t >= 185.77 && t < 195.24 ? 0.3 + 0.25 * sin(t * 0.9) * sin(t * 1.7) : 0) + 0.7 * smoothstep(145.22, 145.37, t) * (1 - smoothstep(146.09, 146.24, t))))"
+    },
+    {
+      "target": "beanieHead.fill",
+      "expr": "t >= 49.6 && t < 50.4 ? 0.42 : (t >= 193.5 && t < 194.06 ? 0.34 : 0)"
+    },
+    {
+      "target": "beanieHead.angry",
+      "expr": "t >= 27.8 && t < 28.2 ? 0.9 : 0"
+    },
+    {
+      "target": "beanieHead.grit",
+      "expr": "t >= 27.8 && t < 28.2 ? 0.7 : 0"
+    },
+    {
+      "target": "beanieHead.pop",
+      "expr": "t >= 49.6 && t < 50.4 ? 0.75 + 0.25 * smoothstep(49.6, 49.9, t) : 0"
+    },
+    {
+      "target": "beanieHead.open",
+      "expr": "t >= 49.6 && t < 50.4 ? 1.05 + 0.15 * smoothstep(49.6, 50.2, t) : 0"
+    },
+    {
+      "target": "beanieHead.brows",
+      "expr": "t >= 49.6 && t < 50.4 ? 1 : 0"
+    },
+    {
+      "target": "beanieHead.lookX",
+      "expr": "t >= 49.6 && t < 50.4 ? 0.05 : 0"
+    },
+    {
+      "target": "beanieHead.lookY",
+      "expr": "t >= 49.6 && t < 50.4 ? 0.03 : 0"
     },
     {
       "target": "driver.shout",
@@ -15908,7 +16010,7 @@
     },
     {
       "target": "beanie.angry",
-      "expr": "t >= 154 && t < 154.52 ? (0.9) : (t >= 82.05 && t < 82.8 ? (0) : (0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t)) + 0.8 * smoothstep(172.4, 172.6, t) * (1 - smoothstep(175.8, 176.0, t))))"
+      "expr": "t >= 49.6 && t < 50.4 ? (0) : (t >= 154 && t < 154.52 ? (0.9) : (t >= 82.05 && t < 82.8 ? (0) : (0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t)) + 0.8 * smoothstep(172.4, 172.6, t) * (1 - smoothstep(175.8, 176.0, t)))))"
     },
     {
       "target": "driver.happy",
@@ -16080,7 +16182,39 @@
     },
     {
       "target": "hero.happy",
-      "expr": "t >= 188.55 && t < 189.66 ? (0.7) : (0.9 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (0.7) : (0.35 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t)))"
+    },
+    {
+      "target": "heroHead.open",
+      "expr": "0.62 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.nod",
+      "expr": "-0.03 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.grit",
+      "expr": "0.15 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.smile",
+      "expr": "0.85 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.brows",
+      "expr": "0.4 * smoothstep(42.0, 42.2, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.wide",
+      "expr": "0.05 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+    },
+    {
+      "target": "heroHead.blink",
+      "expr": "-1 * smoothstep(41.9, 42.0, t) * (1 - smoothstep(42.9, 43.0, t))"
+    },
+    {
+      "target": "heroHead.tilt",
+      "expr": "0.035 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
     },
     {
       "target": "flipCar.visible",
@@ -16416,7 +16550,7 @@
     },
     {
       "target": "girl.oh",
-      "expr": "t >= 187.22 && t < 188.05 ? (0.4) : (t >= 154.52 && t < 155.02 ? (0.45) : (t >= 162.2 && t < 167.51 ? 0.35 + 0.1 * sin(t * 2.3) : 0))"
+      "expr": "t >= 187.22 && t < 188.05 ? (0.4) : (t >= 154.52 && t < 155.02 ? (0.45) : (t >= 162.2 && t < 167.51 ? 0.38 + 0.08 * sin(t * 1.1) : 0))"
     },
     {
       "target": "fallGround.visible",
@@ -17236,7 +17370,7 @@
     },
     {
       "target": "beanie.aa",
-      "expr": "t >= 172.4 && t < 176.45 ? (keys(t - 172.4, 0, 0.1, 0.9, 0.3, 1.8, 0.5, 2.2, 0.9, 4, 0.8) * (0.85 + 0.15 * sin(t * 21))) : (t >= 82.05 && t < 82.8 ? (1) : (0))"
+      "expr": "t >= 172.4 && t < 176.45 ? (keys(t - 172.4, 0, 0.1, 0.9, 0.3, 1.8, 0.5, 2.2, 0.9, 4, 0.8)) : (t >= 82.05 && t < 82.8 ? (1) : (0))"
     },
     {
       "target": "beanie.oh",
@@ -17480,7 +17614,7 @@
     },
     {
       "target": "hero.headPitch",
-      "expr": "t >= 188.55 && t < 189.66 ? (-0.05) : (t >= 110.18 && t < 111.15 ? (-0.05) : (t >= 139.31 && t < 141.4 ? (-0.06) : (0)))"
+      "expr": "t >= 188.55 && t < 189.66 ? (-0.05) : (t >= 110.18 && t < 111.15 ? (-0.05) : (t >= 139.31 && t < 141.4 ? (-0.13) : (0)))"
     },
     {
       "target": "duelLook.edge",
@@ -17503,18 +17637,6 @@
       "expr": "t >= 179.3 && t < 181.15 ? (1.3) : (t >= 154.52 && t < 155.02 ? (1.6) : (t >= 154 && t < 154.52 ? (1.6) : (t >= 148.25 && t < 149.38 ? (2.6) : (t >= 146 && t < 147 ? (2.4) : (t >= 139.31 && t < 141.4 ? (2.2) : (0))))))"
     },
     {
-      "target": "gagHero.visible",
-      "expr": "t >= 139.31 && t < 141.4 ? 1 : 0"
-    },
-    {
-      "target": "gagHero.open",
-      "expr": "1.25 + 0.15 * sin(t * 23)"
-    },
-    {
-      "target": "gagHero.tongue",
-      "expr": "0"
-    },
-    {
       "target": "cyclopsHead.visible",
       "expr": "(t >= 146 && t < 147) || (t >= 170 && t < 171.6) ? 0 : 1"
     },
@@ -17532,11 +17654,11 @@
     },
     {
       "target": "gag.open",
-      "expr": "0.05 + 0.2 * sin(t * 22)"
+      "expr": "0.10 + 0.10 * sin(t * 4.1) * sin(t * 2.3)"
     },
     {
       "target": "gag.wag",
-      "expr": "0.12 + 0.12 * sin(t * 17)"
+      "expr": "0.12 + 0.07 * sin(t * 6.5)"
     },
     {
       "target": "gag.lookX",
@@ -17585,18 +17707,6 @@
     {
       "target": "beanie.bend",
       "expr": "t >= 154 && t < 154.52 ? (0.12 + 0.05 * sin(t * 26)) : (0)"
-    },
-    {
-      "target": "gagBeanie.visible",
-      "expr": "t >= 172.4 && t < 176.45 ? (t > 174.1 ? 1 : 0) : (t >= 154 && t < 154.52 ? 1 : 0)"
-    },
-    {
-      "target": "gagBeanie.open",
-      "expr": "t >= 172.4 && t < 176.45 ? (0.55 + 0.3 * smoothstep(174.1, 174.6, t) + 0.12 * sin(t * 23)) : (1.2 + 0.2 * sin(t * 26))"
-    },
-    {
-      "target": "gagBeanie.tongue",
-      "expr": "0"
     },
     {
       "target": "stageWheel.visible",
@@ -17920,7 +18030,7 @@
     },
     {
       "target": "mouthBig.open",
-      "expr": "keys(t - 111.15, 0, 0.25, 0.1, 0.4, 0.27, 0.95, 0.42, 0.12, 0.5, 0.15, 0.66, 1.05, 0.8, 0.8)"
+      "expr": "keys(t - 111.15, 0, 0.1, 0.25, 0.28, 0.45, 0.12, 0.8, 0.2)"
     },
     {
       "target": "hero.spin",
@@ -18325,6 +18435,10 @@
     {
       "target": "driver.z",
       "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (0)"
+    },
+    {
+      "target": "alien.helm",
+      "expr": "(t >= 27.9 && t < 28.15) || (t >= 49.6 && t < 50.4) || (t >= 193.5 && t < 194.06) ? 0 : 1"
     }
   ],
   "rules": [

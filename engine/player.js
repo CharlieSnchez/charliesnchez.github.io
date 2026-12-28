@@ -333,12 +333,14 @@ export async function createPlayer({ container = document.body, base = location.
     return false;
   }
   function cabinOf(shot) {
-    const def = shot && doc.shots[shot.name], id = def?.target; if (!id) return null;
-    const o = kit.entities.get(id)?.inst?.object; if (!o) return null;
-    const lb = localBox(o);
-    if (lb.isEmpty()) return null;
-    o.updateWorldMatrix(true, false); _cab.inv.copy(o.matrixWorld).invert();
-    return lb.containsPoint(_cab.v.copy(camera.position).applyMatrix4(_cab.inv)) ? o : null;
+    const def = shot && doc.shots[shot.name], e = kit.entities.get(def?.target); if (!e) return null;
+    for (const c of [e, kit.entities.get(e.def.params?.ride), kit.entities.get(e.def.params?.ride2)]) {   // the target, or the car it sits in (a close-up of the driver)
+      const o = c?.inst?.object; if (!o) continue;
+      const lb = localBox(o); if (lb.isEmpty()) continue;
+      o.updateWorldMatrix(true, false); _cab.inv.copy(o.matrixWorld).invert();
+      if (lb.containsPoint(_cab.v.copy(camera.position).applyMatrix4(_cab.inv))) return o;
+    }
+    return null;
   }
   function applyCamera(t, dt = 0) {
     if (!live.shot) return;

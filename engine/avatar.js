@@ -17,6 +17,7 @@
 // turn / lean / scale props, so choreography written for characters carries over.
 
 import * as THREE from 'three';
+import { muscles } from './muscles.js';
 import { drawBeard, drawPrism } from './faceextras.js';
 import { dressArms } from './wardrobe.js';
 import { beadNecklace } from './trinkets.js';
@@ -102,7 +103,7 @@ export function parseLook(s) {
   return String(s || '').split(/[,\n]/).map((x) => x.split('=').map((y) => y.trim())).filter(([k, v]) => k && v);
 }
 
-const grayCache = new WeakMap();
+const grayCache = new WeakMap(), plainCache = new WeakMap();
 /** A colour matrix filter (SVG, sRGB) the 2D canvas can draw through: our luminance weights, times a gain. */
 let grayMatrix = null;
 function grayFilter(k) {
@@ -120,9 +121,9 @@ function grayFilter(k) {
 /** A texture as luminance only (its brightest 5 % at 1), to be tinted by the material's colour: recolours hair, clothes, skin.
  *  The pixels go through a colour-matrix filter (GPU); only a 256 px copy is read back, for the histogram. Reading every
  *  pixel in JS cost ~0.5 s per avatar (2.7 s of KIZAO's load); same result to within a level or two. */
-function grayTexture(tex) {
+function grayTexture(tex, plain = false) {
   if (!tex?.image) return tex;
-  if (grayCache.has(tex)) return grayCache.get(tex);
+  const cache = plain ? plainCache : grayCache; if (cache.has(tex)) return cache.get(tex);
   const im = tex.image, w = im.width, h = im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
   const S = Math.min(256, w, h), sc = document.createElement('canvas'); sc.width = sc.height = S;
@@ -136,7 +137,8 @@ function grayTexture(tex) {
     for (let i = 0; i < q.length; i += 4) { const l = Math.min(255, (q[i] * 0.299 + q[i + 1] * 0.587 + q[i + 2] * 0.114) * (255 / top)); q[i] = q[i + 1] = q[i + 2] = l; }
     x.putImageData(d, 0, 0);
   }
-  const t = tex.clone(); t.image = c; t.source = new THREE.Source(c); t.needsUpdate = true; grayCache.set(tex, t); return t;
+  if (plain) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.86; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }   // a drawn vest, a print: only a trace of it stays
+  const t = tex.clone(); t.image = c; t.source = new THREE.Source(c); t.needsUpdate = true; cache.set(tex, t); return t;
 }
 
 /** Glass / gel skin: clear coat, a sheen and a fresnel edge that goes pale and bright, the middle deeper and tinted (the cyclops's look). */
@@ -165,6 +167,18 @@ export function glassMaterial(color, light, rest = 1) {   // rest: metres per un
   return m;
 }
 
+/** A drawn texture in two colours: `a` where it was light, `b` where it was dark (a printed vest over a shirt: two garments, two colours). */
+function duoTexture(tex, a, b) {
+  const g = grayTexture(tex); if (!g?.image) return g;
+  const im = g.image, w = im.width, h = im.height, cv = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const paint = (x, fill, mode) => { x.globalCompositeOperation = mode; x.fillStyle = fill; x.fillRect(0, 0, w, h); };
+  const [lit, x] = cv(), [dark, y] = cv();
+  x.drawImage(im, 0, 0); paint(x, a, 'multiply');
+  y.drawImage(im, 0, 0); paint(y, '#fff', 'difference'); paint(y, b, 'multiply');
+  x.globalCompositeOperation = 'lighter'; x.drawImage(dark, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0);
+  const t = tex.clone(); t.image = lit; t.source = new THREE.Source(lit); t.needsUpdate = true; return t;
+}
+
 /** Restyles a VRM: per material-name fragment a colour (tints the part), 'hide', or 'chrome'; and the outline on / off. */
 function applyLook(vrm, p) {
   const look = parseLook(p.look), chromeM = p.finish === 'chrome' ? new THREE.MeshStandardMaterial({ color: p.chromeColor, metalness: 1, roughness: 0.12 }) : p.finish === 'glass' ? glassMaterial(p.chromeColor, p.spiritColor) : null;
@@ -177,11 +191,14 @@ function applyLook(vrm, p) {
     if (chromeM && rule !== 'keep') { o.material = chromeM; return; }
     for (const m of mats) {
       if (/Outline/.test(m.name || '')) { if (!p.outline) m.visible = false; continue; }
-      if (rule && /^#/.test(rule) && m.isMToonMaterial) {
-        const c = new THREE.Color(rule), lit = m.color?.clone(), shade = m.shadeColorFactor?.clone();
+      if (rule && /^#\w+\/#/.test(rule) && m.isMToonMaterial) {   // two colours: light / dark parts of the drawing
+        const [a, b] = rule.split('/'); m.map = duoTexture(m.map, a, b); if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = m.map;
+        m.color.set('#ffffff'); m.shadeColorFactor?.set('#a78f9c'); m.needsUpdate = true;
+      } else if (rule && /^(plain)?#/.test(rule) && m.isMToonMaterial) {
+        const plain = rule.startsWith('plain'), c = new THREE.Color(rule.replace('plain', '')), lit = m.color?.clone(), shade = m.shadeColorFactor?.clone();
         // the shade keeps its ratio to the lit colour (a darker, a little warmer copy of the new colour)
         const k = lit && shade ? Math.min(1, (shade.r + shade.g + shade.b) / Math.max(0.05, lit.r + lit.g + lit.b)) : 0.7;
-        m.map = grayTexture(m.map); if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = grayTexture(m.shadeMultiplyTexture);
+        m.map = grayTexture(m.map, plain); if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = grayTexture(m.shadeMultiplyTexture, plain);
         m.color.copy(c); m.shadeColorFactor?.copy(c).multiplyScalar(k).lerp(new THREE.Color('#6a2a3a'), 0.12);
         m.needsUpdate = true;
       }
@@ -325,14 +342,14 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
-      gaze: P.entity(''), autoBlink: P.bool(true), physics: P.bool(true), slots: P.text(''),
+      gaze: P.entity(''), autoBlink: P.bool(true), jaw: P.num(1, 0, 1, 0.05), physics: P.bool(true), slots: P.text(''),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
       glasses: P.select('none', ['none', 'sunglasses', 'shades']), glassesFrame: P.color('#cfd6dc'), hairRoot: P.color('#1c1214'), beads: P.color(''), beadsFit: P.vec3([0, 0, 1]), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
       eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01), gloves: P.color(''), sleeves: P.color(''),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
-    //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it). VRoid names its
+    //   EyeIris=#3a2a20, HairBack=hide" (a colour tints the part, keeping its drawn detail; hide removes it; plain#e9e6df: one colour, its drawing wiped off: a printed vest becomes a plain shirt; #8a8288/#4a48a8: the light parts of its drawing in one colour, the dark ones in another). VRoid names its
     //   materials Hair / HairBack / Tops / Bottoms / Shoes / Body…SKIN / Face…SKIN / EyeIris / EyeWhite / FaceBrow / FaceMouth / Accessory
     // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · glass: a clear gel skin in chromeColor (pale, bright edges) · outline: the anime ink line
     // hair … eye: extra pieces on the head (the same as a character's: braids, trapper beanie, sunglasses, chain…), fitted to
@@ -345,6 +362,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     //   progress s1t (0..1; -1 = looping), slot 2 the whole body with s2 / s2t; up to 8 (bind them to what the player does).
     //   A third field holds the clip's own travel: still (the hips keep their first position) · inplace (only their height moves)
     // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist · the prop armed (0/1) hides / shows it
+    // jaw: how far the mouth opens at most (0..1): VRoid's own `aa` is a very wide, very cartoon mouth
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
     // physics: spring bones (hair, cloth) — off freezes them in their rest shape
     props: {
@@ -356,7 +374,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
     // prism (0..1): the irises turn into rings of rainbow
-    // eyeGlow (0..): the eyes turn into pure light in the param eyeGlowColor (above ~1 they bloom)
+    // eyeGlow (0..): the eyes turn into pure light in the param eyeGlowColor (above ~1 they bloom; the eyes of its modelled head, if it wears one)
     // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
     //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
     //   (strength ≈ 0.3 a breeze … 1.5 a fall; it needs physics)
@@ -491,7 +509,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         mixer.update(0);
         mods.forEach((b, i) => wrote[i].copy(b.quaternion)); if (hipsN) wroteHips.copy(hipsN.position);
       };
-      const inst = {
+      const muscle = muscles(), inst = {
         object: root, vrm,
         /** What each clip contributes right now (debugging the layers). */
         weights: () => [...[...clips].map(([n, c]) => [n, c]), ...slots.map((c) => ['s' + c.n, c])].map(([n, c]) => `${n} lo${c.lo.enabled ? c.lo.getEffectiveWeight().toFixed(2) : '-'} up${c.up.enabled ? c.up.getEffectiveWeight().toFixed(2) : '-'} @${c.up.time.toFixed(2)}`).join(' | '),
@@ -542,11 +560,13 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             }
             // shout (the characters' prop): mouth wide open, angry brows — so choreography written for characters drives the face
             const sh = Math.max(0, props.shout || 0), v = (n) => n === 'aa' ? Math.max(props.aa || 0, sh) : n === 'angry' ? Math.max(props.angry || 0, sh * 0.8) : props[n] || 0;
-            for (const n of EXPRESSIONS) E.setValue(n, Math.min(1, Math.max(0, n === 'blink' ? blink * (1 - Math.max(props.surprised || 0, sh, 0)) : v(n))));
+            inst.lids = blink;
+            const max = (n) => n === 'aa' || n === 'oh' || n === 'surprised' ? p.jaw : 1;   // eased like muscles; jaw: how far the mouth opens at most
+            for (const n of EXPRESSIONS) E.setValue(n, muscle.ease(n === 'aa' || n === 'oh' ? 'open' + n : n, Math.min(1, Math.max(0, n === 'blink' ? blink * (1 - Math.max(props.surprised || 0, sh, 0)) : v(n))) * max(n), dt));
           }
           prism?.userData.set(props.prism, t);
           const sp = vrm.scene.userData.spirit; if (sp) { sp.uSpirit.value = Math.max(0, props.spirit || 0); sp.uSpiritT.value = t; }
-          if (glowEyes) { const k = Math.max(0, props.eyeGlow || 0); glowEyes.visible = k > 0.01; glowEyes.material.color.set(p.eyeGlowColor).multiplyScalar(k); }
+          if (glowEyes) { const k = Math.max(0, props.eyeGlow || 0); glowEyes.visible = k > 0.01 && !inst.faceless; glowEyes.material.color.set(p.eyeGlowColor).multiplyScalar(k); }
           const target = props.gazeOn > 0.5 && p.gaze && entities.get(p.gaze)?.inst?.object;
           if (vrm.lookAt) { vrm.lookAt.target = target || null; vrm.lookAt.autoUpdate = !!target; if (!target) vrm.lookAt.reset?.(); }
           setWind(props.windX || 0, props.windY || 0, props.windZ || 0);

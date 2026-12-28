@@ -149,6 +149,11 @@
   {
     "t": 49.6,
     "type": "shot",
+    "shot": "beanieScream"
+  },
+  {
+    "t": 50.4,
+    "type": "shot",
     "shot": "coupeInside"
   },
   {

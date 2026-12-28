@@ -1434,14 +1434,14 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
     //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
     //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, flare: 0 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, helm: 1, flare: 0 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · helm: 0 hides the steering wheel (a close-up of the driver from the dashboard) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
       const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 }); mBody.userData.paint = true;   // look.gloss mirrors the place in it (needs toon); param shine does without
       matter(mBody, { shine: p.shine });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
-      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = []; let wheelOnly = null;
+      const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = []; let wheelOnly = null, helm = null;
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
       const mTyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
       const src = p.model && model?.(p.model)?.scene;
@@ -1499,7 +1499,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
               for (const sx of [-1, 1]) list.push(drapeGeometry(W * 0.375, cp ? 0.27 : 0.4, 0.145).translate(0, bh / 2 + 0.012, 0).rotateX(-0.18).translate(sx * W * 0.22, by, -0.18));
               const lm = new THREE.Mesh(mergeGeo(list), lace); lm.castShadow = false; body.add(lm);
             }
-            const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 6, 20), mDark); wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45; body.add(wheel);
+            const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 10, 44), mDark); helm = wheel; wheel.position.set(W * 0.22 * (p.wheelSide === 'right' ? -1 : 1), belt + 0.05, z1 - 0.48); wheel.rotation.x = -0.45;
             wheelOnly = wheel.clone(); wheelOnly.position.z -= 0.14; wheelOnly.position.y -= 0.05; wheelOnly.scale.setScalar(0.88); for (const a of [0, 1.9, -1.9]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.015).translate(0, -0.08, 0), mDark); sp.rotation.z = a; wheelOnly.add(sp); }   // the ghost's own wheel, with spokes: shown only then
           }
           if (cp) {
@@ -1557,7 +1557,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
         }
       }
       for (const o of doors) mergeByMaterial(o.g);
-      if (!src) mergeByMaterial(body); if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
+      if (!src) mergeByMaterial(body); if (helm) { helm.castShadow = helm.receiveShadow = true; body.add(helm); } if (wheelOnly) { wheelOnly.visible = false; body.add(wheelOnly); }   // the sculpted body is static: one mesh per material (≈ 70 draw calls → ≈ 20 with shadows)
       for (const o of doors) body.add(o.g);
       let stain = null, juice = null, mirror = null; const lining = new THREE.Group();
       if (!src && p.interior && (p.kind === 'sedan' || p.kind === 'coupe')) {   // on the inside of the windscreen: a stain; under the roof: the mirror
@@ -1591,7 +1591,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
         carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateWorldMatrix(true, false); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
-          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); flare?.set(props.flare || 0); lining.visible = props.lining !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0;
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); flare?.set(props.flare || 0); lining.visible = props.lining !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0; if (helm && !ghosted) helm.visible = props.helm !== 0;
           const host = p.attach && entities.get(p.attach)?.inst?.part?.(p.attachPart);
           if (host) {   // local to the body part, then into the world
             g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(1);

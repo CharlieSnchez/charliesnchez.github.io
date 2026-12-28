@@ -326,13 +326,16 @@ Una cabeza hecha a medida (`.glb`) que un `avatar` lleva en lugar de la suya: cr
 
 | Param | Tipo | Defecto | Qué hace |
 | --- | --- | --- | --- |
-| `on` | entidad | | El avatar que la lleva. Oculta su cabeza con su `look`: `Face=hide, Eye=hide, HairBack=hide`. |
-| `model` | modelo | | El `.glb`. La malla `skin` recibe el acabado, `eye` gira con la mirada y el resto conserva sus colores de vértice. |
+| `on` | entidad | | El avatar que la lleva. Oculta su cabeza con su `look`: `Face=hide, Eye=hide, HairBack=hide` (y tiñe el cuerpo con `Body=`, no con `SKIN=`, que también coincide con la cara). Vacío: la cabeza se queda quieta en `position` (m), por ejemplo para una doble exposición. |
+| `model` | modelo | | El `.glb`. La malla `skin` recibe el acabado; `knit` es lana; `matte`, mate (cejas, pelo, barba); `eye`, `eyeL` y `eyeR` giran con la mirada; el resto conserva sus colores de vértice y brilla (dientes, lengua). |
 | `position` / `turn` / `size` | vec3 / número | `[0,0.095,0]` / 0 / 0.105 | Centro del cráneo desde el hueso (m); giro (180 en los VRM 0.x); metros por unidad del modelo. |
-| `finish` / `color` | select / color | `glass` | Piel: glass (el mismo gel del avatar) · chrome · matte. |
+| `finish` / `color` | select / color | `glass` | Piel: glass (el mismo gel del avatar) · chrome · matte · skin (piel viva: la luz se cuela, rojiza, por el borde de la sombra). Con `skin`, los colores de vértice pintan la cara: deja `color` en blanco. |
+| `soft` | número | 1 | Cuánta luz se cuela en el acabado `skin`. |
+| `knit` / `knitColor` / `stitches` | número / color / número | 1 / `#e2b423` / 11 | Lana de la malla `knit`: relieve, color y vueltas de punto por radio de cráneo. |
+| `mimic` / `jaw` | bool / número | false / 1 | La cara sigue las expresiones del avatar (`aa`, `shout`, `angry`, `happy`, `blink`…), con inercia de músculo. `jaw`: cuánto abre la boca como máximo. |
 | `spiritColor` / `gloss` | color / número | `#3f9cff` / 0.84 | Color cuando el avatar se vuelve de luz (`spirit`); brillo del ojo, los dientes y la lengua. |
 
-**Props:** `lookX/lookY` (vueltas), y las formas del modelo que tengan ese nombre: `open`, `smile`, `tongue`, `wag` (0 = como está modelado; admiten negativos).
+**Props:** `lookX/lookY` (vueltas), y las formas del modelo que tengan ese nombre: `open`, `smile`, `grit` (enseña los dientes), `angry`, `brows` (cejas arriba), `wide` (ojos muy abiertos), `pop` (los ojos se salen de las órbitas y el iris se encoge: grito de dibujo animado), `blink`, `tongue`, `wag` (0 = como está modelado; admiten negativos). `nod`, `yaw`, `tilt`: giran la cabeza (vueltas). Con `mimic`, se suman a las del avatar. `fill`: luz suave y frontal solo para esta cara (acabado `skin`), para un primer plano en un interior oscuro sin añadir otra luz. El `eyeGlow` del avatar enciende los ojos de esta cabeza.
 
 ### gagFace — Cara de dibujo (ojo saltón, boca enorme, lengua)
 

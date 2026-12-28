@@ -113,8 +113,9 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `hold`, `holdOffset`, `holdTurn` | select, vec3, vec3 | none, 0, 0 | none · shotgun · pistol · bat | Objeto en la mano; `holdTurn` en **medias vueltas**. |
 | `gaze` | entidad | `''` | | Los ojos (y un poco la cabeza) la siguen mientras `gazeOn` = 1. |
 | `autoBlink` | bool | true | | Parpadeo natural (se apaga si está sorprendido o gritando). |
+| `jaw` | número | 1 | 0–1 | Cuánto abre la boca como máximo (la `aa` de VRoid es enorme y muy de dibujo). Los gestos llegan con inercia, como un músculo (`engine/muscles.js`). |
 | `physics` | bool | true | | Spring bones; off = pelo y ropa en reposo. |
-| `look` | texto | `''` | | Recolorea por material VRoid: `"Hair=#e0567a, Tops=#1b1b22, SKIN=#7a4a32, HairBack=hide, Tops=keep"`. |
+| `look` | texto | `''` | | Recolorea por material VRoid: `"Hair=#e0567a, Tops=#1b1b22, SKIN=#7a4a32, HairBack=hide, Tops=keep"`. `Tops=plain#e6e3df`: un color liso, sin el dibujo de la textura (un chaleco pintado pasa a ser una camisa). `Tops=#8a8288/#4a48a8`: dos colores, uno para lo claro del dibujo y otro para lo oscuro. |
 | `finish` / `chromeColor` | select / color | `toon` / `#e8eef4` | toon · chrome | Metal pulido (salvo partes `keep`). |
 | `outline` | bool | true | | Contorno anime del MToon. |
 | `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · locs · spiky · buzz · bun; glasses: none · sunglasses · shades | Accesorios ajustados a la cabeza medida. |
@@ -176,7 +177,7 @@ Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace
 | `plate` / `plateColor` | texto / color | `''` / `#ff2a3a` | | Texto luminoso de matrícula trasera. |
 | `seatCover` | color | vacío | | Fundas de encaje en respaldos. |
 | `mirror` | bool | false | | Retrovisor interior, con una calle pintada (sedan / coupe con `interior`). |
-| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor; `mirrorOn` a 0, solo el retrovisor. |
+| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor; `mirrorOn` a 0, solo el retrovisor; `helm` a 0, el volante (primeros planos de quien conduce desde el salpicadero). |
 | `stainColor` | color | vacío | | Activa la mancha del parabrisas (prop `stain`, 0..1). |
 | `stainEdge` | color | `#ff5a1e` | | Borde de la mancha, por donde pasa la luz. |
 | `stainFrom` | select | `right` | `right`, `left` | Lado por el que entra (left = +x). |
