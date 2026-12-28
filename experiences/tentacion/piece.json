@@ -683,8 +683,8 @@
         "id": "provSky",
         "type": "sky",
         "params": {
-          "nightTop": "#053a5c",
-          "nightHorizon": "#35aacb",
+          "nightTop": "#064468",
+          "nightHorizon": "#8fe4f2",
           "dawnTop": "#4fb0dc",
           "dawnHorizon": "#cfe2ee",
           "sunColor": "#fff3d8",
@@ -728,7 +728,7 @@
         "id": "provFog",
         "type": "fog",
         "params": {
-          "nightColor": "#1a5f80",
+          "nightColor": "#1d6484",
           "dawnColor": "#c3bcae",
           "nightDensity": 0.009,
           "dawnDensity": 0.0065
