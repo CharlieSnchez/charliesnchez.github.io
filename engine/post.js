@@ -76,6 +76,22 @@ const DOF = /* glsl */`uniform sampler2D tScene, tDepth; uniform mat4 projInv; u
     gl_FragColor = vec4(sum / wsum, a);
   }`;
 // contact shadows (ambient occlusion) from the depth alone, half resolution: how much of the space round each point is
+// Light beams from the sun: from each pixel towards it, how much open sky there is on the way (whatever stands in front cuts them). Quarter resolution.
+const RAYS = `
+  uniform sampler2D tDepth; uniform vec2 sun; uniform float aspect, len, spread, streaks, time; varying vec2 vUv;
+  void main() {
+    vec2 d = (sun - vUv) * len; vec2 px = floor(gl_FragCoord.xy); float j = mod(px.x * 3.0 + px.y * 5.0, 9.0) / 9.0, s = 0.0, w = 1.0, tot = 0.0;
+    for (int i = 0; i < 20; i++) {
+      vec2 p = vUv + d * (float(i) + j) / 20.0; vec2 o = (p - sun) * vec2(aspect, 1.0);
+      if (p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0) s += w * step(0.99999, texture2D(tDepth, p).x) * exp(-dot(o, o) / (spread * spread));
+      tot += w; w *= 0.965;
+    }
+    vec2 a = (vUv - sun) * vec2(aspect, 1.0); float an = atan(a.y, a.x), r = length(a);
+    float b = 0.5 + 0.21 * sin(an * 3.0 + 0.6 + time * 0.09) + 0.15 * sin(an * 7.0 + 1.3 - time * 0.07 + 1.2 * sin(an * 2.0)) + 0.09 * sin(an * 17.0 + 4.1 + time * 0.11 + 1.7 * sin(an * 5.0)) + 0.05 * sin(an * 41.0 + 2.2 - time * 0.16);   // beams (whole turns, so they close round the sun), drifting slowly
+    float k = s / tot * mix(1.0, smoothstep(0.1, 0.95, b) * 1.6, streaks * smoothstep(0.03, 0.35, r)) * exp(-r * 1.3);
+    gl_FragColor = vec4(vec3(k), 1.0);
+  }`;
+
 // taken up by something nearer. r = how much light is left (1 = open).
 const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform float radius, scale, aspect; uniform vec2 px; varying vec2 vUv;
   vec3 at(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
@@ -96,7 +112,7 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -167,6 +183,10 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
       float k = (1.0 - exp(-dist / max(sunHazeDepth, 1.0))) * pow(max(dot(rd, sunHazeDir), 0.0), sunHazeSpread) * exp(-max(rd.y, 0.0) * sunHazeHeight);   // it hugs the horizon
       c = mix(c, sunHazeColor, clamp(sunHaze * k, 0.0, 1.0));
     }
+    if (rays > 0.0 && useDepth > 0.5) {   // light beams (RAYS pass), smoothed over its own dither
+      vec2 o = texel * 4.0; float r = 0.0; for (int i = 0; i < 9; i++) r += texture2D(tRays, uv + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * o).r;
+      r *= 1.0 - exp(-length(viewAt(uv)) / max(raysDepth, 0.01));   // little lit air in front of what is near: it stays a silhouette
+      c = 1.0 - (1.0 - c) * (1.0 - min(raysColor * (r / 9.0) * rays, 1.0)); }
     if (halation > 0.0 && useBloom > 0.5) {   // film halation: light bleeding red-orange around the bright parts
       vec3 hb = min(vec3(lum(texture2D(tBloom, uv).rgb * bloom)) * vec3(1.0, 0.32, 0.1) * halation * 1.6, 1.0); c = 1.0 - (1.0 - c) * (1.0 - hb); }
     c = grade(addBloom(c, uv));
@@ -248,7 +268,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
 
 // The composite holds every effect; most shots use a few. Each combination gets its own trimmed copy, where the switches that
 // are at 0 are constants and the compiler drops their code. Until a copy is ready (it compiles in the background) the full one draws.
-const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion'];
+const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
 const trimmed = (off) => COMPOSITE.replace(/uniform float ([^;]+);/g, (_, list) => { const names = list.split(',').map((n) => n.trim()), on = names.filter((n) => !off.has(n));
   return (on.length ? `uniform float ${on.join(', ')};` : '') + names.filter((n) => off.has(n)).map((n) => ` const float ${n} = 0.0;`).join(''); });
 
@@ -277,6 +297,8 @@ export class PostFX {
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
     };
     Object.assign(this.u, { tAO: { value: null }, occlusion: { value: 0 }, occlusionColor: { value: new THREE.Color(0, 0, 0) } });
+    Object.assign(this.u, { tRays: { value: null }, rays: { value: 0 }, raysDepth: { value: 8 }, raysColor: { value: new THREE.Color(1, 1, 1) } });
+    this.mRays = mat(RAYS, { tDepth: { value: null }, sun: { value: new THREE.Vector2() }, aspect: { value: 1 }, len: { value: 0.7 }, spread: { value: 0.5 }, streaks: { value: 0.5 }, time: { value: 0 } });
     this.mAo = mat(AO, { tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, radius: { value: 0.6 }, scale: { value: 1 }, aspect: { value: 1 }, px: { value: new THREE.Vector2() } });
     this.mComp = mat(COMPOSITE, this.u); this.trims = new Map(); this.mat = mat;
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
@@ -302,12 +324,12 @@ export class PostFX {
   _ensure(w, h) {
     if (this.target && this.target.samples !== this.samples) for (const t of [this.target, this.low]) if (t) { t.dispose(); t.samples = this.samples; }
     if (this.target && this.target.width === w && this.target.height === h) return;
-    [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || []), this.ao].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
+    [this.target, this.prev, ...this.mips, ...this.ups, ...(this.blurs || []), this.ao, this.beams].forEach((m) => { m?.depthTexture?.dispose(); m?.dispose(); });
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.target = this._sceneTarget(w, h);
     this.low?.depthTexture?.dispose(); this.low?.dispose(); this.low = null;
     this.prev = new THREE.WebGLRenderTarget(w, h, o); this.prev.texture.internalFormat = 'RGBA8'; this.r.initRenderTarget(this.prev);   // the outgoing shot's last frame
-    this.ao = null;
+    this.ao = this.beams = null;
     this.mips = []; let mw = w >> 1, mh = h >> 1;
     for (let i = 0; i < 4; i++) { mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); this.mips.push(new THREE.WebGLRenderTarget(mw, mh, o)); }
     this.ups = this.mips.slice(0, -1).map((m) => new THREE.WebGLRenderTarget(m.width, m.height, o));
@@ -380,7 +402,7 @@ export class PostFX {
     r.getDrawingBufferSize(this.size); this._ensure(this.size.x, this.size.y);
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
-    const fx = look && (look.p.occlusion > 0 || look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
+    const fx = look && (look.p.occlusion > 0 || look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.rays > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
     if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -393,7 +415,7 @@ export class PostFX {
 
   /** Remember this frame's camera (motion blur compares the next frame with it). */
   /** Textures the post targets hold (the perf meter leaves them out of the content budget). */
-  get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length + (this.ao ? 1 : 0) : 0; }
+  get textureCount() { return this.target ? 2 + 1 + this.mips.length + this.ups.length + this.blurs.length + (this.ao ? 1 : 0) + (this.beams ? 1 : 0) : 0; }
 
   _keepCam(camera) {
     // motionFrame: an object the camera rides inside (a car's cabin). The blur then follows the camera's movement in its frame, not
@@ -441,6 +463,18 @@ export class PostFX {
       u.tAO.value = this.ao.texture; u.occlusionColor.value.set(p.occlusionColor || '#0a1012').convertLinearToSRGB();
     }
     u.occlusion.value = occ;
+    let ray = depth && full ? Math.max(0, p.rays || 0) * Math.max(0, props.rays ?? 1) : 0;
+    if (ray > 0) {
+      const s = (this._sun ||= new THREE.Vector4()).set(...(look?.sun ? [look.sun.x, look.sun.y, look.sun.z] : p.raysDir || [0, 0, -1]), 0).applyMatrix4(camera.matrixWorldInverse), f = -s.z / Math.max(1e-6, Math.hypot(s.x, s.y, s.z)), P = camera.projectionMatrix.elements;
+      const x = f > 0.05 ? 0.5 + 0.5 * (P[0] * s.x / -s.z - P[8]) : 9, y = f > 0.05 ? 0.5 + 0.5 * (P[5] * s.y / -s.z - P[9]) : 9, out = Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5)) - 0.5;
+      ray *= Math.max(0, 1 - Math.max(0, out) / 0.45);   // they fade as the sun leaves the picture
+      if (ray > 0) {
+        this.beams ||= new THREE.WebGLRenderTarget(Math.max(1, this.size.x >> 2), Math.max(1, this.size.y >> 2), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+        const b = this.mRays.uniforms; b.tDepth.value = this.target.depthTexture; b.sun.value.set(x, y); b.aspect.value = this.target.width / this.target.height; b.len.value = p.raysLength ?? 0.7; b.spread.value = p.raysSpread || 0.5; b.streaks.value = p.raysStreaks ?? 0.5; b.time.value = this.time || 0;
+        this._pass(this.mRays, this.beams); u.tRays.value = this.beams.texture; u.raysDepth.value = p.raysDepth || 8; u.raysColor.value.set(p.raysColor || '#ffd9a0').convertLinearToSRGB();
+      }
+    }
+    u.rays.value = ray;
     // motion blur: only for the camera's own movement within a shot (a cut or a jump does not smear)
     let mb = 0;
     if (motion && depth && full && p.motionBlur > 0 && this.prevCam) {
@@ -458,7 +492,7 @@ export class PostFX {
     if (ek > 0) { const w = (p.edgeWidth || 26) / 720, l = Math.hypot(props.edgeX, props.edgeY) || 1; u.edgeAt.value = props.edgeAt > 0 ? props.edgeAt : u.voidDepth.value; u.edgeDir.value.set(props.edgeX / l * w * this.target.height / this.target.width, props.edgeY / l * w); u.edgeColor.value.setHSL(((props.edgeHue % 1) + 1) % 1, 0.9, 0.66, THREE.LinearSRGBColorSpace); }
     const sh = depth ? Math.max(0, (p.sunHaze || 0) * (props.sunHaze ?? 1)) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;
     u.sunHazeColor.value.set(p.sunHazeColor || '#ffe2b0').convertLinearToSRGB(); u.sunHazeDir.value.set(...(p.sunHazeDir || [0, 0, -1])).normalize();
-    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || ek > 0 || sh > 0 || occ > 0) ? 1 : 0;
+    u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || ek > 0 || sh > 0 || occ > 0 || ray > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);
     u.mblur.value = mb; u.projInv.value.copy(camera.projectionMatrixInverse); u.viewInv.value.copy(camera.matrixWorld); u.prevVP.value.copy(this.prevVP);
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control

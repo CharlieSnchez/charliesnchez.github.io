@@ -148,7 +148,8 @@
           "refine": 1,
           "anatomy": 1,
           "surface": "skin",
-          "clipSmooth": 0.07
+          "clipSmooth": 0.07,
+          "tails": 0.6
         },
         "props": {
           "clipSpeed": 0.187
@@ -289,7 +290,8 @@
           "clipSmooth": 0.07,
           "routine": "0: armR 122 0 4, armL 44 0 2, legL 33 0 0 55 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -22 -4, stand 1; 1.6: armR 130 -4 6, armL 48 4 8, legL 31 0 0 55 35, spine -5 -4 2, head -10 -34 -6; 3.4: armR 160 14 38 60, armL 96 22 26 20, legL 30 34 92 50 45, legR 0 0 0 0 25, spine -3 4 -3, hips 0 2 0, head 4 14 6; 5: armR 108 10 14 10, armL 104 6 12 10, legL 66 14 14 50 45, legR -5 0 0 0 25, spine -4 0 -12, hips 0 10 0, head -4 26 4; 6.8: armR 44 16 16 0, armL 140 6 14 0, legL 44 6 4 45 35, legR 2 20 34 0 30, spine 6 10 14, hips 0 -4 0, head 8 -18 12; 8.4: armR 98 38 12 0, armL 86 32 14 0, legL 20 26 40 50 35, legR 0 10 18 0 25, spine 11 0 0, hips 0 0 0, head 12 -6 0; 10: armR 148 0 10 0, armL 70 -10 6 0, legL 16 -24 8 50 25, legR 0 2 2 0 20, spine -14 -8 0, hips -8 0 0, head -16 -14 0; 11.6: armR 120 0 4 0, armL 44 0 2 0, legL 33 0 0 50 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -20 -4",
           "routineGap": 1.29,
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0.5
         },
         "props": {
           "armR": 0,
@@ -331,7 +333,8 @@
           "clip2": "",
           "routine": "0: armL 150 6 6, armR 92 8 24, legR 40 62 112 50 50, legL 0 0 0 34 20, spine -4 0 -3, hips 0 4 0, head -4 14 4, stand 0; 4: armL 156 2 10, armR 98 2 16, legR 46 66 104 50 50, spine -7 4 -5, head -10 24 6; 8: armL 146 10 4, armR 88 14 28, legR 38 58 116 50 50, spine -2 -3 -2, head 0 8 3",
           "routineGap": 4,
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0
         },
         "props": {
           "armL": 0,
@@ -373,7 +376,8 @@
           "clip2": "",
           "routine": "0: armL 158 70 14, armR 62 -58 6, legR 8 -84 10 55 20, legL 2 2 0 34 10, spine -24 0 0, head -14 0 0, stand 0; 4: armL 164 66 8, armR 70 -62 4, legR 8 -90 6 55 20, spine -29 0 0, head -20 6 0; 8: armL 152 74 18, armR 56 -54 8, legR 8 -79 14 55 20, spine -20 0 0, head -9 -4 0",
           "routineGap": 4,
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0
         },
         "props": {
           "armR": 0,
@@ -415,7 +419,8 @@
           "clip2": "",
           "routine": "0: armL 104 84 12, armR 92 76 16, legL 6 20 4 46 10, legR 6 -14 4 46 10, spine 78 0 0, head 20 0 0, stand 0.5; 4: armL 112 80 8, armR 100 72 10, legL 6 23 2 46 10, legR 6 -17 2 46 10, spine 84 -4 0, head 28 0 0; 8: armL 96 88 16, armR 86 80 20, legL 6 17 7 46 10, legR 6 -11 7 46 10, spine 72 4 0, head 12 0 0",
           "routineGap": 4,
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0
         },
         "props": {
           "armL": 0,
@@ -455,7 +460,8 @@
           "surface": "marble",
           "clipSmooth": 0.07,
           "clip2": "",
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0
         },
         "props": {
           "armR": 0,
@@ -616,7 +622,8 @@
           "anatomy": 1,
           "surface": "marble",
           "clipSmooth": 0.07,
-          "surfaceAmount": 0.7
+          "surfaceAmount": 0.7,
+          "tails": 0.55
         },
         "props": {
           "armL": 0.55,
@@ -827,14 +834,18 @@
           "refine": 1,
           "anatomy": 1,
           "surface": "skin",
-          "clipSmooth": 0.07
+          "clipSmooth": 0.07,
+          "tails": 0.52
         },
         "props": {
           "armL": -1,
           "armR": -1,
           "bend": 0.15,
           "clipSpeed": 1.22,
-          "alive": 0.35
+          "alive": 0.35,
+          "windX": 1.4,
+          "windY": 0.4,
+          "windZ": 0.6
         }
       },
       {
@@ -2141,7 +2152,7 @@
             0,
             580
           ],
-          "segments": 200,
+          "segments": 172,
           "height": 0.5,
           "feature": 50,
           "roundness": 0.9,
@@ -2250,11 +2261,17 @@
           "anatomy": 1,
           "surface": "skin",
           "clipSmooth": 0.07,
-          "floor": "beachSand"
+          "floor": "beachSand",
+          "tails": 0.55,
+          "tailsWidth": 0.05
         },
         "props": {
           "clipOffset": 195.4,
-          "clipSpeed": 0.85
+          "clipSpeed": 0.85,
+          "windX": 2.2,
+          "windY": 0.8,
+          "windZ": -0.6,
+          "alive": 0.35
         }
       },
       {
@@ -2312,7 +2329,8 @@
         },
         "props": {
           "clipSpeed": 0.05,
-          "clipOffset": 117.2
+          "clipOffset": 117.2,
+          "alive": 0.4
         }
       },
       {
@@ -2347,7 +2365,8 @@
         },
         "props": {
           "clipSpeed": 0.05,
-          "clipOffset": 128.2
+          "clipOffset": 128.2,
+          "alive": 0.4
         }
       },
       {
@@ -2639,7 +2658,14 @@
           "sunHazeHeight": 2.5,
           "occlusion": 0.8,
           "occlusionSize": 0.8,
-          "occlusionColor": "#1a0f08"
+          "occlusionColor": "#1a0f08",
+          "rays": 0.42,
+          "raysSky": "provSky",
+          "raysColor": "#ffd29a",
+          "raysLength": 0.8,
+          "raysSpread": 0.3,
+          "raysStreaks": 0.6,
+          "raysDepth": 7
         }
       },
       {
@@ -2778,7 +2804,14 @@
           ],
           "sunHazeDepth": 70,
           "sunHazeSpread": 8,
-          "sunHazeHeight": 3
+          "sunHazeHeight": 3,
+          "rays": 0.5,
+          "raysSky": "blueSky",
+          "raysColor": "#ffa468",
+          "raysLength": 0.85,
+          "raysSpread": 0.28,
+          "raysStreaks": 0.55,
+          "raysDepth": 22
         }
       },
       {
@@ -2825,7 +2858,14 @@
           ],
           "sunHazeDepth": 60,
           "sunHazeSpread": 6,
-          "sunHazeHeight": 4
+          "sunHazeHeight": 4,
+          "rays": 0.42,
+          "raysSky": "beachSky",
+          "raysColor": "#ffc48e",
+          "raysLength": 0.85,
+          "raysSpread": 0.3,
+          "raysStreaks": 0.55,
+          "raysDepth": 8
         }
       },
       {
@@ -2871,7 +2911,9 @@
           "rise": 0.08,
           "drift": 0.6,
           "twinkle": 0.5,
-          "seed": 1
+          "seed": 1,
+          "target": "martyr",
+          "reach": 2.4
         }
       },
       {
@@ -2919,7 +2961,9 @@
           "rise": -0.15,
           "drift": 0.5,
           "twinkle": 0.2,
-          "seed": 7
+          "seed": 7,
+          "target": "beachMartyr",
+          "reach": 2.5
         }
       },
       {
@@ -2967,7 +3011,9 @@
           "rise": 0.25,
           "drift": 0.9,
           "twinkle": 0.4,
-          "seed": 21
+          "seed": 21,
+          "target": "coupleA",
+          "reach": 9
         }
       },
       {
@@ -2991,7 +3037,9 @@
           "rise": 0.04,
           "drift": 0.35,
           "twinkle": 0.3,
-          "seed": 7
+          "seed": 7,
+          "target": "provMartyr",
+          "reach": 1.1
         }
       },
       {
@@ -3015,7 +3063,9 @@
           "rise": 0.05,
           "drift": 0.2,
           "twinkle": 0.5,
-          "seed": 3
+          "seed": 11,
+          "target": "d1",
+          "reach": 1.3
         }
       },
       {
@@ -3733,7 +3783,7 @@
             0,
             900
           ],
-          "segments": 170,
+          "segments": 146,
           "height": 15,
           "feature": 105,
           "roundness": 0.22,
@@ -4044,6 +4094,9 @@
           "surface": "skin",
           "surfaceAmount": 1,
           "clipSmooth": 0
+        },
+        "props": {
+          "alive": 0.6
         }
       },
       {
@@ -4137,6 +4190,9 @@
           "surface": "skin",
           "surfaceAmount": 1,
           "clipSmooth": 0
+        },
+        "props": {
+          "alive": 0.6
         }
       },
       {
@@ -4230,6 +4286,9 @@
           "surface": "skin",
           "surfaceAmount": 1,
           "clipSmooth": 0
+        },
+        "props": {
+          "alive": 0.6
         }
       },
       {
@@ -4512,6 +4571,110 @@
           "color": "#ff1420",
           "intensity": 11,
           "distance": 5
+        }
+      },
+      {
+        "id": "provSteps",
+        "type": "dust",
+        "params": {
+          "target": "provMartyr",
+          "offset": [
+            0,
+            0.03,
+            0
+          ],
+          "color": "#eadcc0",
+          "count": 260,
+          "size": 0.17,
+          "life": 1.1,
+          "back": 0.35,
+          "up": 0.5,
+          "spread": 0.45,
+          "gravity": -1.2,
+          "puffCount": 0,
+          "steps": 14,
+          "seed": 1
+        },
+        "props": {
+          "opacity": 0.3
+        }
+      },
+      {
+        "id": "beachSteps",
+        "type": "dust",
+        "params": {
+          "target": "beachMartyr",
+          "offset": [
+            0,
+            0.03,
+            0
+          ],
+          "color": "#d2bfa8",
+          "count": 260,
+          "size": 0.18,
+          "life": 1.1,
+          "back": 0.35,
+          "up": 0.5,
+          "spread": 0.45,
+          "gravity": -1.2,
+          "puffCount": 0,
+          "steps": 18,
+          "seed": 1
+        },
+        "props": {
+          "opacity": 0.34
+        }
+      },
+      {
+        "id": "giantSteps",
+        "type": "dust",
+        "params": {
+          "target": "riskGiant",
+          "offset": [
+            0,
+            0.03,
+            0
+          ],
+          "color": "#8a1014",
+          "count": 400,
+          "size": 0.34,
+          "life": 1.8,
+          "back": 0.35,
+          "up": 0.45,
+          "spread": 0.6,
+          "gravity": -2,
+          "puffCount": 0,
+          "steps": 26,
+          "seed": 1
+        },
+        "props": {
+          "opacity": 0.4
+        }
+      },
+      {
+        "id": "escSteps",
+        "type": "dust",
+        "params": {
+          "target": "martyr",
+          "offset": [
+            0,
+            0.03,
+            0
+          ],
+          "color": "#a8f2f2",
+          "count": 260,
+          "size": 0.05,
+          "life": 0.45,
+          "back": 0.6,
+          "up": 1.5,
+          "spread": 1,
+          "gravity": -9,
+          "puffCount": 0,
+          "steps": 16,
+          "seed": 1
+        },
+        "props": {
+          "opacity": 0.55
         }
       }
     ]
@@ -9846,6 +10009,42 @@
     {
       "target": "blueLook.sunHaze",
       "expr": "0.02 + 0.98 * smoothstep(141.4, 143, t)"
+    },
+    {
+      "target": "provLook.rays",
+      "expr": "0.01 + 0.99 * provSky.dawn"
+    },
+    {
+      "target": "blueLook.rays",
+      "expr": "0.01 + 0.99 * smoothstep(141.4, 143, t)"
+    },
+    {
+      "target": "beachLook.rays",
+      "expr": "1 - 0.99 * smoothstep(198.4, 200.1, t)"
+    },
+    {
+      "target": "martyr.tail",
+      "expr": "1 - smoothstep(91.6, 92.5, t)"
+    },
+    {
+      "target": "riskDust.push",
+      "expr": "0.5 + (active.risk ? 1.1 * clamp(risk.cutting, 0, 1) : 0) + (risk.broken ? 3 * exp(-1.4 * max(0, t - risk.brokeT)) : 0)"
+    },
+    {
+      "target": "provSteps.visible",
+      "expr": "t >= 37.55 && t < 44.9 ? 1 : 0"
+    },
+    {
+      "target": "beachSteps.visible",
+      "expr": "t >= 187.55 && t < 202.55 ? 1 : 0"
+    },
+    {
+      "target": "giantSteps.visible",
+      "expr": "t >= 124.09 && t < 130.85 ? 1 : 0"
+    },
+    {
+      "target": "escSteps.visible",
+      "expr": "t >= 75.63 && t < 91 ? 1 : 0"
     }
   ],
   "rules": [

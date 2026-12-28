@@ -48,6 +48,7 @@ import { firePrefab } from './fire.js';
 import { Rubber } from './rubber.js';
 import { shapeBody } from './bodywork.js';
 import { glitterMaterial, fitGlitter, Ponytail, OvalGlasses } from './glitter.js';
+import { BandTails } from './cloth.js';
 
 const P = {
   num: (d, min, max, step = 0.01) => ({ type: 'number', default: d, min, max, step }),
@@ -780,7 +781,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
       voidColor: P.color('#ffffff'), voidDepth: P.num(3, 0.2, 100, 0.1), edgeWidth: P.num(26, 1, 80, 1),
       letterbox: P.num(0, 0, 3, 0.01), playBars: P.num(1, 0, 1, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01),
-      sunHaze: P.num(0, 0, 1, 0.01), sunHazeColor: P.color('#ffe2b0'), sunHazeDir: P.vec3([0, 0.05, -1]), sunHazeDepth: P.num(300, 1, 5000, 1), sunHazeSpread: P.num(6, 0.5, 64, 0.5), sunHazeHeight: P.num(0, 0, 60, 0.5) },
+      sunHaze: P.num(0, 0, 1, 0.01), sunHazeColor: P.color('#ffe2b0'), sunHazeDir: P.vec3([0, 0.05, -1]), sunHazeDepth: P.num(300, 1, 5000, 1), sunHazeSpread: P.num(6, 0.5, 64, 0.5), sunHazeHeight: P.num(0, 0, 60, 0.5),
+      rays: P.num(0, 0, 2, 0.01), raysColor: P.color('#ffd9a0'), raysSky: P.entity('', 'sky'), raysDir: P.vec3([0, 0.05, -1]), raysLength: P.num(0.7, 0.05, 1, 0.01), raysSpread: P.num(0.5, 0.05, 2, 0.01), raysStreaks: P.num(0.5, 0, 1, 0.01), raysDepth: P.num(8, 0.1, 2000, 0.1) },
+    // rays: beams of light from the sun, cut by whatever stands in front of it (needs depth) — raysSky: the sky whose sun they come from (it follows it as it rises or sets), or raysDir: where the light is · raysLength: how far they reach over the picture
+    //   raysSpread: how much sky round the sun gives light (picture heights) · raysStreaks: 0 = an even glow, 1 = separate beams · raysDepth: how much air (m) it takes to see them: nearer things stay dark against them · raysColor · prop rays: ×
     // sunHaze: the air glowing towards the sun (needs depth) — sunHazeDir: where the sun is (match sky.sunDirection) · sunHazeDepth: distance (m) at which
     //   the haze is ~63% thick · sunHazeSpread: how tight it gathers round the sun (higher = tighter) · sunHazeHeight: how fast it thins upwards (0 = not at all; ~10 = it hugs the horizon) · sunHazeColor: its colour
     // letterbox: the picture's aspect ratio (2.39 = scope; 0 = the whole screen) — black bars, and gate / vignette / soft edges fit the picture
@@ -799,12 +803,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1, rays: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
     // edge: 0..1 a coloured light from behind on whatever stands nearer than edgeAt (m; 0 = voidAt), on the side edgeX / edgeY points to (right / up) · edgeHue: its colour (turns) · param edgeWidth: how far it reaches in (px at 720 lines; needs the depth buffer)
     // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
-    create({ scene }, p) {
-      const look = { p, props: null };
-      return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };
+    create({ scene, entities }, p) {
+      const look = { p, props: null, sun: null };
+      return { object: null, update(props) { if (props.visible > 0.5) { look.props = props; look.sun = p.rays > 0 && p.raysSky ? entities.get(p.raysSky)?.inst?.sunDir?.() || null : null; scene.userData.look = look; } }, dispose() { if (scene.userData.look === look) scene.userData.look = null; } };
     },
   },
 
@@ -840,10 +844,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // Hundreds of tiny glowing specks floating in a box, animated on the GPU (one draw call, no per-frame CPU work).
     // rise: m/s upwards (sparks / ash ≈ 0.3–1, dust ≈ 0.02, bubbles 1–2) · drift: sideways sway (m) · twinkle: flicker 0..1
     params: { center: P.vec3([0, 2, 0]), area: P.vec3([20, 4, 20]), count: P.num(300, 1, 4000, 1), size: P.num(0.05, 0.005, 1, 0.005),
-      color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), shape: P.select('dot', ['dot', 'petal']), seed: P.num(1, 1, 999, 1) },
+      color: P.color('#ffd9a0'), colorB: P.color(''), rise: P.num(0.1, -3, 3, 0.01), drift: P.num(0.3, 0, 5, 0.05), twinkle: P.num(0.5, 0, 1), shape: P.select('dot', ['dot', 'petal']), target: P.entity(''), reach: P.num(1.5, 0.05, 100, 0.05), seed: P.num(1, 1, 999, 1) },
+    // target: a body or a thing that stirs them: they part round it and are drawn along in its wake, up to `reach` m away (prop push: how much; a pulse blows them outwards)
     // shape: dot = a glowing speck · petal = a solid curled petal turning in the air (size is its length; twinkle 0)
-    props: { glow: 1, x: 0, y: 0, z: 0 },   // x/y/z: moves the whole box (e.g. z = car.z to keep petals around a moving car)
-    create({ scene, renderer }, p) {
+    props: { glow: 1, push: 1, x: 0, y: 0, z: 0 },   // x/y/z: moves the whole box (e.g. z = car.z to keep petals around a moving car)
+    create({ scene, renderer, entities }, p) {
       const n = p.count | 0, pos = new Float32Array(n * 3), rnd = new Float32Array(n * 4);
       let s = p.seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
       for (let i = 0; i < n; i++) { pos.set([(r() - 0.5) * p.area[0], r() * p.area[1], (r() - 0.5) * p.area[2]], i * 3); rnd.set([r(), r(), r(), r()], i * 4); }
@@ -851,9 +856,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       const c2 = new THREE.Color(p.colorB || p.color);
       const u = { time: { value: 0 }, glow: { value: 1 }, size: { value: p.size }, h: { value: Math.max(0.01, p.area[1]) }, rise: { value: p.rise }, drift: { value: p.drift }, tw: { value: p.twinkle },
         cA: { value: new THREE.Color(p.color) }, cB: { value: c2 }, px: { value: renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5 } };
-      const petal = p.shape === 'petal';
-      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: petal ? THREE.NormalBlending : THREE.AdditiveBlending, defines: petal ? { PETAL: 1 } : {},
+      const petal = p.shape === 'petal', stir = !!p.target; if (stir) Object.assign(u, { bA: { value: new THREE.Vector3() }, bB: { value: new THREE.Vector3() }, reach: { value: p.reach }, push: { value: 0 } });
+      const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: petal ? THREE.NormalBlending : THREE.AdditiveBlending, defines: { ...(petal ? { PETAL: 1 } : {}), ...(stir ? { STIR: 1 } : {}) },
         vertexShader: `attribute vec4 rnd; uniform float time, size, h, rise, drift, px; varying vec3 vT; varying float vA; varying vec3 vC; uniform vec3 cA, cB; uniform float tw;
+          #ifdef STIR
+            uniform vec3 bA, bB; uniform float reach, push;
+          #endif
           void main() {
             vec3 q = position; float ph = rnd.x * 6.2831;
             q.y = mod(q.y + time * rise * (0.6 + 0.8 * rnd.y), h);
@@ -861,6 +869,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             float edge = smoothstep(0.0, 0.15, q.y / h) * smoothstep(1.0, 0.75, q.y / h);   // fade in and out at the box's floor / ceiling
             vA = edge * (1.0 - tw + tw * (0.5 + 0.5 * sin(time * (2.0 + rnd.w * 5.0) + ph)));
             vC = mix(cA, cB, rnd.z);
+            #ifdef STIR   // from where the body is (bA) back to where it was a moment ago (bB): parted round it, dragged along behind it
+              vec3 w = bA - bB; float s = clamp(dot(q - bB, w) / max(dot(w, w), 1e-5), 0.0, 1.0); vec3 o = q - (bB + w * s); o.y *= 0.55;
+              float l = length(o), k = exp(-l * l / (reach * reach)), sp = min(1.0, length(w) / reach);
+              vec3 n = o / max(l, 1e-3), sw = cross(vec3(0.0, 1.0, 0.0), n);
+              q += push * k * (n * reach * 0.55 + (w * 0.45 * s + (sw * sin(ph + time * 1.7) * 0.35 + vec3(0.0, 0.3 * rnd.y, 0.0)) * reach) * sp); vA *= 1.0 + 0.9 * k * sp * min(push, 1.0);
+            #endif
             vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
             gl_PointSize = clamp(size * (0.6 + 0.8 * rnd.y) * px * projectionMatrix[1][1] / -mv.z, 1.0, ${petal ? '420.0' : '48.0'});
             vT = vec3(ph + time * (rnd.w - 0.5) * 2.4, time * (0.5 + rnd.y) + ph * 2.0, rnd.w);   // petal: turn in the picture, flutter, shape
@@ -878,10 +892,16 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             #endif
             float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vC * glow * a * a * vA, 1.0); }` });
       const pts = new THREE.Points(geo, mat), home = v3(p.center).add(new THREE.Vector3(0, -p.area[1] / 2, 0)); pts.position.copy(home); pts.frustumCulled = false; pts.renderOrder = 4;
+      const now = new THREE.Vector3(), was = new THREE.Vector3(); let seen = null;
       scene.add(pts);
       return { object: pts, update(props, dt, t) {
         pts.position.set(home.x + (props.x || 0), home.y + (props.y || 0), home.z + (props.z || 0));
         if (!pts.visible) return;
+        if (stir) {
+          const e = entities.get(p.target), at = (e?.props?.visible ?? 1) > 0.5 && (e?.inst?.anchor?.('chest') || e?.inst?.object?.getWorldPosition(now));
+          if (at) { now.copy(at); const d = seen == null ? 9 : t - seen; if (d < 0 || d > 0.4 || now.distanceTo(was) > p.reach * 8) was.copy(now); else was.lerp(now, 1 - Math.exp(-d / 0.55)); seen = t; u.bA.value.copy(now).sub(pts.position); u.bB.value.copy(was).sub(pts.position); }
+          else seen = null; u.push.value = at ? Math.max(0, props.push) : 0;
+        }
         u.time.value = t || 0; u.glow.value = props.glow; u.px.value = renderer.getPixelRatio() * renderer.domElement.clientHeight * 0.5;
       } };
     },
@@ -961,7 +981,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
       hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'locs', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses', 'shades', 'oval']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
-      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'), ponytailWidth: P.num(0.028, 0.005, 0.12, 0.001), ponytailFray: P.num(0, 0, 1, 0.05), ponytailSticks: P.bool(false),
+      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'), ponytailWidth: P.num(0.028, 0.005, 0.12, 0.001), ponytailFray: P.num(0, 0, 1, 0.05), ponytailSticks: P.bool(false), tails: P.num(0, 0, 2, 0.01), tailsWidth: P.num(0.045, 0.005, 0.3, 0.005),
       silverColor: P.color('#dff2ff'), silverTint: P.color('#f0a9bd'), glassesColor: P.color('#c8102a'), glassesFit: P.vec3([0, 0.065, 0.1]), glassesSize: P.num(1, 0.3, 3, 0.05),
       floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), shine: P.num(0, 0, 2, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
     // routine: a dance written as key postures, looped on the body's own clock (see routine.js for the format; for a body with no clip) · routineGap: seconds from the last posture back to the first
@@ -976,6 +996,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     // silver (prop, 0..1; needs glitter): the skin turns into crumpled silver foil (silverColor from above, silverTint from below and on the edges)
     // ponytailWidth (m) · ponytailFray 0..1: loose strands that spread towards the tip · ponytailSticks: two hair sticks through the knot
     //   hairX / hairY / hairZ (props): a push on the ponytail (m/s², the body's own axes: x to its left, y up, z ahead) — a short strong one is a whip (≈ 60–150 for 0.1 s)
+    // tails: the blindfold's two loose ends, this long (m; needs a model): cloth that trails when she runs and swings when she turns · tailsWidth (m)
+    //   props: tail (0..1, how much of them shows) · windX / windY / windZ: a wind on them (m/s², in the world)
     // glasses oval: small oval lenses (glassesColor), worn by any model with a head bone; glassesFit: across, up, forward from the head bone (m), glassesSize
     // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
@@ -993,7 +1015,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { routineMix: 1, clock: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0, silver: 0, hairX: 0, hairY: 0, hairZ: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { routineMix: 1, clock: -1, tail: 1, windX: 0, windY: 0, windZ: 0, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0, silver: 0, hairX: 0, hairY: 0, hairZ: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -1023,6 +1045,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       let chestBone = null, spineBone = null;
       rig?.model.traverse((n) => { if (!n.isBone) return; if (/RightHand$/.test(n.name)) handBone = n; else if (/Head$/.test(n.name)) headBone = n; else if (/Neck$/.test(n.name)) neckBone = n; else if (/Spine2$/.test(n.name)) chestBone = n; else if (/Spine$/.test(n.name)) spineBone = n; });
       const tail = p.ponytail > 0 && headBone ? new Ponytail(m.root, { color: p.ponytailColor, length: p.ponytail, width: p.ponytailWidth, fray: p.ponytailFray, sticks: p.ponytailSticks }) : null;
+      const tails = p.tails > 0 && headBone ? new BandTails(m.root, { color: p.headwearColor, length: p.tails, width: p.tailsWidth, shadow: p.castShadow }) : null;
       const ovals = p.glasses === 'oval' && headBone ? new OvalGlasses(m.root, { color: p.glassesColor, fit: p.glassesFit, size: p.glassesSize }) : null;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
@@ -1051,7 +1074,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       };
       const inst = {
         object: m.root, dist: p.start, vel: 0, travel: 0,
-        dispose() { tail?.dispose(); ovals?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
+        dispose() { tail?.dispose(); tails?.dispose(); ovals?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
         reset() { inst.dist = p.start; inst.vel = 0; inst.travel = 0; },
         step(props, dt) {                        // simulation (also during fast-forward)
           const before = inst.dist;
@@ -1133,6 +1156,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
           }
           acc?.userData.setShout?.(props.shout);
           if (tail && m.root.visible) tail.update(headBone, t || 0, 1.5, props.hairX || props.hairY || props.hairZ ? [props.hairX, props.hairY, props.hairZ] : null);
+          if (tails && m.root.visible) tails.update(headBone, t || 0, [props.windX, props.windY, props.windZ], props.tail);
           if (ovals && m.root.visible) ovals.update(headBone);
           const gl = m.head.material?.userData.glitter; if (gl) { gl.gTime.value = t || 0; gl.gSil.value = props.silver || 0; }
           if (held?.userData.inHand && handBone) {   // in the hand bone's own frame (it follows the clip's fingers), nudged by holdOffset / holdTurn
@@ -1146,6 +1170,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
             held.rotation.set(-Math.PI / 2 * (1 - (props.aim || 0)) + Math.PI / 2, 0, 0);
           }
         },
+        /** Its feet now: where each is in the world, and how high over where it stands (m). */
+        soles() { return m.root.visible ? feet.filter(([n]) => n.name.endsWith('Foot')).map(([n, y]) => { const at = n.getWorldPosition(new THREE.Vector3()), s = m.root.getWorldScale(hs).y; return { at, up: (at.y - m.root.position.y) / s - y, s }; }) : []; },
         /** The body part as a 3D object (things can be attached to it: a vehicle on the blindfold…). */
         part(name = 'root') { return name === 'head' ? rig?.head || m.head : name === 'chest' ? m.neck : m.root; },
         anchor(part = 'root') {
