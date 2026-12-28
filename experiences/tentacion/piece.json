@@ -2117,24 +2117,29 @@
           "height": 0.5,
           "feature": 50,
           "roundness": 0.9,
-          "color": "#4a3a30",
-          "colorB": "#221a16",
+          "color": "#83705a",
+          "colorB": "#5c4c3e",
           "roughness": 1,
           "seed": 11,
           "reach": 700,
-          "farHeight": 0
+          "farHeight": 0,
+          "ripples": 0.2,
+          "rippleSize": 0.7,
+          "grain": 0.7,
+          "lumps": 0.22,
+          "lumpSize": 0.9
         }
       },
       {
         "id": "beachSea",
         "type": "sea",
         "params": {
-          "deep": "#2a2f33",
-          "crest": "#9aa4a8",
+          "deep": "#3a3f42",
+          "crest": "#aeb2b0",
           "vein": "#ff6a20",
           "veinAmount": 0,
           "dawnTint": "#3a2a22",
-          "scale": 0.3,
+          "scale": 0.5,
           "speed": 0.08,
           "size": 520,
           "position": [
@@ -2151,17 +2156,20 @@
         "params": {
           "nightTop": "#0a0a0e",
           "nightHorizon": "#3a3430",
-          "dawnTop": "#5a6068",
-          "dawnHorizon": "#d8dcdc",
-          "sunColor": "#ffffff",
+          "dawnTop": "#77645d",
+          "dawnHorizon": "#e4deda",
+          "sunColor": "#ffb868",
           "sunDirection": [
-            0.25,
-            0.03,
+            -0.296,
+            0.035,
             1
           ],
-          "sunRise": 0.04,
-          "sunSize": 0.5,
-          "sunHalo": 0.2
+          "sunRise": 0.03,
+          "sunSize": 0.42,
+          "sunHalo": 0.35,
+          "height": 0.55,
+          "bandColor": "#ffffff",
+          "bandWidth": 0.05
         }
       },
       {
@@ -2169,25 +2177,25 @@
         "type": "fog",
         "params": {
           "nightColor": "#1a1816",
-          "dawnColor": "#c4c8c8",
+          "dawnColor": "#c8bdb5",
           "nightDensity": 0.01,
-          "dawnDensity": 0.011
+          "dawnDensity": 0.0095
         }
       },
       {
         "id": "beachAmb",
         "type": "hemiLight",
         "params": {
-          "sky": "#e4e8ec",
-          "ground": "#3a2a20",
-          "intensity": 1.3
+          "sky": "#e6dcd6",
+          "ground": "#6a5648",
+          "intensity": 1.35
         }
       },
       {
         "id": "beachMartyr",
         "type": "character",
         "params": {
-          "skin": "#a8724c",
+          "skin": "#8a5a3c",
           "scale": 1,
           "headwear": "blindfold",
           "headwearColor": "#121212",
@@ -2207,8 +2215,8 @@
           "shards": 0,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/bellydance.glb",
-          "rimColor": "#ffffff",
-          "rimStrength": 0.9,
+          "rimColor": "#ffd9b0",
+          "rimStrength": 0.6,
           "scatter": 0.5,
           "refine": 1,
           "anatomy": 1,
@@ -2227,17 +2235,17 @@
         "params": {
           "target": "beachMartyr",
           "nightColor": "#6a7a9a",
-          "dawnColor": "#f0f0ea",
+          "dawnColor": "#ffcf9c",
           "nightIntensity": 0.4,
-          "dawnIntensity": 2.4,
+          "dawnIntensity": 2,
           "nightOffset": [
             -10,
             20,
             40
           ],
           "dawnOffset": [
+            -12,
             8,
-            10,
             40
           ],
           "shadows": true,
@@ -2248,7 +2256,7 @@
         "id": "skyCoupleA",
         "type": "character",
         "params": {
-          "skin": "#e6e8ec",
+          "skin": "#f2eef0",
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -2257,9 +2265,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            15009.43,
-            32,
-            140
+            14997.43,
+            13.5,
+            0
           ],
           "facing": 90,
           "castShadow": false,
@@ -2268,8 +2276,8 @@
           "shards": 0,
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
-          "rimColor": "#ffffff",
-          "rimStrength": 1.3,
+          "rimColor": "#cfe0ff",
+          "rimStrength": 0.75,
           "refine": 0,
           "anatomy": 0
         },
@@ -2282,7 +2290,7 @@
         "id": "skyCoupleB",
         "type": "character",
         "params": {
-          "skin": "#cfd4dc",
+          "skin": "#e4e2ea",
           "scale": 1,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -2291,9 +2299,9 @@
           "start": 30,
           "leader": "",
           "position": [
-            15014.57,
-            32,
-            140
+            15002.57,
+            13.5,
+            0
           ],
           "facing": -90,
           "castShadow": false,
@@ -2302,8 +2310,8 @@
           "shards": 0,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
-          "rimColor": "#ffffff",
-          "rimStrength": 1.3,
+          "rimColor": "#cfe0ff",
+          "rimStrength": 0.75,
           "refine": 0,
           "anatomy": 0
         },
@@ -2317,31 +2325,31 @@
         "type": "scatter",
         "params": {
           "shape": "tombstone",
-          "count": 46,
+          "count": 20,
           "center": [
-            15006,
+            15002,
             0,
-            46
+            40
           ],
           "area": [
-            44,
+            30,
             0,
-            30
+            20
           ],
           "clear": 0,
           "lane": 0,
-          "facing": "random",
+          "facing": "back",
           "screenColor": "#8ff8ff",
           "size": [
-            0.8,
-            1.05,
-            0.25
+            0.95,
+            1.15,
+            0.28
           ],
           "sizeJitter": 0.3,
-          "turnJitter": 0.08,
+          "turnJitter": 0.05,
           "tiltJitter": 0.05,
-          "color": "#a8a8a6",
-          "colorB": "#7a7a78",
+          "color": "#dcd8d2",
+          "colorB": "#b8b2aa",
           "roughness": 0.85,
           "seed": 21,
           "shadows": true
@@ -2354,14 +2362,14 @@
           "shape": "box",
           "count": 110,
           "center": [
-            14993,
+            14993.5,
             0.04,
-            33
+            30
           ],
           "area": [
-            9,
+            6,
             0,
-            9
+            8
           ],
           "clear": 0,
           "lane": 0,
@@ -2387,11 +2395,11 @@
         "type": "vehicle",
         "params": {
           "kind": "limo",
-          "color": "#1a1412",
-          "windowColor": "#ff6a10",
+          "color": "#1a1614",
+          "windowColor": "#ff2a12",
           "trailColor": "#ff6a10",
-          "lightColor": "#ff7a20",
-          "lightIntensity": 900,
+          "lightColor": "#ff3a14",
+          "lightIntensity": 110,
           "position": [
             14990,
             0.1,
@@ -2401,55 +2409,8 @@
           "trailLength": 0,
           "trailWidth": 0.09,
           "ground": "",
-          "model": "assets/models/limo.glb"
-        }
-      },
-      {
-        "id": "beachFire",
-        "type": "burst",
-        "params": {
-          "shape": "star",
-          "count": 40,
-          "color": "#ff5a10",
-          "colorB": "#ffd040",
-          "size": 0.6,
-          "speed": 2.5,
-          "life": 1.4,
-          "gravity": 3,
-          "direction": [
-            0,
-            1,
-            0
-          ],
-          "spread": 0.5,
-          "position": [
-            14990,
-            1.2,
-            152
-          ],
-          "unlit": true,
-          "seed": 3
-        }
-      },
-      {
-        "id": "beachCar",
-        "type": "vehicle",
-        "params": {
-          "kind": "car",
-          "color": "#2c2c2e",
-          "windowColor": "#d8d8d8",
-          "trailColor": "#ffffff",
-          "lightColor": "#ffffff",
-          "lightIntensity": 0,
-          "position": [
-            15020,
-            0,
-            70
-          ],
-          "scale": 1,
-          "trailLength": 0,
-          "trailWidth": 0.09,
-          "ground": ""
+          "model": "assets/models/limo.glb",
+          "bodyGlow": "#140604"
         }
       },
       {
@@ -2763,15 +2724,15 @@
         "id": "beachLook",
         "type": "look",
         "params": {
-          "bloomStrength": 1,
-          "bloomThreshold": 0.85,
+          "bloomStrength": 0.55,
+          "bloomThreshold": 0.88,
           "bloomRadius": 1,
-          "saturation": 0.92,
-          "contrast": 1.1,
-          "shadows": "#e8ecf2",
+          "saturation": 1,
+          "contrast": 1.06,
+          "shadows": "#fff4ec",
           "highlights": "#ffffff",
           "grain": 0.3,
-          "vignette": 0.45
+          "vignette": 0.35
         }
       },
       {
@@ -3160,9 +3121,9 @@
           "bloomStrength": 0.35,
           "bloomThreshold": 0.9,
           "bloomRadius": 1,
-          "saturation": 0.92,
+          "saturation": 1,
           "contrast": 1.05,
-          "shadows": "#e8ecf2",
+          "shadows": "#fff4ec",
           "highlights": "#ffffff",
           "lift": "#000000",
           "gamma": 1,
@@ -4228,6 +4189,130 @@
             0
           ]
         }
+      },
+      {
+        "id": "duneR",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            300,
+            300,
+            300
+          ],
+          "position": [
+            14870,
+            -10,
+            120
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#7a6858",
+          "glowColor": "#ff2a3a",
+          "roughness": 1,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "detail": 64,
+          "fog": true,
+          "pattern": "none",
+          "patternSize": 0.9,
+          "colorB": "",
+          "gradient": [
+            0,
+            1,
+            0
+          ]
+        },
+        "props": {
+          "scaleY": 0.15
+        }
+      },
+      {
+        "id": "duneL",
+        "type": "primitive",
+        "params": {
+          "shape": "sphere",
+          "model": "",
+          "size": [
+            320,
+            320,
+            320
+          ],
+          "position": [
+            15150,
+            -17,
+            170
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "color": "#7a6858",
+          "glowColor": "#ff2a3a",
+          "roughness": 1,
+          "unlit": false,
+          "shadows": false,
+          "attach": "",
+          "bevel": 0,
+          "detail": 64,
+          "fog": true,
+          "pattern": "none",
+          "patternSize": 0.9,
+          "colorB": "",
+          "gradient": [
+            0,
+            1,
+            0
+          ]
+        },
+        "props": {
+          "scaleY": 0.15
+        }
+      },
+      {
+        "id": "beachWarm",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            15001.6,
+            1.2,
+            21.4
+          ],
+          "color": "#ffa468",
+          "intensity": 4.5,
+          "distance": 9
+        }
+      },
+      {
+        "id": "beachCar",
+        "type": "buggy",
+        "params": {
+          "ground": "",
+          "position": [
+            15020,
+            0,
+            70
+          ],
+          "scale": 1.3,
+          "color": "#26241f",
+          "wheelColor": "#161514",
+          "lampColor": "#fff4e0",
+          "stiffness": 11,
+          "damping": 0.32,
+          "travel": 0.34,
+          "lean": 1,
+          "attach": "",
+          "attachPart": "head",
+          "lightColor": "#7ff0ff",
+          "lightIntensity": 0
+        }
       }
     ]
   },
@@ -5065,20 +5150,20 @@
       "type": "static",
       "pos": [
         15004,
-        1.4,
+        1.6,
         -24
       ],
       "look": [
-        15009,
-        22,
-        120
+        14934.5,
+        16.6,
+        48
       ],
       "fov": 48,
       "roll": 0,
       "toPos": [
-        15004,
-        1.6,
-        -21
+        15002,
+        1.7,
+        -22
       ],
       "toLook": null,
       "toFov": null,
@@ -5112,29 +5197,29 @@
       "toRoll": null,
       "duration": 1.71,
       "easing": "inOut",
-      "aperture": 0.35
+      "aperture": 0.12
     },
     "seaLimo": {
       "type": "static",
       "pos": [
-        15002,
-        1.6,
+        14978,
+        2,
         112
       ],
       "look": [
-        14990,
-        0.6,
+        14994.5,
+        1.4,
         152
       ],
       "fov": 40,
       "roll": 0,
       "toPos": [
-        15001.2,
-        1.4,
-        120
+        14979,
+        1.9,
+        118
       ],
       "toLook": null,
-      "toFov": 36,
+      "toFov": 37,
       "toRoll": null,
       "duration": 2.3,
       "easing": "inOut"
@@ -5165,26 +5250,26 @@
       "toRoll": null,
       "duration": 1.85,
       "easing": "inOut",
-      "aperture": 0.35
+      "aperture": 0.12
     },
     "graveyard": {
       "type": "static",
       "pos": [
         15003,
-        1.6,
+        1.5,
         -18
       ],
       "look": [
-        15009,
-        16,
-        90
+        15003,
+        22,
+        82
       ],
       "fov": 50,
       "roll": 0,
       "toPos": [
         15003,
-        1.7,
-        -15
+        1.6,
+        -15.5
       ],
       "toLook": null,
       "toFov": null,
@@ -5196,27 +5281,27 @@
       "type": "static",
       "pos": [
         15000,
-        0.9,
-        16.4
+        1.02,
+        16.3
       ],
       "look": [
-        15000.3,
-        1.7,
-        40
+        15000,
+        -0.3,
+        40.4
       ],
       "fov": 58,
       "roll": 0,
       "toPos": [
         15000,
-        0.95,
-        16.9
+        1.02,
+        16.7
       ],
       "toLook": null,
       "toFov": null,
       "toRoll": null,
       "duration": 9.44,
       "easing": "linear",
-      "aperture": 0.3,
+      "aperture": 0,
       "focus": 3.4
     },
     "fallDive": {
@@ -5389,7 +5474,7 @@
     "quiet": {
       "type": "static",
       "pos": [
-        14997.69625,
+        15002.7,
         1.35,
         10.785
       ],
@@ -5401,7 +5486,7 @@
       "fov": 32,
       "roll": 0,
       "toPos": [
-        14998.3025,
+        15001.97,
         1.32,
         13.21
       ],
@@ -8228,7 +8313,7 @@
     },
     {
       "target": "skyCoupleA.lift",
-      "expr": "0.8 * sin(t * 0.4)"
+      "expr": "0.5 * sin(t * 0.4) + (t < 187.55 ? -6 : 0)"
     },
     {
       "target": "skyCoupleB.visible",
@@ -8244,7 +8329,7 @@
     },
     {
       "target": "skyCoupleB.lift",
-      "expr": "0.8 * sin(t * 0.4)"
+      "expr": "0.5 * sin(t * 0.4) + (t < 187.55 ? -6 : 0)"
     },
     {
       "target": "beachTombs.visible",
@@ -8264,7 +8349,7 @@
     },
     {
       "target": "beachLimo.glow",
-      "expr": "1.2 + 0.4 * sin(t * 11) * sin(t * 4.3)"
+      "expr": "1.8 + 0.4 * sin(t * 3)"
     },
     {
       "target": "beachLimo.tilt",
@@ -8272,15 +8357,11 @@
     },
     {
       "target": "beachLimo.heading",
-      "expr": "0.18"
+      "expr": "t < 192.74 ? 0.19 : 0.23"
     },
     {
       "target": "beachLimo.y",
-      "expr": "-0.5"
-    },
-    {
-      "target": "beachFire.visible",
-      "expr": "t >= 184.67 && t < 200.24 ? 1 : 0"
+      "expr": "t < 192.74 ? -0.25 : -1.02"
     },
     {
       "target": "beachFire.time",
@@ -8330,7 +8411,7 @@
     },
     {
       "target": "beachMartyr.turn",
-      "expr": "t >= 195.36 ? lerp(0.08 * sin(t * 0.55), 0.144, smoothstep(199.77, 201.76, t)) : 0",
+      "expr": "t >= 195.36 ? lerp(0.08 * sin(t * 0.55), -0.026, smoothstep(199.77, 201.76, t)) : 0",
       "smooth": 3
     },
     {
@@ -8751,7 +8832,7 @@
     },
     {
       "target": "beachAsh.glow",
-      "expr": "1 - smoothstep(197.15, 200.08, t)"
+      "expr": "0.35 * (1 - smoothstep(197.15, 200.08, t))"
     },
     {
       "target": "quietLook.visible",
@@ -9185,11 +9266,11 @@
     },
     {
       "target": "skyCoupleA.x",
-      "expr": "-keys(t, 185, 1.45, 200, 1.75)"
+      "expr": "-keys(t, 185, 1.45, 200, 1.75) + (t < 187.55 ? -35 : t < 196.78 ? -9 : 2)"
     },
     {
       "target": "skyCoupleB.x",
-      "expr": "keys(t, 185, 1.45, 200, 1.75)"
+      "expr": "keys(t, 185, 1.45, 200, 1.75) + (t < 187.55 ? -35 : t < 196.78 ? -9 : 2)"
     },
     {
       "target": "riskDunes.visible",
@@ -9453,6 +9534,46 @@
     {
       "target": "terrain.light",
       "expr": "0.35 + 0.15 * kick(6)"
+    },
+    {
+      "target": "beachSky.band",
+      "expr": "0.28 * beachSky.dawn"
+    },
+    {
+      "target": "duneR.visible",
+      "expr": "t >= 184.67 && t < 200.24 && !(t >= 189.86 && t < 192.74) ? 1 : 0"
+    },
+    {
+      "target": "duneL.visible",
+      "expr": "t >= 184.67 && t < 200.24 && !(t >= 189.86 && t < 192.74) ? 1 : 0"
+    },
+    {
+      "target": "skyCoupleA.z",
+      "expr": "t < 187.55 ? 89 : t < 196.78 ? 42 : 62"
+    },
+    {
+      "target": "skyCoupleB.z",
+      "expr": "t < 187.55 ? 89 : t < 196.78 ? 42 : 62"
+    },
+    {
+      "target": "beachLimo.x",
+      "expr": "t < 192.74 ? 0 : -3"
+    },
+    {
+      "target": "beachLimo.z",
+      "expr": "t < 192.74 ? 0 : -116"
+    },
+    {
+      "target": "beachWarm.visible",
+      "expr": "t >= 187.55 && t < 195.05 ? 1 : 0"
+    },
+    {
+      "target": "beachCar.pitch",
+      "expr": "(t - 180.63) * 0.05"
+    },
+    {
+      "target": "beachTombs.glow",
+      "expr": "0.06"
     }
   ],
   "rules": [
