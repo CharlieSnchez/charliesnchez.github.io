@@ -42,7 +42,7 @@ export function wrapShades(r, { frame = '#cfd6dc', lens = '#14171f' } = {}) {
     const o = edge(0, 1, r * 0.03); rim.push([tube([o, new THREE.Vector3(s * r * 1.05, o.y + r * 0.02, r * 0.3), new THREE.Vector3(s * r * 1.03, o.y - r * 0.02, -r * 0.2)], r * 0.045, 10, 6), frame]);
   }
   rim.push([tube([on(-r * 0.13, r * 0.0, r * 0.03), on(0, r * 0.06, r * 0.07), on(r * 0.13, r * 0.0, r * 0.03)], r * 0.05, 8, 8), frame]);
-  g.add(new THREE.Mesh(painted(rim), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.45 })), new THREE.Mesh(painted(glass), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.4, side: THREE.DoubleSide })));
+  g.add(new THREE.Mesh(painted(rim), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.82 })), new THREE.Mesh(painted(glass), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.4, side: THREE.DoubleSide, transparent: true, opacity: 0.84 })));
   for (const [x] of [...rim, ...glass]) x.dispose(); return g;
 }
 

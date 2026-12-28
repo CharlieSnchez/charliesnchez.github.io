@@ -7,20 +7,60 @@ import * as THREE from 'three';
 import { knitted } from './grab.js';
 import { muscles, mimic } from './muscles.js';
 
-const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag'];
+const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag', 'smirk'];
 
-// living skin: light seeps past the edge of the shadow and comes out red, and the skin's down catches the light at grazing angles
-function skinMaterial(color, soft, fill) {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.52 }); m.userData.noToon = true;
+// living skin: light seeps past the edge of the shadow and comes out red, and the skin's down catches the light at grazing angles.
+// It can be painted (a picture wrapped round the skull: hair by hair, ink, lips), it has pores, it creases with the expression, and a face can have a key light of its own.
+const SKIN_GLSL = `
+uniform float uSkin, uFill, uKey, uPores, uSize; uniform vec4 uCrease; uniform vec3 uKeyColor; varying vec3 vRest, vKeyDir;
+#ifdef SKIN_PAINT
+uniform sampler2D uPaint;
+vec4 skinPaint(vec3 p) {   // u: round the skull, wider in front; v: up
+  float a = atan(p.x, p.z) / 3.14159265, s = 1. - abs(a); vec2 uv = vec2(.5 + sign(a) * .5 * (1. - s * s), (p.y + 1.75) / 3.1);
+  return textureGrad(uPaint, uv, clamp(dFdx(uv), -.02, .02), clamp(dFdy(uv), -.02, .02));
+}
+#endif
+float skinHash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float skinNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(skinHash(i), skinHash(i + vec3(1, 0, 0)), f.x), mix(skinHash(i + vec3(0, 1, 0)), skinHash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(skinHash(i + vec3(0, 0, 1)), skinHash(i + vec3(1, 0, 1)), f.x), mix(skinHash(i + vec3(0, 1, 1)), skinHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+// uCrease: frown (between the brows), raised brows (across the forehead), smile (from the nose to the mouth's corners), bared teeth (across the nose)
+float skinSq(float x) { return x * x; }
+float skinCrease(vec3 p) {
+  float q = abs(p.x), front = smoothstep(.2, .5, p.z), g = 0.;
+  if (uCrease.x > .01) g += uCrease.x * exp(-skinSq((q - .065 - .10 * max(p.y - .2, 0.)) / .022)) * smoothstep(.06, .16, p.y) * (1. - smoothstep(.30, .46, p.y));
+  if (uCrease.y > .01) { float w = p.y + .10 * q * q; g += .7 * uCrease.y * (exp(-skinSq((w - .40) / .016)) + exp(-skinSq((w - .50) / .016)) + .7 * exp(-skinSq((w - .60) / .016))) * (1. - smoothstep(.30, .55, q)); }
+  if (uCrease.z > .01) { float t = clamp((-.40 - p.y) / .48, 0., 1.), c = .17 + .25 * pow(t + .0001, .8); g += .6 * uCrease.z * exp(-skinSq((q - c) / .030)) * smoothstep(-.36, -.44, p.y) * (1. - smoothstep(-.80, -.92, p.y) ); }
+  if (uCrease.w > .01) g += .6 * uCrease.w * exp(-skinSq((p.y + .02 - .5 * q) / .020)) * (1. - smoothstep(.10, .20, q));
+  return g * front;
+}
+`;
+function skinMaterial(p, fill, live, paint) {
+  const m = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.52 }); m.userData.noToon = true;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uSkin = { value: soft }; sh.uniforms.uFill = fill;
-    sh.fragmentShader = 'uniform float uSkin, uFill;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{
+    Object.assign(sh.uniforms, live, { uSkin: { value: p.soft }, uFill: fill, uPores: { value: p.pores }, uSize: { value: p.size }, uKeyColor: { value: new THREE.Color(p.keyColor) }, uPaint: { value: paint } });
+    sh.vertexShader = 'uniform vec3 uKeyDir; uniform float uUnit; varying vec3 vRest, vKeyDir;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * uUnit; vKeyDir = mat3(modelViewMatrix) * uKeyDir;');
+    sh.fragmentShader = (paint ? '#define SKIN_PAINT\n' : '') + SKIN_GLSL + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float inked = 0., creased = skinCrease(vRest), poreFade = 1. - smoothstep(.25, .8, length(fwidth(vRest)) * 46.), pore = skinNoise(vRest * 46.) * .65 + skinNoise(vRest * 97.) * .35;
+      #ifdef SKIN_PAINT
+      { vec4 k = skinPaint(vRest); inked = k.a; diffuseColor.rgb = mix(diffuseColor.rgb, k.rgb, k.a); }
+      #endif
+      diffuseColor.rgb *= (1. - .42 * clamp(creased, 0., 1.)) * (1. + uPores * ((pore - .5) * .22 * poreFade + (skinNoise(vRest * 7.) - .5) * .14));`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + uPores * ((pore - .5) * .35 * poreFade - .08 * skinNoise(vRest * 5.)) + .25 * inked, .2, 1.);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float h = uSize * (uPores * .0045 * pore * poreFade - .030 * creased + .004 * inked); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
+        vec3 bent = abs(det) * normal - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2); if (dot(bent, bent) > 1e-24) normal = normalize(bent); }`)
+      .replace('#include <opaque_fragment>', `{
       vec3 al = max(diffuseColor.rgb, vec3(.02)), lc = max(outgoingLight, vec3(0.)) / al; float k = dot(lc, vec3(.3, .59, .11)), e = k / (k + .35);
       float seep = smoothstep(.12, .42, e) * (1. - smoothstep(.42, .78, e)), fr = pow(clamp(1. - abs(dot(normal, normalize(vViewPosition))), .0001, 1.), 3.);
       outgoingLight *= mix(vec3(1.), vec3(1.16, .93, .86), seep * uSkin); outgoingLight += al * vec3(1., .82, .74) * k * fr * .35 * uSkin;
-      outgoingLight += al * vec3(1., .9, .8) * uFill * (.35 + .65 * max(dot(normal, normalize(vec3(-.35, .5, .8))), 0.)); }
+      outgoingLight += al * vec3(1., .9, .8) * uFill * (.35 + .65 * max(dot(normal, normalize(vec3(-.35, .5, .8))), 0.));
+      if (uKey > .001) {   // its own key light: one side lit, the edge of the shadow red, the other side dark, a sheen on the skin
+        vec3 K = normalize(vKeyDir), V = normalize(vViewPosition); float nl = dot(normal, K), lit = smoothstep(-.12, .95, nl), edge = exp(-skinSq((nl - .02) / .20));
+        vec3 own = al * (uKeyColor * lit * 1.12 + vec3(.85, .24, .10) * edge * .16 * uSkin + vec3(.11, .105, .135));
+        own += uKeyColor * (.20 * pow(max(dot(normal, normalize(K + V)), .0001), 26.) * (1.35 - roughnessFactor) * lit + .10 * fr * max(nl, 0.)); outgoingLight = mix(outgoingLight, own, min(uKey, 1.)); } }
       #include <opaque_fragment>`);
-  }; m.customProgramCacheKey = () => 'skin'; return m;
+  }; m.customProgramCacheKey = () => 'skin' + (paint ? 'P' : ''); return m;
 }
 // wool: the stitches run round the head and up to the crown
 function yarn(geo) {
@@ -34,25 +74,28 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
     label: 'Modelled head (replaces an avatar’s)', category: 'Characters',
     params: { on: P.entity('', 'avatar'), model: P.model(''), position: P.vec3([0, 0.095, 0]), turn: P.num(0, -360, 360, 1), size: P.num(0.105, 0.01, 5, 0.001),
       finish: P.select('glass', ['glass', 'chrome', 'matte', 'skin']), color: P.color('#7fc4c9'), spiritColor: P.color('#3f9cff'), gloss: P.num(0.84, 0, 1, 0.01),
-      soft: P.num(1, 0, 2, 0.05), knit: P.num(1, 0, 2, 0.05), knitColor: P.color('#e2b423'), stitches: P.num(11, 2, 40, 1), mimic: P.bool(false), jaw: P.num(1, 0, 1.5, 0.05) },
+      soft: P.num(1, 0, 2, 0.05), knit: P.num(1, 0, 2, 0.05), knitColor: P.color('#e2b423'), stitches: P.num(11, 2, 40, 1), mimic: P.bool(false), jaw: P.num(1, 0, 1.5, 0.05),
+      paint: P.image(''), pores: P.num(0, 0, 2, 0.05), keyColor: P.color('#ffe2c4') },
     // on: the avatar that wears it (it follows its head bone; hide the avatar's own with its look: "Face=hide, Eye=hide, HairBack=hide") · empty: it stands at position (m, in the scene)
     // position: the skull's middle from that bone (m; +z = towards the face) · turn: degrees, if the model looks the other way · size: metres per unit of the model
     // finish / color: the skin (glass: the same gel as the avatar's finish, and it lights up with the avatar's spirit · skin: living skin, soft = how much light seeps through it) · gloss: how shiny the eye, the teeth and the tongue are
     // fill (prop): a soft light only this face gets, from the front (skin finish; 0 = none): a dark cabin's close-up, without another lamp in the scene
     // knit, knitColor, stitches: the wool of a `knit` mesh (relief, colour, rows per skull radius) · mimic: the avatar's expressions (aa, shout, angry, blink …) move this face · jaw: how far mimic opens the mouth
-    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, fill: 0, nod: 0, yaw: 0, tilt: 0 },
-    // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
-    create({ scene, entities, model, id }, p) {
+    // paint (skin finish): a picture with transparency wrapped round the skull: across = the angle from the face's middle (a, −1…1 → 0.5 ± 0.5·(1 − (1 − |a|)²)), up = from −1.75 to 1.35 skull radii · pores: relief and blotches of the skin (0 = smooth)
+    // key (prop): how much of the scene's light on this skin is replaced by a key light of its own (0–1), keyColor; keyTurn / keyLift (props): where it comes from (turns; + = the face's left, + = above)
+    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, nod: 0, yaw: 0, tilt: 0 },
+    // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
+    create({ scene, entities, model, id, texture }, p) {
       const root = new THREE.Group(), face = new THREE.Group(); root.name = id; root.add(face); scene.add(root);
-      const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }; let spirit = null, body = null, glow = null;
+      const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }, live = { uKey: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) }, uCrease: { value: new THREE.Vector4() }, uUnit: { value: 1 } }; let spirit = null, body = null, glow = null;
       if (src) {
         face.add(src);
-        const skin = p.finish === 'glass' && glassMaterial ? glassMaterial(p.color, p.spiritColor, 2.6 * p.size) : p.finish === 'skin' ? skinMaterial(p.color, p.soft, fill) : new THREE.MeshStandardMaterial({ color: p.color, metalness: p.finish === 'chrome' ? 1 : 0, roughness: p.finish === 'chrome' ? 0.12 : 0.8 });
+        const skin = p.finish === 'glass' && glassMaterial ? glassMaterial(p.color, p.spiritColor, 2.6 * p.size) : p.finish === 'skin' ? skinMaterial(p, fill, live, p.paint ? texture?.(p.paint) || null : null) : new THREE.MeshStandardMaterial({ color: p.color, metalness: p.finish === 'chrome' ? 1 : 0, roughness: p.finish === 'chrome' ? 0.12 : 0.8 });
         const paint = new THREE.MeshStandardMaterial({ roughness: 1 - p.gloss }); paint.userData.noToon = true; skin.vertexColors = paint.vertexColors = true; spirit = skin.userData.spirit;
         const ball = paint.clone(); ball.userData = { noToon: true }; glow = ball;
         let flat = null; const matte = () => { if (!flat) { flat = paint.clone(); flat.roughness = 0.85; flat.userData.noToon = true; } return flat; };
         let wool = null; const knit = (o) => { if (!wool) { wool = new THREE.MeshStandardMaterial({ color: p.knitColor, roughness: 1, vertexColors: true }); wool.userData.noToon = true; if (p.knit > 0) knitted(wool, p.knit, p.stitches); } yarn(o.geometry); return wool; };
-        src.traverse((o) => { if (!o.isMesh) return; o.material = o.name === 'skin' ? skin : o.name === 'knit' ? knit(o) : o.name === 'matte' ? matte() : /^eye/.test(o.name) ? ball : paint; o.castShadow = o.name === 'skin' || o.name === 'knit'; o.receiveShadow = o.name === 'skin' && p.finish === 'skin'; o.frustumCulled = false; if (/^eye/.test(o.name)) eyes.push(o); if (o.morphTargetDictionary) parts.push(o); });
+        src.traverse((o) => { if (!o.isMesh) return; if (o.name === 'skin') live.uUnit.value = o.scale.x; o.material = o.name === 'skin' ? skin : o.name === 'knit' ? knit(o) : o.name === 'matte' ? matte() : /^eye/.test(o.name) ? ball : paint; o.castShadow = o.name === 'skin' || o.name === 'knit'; o.receiveShadow = o.name === 'skin' && p.finish === 'skin'; o.frustumCulled = false; if (/^eye/.test(o.name)) eyes.push(o); if (o.morphTargetDictionary) parts.push(o); });
       }
       face.rotation.order = 'YXZ'; face.rotation.y = p.turn * R; face.scale.setScalar(p.size); if (p.on) face.position.set(...p.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.turn * R); else root.position.set(...p.position);
       const q = new THREE.Quaternion(), s = new THREE.Vector3(), T = Math.PI * 2;
@@ -70,6 +113,8 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
         fill.value = Math.max(0, props.fill || 0);
         const own = p.mimic && who ? mimic({ ...who.props, blink: Math.max(who.props.blink || 0, who.inst.lids || 0) }, p.jaw) : null, at = {};
         for (const k of SHAPES) at[k] = p.mimic ? muscle.ease(k, (props[k] || 0) + (own?.[k] || 0), dt) : props[k] || 0;
+        const c01 = (v) => Math.max(0, Math.min(1, v || 0)), cr = Math.max(0, props.crease ?? 1); live.uCrease.value.set(c01(at.angry), c01(at.brows), c01(Math.max(at.smile, at.grit, 0.7 * (at.smirk || 0))), c01(at.grit)).multiplyScalar(cr);
+        live.uKey.value = c01(props.key); { const u = (props.keyTurn || 0) * T, v = (props.keyLift || 0) * T; live.uKeyDir.value.set(Math.sin(u) * Math.cos(v), Math.sin(v), Math.cos(u) * Math.cos(v)); }
         for (const o of parts) for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = at[k] || 0;
         if (spirit && body) { spirit.uSpirit.value = body.uSpirit.value; spirit.uSpiritT.value = body.uSpiritT.value; }
       } };
