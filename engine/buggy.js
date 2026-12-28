@@ -1,5 +1,6 @@
 // Ludo — a dune buggy: a tube frame hanging from four springs, with bare wheels that each find the ground by themselves.
 import * as THREE from 'three';
+import { matter } from './matter.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ok = (v, d) => (Number.isFinite(v) ? v : d);
 
@@ -17,7 +18,7 @@ const both = (f) => [1, -1].flatMap(f);
 export function buggyPrefab(P) {
   return {
     label: 'Dune buggy (tube frame, real suspension)', category: 'Characters',
-    params: { ground: P.entity('', ['terrain', 'street']), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), color: P.color('#2b2b2e'), wheelColor: P.color('#1d1d1f'), lampColor: P.color('#fff4e0'),
+    params: { ground: P.entity('', ['terrain', 'street']), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), color: P.color('#2b2b2e'), shine: P.num(0, 0, 2, 0.05), wheelColor: P.color('#1d1d1f'), lampColor: P.color('#fff4e0'),
       stiffness: P.num(11, 2, 40, 0.5), damping: P.num(0.32, 0, 2, 0.01), travel: P.num(0.34, 0.02, 1, 0.01), lean: P.num(1, 0, 5, 0.05),
       attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), lightColor: P.color('#7ff0ff'), lightIntensity: P.num(0, 0, 2000) },
     // stiffness: how fast the springs bounce (rad/s: 6 = a boat, 11 = a dune buggy, 20 = a racing car) · damping: how soon they settle (0.2 = it keeps bobbing, 1 = never bounces)
@@ -29,7 +30,7 @@ export function buggyPrefab(P) {
     props: { x: 0, y: 0, z: 0, heading: 0, steer: 0, tilt: 0, pitch: 0, lamps: 1 },
     create({ scene, entities }, p) {
       const S = p.scale, base = V(...p.position), WX = 0.92, WZ = 1.32, R = 0.47, g = new THREE.Group(), frame = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.5, metalness: 0.15 }), rub = new THREE.MeshStandardMaterial({ color: p.wheelColor, roughness: 0.85 }), lamp = new THREE.MeshBasicMaterial({ color: p.lampColor, toneMapped: false }), lampC = new THREE.Color(p.lampColor);
+      const mat = matter(new THREE.MeshStandardMaterial({ color: p.color, roughness: p.shine > 0 ? 0.3 : 0.5, metalness: p.shine > 0 ? 0.6 : 0.15 }), { shine: p.shine }), rub = new THREE.MeshStandardMaterial({ color: p.wheelColor, roughness: 0.85 }), lamp = new THREE.MeshBasicMaterial({ color: p.lampColor, toneMapped: false }), lampC = new THREE.Color(p.lampColor);
       const add = (geo, m, to) => { const o = new THREE.Mesh(geo, m); o.castShadow = m !== lamp; o.receiveShadow = m !== lamp; to.add(o); return o; };
       add(build([
         ...both((s) => [

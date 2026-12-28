@@ -68,7 +68,8 @@
           "levelHeight": 6.5,
           "color": "#3a070d",
           "windowColor": "#ff8a7a",
-          "windowsEvery": 2
+          "windowsEvery": 2,
+          "wear": 0.6
         }
       },
       {
@@ -88,7 +89,8 @@
           "height": 0.5,
           "glowColor": "#c01019",
           "wear": 0.8,
-          "stainColor": "#3a0406"
+          "stainColor": "#3a0406",
+          "wet": 0.8
         }
       },
       {
@@ -545,7 +547,8 @@
           "trailLength": 60,
           "model": "assets/models/limo.glb",
           "bodyGlow": "#2a0a06",
-          "metalness": 0.25
+          "metalness": 0.25,
+          "shine": 0.6
         }
       },
       {
@@ -651,7 +654,8 @@
           "colorB": "#585858",
           "roughness": 0.85,
           "seed": 7,
-          "shadows": true
+          "shadows": true,
+          "wear": 0.5
         }
       },
       {
@@ -762,7 +766,8 @@
           "colorB": "#6cb8aa",
           "roughness": 0.85,
           "seed": 3,
-          "shadows": true
+          "shadows": true,
+          "wear": 0.6
         }
       },
       {
@@ -852,7 +857,7 @@
             -26
           ],
           "shadows": true,
-          "shadowMap": 2048
+          "shadowMap": 1536
         }
       },
       {
@@ -888,7 +893,8 @@
           "burstColor": "#ff1420",
           "door": true,
           "slant": 14,
-          "facets": true
+          "facets": true,
+          "wear": 0.7
         }
       },
       {
@@ -1297,7 +1303,8 @@
           "clip": "assets/clips/pose2.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -1332,7 +1339,8 @@
           "clip": "assets/clips/pose-male2.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -1367,7 +1375,8 @@
           "clip": "assets/clips/pose6.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -1402,7 +1411,8 @@
           "clip": "assets/clips/pose0.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -1437,7 +1447,8 @@
           "clip": "assets/clips/pose3.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -1472,7 +1483,8 @@
           "clip": "assets/clips/pose1.glb",
           "rimColor": "#9ffaff",
           "rimStrength": 3,
-          "surface": "metal"
+          "surface": "metal",
+          "shine": 1
         },
         "props": {
           "scale": 6.6,
@@ -2295,7 +2307,8 @@
           "rimColor": "#cfe0ff",
           "rimStrength": 0.75,
           "refine": 0,
-          "anatomy": 0
+          "anatomy": 0,
+          "shine": 0.6
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2329,7 +2342,8 @@
           "rimColor": "#cfe0ff",
           "rimStrength": 0.75,
           "refine": 0,
-          "anatomy": 0
+          "anatomy": 0,
+          "shine": 0.6
         },
         "props": {
           "clipSpeed": 0.05,
@@ -2368,7 +2382,8 @@
           "colorB": "#b8b2aa",
           "roughness": 0.85,
           "seed": 21,
-          "shadows": true
+          "shadows": true,
+          "wear": 0.6
         }
       },
       {
@@ -2426,7 +2441,8 @@
           "trailWidth": 0.09,
           "ground": "",
           "model": "assets/models/limo.glb",
-          "bodyGlow": "#140604"
+          "bodyGlow": "#140604",
+          "shine": 0.8
         }
       },
       {
@@ -2620,7 +2636,10 @@
           ],
           "sunHazeDepth": 40,
           "sunHazeSpread": 7,
-          "sunHazeHeight": 2.5
+          "sunHazeHeight": 2.5,
+          "occlusion": 0.8,
+          "occlusionSize": 0.8,
+          "occlusionColor": "#1a0f08"
         }
       },
       {
@@ -2635,7 +2654,10 @@
           "shadows": "#ffe4e4",
           "highlights": "#ffeaf0",
           "grain": 0.2,
-          "vignette": 0.45
+          "vignette": 0.45,
+          "occlusion": 0.7,
+          "occlusionSize": 1.2,
+          "occlusionColor": "#120002"
         }
       },
       {
@@ -2651,7 +2673,10 @@
           "highlights": "#ffffff",
           "grain": 0.22,
           "vignette": 0.4,
-          "motionBlur": 0.8
+          "motionBlur": 0.8,
+          "occlusion": 0,
+          "occlusionSize": 0.6,
+          "occlusionColor": "#0a1012"
         }
       },
       {
@@ -2711,7 +2736,20 @@
           "highlights": "#ffffff",
           "grain": 0.25,
           "vignette": 0.45,
-          "motionBlur": 0.6
+          "motionBlur": 0.6,
+          "occlusion": 0.8,
+          "occlusionSize": 1.5,
+          "occlusionColor": "#160604",
+          "sunHaze": 0.4,
+          "sunHazeColor": "#ffc88e",
+          "sunHazeDir": [
+            0.13,
+            0.05,
+            1
+          ],
+          "sunHazeDepth": 90,
+          "sunHazeSpread": 1.5,
+          "sunHazeHeight": 6
         }
       },
       {
@@ -2727,7 +2765,20 @@
           "highlights": "#ffffff",
           "grain": 0.2,
           "vignette": 0.4,
-          "motionBlur": 0.6
+          "motionBlur": 0.6,
+          "occlusion": 0.7,
+          "occlusionSize": 1.3,
+          "occlusionColor": "#050d12",
+          "sunHaze": 0.45,
+          "sunHazeColor": "#ff9a5c",
+          "sunHazeDir": [
+            0.13,
+            0.08,
+            1
+          ],
+          "sunHazeDepth": 70,
+          "sunHazeSpread": 8,
+          "sunHazeHeight": 3
         }
       },
       {
@@ -2743,7 +2794,10 @@
           "highlights": "#ffffff",
           "grain": 0.25,
           "vignette": 0.16,
-          "motionBlur": 0.8
+          "motionBlur": 0.8,
+          "occlusion": 0,
+          "occlusionSize": 0.6,
+          "occlusionColor": "#0a1012"
         }
       },
       {
@@ -2758,7 +2812,20 @@
           "shadows": "#fff4ec",
           "highlights": "#ffffff",
           "grain": 0.3,
-          "vignette": 0.35
+          "vignette": 0.35,
+          "occlusion": 0.7,
+          "occlusionSize": 0.6,
+          "occlusionColor": "#160c06",
+          "sunHaze": 0.45,
+          "sunHazeColor": "#ffb27a",
+          "sunHazeDir": [
+            -0.296,
+            0.035,
+            1
+          ],
+          "sunHazeDepth": 60,
+          "sunHazeSpread": 6,
+          "sunHazeHeight": 4
         }
       },
       {
@@ -3227,7 +3294,8 @@
           "plate": "",
           "plateColor": "#ff1420",
           "seatCover": "",
-          "rearSeat": ""
+          "rearSeat": "",
+          "shine": 0.5
         }
       },
       {
@@ -3282,7 +3350,8 @@
           "stiffness": 11,
           "damping": 0.32,
           "travel": 0.34,
-          "lean": 1
+          "lean": 1,
+          "shine": 1
         }
       },
       {
@@ -3333,7 +3402,8 @@
           "attach": "martyr",
           "attachPart": "head",
           "lightColor": "#7ff0ff",
-          "lightIntensity": 0
+          "lightIntensity": 0,
+          "shine": 0.8
         }
       },
       {
@@ -3357,7 +3427,8 @@
           "attach": "",
           "attachPart": "head",
           "lightColor": "#7ff0ff",
-          "lightIntensity": 13
+          "lightIntensity": 13,
+          "shine": 0.8
         }
       },
       {
@@ -3475,13 +3546,15 @@
           "color": "#a0705a",
           "colorB": "#3a1c16",
           "colorCore": "#ff1420",
-          "colorReady": "#58e8c8",
+          "colorReady": "#ffe2cf",
           "roughness": 0.75,
           "rough": 0.55,
-          "toolColor": "#6ff4ff",
-          "toolSize": 1.9,
+          "toolColor": "#ff1420",
+          "toolSize": 2.15,
           "chips": 80,
-          "seed": 1
+          "seed": 1,
+          "warnColor": "#fff4ec",
+          "toolShade": 0.65
         }
       },
       {
@@ -3498,7 +3571,7 @@
             0,
             900
           ],
-          "segments": 170,
+          "segments": 130,
           "height": 11,
           "feature": 120,
           "roundness": 0.45,
@@ -3597,7 +3670,8 @@
           "roughness": 0.7,
           "seed": 7,
           "shadows": true,
-          "arcs": "52 138; 218 318"
+          "arcs": "52 138; 218 318",
+          "wear": 0.65
         }
       },
       {
@@ -3632,7 +3706,8 @@
           "roughness": 0.7,
           "seed": 12,
           "shadows": true,
-          "arcs": "58 132; 224 312"
+          "arcs": "58 132; 224 312",
+          "wear": 0.65
         }
       },
       {
@@ -3748,7 +3823,8 @@
           "fireColor": "#ff4a2a",
           "picture": "assets/ui/oni.webp",
           "paleColor": "#d8cfcc",
-          "shadows": true
+          "shadows": true,
+          "wear": 0.5
         }
       },
       {
@@ -3779,7 +3855,8 @@
           "fireColor": "#ff4a2a",
           "picture": "",
           "paleColor": "#d8cfcc",
-          "shadows": true
+          "shadows": true,
+          "wear": 0.6
         }
       },
       {
@@ -3810,7 +3887,8 @@
           "fireColor": "#ff4a2a",
           "picture": "",
           "paleColor": "#d8cfcc",
-          "shadows": true
+          "shadows": true,
+          "wear": 0.6
         }
       },
       {
@@ -3841,7 +3919,8 @@
           "fireColor": "#ff4a2a",
           "picture": "",
           "paleColor": "#d8cfcc",
-          "shadows": true
+          "shadows": true,
+          "wear": 0.6
         }
       },
       {
@@ -4344,7 +4423,8 @@
           "attach": "",
           "attachPart": "head",
           "lightColor": "#7ff0ff",
-          "lightIntensity": 0
+          "lightIntensity": 0,
+          "shine": 0.8
         }
       },
       {
@@ -4388,7 +4468,8 @@
           "screenImage": "",
           "screenCols": 1,
           "screenRows": 1,
-          "floor": "provDunes"
+          "floor": "provDunes",
+          "wear": 0.6
         }
       },
       {
@@ -9757,6 +9838,14 @@
     {
       "target": "coupleHeart.intensity",
       "expr": "(risk.broken ? 0.004 : 1) * 11 * smoothstep(0.5, 1, risk.progress) * (0.85 + 0.3 * kick(6))"
+    },
+    {
+      "target": "riskLook.sunHaze",
+      "expr": "0.01 + 0.99 * riskSky.dawn"
+    },
+    {
+      "target": "blueLook.sunHaze",
+      "expr": "0.02 + 0.98 * smoothstep(141.4, 143, t)"
     }
   ],
   "rules": [
@@ -10193,14 +10282,16 @@
         "empty": "assets/ui/figure-empty.webp"
       }
     },
-    "cue": "#6ff4ff",
-    "cueHi": "#c8fbff",
+    "cue": "#ff1420",
+    "cueHi": "#ff1420",
     "cueIcons": true,
     "wordColor": "#f4efe8",
     "wordHold": 1.35,
     "accent": "#ff1420",
     "accentHi": "#ff1420",
-    "toastTop": 82
+    "toastTop": 82,
+    "cueInk": "#ff1420",
+    "cueShade": 0.5
   },
   "chapters": [
     {

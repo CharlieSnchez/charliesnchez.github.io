@@ -1,6 +1,7 @@
 // Ludo — "wreck" prefab: broken cabinets and pieces of buildings (windows, slats, doors), piled up in a tower that can come apart
 // and stay in the air, every piece drifting on its own.
 import * as THREE from 'three';
+import { matter } from './matter.js';
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x || 0)), soft = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
@@ -46,7 +47,7 @@ export function wreckPrefab(P) {
   return {
     label: 'Wreckage (broken cabinets piled up, that come apart and float)', category: 'Architecture',
     params: { position: P.vec3([0, 0, 0]), count: P.num(16, 1, 120, 1), piece: P.vec3([6, 3, 5]), sizeJitter: P.num(0.35, 0, 0.9, 0.05), turnJitter: P.num(0.15, 0, 1, 0.01), offsetJitter: P.num(1, 0, 20, 0.1), taper: P.num(0.35, 0, 0.9, 0.05),
-      center: P.vec3([0, 10, 0]), clear: P.num(14, 0, 400, 0.5), spread: P.num(45, 1, 800, 1), rise: P.num(18, 0, 200, 0.5), arcs: P.text(''), color: P.color('#a89a8c'), colorB: P.color('#4a3a34'), roughness: P.num(0.75, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true) },
+      center: P.vec3([0, 10, 0]), clear: P.num(14, 0, 400, 0.5), spread: P.num(45, 1, 800, 1), rise: P.num(18, 0, 200, 0.5), arcs: P.text(''), color: P.color('#a89a8c'), colorB: P.color('#4a3a34'), roughness: P.num(0.75, 0, 1), wear: P.num(0, 0, 1, 0.01), seed: P.num(1, 0, 999, 1), shadows: P.bool(true) },   // wear: stains, streaks and pores
     // piece: size of one (m) · taper: how much smaller they are towards the top
     // center / clear / spread / rise: where they hang once loose — around that place, never nearer than clear, up to spread away, rise up and down
     // arcs: only in these directions round it (deg, 0 = +z, 90 = +x): "50 140; 215 320" keeps the sides the camera looks from free (empty = all round)
@@ -63,6 +64,7 @@ export function wreckPrefab(P) {
           air: new THREE.Vector3(p.center[0] + Math.sin(a) * r, p.center[1] + (rnd() - 0.5) * 2 * p.rise, p.center[2] + Math.cos(a) * r), late: (1 - i / n) * 0.55 + rnd() * 0.1, turn: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(5), spin: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.35), ph: rnd() * 6.28, tint: 0.75 + rnd() * 0.45 });
         y += hh;
       }
+      matter(mat, { wear: p.wear });
       const sets = [0, 1, 2, 3].map((kind) => { const own = items.filter((o) => o.kind === kind); if (!own.length) return null; const mesh = new THREE.InstancedMesh(cabinet(kind, rnd, ca, cb), mat, own.length); mesh.castShadow = p.shadows; mesh.receiveShadow = true; mesh.frustumCulled = false; own.forEach((o, i) => mesh.setColorAt(i, c.setScalar(o.tint))); g.add(mesh); return { own, mesh }; }).filter(Boolean);
       scene.add(g); const base = new THREE.Vector3(...p.position), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), to = new THREE.Vector3(); let last = '';
       return { object: g, update(props, dt, t = 0) {

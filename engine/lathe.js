@@ -18,7 +18,8 @@ export function lathePrefab(P) {
     label: 'Lathe (a turning block, carved down to the shape inside)', category: 'Effects',
     params: { position: P.vec3([0, 0, 0]), height: P.num(10, 0.1, 200, 0.1), profile: P.text('0 1; 0.5 1.6; 1 0.6'), bulk: P.num(1.5, 0.01, 50, 0.01), bands: P.num(7, 1, 40, 1),
       color: P.color('#7a5a48'), colorB: P.color('#2a1814'), colorCore: P.color('#ff5a3c'), colorReady: P.color('#c8fbff'), roughness: P.num(0.75, 0, 1), rough: P.num(0.5, 0, 2, 0.01),
-      toolColor: P.color('#6ff4ff'), toolSize: P.num(1.4, 0.05, 40, 0.05), chips: P.num(70, 0, 400, 1), seed: P.num(1, 0, 999, 1) },
+      toolColor: P.color('#6ff4ff'), warnColor: P.color('#ff2a2a'), toolShade: P.num(0, 0, 1, 0.01), toolSize: P.num(1.4, 0.05, 40, 0.05), chips: P.num(70, 0, 400, 1), seed: P.num(1, 0, 999, 1) },
+    // warnColor: the tool's colour while it digs into the figure (make it differ from toolColor) · toolShade: a dark edge round the tool, to read it over its own hue
     // profile: the final shape, "height radius; …" (height 0..1, radius in m) · bulk: metres of stone over it where the list says 1 · bands: into how many it cracks (the bits of carved)
     // rough: how hewn the untouched stone is · chips: pieces in the air
     // cut: the list · carved: bit mask of the bands already open · tool 0..1: the ◇ comes in (0 = not there) · toolY 0..1: its height · press 0..1: 0 = waiting beside the stone, 1 = touching it ·
@@ -66,6 +67,8 @@ export function lathePrefab(P) {
         const a = new THREE.Vector3((line[i][0] - 5) * s, (23 - line[i][1]) * s, 0), b = new THREE.Vector3((line[i + 1][0] - 5) * s, (23 - line[i + 1][1]) * s, 0), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b) + bar, bar, bar), tm);
         m.position.copy(a).add(b).multiplyScalar(0.5); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); m.renderOrder = 20; tool.add(m);   // never hidden by the stone: the player must always see it
       }
+      const shadeM = p.toolShade > 0 ? new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, transparent: true, opacity: p.toolShade, depthTest: false, depthWrite: false }) : null;
+      if (shadeM) for (const m of [...tool.children]) { const b = new THREE.Mesh(m.geometry, shadeM); b.position.copy(m.position); b.rotation.copy(m.rotation); b.scale.set(1 + bar * 1.4 / m.geometry.parameters.width, 2.6, 1); b.renderOrder = 19; tool.add(b); }
       const beamM = new THREE.MeshBasicMaterial({ color: p.toolColor, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), beam = new THREE.Mesh(new THREE.BoxGeometry(1, 0.05, 0.05), beamM); tool.add(beam); all.add(tool);
       const cam = { side: new THREE.Vector3(1, 0, 0), q: new THREE.Quaternion() };   // of the last frame drawn: the tool stays on the right of the picture
       stone.onBeforeRender = (r, sc, c) => { if (!c.isPerspectiveCamera) return; cam.side.setFromMatrixColumn(c.matrixWorld, 0).setY(0).normalize(); cam.q.setFromRotationMatrix(c.matrixWorld); placeTool(); tool.updateMatrixWorld(true); };
@@ -90,8 +93,8 @@ export function lathePrefab(P) {
           }
           g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = g.attributes.info.needsUpdate = true;
           const ty = clamp01(props.toolY); cur.y = ty * H; const inOpen = openT[Math.min(bands - 1, Math.floor(ty * bands))] !== null; cur.surf = target(ty) + (inOpen ? 0 : Math.max(0, listAt(props.cut, ty)) * p.bulk);
-          tool.visible = props.tool > 0.01; tm.opacity = beamM.opacity = clamp01(props.tool); beamM.opacity *= 0.55; tool.scale.setScalar((0.6 + 0.4 * clamp01(props.tool)) * (1 + 0.12 * clamp01(props.press)));
-          tm.color.set(p.toolColor).multiplyScalar(1 + 1.2 * clamp01(props.cutting)); if (props.gouge > 0.02) tm.color.lerp(c0.set('#ff2a2a'), clamp01(props.gouge * 2)); u.toolY.value = cur.y; u.heat.value += (clamp01(props.cutting) - u.heat.value) * Math.min(1, dt * 14);
+          tool.visible = props.tool > 0.01; tm.opacity = beamM.opacity = clamp01(props.tool); beamM.opacity *= 0.55; if (shadeM) shadeM.opacity = p.toolShade * clamp01(props.tool); tool.scale.setScalar((0.6 + 0.4 * clamp01(props.tool)) * (1 + 0.12 * clamp01(props.press)));
+          tm.color.set(p.toolColor).multiplyScalar(1 + 1.2 * clamp01(props.cutting)); if (props.gouge > 0.02) tm.color.lerp(c0.set(p.warnColor), clamp01(props.gouge * 2)); u.toolY.value = cur.y; u.heat.value += (clamp01(props.cutting) - u.heat.value) * Math.min(1, dt * 14);
           placeTool(); if (props.cutting > 0 || props.gouge > 0) { tool.position.y += 0.05 * Math.sin(t * 95); tool.position.addScaledVector(cam.side, 0.04 * Math.sin(t * 71)); }
           // chips
           if (lastT !== null && Math.abs(t - lastT) > 0.5) for (const f of fly) f.life = 0; lastT = t; acc += dt * 62 * clamp01(Math.max(props.cutting, props.gouge));

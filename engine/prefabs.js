@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Mannequin } from './mannequin.js';
 import { ModelRig, ClipPlayer } from './rig.js';
 import { bodySurface, Hands, SURFACES } from './body.js';
+import { matter } from './matter.js';
 import { Assets } from './assets.js';
 import { streetPrefab } from './street.js';
 import { shopfrontPrefab, stairwayPrefab } from './shopfront.js';
@@ -323,7 +324,7 @@ function skinMaterial(p) {
   if (p.glitter > 0) return glitterMaterial(p);
   const mat = new THREE.MeshStandardMaterial({ color: p.skin, roughness: p.roughness, metalness: p.metalness });
   const surf = p.surface && p.surface !== 'plain' && p.surfaceAmount > 0 ? p.surface : ''; mat.userData.unit = { value: 1, isUnit: true };
-  if (!p.rimColor && !(p.scatter > 0) && !surf) return mat;
+  if (!p.rimColor && !(p.scatter > 0) && !surf) return matter(mat, { shine: p.shine });
   const rim = new THREE.Color(p.rimColor || '#000000'), sc = new THREE.Color(p.skin).lerp(new THREE.Color('#ff3018'), 0.55);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.rimC = { value: rim.multiplyScalar(p.rimColor ? p.rimStrength : 0) }; sh.uniforms.scC = { value: sc.multiplyScalar(p.scatter || 0) };
@@ -334,7 +335,7 @@ function skinMaterial(p) {
   };
   if (surf) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { prev(sh); bodySurface(sh, surf, p.surfaceAmount, mat.userData.unit); }; }
   mat.customProgramCacheKey = () => 'skin-fx' + surf;
-  return mat;
+  return matter(mat, { shine: p.shine });
 }
 
 /** A side profile ([z, y] points) cut at z = at: keep the part ahead (dir 1) or behind (dir -1) — Sutherland–Hodgman on one line. */
@@ -889,12 +890,12 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
   steppedTower: {
     label: 'Stepped tower (brutalist)', category: 'Architecture',
     params: { position: P.vec3([0, -4, -120]), levels: P.num(16, 1, 60, 1), baseWidth: P.num(34, 2, 200, 0.5), shrink: P.num(1.7, 0, 10, 0.1),
-      levelHeight: P.num(6.5, 0.5, 30, 0.5), color: P.color('#6d0f1b'), windowColor: P.color('#ff8a7a'), windowsEvery: P.num(2, 0, 10, 1) },
-    // glow: window brightness multiplier · emissive: the concrete itself glows (0..1) · x/y/z: offset (m), e.g. rising from the ground
+      levelHeight: P.num(6.5, 0.5, 30, 0.5), color: P.color('#6d0f1b'), windowColor: P.color('#ff8a7a'), windowsEvery: P.num(2, 0, 10, 1), wear: P.num(0, 0, 1, 0.01) },
+    // wear: stains, streaks and pores on the stone · glow: window brightness multiplier · emissive: the concrete itself glows (0..1) · x/y/z: offset (m), e.g. rising from the ground
     props: { glow: 1, emissive: 0, x: 0, y: 0, z: 0 },
     create({ scene }, p) {
       const g = new THREE.Group(); g.position.copy(v3(p.position)); scene.add(g);
-      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.95, emissive: p.color, emissiveIntensity: 0 }), win = new THREE.MeshBasicMaterial({ color: p.windowColor });
+      const mat = matter(new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.95, emissive: p.color, emissiveIntensity: 0 }), { wear: p.wear, grain: 2.5 }), win = new THREE.MeshBasicMaterial({ color: p.windowColor });
       const winBase = new THREE.Color(p.windowColor);
       for (let i = 0; i < p.levels; i++) {
         const w = Math.max(1, p.baseWidth - i * p.shrink), d = w * (i % 2 ? 0.86 : 1);
@@ -911,7 +912,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     label: 'Stepped causeway', category: 'Architecture',
     params: { start: P.vec3([0, 0, -100]), slabs: P.num(70, 1, 400, 1), slabLength: P.num(3.2, 0.5, 20, 0.1), width: P.num(5.2, 1, 40, 0.1),
       stepWidth: P.num(1, 0, 10, 0.1), color: P.color('#7e5258'), height: P.num(0.5, 0.05, 5, 0.05), glowColor: P.color(''),
-      wear: P.num(0, 0, 1, 0.01), stainColor: P.color('#5a0508') },   // glowColor empty = the stone's own colour · wear: worn stone, dark streaks along it
+      wear: P.num(0, 0, 1, 0.01), stainColor: P.color('#5a0508'), wet: P.num(0, 0, 1, 0.01) },   // glowColor empty = the stone's own colour · wear: worn stone, dark streaks along it · wet: puddles that mirror the horizon
     props: { glow: 0, stain: 0 },   // stain 0..1: the stone turns stainColor · glow: the stone lights up (0..1) — e.g. on the kick
     create({ scene }, p) {
       const cmat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.92, emissive: p.glowColor || p.color, emissiveIntensity: 0 });
@@ -924,6 +925,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 { vec2 q = vec2(vWear.x + (wn(vWear.xz * vec2(.5, .12)) - .5) * 1.6, vWear.z); float a = wn(q * vec2(5., .22)) * .6 + wn(q * vec2(13., .6)) * .4, b = wn(q * vec2(1.6, .09) + 40.), c = wn(q * vec2(.5, .35) + 9.);
   float d = smoothstep(.5, .75, a) * .5 + smoothstep(.62, .74, b) * smoothstep(.4, .7, a) * .8 + (c - .5) * .5; diffuseColor.rgb *= clamp(1. - uWear * d, .08, 1.3); }`); };
         cmat.customProgramCacheKey = () => 'causeway-wear'; }
+      matter(cmat, { wet: p.wet });
       const stone = new THREE.Color(p.color), stained = new THREE.Color(p.stainColor);
       const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cmat, p.slabs * 2);
       mesh.receiveShadow = true;
@@ -961,13 +963,13 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
       glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'), ponytailWidth: P.num(0.028, 0.005, 0.12, 0.001), ponytailFray: P.num(0, 0, 1, 0.05), ponytailSticks: P.bool(false),
       silverColor: P.color('#dff2ff'), silverTint: P.color('#f0a9bd'), glassesColor: P.color('#c8102a'), glassesFit: P.vec3([0, 0.065, 0.1]), glassesSize: P.num(1, 0.3, 3, 0.05),
-      floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
+      floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), shine: P.num(0, 0, 2, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
     // routine: a dance written as key postures, looped on the body's own clock (see routine.js for the format; for a body with no clip) · routineGap: seconds from the last posture back to the first
     //   prop: routineMix (0..1)
     // clock (prop): the body's own time in seconds, for its clips, routine, breathing and fingers (−1 = the piece's): held at a value it is frozen, bound to a slowed t it moves in slow motion
     // floor: a terrain this one stands on (its height is added to position / lift)
     // refine: the model cut finer along its own curves (1 = × 4 triangles, 2 = × 16) · anatomy: collarbones, back, belly, knees, calves worked into it (1 = natural; use with refine 1+)
-    // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
+    // surface: what the body is made of (skin | stone | metal | marble), surfaceAmount how much of it · shine: it mirrors the place (its fog and ambient light), most of all with metalness · clipSmooth (s): takes the steps out of clips stored at few frames per second (≈ 0.07 for 15 a second)
     // handL / handR (props): how closed the fingers are, −1 = as modelled, 0 straight … 1 a fist · overlap (s): forearms, hands and head arrive a little after the body (≈ 0.06)
     // ground (0..1): lets the body down (or up) until its lowest foot stands on the floor, whatever the pose or clip does
     // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them; glitterSize: how big, 2+ = sequins to be seen from close) · ponytail: its length in m, hung from the back of the head (needs a model)
@@ -1393,7 +1395,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     label: 'Vehicle (limo / car, glowing, light trails)', category: 'Characters',
     params: { kind: P.select('limo', ['limo', 'car', 'sedan', 'coupe']), color: P.color('#f4efe8'), windowColor: P.color('#ff7a2a'), trailColor: P.color('#4f9dff'),
       lightColor: P.color('#ff6a2a'), lightIntensity: P.num(40, 0, 2000), position: P.vec3([0, 0, 0]), scale: P.num(1, 0.002, 20, 0.001), trailLength: P.num(60, 0, 300, 1), trailWidth: P.num(0.09, 0.01, 5, 0.01), ground: P.entity('', ['terrain', 'street']), hug: P.num(0, 0, 1, 0.01),
-      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), curves: P.num(0, 0, 1.5, 0.01), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), mirror: P.bool(false), headliner: P.color(''), stainColor: P.color(''), stainEdge: P.color('#ff5a1e'), stainFrom: P.select('right', ['right', 'left']), stainSeed: P.num(1, 0, 99, 1), juiceColor: P.color(''), juiceEdge: P.color('#ffc21a'), juiceSeed: P.num(7, 0, 99, 1), juiceHoles: P.num(0.8, 0, 1, 0.01), flareColor: P.color(''), flareSize: P.num(3, 0.1, 30, 0.1), under: P.bool(false), rubber: P.bool(false) },   // under: the car's underside in detail, for shots from below (sedan / coupe)   // flareColor: a halo on the headlights (empty = no), flareSize metres across; prop `flare` lights it, more the more the car looks at the camera   // mirror: a rear-view mirror hanging inside (sedan / coupe with an interior) · headliner: the ceiling's cloth (its colour; empty = bare paint), with the dashboard and the seat backs in the dark too · stainColor: something can splash the windscreen (empty = no); prop `stain` spreads it from stainFrom (left = +x) with a ragged edge lit in stainEdge · juiceColor: a see-through liquid on it (empty = no); prop `juice` (0..1) covers it from both sides, juiceEdge where it is thin, juiceHoles: how much it opens in spots   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
+      attach: P.entity('', 'character'), attachPart: P.select('head', ['root', 'chest', 'head']), model: P.model(''), bodyGlow: P.color(''), metalness: P.num(0.2, 0, 1, 0.01), roughness: P.num(0.35, 0, 1, 0.01), shine: P.num(0, 0, 2, 0.05), interior: P.color(''), glass: P.num(1, 0, 1, 0.01), detail: P.bool(true), curves: P.num(0, 0, 1.5, 0.01), wheelSide: P.select('left', ['left', 'right']), doors: P.select('none', ['none', 'left', 'right', 'both']), plate: P.text(''), plateColor: P.color('#ff2a3a'), seatCover: P.color(''), rearSeat: P.color(''), mirror: P.bool(false), headliner: P.color(''), stainColor: P.color(''), stainEdge: P.color('#ff5a1e'), stainFrom: P.select('right', ['right', 'left']), stainSeed: P.num(1, 0, 99, 1), juiceColor: P.color(''), juiceEdge: P.color('#ffc21a'), juiceSeed: P.num(7, 0, 99, 1), juiceHoles: P.num(0.8, 0, 1, 0.01), flareColor: P.color(''), flareSize: P.num(3, 0.1, 30, 0.1), under: P.bool(false), rubber: P.bool(false) },   // under: the car's underside in detail, for shots from below (sedan / coupe)   // flareColor: a halo on the headlights (empty = no), flareSize metres across; prop `flare` lights it, more the more the car looks at the camera   // mirror: a rear-view mirror hanging inside (sedan / coupe with an interior) · headliner: the ceiling's cloth (its colour; empty = bare paint), with the dashboard and the seat backs in the dark too · stainColor: something can splash the windscreen (empty = no); prop `stain` spreads it from stainFrom (left = +x) with a ragged edge lit in stainEdge · juiceColor: a see-through liquid on it (empty = no); prop `juice` (0..1) covers it from both sides, juiceEdge where it is thin, juiceHoles: how much it opens in spots   // rearSeat: the back bench's own colour, pleated upholstery (empty = the interior colour, plain) · seatCover: lace covers over the seat backs (their colour; empty = none)   // metalness 1 + roughness ~0.15 = chrome (needs sky.reflections)   // bodyGlow: the body's own glow colour (empty = windowColor)   // model: a .glb whose meshes are named body / window / headlight / taillight / tyre / trim (fitted to the kind's length; front = +z) · ground: a terrain it drives on (height + pitch) · attach: ride on a character's body part (position/x/y/z/heading/tilt become local to it — a toy car on her blindfold)
     // interior (sedan / coupe): a cabin colour → the body is hollow, with seats, dashboard and steering wheel (driver on the left, +x),
     //   so characters can ride inside (character.ride) and a camera can go in · glass: window opacity (1 = painted windows, ~0.25 = see the cabin)
     // wheelSide: the steering wheel's side (left = +x; right = −x, a Japanese right-hand drive)
@@ -1410,7 +1412,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
-      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 }); mBody.userData.paint = true;   // look.gloss mirrors the place in it
+      const mBody = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness ?? 0.35, metalness: p.metalness ?? 0.2, emissive: p.bodyGlow || p.windowColor, emissiveIntensity: 0.15 }); mBody.userData.paint = true;   // look.gloss mirrors the place in it (needs toon); param shine does without
+      matter(mBody, { shine: p.shine });
       const mWin = new THREE.MeshBasicMaterial({ color: p.windowColor, ...(p.glass < 1 ? { transparent: true, opacity: p.glass, depthWrite: false, side: THREE.DoubleSide } : {}) });
       const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff }), doors = []; let wheelOnly = null;
       const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; body.add(b); return b; };
@@ -1628,12 +1631,13 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     label: 'Scatter (tombstones, rocks, debris, pillars, old TVs, papers)', category: 'Props',
     params: { shape: P.select('tombstone', ['tombstone', 'stele', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
       clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane', 'back']), pile: P.num(0, 0, 24, 1), pileCols: P.num(2, 1, 8, 1), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
-      color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
+      color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), wear: P.num(0, 0, 1, 0.01), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
       floor: P.entity('', 'terrain'), sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
       screenImage: P.image(''), screenCols: P.num(1, 1, 16, 1), screenRows: P.num(1, 1, 16, 1) },
     // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
     // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety) · back = towards −z, and a little towards the strip: whoever drives along +z sees their fronts
     // pile: they stand in piles of this many instead (0 = loose), pileCols side by side, every other column half a step higher; the piles are spread evenly along z, on one side and the other of the strip, from the ground (center y) up
+    // wear: stains, streaks and pores on them
     // floor: a terrain they stand on: each one at its own spot's height (center y is added)
     // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
     // sweep: 0..1 a wave of light runs over the TVs' screens and those it has left (or not reached) go this dark (1 = off) · sweepAt: where its front is (m from
@@ -1721,7 +1725,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 
   pagoda: {
     label: 'Pagoda tower (floors of rooms that light up)', category: 'Architecture',
-    params: { position: P.vec3([0, 0, -60]), levels: P.num(9, 1, 40, 1), width: P.num(9, 2, 80, 0.5), taper: P.num(0.035, 0, 0.1, 0.005), levelHeight: P.num(5.5, 1, 30, 0.5),
+    // wear: stains, streaks and pores on its walls and roofs
+    params: { wear: P.num(0, 0, 1, 0.01), position: P.vec3([0, 0, -60]), levels: P.num(9, 1, 40, 1), width: P.num(9, 2, 80, 0.5), taper: P.num(0.035, 0, 0.1, 0.005), levelHeight: P.num(5.5, 1, 30, 0.5),
       eave: P.num(1.8, 0, 10, 0.1), eaveHeight: P.num(1.3, 0.1, 10, 0.1), twist: P.num(7, 0, 45, 1), roomsPerSide: P.num(2, 1, 6, 1), slats: P.num(7, 0, 20, 1),
       color: P.color('#8c0f14'), roomColor: P.color('#fff1e6'), darkColor: P.color('#1c0306'), burstColor: P.color('#ff3a1a'), door: P.bool(false), slant: P.num(0, -45, 45, 1), facets: P.bool(false) },
     // door: the middle room of each side is a tall open doorway, down to the terrace (use an odd roomsPerSide) · slant: the slats lean (degrees) · facets: each side of the flared floors shaded flat
@@ -1731,7 +1736,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     create({ scene }, p) {
       const g = new THREE.Group(); scene.add(g);
       const base = v3(p.position);
-      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.9, flatShading: p.facets });
+      const mat = matter(new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.9, flatShading: p.facets }), { wear: p.wear, grain: 1.6 });
       const slatMat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.8 });
       const roomMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const n = p.levels, perLevel = 4 * p.roomsPerSide;

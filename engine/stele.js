@@ -1,6 +1,7 @@
 // Ludo — gravestones with a frame: chamfered shoulders, a sunken panel and a plinth. `scatter` places them by the dozen (shape stele);
 // the prefab `stele` is a single one whose panel is an old screen: bars of light that can catch fire.
 import * as THREE from 'three';
+import { matter } from './matter.js';
 
 const clamp01 = (x) => Math.max(0, Math.min(1, +x || 0));
 /** The outline, 1 wide, up to 1 high; inset: how far inside the edge. */
@@ -26,14 +27,14 @@ export function steleGeometry(panel = 0.5) {
 export function stelePrefab(P) {
   return {
     label: 'Gravestone with a screen (frame, bars of light)', category: 'Props',
-    params: { position: P.vec3([0, 0, 0]), rotation: P.vec3([0, 0, 0]), size: P.vec3([1.35, 2, 0.5]), color: P.color('#4cb2a4'), roughness: P.num(0.65, 0, 1), screen: P.bool(true), dark: P.color('#0d2f31'), light: P.color('#c9fff2'),
+    params: { position: P.vec3([0, 0, 0]), rotation: P.vec3([0, 0, 0]), size: P.vec3([1.35, 2, 0.5]), color: P.color('#4cb2a4'), roughness: P.num(0.65, 0, 1), wear: P.num(0, 0, 1, 0.01), screen: P.bool(true), dark: P.color('#0d2f31'), light: P.color('#c9fff2'),
       rows: P.num(38, 4, 120, 1), fireColor: P.color('#ff4a2a'), picture: P.image(''), paleColor: P.color('#d8cfcc'), shadows: P.bool(true) },
-    // size: width × height × depth (m) · screen: the panel shows bars of light (dark / light, rows) · picture: line drawing (with transparency) that shows on the panel as it burns
+    // wear: stains, streaks and pores on the stone · size: width × height × depth (m) · screen: the panel shows bars of light (dark / light, rows) · picture: line drawing (with transparency) that shows on the panel as it burns
     // glow: the screen's brightness · fire (0..1): the whole panel turns into fireColor, with the picture · pale (0..1): the stone fades to paleColor · x/y/z: offset
     props: { glow: 1, fire: 0, pale: 0, x: 0, y: 0, z: 0 },
     create({ scene, texture }, p) {
       const g = new THREE.Group(), base = new THREE.Vector3(...p.position), [w, h, d] = p.size, a = new THREE.Color(p.color), b = new THREE.Color(p.paleColor);
-      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, vertexColors: true }), body = new THREE.Mesh(steleGeometry(), mat); body.scale.set(w, h, d); body.castShadow = body.receiveShadow = p.shadows; g.add(body);
+      const mat = matter(new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, vertexColors: true }), { wear: p.wear, grain: 0.45 }), body = new THREE.Mesh(steleGeometry(), mat); body.scale.set(w, h, d); body.castShadow = body.receiveShadow = p.shadows; g.add(body);
       g.rotation.set(...p.rotation.map((x) => (x * Math.PI) / 180)); scene.add(g); let u = null, screen = null;
       if (p.screen) {
         u = { t: { value: 0 }, k: { value: new THREE.Vector2(1, 0) }, dk: { value: new THREE.Color(p.dark) }, li: { value: new THREE.Color(p.light) }, fi: { value: new THREE.Color(p.fireColor) }, rows: { value: p.rows }, pic: { value: null }, has: { value: 0 } };

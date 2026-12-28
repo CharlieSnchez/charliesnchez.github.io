@@ -8,6 +8,7 @@
 //   ui.secrets [ { id, name, icon } ]   ui.font, ui.accent, ui.titleFont, ui.fontsUrl (a stylesheet URL, e.g. Google Fonts)
 //   ui.cue, ui.cueHi: colour of the input cues (HUD icon, side buttons, prompt rings, press glow, bars, gauge); default accent / accentHi.
 //     Pick one that reads against the piece's dominant colour (e.g. cyan on a red sky) and keep accent for titles and branding
+//   ui.cueInk: the HUD icon's own colour (default: the cue, paler) · ui.cueShade 0..1: a soft dark patch behind the HUD's icons, so cues read over their own hue (red on a red sky)
 //   ui.cueIcons true: the trio HUD's picture icons (ui.icons) are drawn as silhouettes in the cue colour, so red art reads on a red sky
 //   ui.hud "classic" (side chevrons) | "trio" (top-centre ◇ icon ◇; the icon is the current chapter's "icon")
 //   ui.choiceStyle "boxes" | "chat" (message bubbles with ✓✓) · ui.choices { left, right, leftImage, rightImage } (pictures instead of text)
@@ -216,7 +217,8 @@ const CSS = `
 .bx-chapters .tip { position: absolute; bottom: 22px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: rgba(0,0,0,.8); padding: 6px 10px 4px; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .bx-chapters:hover .tip { opacity: 1; }
 /* trio HUD: ◇ icon ◇ at the top centre */
-.hud-trio .bx-icon { width: 34px; height: 34px; color: color-mix(in srgb, var(--cue) 70%, #fff 30%); opacity: 0; transition: opacity .4s; }
+.hud-trio .bx-icon { width: 34px; height: 34px; color: var(--bx-cue-ink, color-mix(in srgb, var(--cue) 70%, #fff 30%)); opacity: 0; transition: opacity .4s; }
+.hud-trio .bx-icon::before { content: ''; position: absolute; left: 50%; top: 50%; width: 240px; height: 96px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; background: radial-gradient(ellipse closest-side, rgba(0,0,0,var(--bx-cue-shade, 0)), rgba(0,0,0,calc(var(--bx-cue-shade, 0) * .55)) 50%, transparent); }
 .hud-trio .bx-icon.on { opacity: .9; }
 .hud-trio .bx-icon .ic { position: absolute; inset: 0; }
 .bx-icon .ic.tint { display: block; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
@@ -308,7 +310,7 @@ export class PieceUI {
     const imgUrl = (f) => (f ? url(f) : '');
     if (ui.accent) this.root.style.setProperty('--accent', ui.accent);
     if (ui.accentHi) this.root.style.setProperty('--accent-hi', ui.accentHi);
-    for (const [k, v] of [['--bx-cue', ui.cue], ['--bx-cue-hi', ui.cueHi]]) { if (v) this.root.style.setProperty(k, v); else this.root.style.removeProperty(k); }
+    for (const [k, v] of [['--bx-cue', ui.cue], ['--bx-cue-hi', ui.cueHi], ['--bx-cue-ink', ui.cueInk], ['--bx-cue-shade', ui.cueShade ? String(+ui.cueShade) : '']]) { if (v) this.root.style.setProperty(k, v); else this.root.style.removeProperty(k); }
     if (+ui.toastTop > 0) this.root.style.setProperty('--bx-toast-top', `${+ui.toastTop}%`); else this.root.style.removeProperty('--bx-toast-top');
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);

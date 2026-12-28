@@ -651,6 +651,8 @@ async function boot(slug) {
       row('Cue colour (press cues; empty = accent)', input({ type: 'color' }, u.cue || u.accent || '#c8102e', (v) => api.setUI('cue', v))),
       row('Cue colour (bright)', input({ type: 'color' }, u.cueHi || u.cue || u.accentHi || '#ff3048', (v) => api.setUI('cueHi', v))),
       row('Paint HUD pictures in the cue colour', input({ type: 'bool' }, !!u.cueIcons, (v) => api.setUI('cueIcons', v || undefined))),
+      row('HUD icon colour (empty = the cue, paler)', input({ type: 'color' }, u.cueInk || u.cue || u.accent || '#c8102e', (v) => api.setUI('cueInk', v))),
+      row('Dark patch behind the HUD icons', input({ type: 'number', min: 0, max: 1, step: 0.05 }, u.cueShade ?? 0, (v) => api.setUI('cueShade', +v || undefined))),
       row('Chapter word: seconds on screen', input({ type: 'number', min: 0.2, max: 4, step: 0.05 }, u.wordHold ?? 0.8, (v) => api.setUI('wordHold', v))),
       row('Chapter word: colour', input({ type: 'color' }, u.wordColor || u.accentHi || '#ff3048', (v) => api.setUI('wordColor', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),
