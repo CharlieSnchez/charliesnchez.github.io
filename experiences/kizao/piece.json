@@ -2029,7 +2029,7 @@
             }
           ],
           "slots": "1=thrown:full:still, 2=fall:full:still, 3=carried:full:still, 4=landing:full:still",
-          "look": "Hair=#c65f2c, Tops=#8d858a/#5450b4, Bottoms=#4b6596, Accessory=hide, Face=hide, Eye=hide, Body=#c9977a",
+          "look": "Hair=#d67838, Tops=#8d858a/#5450b4, Bottoms=#4b6596, Accessory=hide, Face=hide, Eye=hide, Body=#c9977a",
           "outline": false,
           "shade": 0.3,
           "sleeves": "#7c757c"
@@ -2053,6 +2053,25 @@
           "gloss": 0.85,
           "mimic": true,
           "jaw": 0.7
+        }
+      },
+      {
+        "id": "girlHood",
+        "type": "headModel",
+        "params": {
+          "on": "girl",
+          "position": [
+            0,
+            0.075,
+            -0.012
+          ],
+          "turn": 180,
+          "size": 0.128,
+          "finish": "matte",
+          "color": "#ffffff",
+          "model": "assets/models/girl-hood.glb",
+          "gloss": 0.85,
+          "mimic": false
         }
       },
       {
@@ -11722,7 +11741,7 @@
         0.95,
         -0.46
       ],
-      "fov": 50,
+      "fov": 42,
       "roll": 0.14,
       "toOffset": [
         -0.04,
@@ -15585,6 +15604,10 @@
       "expr": "t >= 187.22 && t < 188.05 ? (1) : ((t >= 188.55 && t < 189.66) || (t >= 190.18 && t < 191.22) ? (0) : (t >= 98.7 && t < 99.93 ? (0) : (t >= 82.05 && t < 82.8 ? (0) : (t >= 162.2 && t < 167.51 ? 1 : (t < 195.24 ? alien.visible : (t < 209.0 ? 1 : 0))))))"
     },
     {
+      "target": "girlHood.visible",
+      "expr": "t >= 162.2 && t < 167.51 ? 1 : 0"
+    },
+    {
       "target": "girl.x",
       "expr": "t >= 187.22 && t < 188.05 ? (2999.75) : (t >= 154.52 && t < 155.02 ? (3030) : (t >= 162.2 && t < 167.51 ? 3000 : (t >= 200.16 ? -6000.15 : (t < 195.24 ? 0 : (onfoot.gx)))))"
     },
@@ -16522,15 +16545,15 @@
     },
     {
       "target": "girl.windX",
-      "expr": "t >= 187.22 && t < 188.05 ? (-0.5) : (t >= 154.52 && t < 155.02 ? (0.5) : (t >= 162.2 && t < 167.51 ? 0.7 + 0.35 * sin(t * 2.1) : 0))"
+      "expr": "t >= 187.22 && t < 188.05 ? (-0.5) : (t >= 154.52 && t < 155.02 ? (0.5) : (t >= 162.2 && t < 167.51 ? 0.45 + 0.2 * sin(t * 1.4) : 0))"
     },
     {
       "target": "girl.windY",
-      "expr": "t >= 187.22 && t < 188.05 ? (1.1) : (t >= 162.2 && t < 167.51 ? 0.25 : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (1.1) : (t >= 162.2 && t < 167.51 ? -0.45 : 0)"
     },
     {
       "target": "girl.windZ",
-      "expr": "t >= 187.22 && t < 188.05 ? (-0.3 + 0.2 * sin(t * 9)) : (t >= 162.2 && t < 167.51 ? -0.35 + 0.2 * sin(t * 1.6) : 0)"
+      "expr": "t >= 187.22 && t < 188.05 ? (-0.3 + 0.2 * sin(t * 9)) : (t >= 162.2 && t < 167.51 ? 0.5 + 0.15 * sin(t * 1.6) : 0)"
     },
     {
       "target": "girl.headPitch",
@@ -18446,7 +18469,7 @@
     },
     {
       "target": "driver.z",
-      "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (0)"
+      "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (t >= 148.25 && t < 149.38 ? 0.24 : 0)"
     },
     {
       "target": "alien.helm",
