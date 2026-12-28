@@ -277,10 +277,11 @@
           "scatter": 0.25,
           "refine": 1,
           "anatomy": 1,
-          "surface": "skin",
+          "surface": "marble",
           "clipSmooth": 0.07,
           "routine": "0: armR 122 0 4, armL 44 0 2, legL 33 0 0 55 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -22 -4, stand 1; 1.6: armR 130 -4 6, armL 48 4 8, legL 31 0 0 55 35, spine -5 -4 2, head -10 -34 -6; 3.4: armR 160 14 38 60, armL 96 22 26 20, legL 30 34 92 50 45, legR 0 0 0 0 25, spine -3 4 -3, hips 0 2 0, head 4 14 6; 5: armR 108 10 14 10, armL 104 6 12 10, legL 66 14 14 50 45, legR -5 0 0 0 25, spine -4 0 -12, hips 0 10 0, head -4 26 4; 6.8: armR 44 16 16 0, armL 140 6 14 0, legL 44 6 4 45 35, legR 2 20 34 0 30, spine 6 10 14, hips 0 -4 0, head 8 -18 12; 8.4: armR 98 38 12 0, armL 86 32 14 0, legL 20 26 40 50 35, legR 0 10 18 0 25, spine 11 0 0, hips 0 0 0, head 12 -6 0; 10: armR 148 0 10 0, armL 70 -10 6 0, legL 16 -24 8 50 25, legR 0 2 2 0 20, spine -14 -8 0, hips -8 0 0, head -16 -14 0; 11.6: armR 120 0 4 0, armL 44 0 2 0, legL 33 0 0 50 35, legR -4 0 2 0 25, spine 0 0 5, hips 0 -6 0, head -4 -20 -4",
-          "routineGap": 1.29
+          "routineGap": 1.29,
+          "surfaceAmount": 0.7
         },
         "props": {
           "armR": 0,
@@ -305,28 +306,33 @@
           "start": 30,
           "leader": "",
           "position": [
-            -3002.3,
+            -3000.95,
             0,
-            -1.2
+            -0.55
           ],
-          "facing": -25,
+          "facing": 8,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose3.glb",
+          "clip": "",
           "rimColor": "#ff1420",
-          "rimStrength": 0.9,
+          "rimStrength": 0.3,
           "refine": 0,
           "anatomy": 1,
-          "surface": "skin",
+          "surface": "marble",
           "clipSmooth": 0.07,
-          "clip2": "assets/clips/pose5.glb"
+          "clip2": "",
+          "routine": "0: armL 150 6 6, armR 92 8 24, legR 40 62 112 50 50, legL 0 0 0 34 20, spine -4 0 -3, hips 0 4 0, head -4 14 4, stand 0; 4: armL 156 2 10, armR 98 2 16, legR 46 66 104 50 50, spine -7 4 -5, head -10 24 6; 8: armL 146 10 4, armR 88 14 28, legR 38 58 116 50 50, spine -2 -3 -2, head 0 8 3",
+          "routineGap": 4,
+          "surfaceAmount": 0.7
         },
         "props": {
-          "armL": 0.9,
-          "armR": 0.25,
-          "legR": 0.7,
-          "lean": -0.12,
-          "alive": 1
+          "armL": 0,
+          "armR": 0,
+          "legR": 0,
+          "lean": 0,
+          "alive": 1,
+          "legL": 0,
+          "bend": 0
         }
       },
       {
@@ -342,27 +348,33 @@
           "start": 30,
           "leader": "",
           "position": [
-            -3000.6,
+            -3002.15,
             0,
-            -2.4
+            -1.7
           ],
-          "facing": 30,
+          "facing": -68,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose-male.glb",
+          "clip": "",
           "rimColor": "#ff1420",
-          "rimStrength": 0.9,
+          "rimStrength": 0.3,
           "refine": 0,
           "anatomy": 1,
-          "surface": "skin",
+          "surface": "marble",
           "clipSmooth": 0.07,
-          "clip2": "assets/clips/pose-male2.glb"
+          "clip2": "",
+          "routine": "0: armL 158 70 14, armR 62 -58 6, legR 8 -84 10 55 20, legL 2 2 0 34 10, spine -24 0 0, head -14 0 0, stand 0; 4: armL 164 66 8, armR 70 -62 4, legR 8 -90 6 55 20, spine -29 0 0, head -20 6 0; 8: armL 152 74 18, armR 56 -54 8, legR 8 -79 14 55 20, spine -20 0 0, head -9 -4 0",
+          "routineGap": 4,
+          "surfaceAmount": 0.7
         },
         "props": {
-          "armR": 1,
-          "armL": 1,
-          "legL": 0.45,
-          "alive": 1
+          "armR": 0,
+          "armL": 0,
+          "legL": 0,
+          "alive": 1,
+          "legR": 0,
+          "bend": 0,
+          "lean": 0
         }
       },
       {
@@ -378,28 +390,33 @@
           "start": 30,
           "leader": "",
           "position": [
-            -2997.3,
+            -2998.2,
             0,
-            -1.6
+            -0.5
           ],
-          "facing": -40,
+          "facing": -72,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose4.glb",
+          "clip": "",
           "rimColor": "#ff1420",
-          "rimStrength": 0.9,
+          "rimStrength": 0.3,
           "refine": 0,
           "anatomy": 1,
-          "surface": "skin",
+          "surface": "marble",
           "clipSmooth": 0.07,
-          "clip2": "assets/clips/pose1.glb"
+          "clip2": "",
+          "routine": "0: armL 104 84 12, armR 92 76 16, legL 6 20 4 46 10, legR 6 -14 4 46 10, spine 78 0 0, head 20 0 0, stand 0.5; 4: armL 112 80 8, armR 100 72 10, legL 6 23 2 46 10, legR 6 -17 2 46 10, spine 84 -4 0, head 28 0 0; 8: armL 96 88 16, armR 86 80 20, legL 6 17 7 46 10, legR 6 -11 7 46 10, spine 72 4 0, head 12 0 0",
+          "routineGap": 4,
+          "surfaceAmount": 0.7
         },
         "props": {
-          "armL": 0.6,
-          "armR": -0.2,
-          "bend": 0.6,
-          "legR": -0.5,
-          "alive": 1
+          "armL": 0,
+          "armR": 0,
+          "bend": 0,
+          "legR": 0,
+          "alive": 1,
+          "legL": 0,
+          "lean": 0
         }
       },
       {
@@ -415,28 +432,31 @@
           "start": 30,
           "leader": "",
           "position": [
-            -2998.9,
+            -2998.45,
             0,
-            -3.1
+            -2
           ],
           "facing": 5,
           "castShadow": true,
           "model": "assets/models/martyr.glb",
-          "clip": "assets/clips/pose1.glb",
+          "clip": "assets/clips/pose6.glb",
           "rimColor": "#ff1420",
-          "rimStrength": 0.9,
+          "rimStrength": 0.3,
           "refine": 0,
           "anatomy": 1,
-          "surface": "skin",
+          "surface": "marble",
           "clipSmooth": 0.07,
-          "clip2": "assets/clips/pose3.glb"
+          "clip2": "",
+          "surfaceAmount": 0.7
         },
         "props": {
-          "armR": 0.95,
-          "armL": -0.3,
-          "legR": 0.9,
-          "lean": 0.2,
-          "alive": 1
+          "armR": 0,
+          "armL": 0,
+          "legR": 0,
+          "lean": 0,
+          "alive": 1,
+          "legL": 0,
+          "bend": 0
         }
       },
       {
@@ -452,7 +472,7 @@
           "position": [
             -3000,
             6,
-            -6.5
+            -5.2
           ],
           "rotation": [
             0,
@@ -472,18 +492,18 @@
         "type": "spotLight",
         "params": {
           "from": "",
-          "to": "curtain",
+          "to": "d1",
           "offset": [
-            -2998.8,
-            1.3,
-            6.5
+            -3001.4,
+            0.45,
+            8.6
           ],
-          "color": "#ffece4",
+          "color": "#f3f3f6",
           "intensity": 140,
           "distance": 45,
-          "angle": 0.75,
+          "angle": 0.56,
           "shadows": true,
-          "penumbra": 0.35
+          "penumbra": 0.4
         }
       },
       {
@@ -4384,26 +4404,26 @@
     "introB": {
       "type": "static",
       "pos": [
-        -2999.6,
+        -2999.8,
         1.45,
         4.8
       ],
       "look": [
-        -3000.1,
+        -3000,
         1.1,
         -1
       ],
       "fov": 40,
       "roll": 0,
       "toPos": [
-        -2999.7,
-        1.5,
-        6
+        -2999.8,
+        2.5,
+        5.9
       ],
       "toLook": [
-        -3000,
+        -2999.85,
         1.2,
-        -1.4
+        -1
       ],
       "toFov": null,
       "toRoll": null,
@@ -4414,23 +4434,27 @@
     "introC": {
       "type": "static",
       "pos": [
-        -2999.7,
-        1.5,
-        6.2
+        -2999.8,
+        2.5,
+        5.9
       ],
       "look": [
-        -3000,
-        1.5,
-        -1.6
+        -2999.85,
+        1.2,
+        -1
       ],
-      "fov": 48,
+      "fov": 40,
       "roll": 0,
       "toPos": [
-        -2999.7,
-        1.5,
-        5.8
+        -2999.8,
+        2.65,
+        5.4
       ],
-      "toLook": null,
+      "toLook": [
+        -2999.85,
+        1.78,
+        -1
+      ],
       "toFov": null,
       "toRoll": null,
       "duration": 2.36,
@@ -7471,7 +7495,7 @@
     },
     {
       "target": "introKey.intensity",
-      "expr": "t < 17.93 ? 24 * smoothstep(0.34, 5.04, t) : 20 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
+      "expr": "t < 17.36 ? 50 * smoothstep(0.34, 5.04, t) : t < 17.93 ? 18 : 40 * smoothstep(202.5, 203.39, t) * (1 - smoothstep(203.61, 205.2, t))"
     },
     {
       "target": "elusFog.visible",
@@ -7523,19 +7547,19 @@
     },
     {
       "target": "d2.lean",
-      "expr": "t < 17.44 ? -0.12 : lerp(-0.12, -1.75, clamp((t - 17.44) / 0.35, 0, 1))"
+      "expr": "t < 17.52 ? 0 : 1 * 1.75 * clamp((t - 17.52) / 0.32, 0, 1)"
     },
     {
       "target": "d3.lean",
-      "expr": "t < 17.47 ? 0 : lerp(0, 1.75, clamp((t - 17.47) / 0.35, 0, 1))"
+      "expr": "t < 17.55 ? 0 : 1 * 1.75 * clamp((t - 17.55) / 0.32, 0, 1)"
     },
     {
       "target": "d4.lean",
-      "expr": "t < 17.36 ? 0 : lerp(0, -1.75, clamp((t - 17.36) / 0.3, 0, 1))"
+      "expr": "t < 17.45 ? 0 : 1 * 1.75 * clamp((t - 17.45) / 0.32, 0, 1)"
     },
     {
       "target": "d5.lean",
-      "expr": "t < 17.51 ? 0.2 : lerp(0.2, 1.75, clamp((t - 17.51) / 0.4, 0, 1))"
+      "expr": "t < 17.47 ? 0 : 1 * 1.75 * clamp((t - 17.47) / 0.32, 0, 1)"
     },
     {
       "target": "curtain.y",
@@ -7551,7 +7575,7 @@
     },
     {
       "target": "limoCar.z",
-      "expr": "t < 17.93 ? -0.4 : (t < 36.35 ? 4.6 * cos((t - 17.93) * 0.8) : lerp(4.6 * cos(14.736), -6, pow(clamp((t - 36.35) / 1.3, 0, 1.7), 2)))"
+      "expr": "t < 17.93 ? -1.2 : (t < 36.35 ? 4.6 * cos((t - 17.93) * 0.8) : lerp(4.6 * cos(14.736), -6, pow(clamp((t - 36.35) / 1.3, 0, 1.7), 2)))"
     },
     {
       "target": "limoCar.y",
@@ -9098,22 +9122,6 @@
       "expr": "1"
     },
     {
-      "target": "d2.clip2Mix",
-      "expr": "smoothstep(10.35, 12.3, t) - smoothstep(14.3, 16.2, t)"
-    },
-    {
-      "target": "d3.clip2Mix",
-      "expr": "smoothstep(12.65, 14.6, t)"
-    },
-    {
-      "target": "d4.clip2Mix",
-      "expr": "smoothstep(12.95, 14.8, t) - smoothstep(15.5, 17.2, t)"
-    },
-    {
-      "target": "d5.clip2Mix",
-      "expr": "smoothstep(14.95, 16.8, t)"
-    },
-    {
       "target": "riskLathe.visible",
       "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
     },
@@ -9419,6 +9427,18 @@
       "target": "dancerE.clipMix",
       "expr": "elusion.fallen ? 0.35 : 1 - 0.22 * smoothstep(0.35, 1, abs(elusion.lean))",
       "smooth": 5
+    },
+    {
+      "target": "d2.clock",
+      "expr": "0.6 * t"
+    },
+    {
+      "target": "d3.clock",
+      "expr": "0.6 * t"
+    },
+    {
+      "target": "d4.clock",
+      "expr": "0.6 * t"
     }
   ],
   "rules": [
