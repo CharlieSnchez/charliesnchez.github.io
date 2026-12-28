@@ -10769,33 +10769,33 @@
       "target": "hero",
       "part": "root",
       "offset": [
-        0.8,
-        0.98,
-        0.45
+        0.13,
+        1.03,
+        0.66
       ],
       "lookOffset": [
-        0,
-        0.88,
-        0.05
+        0.02,
+        1.045,
+        0
       ],
-      "fov": 40,
+      "fov": 38,
       "roll": 0,
       "toOffset": [
-        0.75,
-        0.98,
-        0.3
+        0.08,
+        1.04,
+        0.6
       ],
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 2.3,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
-      "focus": 0.85
+      "aperture": 0.6,
+      "focus": 0.5
     },
     "driverProfile": {
       "type": "chase",
@@ -10841,7 +10841,7 @@
       ],
       "lookOffset": [
         0,
-        0.82,
+        0.96,
         0
       ],
       "fov": 44,
@@ -10855,12 +10855,12 @@
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 1.15,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
+      "aperture": 0.6,
       "focus": 1.0
     },
     "girlWindow": {
@@ -10901,32 +10901,32 @@
       "target": "beanie",
       "part": "root",
       "offset": [
-        0.3,
-        1.28,
+        0.18,
+        1.42,
         0.95
       ],
       "lookOffset": [
-        0,
-        0.88,
+        -0.06,
+        1.0,
         0
       ],
-      "fov": 44,
+      "fov": 33,
       "roll": 0,
       "toOffset": [
-        0.26,
-        1.25,
+        0.14,
+        1.3900000000000001,
         0.82
       ],
       "toLookOffset": null,
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 1.0,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
+      "aperture": 0.6,
       "focus": 1.0
     },
     "girlBack": {
@@ -10973,10 +10973,10 @@
       ],
       "lookOffset": [
         0,
-        1.13,
+        1.17,
         0
       ],
-      "fov": 36,
+      "fov": 27,
       "roll": 0,
       "toOffset": [
         0.05,
@@ -10987,12 +10987,12 @@
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.5,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
+      "aperture": 0.6,
       "focus": 0.56
     },
     "thugOut": {
@@ -11300,13 +11300,13 @@
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.25,
       "easing": "inOut",
       "hold": 0,
-      "aperture": 1.0,
-      "focus": 0.61
+      "aperture": 0.5,
+      "focus": 0.5
     },
     "flashThug": {
       "type": "chase",
@@ -11366,7 +11366,7 @@
       "toFov": null,
       "toRoll": null,
       "align": "yaw",
-      "lag": 0.05,
+      "lag": 0,
       "near": 0.1,
       "duration": 0.25,
       "easing": "inOut",
@@ -15826,7 +15826,7 @@
     },
     {
       "target": "beanieHead.fill",
-      "expr": "t >= 49.6 && t < 50.4 ? 0.42 : (t >= 193.5 && t < 194.06 ? 0.34 : 0)"
+      "expr": "t >= 49.6 && t < 50.4 ? 0.42 : (t >= 192.39 && t < 194.06 ? 0.34 : 0)"
     },
     {
       "target": "beanieHead.angry",
@@ -15855,6 +15855,14 @@
     {
       "target": "beanieHead.lookY",
       "expr": "t >= 49.6 && t < 50.4 ? 0.03 : 0"
+    },
+    {
+      "target": "driverHead.grit",
+      "expr": "smoothstep(189.66, 189.76, t) * (1 - smoothstep(190.08, 190.18, t))"
+    },
+    {
+      "target": "driverHead.fill",
+      "expr": "t >= 189.66 && t < 190.18 ? 0.3 : (t >= 148.25 && t < 149.38 ? 0.18 : 0)"
     },
     {
       "target": "driver.shout",
@@ -15998,7 +16006,7 @@
     },
     {
       "target": "hero.angry",
-      "expr": "t >= 179.3 && t < 181.15 ? (1) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (0.9) : ((0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))) + 0.35 * smoothstep(20.6, 20.75, t) * (1 - smoothstep(22.76, 22.91, t)) + 0.4 * smoothstep(82.6, 82.8, t) * (1 - smoothstep(84.1, 84.27, t)))))"
+      "expr": "t >= 179.3 && t < 181.15 ? (1) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0) : (t >= 139.31 && t < 141.4 ? (0.9) : ((0.45 * smoothstep(44.0, 44.2, t) * (1 - smoothstep(45.8, 46.0, t))) + 0.4 * smoothstep(82.6, 82.8, t) * (1 - smoothstep(84.1, 84.27, t)))))"
     },
     {
       "target": "girl.sad",
@@ -16185,12 +16193,16 @@
       "expr": "t >= 188.55 && t < 189.66 ? (0.7) : (0.35 * smoothstep(42.0, 42.15, t) * (1 - smoothstep(42.8, 42.9, t)))"
     },
     {
+      "target": "heroHead.fill",
+      "expr": "t >= 20.6 && t < 22.9 ? 0.3 : (t >= 65.2 && t < 66 ? 0.25 : (t >= 42 && t < 42.9 ? 0.12 : (t >= 101.9 && t < 103.2 ? 0.2 : (t >= 188.55 && t < 189.66 ? 0.3 : (t >= 192.39 && t < 193.5 ? 0.25 : 0)))))"
+    },
+    {
       "target": "heroHead.open",
       "expr": "0.62 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
     },
     {
       "target": "heroHead.nod",
-      "expr": "-0.03 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.03 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.09 * (t >= 188.55 && t < 189.66 ? 1 : 0)"
     },
     {
       "target": "heroHead.grit",
@@ -16198,11 +16210,11 @@
     },
     {
       "target": "heroHead.smile",
-      "expr": "0.85 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.85 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.8 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t))"
     },
     {
       "target": "heroHead.brows",
-      "expr": "0.4 * smoothstep(42.0, 42.2, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.4 * smoothstep(42.0, 42.2, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.25 * smoothstep(21.4, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "heroHead.wide",
@@ -18438,7 +18450,7 @@
     },
     {
       "target": "alien.helm",
-      "expr": "(t >= 27.9 && t < 28.15) || (t >= 49.6 && t < 50.4) || (t >= 193.5 && t < 194.06) ? 0 : 1"
+      "expr": "(t >= 27.9 && t < 28.15) || (t >= 49.6 && t < 50.4) || (t >= 192.39 && t < 194.06) ? 0 : 1"
     }
   ],
   "rules": [
