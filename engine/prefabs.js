@@ -191,7 +191,7 @@ function tombGeometry() {
 /** Wind ripples and grains on a terrain's material: they fade out before they would shimmer. */
 function sandSurface(mat, p) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uRip: { value: p.ripples }, uRipL: { value: Math.max(0.1, p.rippleSize) }, uGrain: { value: p.grain }, uLump: { value: new THREE.Vector2(p.lumps || 0, 1 / Math.max(0.1, p.lumpSize || 1.6)) } });
+    Object.assign(sh.uniforms, { uRip: { value: p.ripples }, uRipL: { value: Math.max(0.1, p.rippleSize) }, uGrain: { value: p.grain }, uLump: { value: new THREE.Vector2(p.lumps || 0, 1 / Math.max(0.1, p.lumpSize || 1.6)) }, ...mat.userData.wet });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vSand; uniform float uRip, uRipL, uGrain; uniform vec2 uLump;
@@ -205,6 +205,14 @@ vec3 sandBump(vec2 q){ vec2 i = floor(q), f = q - i, u = f * f * (3. - 2. * f), 
     for (int i = 0; i < 3; i++) { float s = am * (1. - smoothstep(.35, 1.1, px * fr)); if (s <= 0.) break; vec3 b = sandBump(lq * fr); h += s * (b.x - .5); sl += s * fr * .8 * b.yz; am *= .55; fr *= 2.1; }
     sl = sl * R; normal = normalize(normal - (viewMatrix * vec4(sl.x, 0., sl.y, 0.)).xyz * uLump.x * .5); diffuseColor.rgb *= 1. + uLump.x * .45 * h; }
   vec2 gq = q * 2.6, gi = floor(gq), gr = vec2(sandHash(gi), sandHash(gi + 71.)); float gd = length(gq - gi - .25 - .5 * gr), gf = uGrain * (1. - smoothstep(.25, .9, max(fwidth(gq.x), fwidth(gq.y)))); diffuseColor.rgb *= 1. - .4 * gf * step(.6, sandHash(gi + 13.)) * smoothstep(.2, .06, gd); }`);
+    if (mat.userData.wet) sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vSand;', 'varying vec3 vSand; uniform vec2 uWet; uniform vec3 uWetC, uGlintC, uGlintD;').replace('#include <opaque_fragment>', `
+if (uWet.x > 0.) outgoingLight = mix(outgoingLight, uWetC * dot(outgoingLight, vec3(.3, .55, .15)) * 1.6, uWet.x);
+if (uWet.y > 0.) { vec2 ax = normalize(uGlintD.xz), q = vec2(dot(vSand.xz, vec2(ax.y, -ax.x)), dot(vSand.xz, ax)), k = vec2(.55, 1.5), sl = vec2(0.); float am = 1., px = max(fwidth(q.x) * k.x, fwidth(q.y) * k.y), lost = 0.;   // ripples of wet sand, longer across the light
+  for (int i = 0; i < 3; i++) { float s = 1. - smoothstep(.4, 1.4, px); sl += s * am * sandBump(q * k + 17. * float(i)).yz * vec2(.4, 1.); lost += (1. - s) * am; am *= .7; k *= 2.3; px *= 2.3; }
+  vec2 w = vec2(ax.y, -ax.x) * sl.x + ax * sl.y; vec3 wn = normalize(normal - (viewMatrix * vec4(w.x, 0., w.y, 0.)).xyz * .2);
+  float d = max(dot(reflect(-normalize(vViewPosition), wn), normalize((viewMatrix * vec4(uGlintD, 0.)).xyz)), 0.), pool = smoothstep(.3, .62, .7 * sandBump(q * vec2(.05, .13) + 5.).x + .3 * sandBump(q * vec2(.21, .5)).x);
+  outgoingLight += uGlintC * uWet.y * pow(d, mix(140., 40., clamp(lost * .5, 0., 1.))) * mix(.15, 1., pool) * mix(1., .4, clamp(lost * .5, 0., 1.)); }
+#include <opaque_fragment>`);
   };
 }
 
@@ -2035,7 +2043,9 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     label: 'Organic terrain (dunes, hills, a giant body)', category: 'Environment',
     params: { position: P.vec3([0, 0, 0]), size: P.vec3([80, 0, 500]), segments: P.num(160, 8, 600, 1), height: P.num(8, 0, 200, 0.1), feature: P.num(40, 1, 1000, 1),
       roundness: P.num(0.6, 0, 1, 0.05), level: P.text(''), color: P.color('#e9e7e3'), colorB: P.color('#bdbab4'), roughness: P.num(0.9, 0, 1), seed: P.num(1, 0, 999, 1), calmFrom: P.num(0, 0, 3000, 1), calmOver: P.num(80, 1, 1000, 1), calm: P.num(1, 0, 1, 0.01),
-      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), lumps: P.num(0, 0, 1, 0.01), lumpSize: P.num(1.6, 0.1, 20, 0.1), castShadow: P.bool(true) },
+      model: P.model(''), modelSize: P.vec3([100, 40, 400]), modelAt: P.num(0, -1000, 3000, 1), smooth: P.num(3, 0, 40, 0.1), detail: P.num(0, 0, 6, 0.05), detailSize: P.num(18, 1, 200, 1), fill: P.num(0, 0, 1, 0.01), fillWidth: P.num(50, 0, 500, 1), fillFrom: P.num(-1000, -1000, 3000, 1), sway: P.num(0, -200, 200, 0.5), swayLength: P.num(300, 10, 3000, 1), swayFrom: P.num(0, -1000, 3000, 1), armsOut: P.num(0, -180, 180, 1), legsOut: P.num(0, -90, 90, 0.5), sculpt: P.text(''), creases: P.text(''), road: P.text(''), roadWidth: P.num(20, 0, 500, 1), roadSmooth: P.num(9, 0, 60, 0.5), lift: P.num(0, -200, 200, 0.5), liftAt: P.num(0, -1000, 3000, 1), liftOver: P.num(60, 1, 1000, 1), folds: P.num(0, 0, 50, 0.05), foldSize: P.num(40, 1, 1000, 0.1), foldAt: P.num(0, -1000, 3000, 0.1), polish: P.num(0, 0, 30, 0.5), shade: P.num(0, 0, 1, 0.01), shadeFrom: P.vec3([-34, 20, 16]), shadeSoft: P.num(5, 0.1, 60, 0.1), cavity: P.num(0, 0, 3, 0.05), cavitySize: P.num(9, 0.5, 200, 0.5), reach: P.num(0, 0, 5000, 10), farHeight: P.num(60, 0, 1000, 1), bare: P.num(0, 0, 1, 0.01), ripples: P.num(0, 0, 1, 0.01), rippleSize: P.num(2.2, 0.1, 50, 0.1), grain: P.num(0, 0, 1, 0.01), lumps: P.num(0, 0, 1, 0.01), lumpSize: P.num(1.6, 0.1, 20, 0.1), castShadow: P.bool(true),
+      wetColor: P.color(''), glintColor: P.color('#ffb070'), glintDir: P.vec3([0, 0.08, 1]) },
+    // wetColor: the ground can get wet (empty = never): its tone then · wet (prop, 0..1): how much of it has that tone · glint (prop, 0..): the sun's path on the wet ripples, glintColor, with the sun towards glintDir (match sky.sunDirection)
     // model: a standing figure (or any upright .glb) laid on its back under the sand: the ground takes its shape, feet first, head at the far end ·
     //   modelSize: its width, relief and length in m · modelAt: where its feet are (m along z) · smooth: how much the sand rounds it off (m). height/feature are then the dunes on top of it
     // detail: brings out its anatomy (muscles, face): × what stands out from its surroundings, detailSize m wide
@@ -2060,7 +2070,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     // calm: × the height from calmFrom on (m along it), reached over calmOver metres: dunes that die out into a plain (1 = the same all along)
     // size x/z (m; it starts at position and runs along +z, centred in x) · feature: size of the swells · roundness: 0 sharp ridges … 1 soft swells
     // Vehicles with this terrain as their "ground" drive on it (height + pitch); beyond its edges there is nothing (they fall)
-    props: { x: 0, y: 0, z: 0, breathe: 0 },
+    props: { x: 0, y: 0, z: 0, breathe: 0, wet: 0, glint: 0 },
     create({ scene, model }, p) {
       const [W, , L] = p.size, relief = p.model ? lyingRelief(model?.(p.model)?.scene, p) : () => 0;
       const n = Math.max(2, p.segments | 0), nx = Math.max(2, Math.round((n * W) / Math.max(W, L))), nz = Math.max(2, Math.round((n * L) / Math.max(W, L)));
@@ -2097,7 +2107,9 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       if (p.polish > 0) { const N = geo.attributes.normal, one = new Float32Array(A * B); for (let q = 0; q < 3; q++) { for (let i = 0; i < one.length; i++) one[i] = N.array[i * 3 + q]; const o = spread(one, p.polish); for (let i = 0; i < one.length; i++) N.array[i * 3 + q] = o[i]; } geo.normalizeNormals(); }
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: p.roughness, side: THREE.DoubleSide });
-      if (p.ripples > 0 || p.grain > 0 || p.lumps > 0) sandSurface(mat, p);
+      const wet = p.wetColor ? { uWet: { value: new THREE.Vector2() }, uWetC: { value: new THREE.Color(p.wetColor) }, uGlintC: { value: new THREE.Color(p.glintColor) }, uGlintD: { value: v3(p.glintDir).normalize() } } : null;
+      if (wet) { mat.userData.wet = wet; mat.defines.WET = 1; }
+      if (p.ripples > 0 || p.grain > 0 || p.lumps > 0 || wet) sandSurface(mat, p);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.receiveShadow = true; mesh.castShadow = p.castShadow !== false; scene.add(mesh);   // castShadow off: big hills would only throw a cut-out of the lit area
       const base = v3(p.position);
@@ -2114,7 +2126,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
       const inst = { object: mesh,
         /** The ground as it is seen, also past the edges (world y). */
         groundAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; return mesh.position.y + (Math.abs(lx) > W / 2 || lz < 0 || lz > L ? (p.reach > 0 ? farAt(lx, lz) : NaN) : h(lx, lz)) * mesh.scale.y; },
-        update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mesh.scale.y = 1 + (props.breathe || 0); },
+        update(props) { mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); mesh.scale.y = 1 + (props.breathe || 0); if (wet) wet.uWet.value.set(clamp01(props.wet), Math.max(0, props.glint)); },
         /** Ground height (world y) at world x/z, or NaN off the edge. */
         heightAt(x, z) { const lx = x - mesh.position.x, lz = z - mesh.position.z; if (Math.abs(lx) > W / 2 || lz < 0 || lz > L) return NaN; return mesh.position.y + h(lx, lz) * mesh.scale.y; },
         anchor: () => mesh.position.clone() };

@@ -1709,11 +1709,11 @@
         "id": "blueSky",
         "type": "sky",
         "params": {
-          "nightTop": "#05070c",
-          "nightHorizon": "#7fa9c6",
-          "dawnTop": "#05070c",
-          "dawnHorizon": "#7fa9c6",
-          "sunColor": "#ffd59a",
+          "nightTop": "#070508",
+          "nightHorizon": "#ffbcd0",
+          "dawnTop": "#030607",
+          "dawnHorizon": "#8fd0de",
+          "sunColor": "#ff9a4a",
           "sunDirection": [
             0.13,
             0.03,
@@ -1721,8 +1721,8 @@
           ],
           "sunRise": 0.05,
           "sunSize": 0.42,
-          "sunHalo": 0.45,
-          "height": 0.6
+          "sunHalo": 0.42,
+          "height": 0.3
         }
       },
       {
@@ -1739,10 +1739,10 @@
         "id": "blueFog",
         "type": "fog",
         "params": {
-          "nightColor": "#8aa9bb",
-          "dawnColor": "#8aa9bb",
-          "nightDensity": 0.016,
-          "dawnDensity": 0.016
+          "nightColor": "#c59aae",
+          "dawnColor": "#6fb2c2",
+          "nightDensity": 0.015,
+          "dawnDensity": 0.015
         }
       },
       {
@@ -1804,7 +1804,7 @@
         "id": "coupleA",
         "type": "character",
         "params": {
-          "skin": "#c8ccd4",
+          "skin": "#8f9198",
           "scale": 3,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -1819,8 +1819,8 @@
           ],
           "facing": 90,
           "castShadow": true,
-          "roughness": 0.32,
-          "metalness": 0.7,
+          "roughness": 0.5,
+          "metalness": 0.3,
           "shards": 60,
           "model": "assets/models/executioner.glb",
           "clip": "assets/clips/kiss-executioner.glb",
@@ -1841,7 +1841,7 @@
         "id": "coupleB",
         "type": "character",
         "params": {
-          "skin": "#c9ced6",
+          "skin": "#8f9198",
           "scale": 3,
           "headwear": "none",
           "headwearColor": "#1a1a1a",
@@ -1856,8 +1856,8 @@
           ],
           "facing": -90,
           "castShadow": true,
-          "roughness": 0.25,
-          "metalness": 0.8,
+          "roughness": 0.5,
+          "metalness": 0.3,
           "shards": 60,
           "model": "assets/models/martyr.glb",
           "clip": "assets/clips/kiss.glb",
@@ -3555,7 +3555,14 @@
           "ripples": 0.1,
           "rippleSize": 1,
           "grain": 0,
-          "castShadow": false
+          "castShadow": false,
+          "wetColor": "#6fa6b4",
+          "glintColor": "#ff9e5c",
+          "glintDir": [
+            0.13,
+            0.08,
+            1
+          ]
         }
       },
       {
@@ -4396,6 +4403,34 @@
           "color": "#b8aebc",
           "intensity": 380,
           "distance": 34
+        }
+      },
+      {
+        "id": "coupleLight",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            0,
+            3.9,
+            3000
+          ],
+          "color": "#9fd0ff",
+          "intensity": 15,
+          "distance": 7
+        }
+      },
+      {
+        "id": "coupleHeart",
+        "type": "pointLight",
+        "params": {
+          "position": [
+            0,
+            8.2,
+            3000
+          ],
+          "color": "#ff1420",
+          "intensity": 11,
+          "distance": 5
         }
       }
     ]
@@ -9693,7 +9728,35 @@
     },
     {
       "target": "blueSky.dawn",
-      "expr": "1"
+      "expr": "lerp(0.35, 1, smoothstep(141.6, 144.4, t))"
+    },
+    {
+      "target": "blueFog.dawn",
+      "expr": "smoothstep(141.6, 144.4, t)"
+    },
+    {
+      "target": "riskDunes.wet",
+      "expr": "blueSky.visible * 0.85 * smoothstep(141.6, 144.4, t) * (1 - smoothstep(146.8, 148.9, t))"
+    },
+    {
+      "target": "riskDunes.glint",
+      "expr": "blueSky.visible * 1.6 * smoothstep(141.4, 143, t) * (1 - smoothstep(146.8, 148.9, t))"
+    },
+    {
+      "target": "coupleLight.visible",
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
+    },
+    {
+      "target": "coupleLight.intensity",
+      "expr": "(risk.broken ? 0.004 : 1) * 15 * smoothstep(0.5, 1, risk.progress) * (1 - 0.8 * smoothstep(146.6, 147.6, t))"
+    },
+    {
+      "target": "coupleHeart.visible",
+      "expr": "t >= 129.28 && t < 148.9 ? 1 : 0"
+    },
+    {
+      "target": "coupleHeart.intensity",
+      "expr": "(risk.broken ? 0.004 : 1) * 11 * smoothstep(0.5, 1, risk.progress) * (0.85 + 0.3 * kick(6))"
     }
   ],
   "rules": [
