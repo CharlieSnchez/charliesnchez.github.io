@@ -44,7 +44,7 @@ import { laceTexture, drapeGeometry } from './lace.js';
 import { firePrefab } from './fire.js';
 import { Rubber } from './rubber.js';
 import { shapeBody } from './bodywork.js';
-import { glitterMaterial, fitGlitter, Ponytail } from './glitter.js';
+import { glitterMaterial, fitGlitter, Ponytail, OvalGlasses } from './glitter.js';
 
 const P = {
   num: (d, min, max, step = 0.01) => ({ type: 'number', default: d, min, max, step }),
@@ -899,9 +899,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       eyeColor: P.color('#ff2a2a'), path: P.entity('', 'path'), start: P.num(30, -1000, 1000, 0.5), leader: P.entity('', 'character'),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),   // position/facing: used when there is no path
       roughness: P.num(0.78, 0, 1), metalness: P.num(0, 0, 1), shards: P.num(0, 0, 400, 1), bandLine: P.color(''), model: P.model(''), shirt: P.color(''), pants: P.color(''), shoes: P.color(''), gloves: P.color(''), sleeves: P.select('short', ['long', 'short', 'none']), loose: P.num(0, 0, 0.12, 0.005),
-      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
+      hair: P.select('none', ['none', 'short', 'buzz', 'spiky', 'braids', 'bun', 'long']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), glasses: P.select('none', ['none', 'sunglasses', 'oval']), hood: P.bool(false), hoodColor: P.color('#8a8a90'), hatColor: P.color('#e0b21c'), hatKnit: P.num(0, 0, 2, 0.05),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.42, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.42, 0.1]), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'), eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), face: P.select('none', ['none', 'anime']), headScale: P.num(1, 0.6, 1.8, 0.01), slim: P.num(0, 0, 1, 0.01), irisColor: P.color('#5a3320'), faceDepth: P.num(1, 0.7, 1.4, 0.01), browColor: P.color('#1b1512'), clip: P.model(''), clipClock: P.select('song', ['song', 'distance']), clipRoot: P.select('full', ['full', 'inPlace']), clip2: P.model(''), modelHeadwear: P.select('model', ['model', 'procedural']), hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'phone', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]), rimColor: P.color(''), rimStrength: P.num(0.6, 0, 3), scatter: P.num(0, 0, 1),
-      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'),
+      glitter: P.num(0, 0, 3, 0.05), glitterColor: P.color('#dcecff'), glitterColorB: P.color('#ffe08a'), glitterSize: P.num(1, 0.2, 6, 0.05), ponytail: P.num(0, 0, 1.5, 0.01), ponytailColor: P.color('#0d0f16'), ponytailWidth: P.num(0.028, 0.005, 0.12, 0.001), ponytailFray: P.num(0, 0, 1, 0.05), ponytailSticks: P.bool(false),
+      silverColor: P.color('#dff2ff'), silverTint: P.color('#f0a9bd'), glassesColor: P.color('#c8102a'), glassesFit: P.vec3([0, 0.065, 0.1]), glassesSize: P.num(1, 0.3, 3, 0.05),
       floor: P.entity('', 'terrain'), refine: P.num(0, 0, 2, 1), anatomy: P.num(0, 0, 2.5, 0.05), surface: P.select('plain', SURFACES), surfaceAmount: P.num(1, 0, 1, 0.05), clipSmooth: P.num(0, 0, 0.3, 0.01), routine: P.text(''), routineGap: P.num(1.6, 0.1, 10, 0.05) },
     // routine: a dance written as key postures, looped on the body's own clock (see routine.js for the format; for a body with no clip) · routineGap: seconds from the last posture back to the first
     //   prop: routineMix (0..1)
@@ -912,6 +913,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // handL / handR (props): how closed the fingers are, −1 = as modelled, 0 straight … 1 a fist · overlap (s): forearms, hands and head arrive a little after the body (≈ 0.06)
     // ground (0..1): lets the body down (or up) until its lowest foot stands on the floor, whatever the pose or clip does
     // glitter: the skin covered in flakes that flash as the body turns (glitterColor, some of glitterColorB; skin = the dark under them; glitterSize: how big, 2+ = sequins to be seen from close) · ponytail: its length in m, hung from the back of the head (needs a model)
+    // silver (prop, 0..1; needs glitter): the skin turns into crumpled silver foil (silverColor from above, silverTint from below and on the edges)
+    // ponytailWidth (m) · ponytailFray 0..1: loose strands that spread towards the tip · ponytailSticks: two hair sticks through the knot
+    //   hairX / hairY / hairZ (props): a push on the ponytail (m/s², the body's own axes: x to its left, y up, z ahead) — a short strong one is a whip (≈ 60–150 for 0.1 s)
+    // glasses oval: small oval lenses (glassesColor), worn by any model with a head bone; glassesFit: across, up, forward from the head bone (m), glassesSize
     // rimColor: light on the silhouette's edge (empty = none) · scatter: warm light bleeding through the skin where the light turns away (0 = off)   // roughness/metalness: low + high = glossy statue · shards: pieces it breaks into (shatter) · bandLine: paints the blindfold as a road (line colour; empty = plain)
     // ride: a vehicle the character travels in (or on) — seat: where, in the car's own axes (x = to its left, y = up, z = ahead;
     //   driver ≈ [0.38, 0.42, 0.1], passenger [-0.38, …], back seat z ≈ -0.75); x / lift / z and turn still move it from there · sit 0..1: seated pose
@@ -928,7 +933,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // modelHeadwear procedural: hide the model's own headwear and wear the procedural blindfold / mask instead (road paint, things on the head)
     //   clipRoot inPlace: drop the clip's horizontal hip travel (walks and runs — the path already moves the character)
     // speed: m/s along the path (no leader) · offset: metres relative to the leader · run: -1 = automatic from speed
-    props: { routineMix: 1, clock: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
+    props: { routineMix: 1, clock: -1, handL: -1, handR: -1, overlap: 0, ground: 0, clipMix: 1, clipSpeed: 1, clipOffset: 0, speed: 0, offset: 0, run: -1, turn: 0, caught: 0, reach: 0, lateral: 0, lift: 0, armL: 0, armR: 0, legL: 0, legR: 0, legOutL: 0, legOutR: 0, bend: 0, lean: 0, x: 0, z: 0, scale: 1, shatter: 0, hug: 0, bandGlow: 1, shade: 1, bandUnroll: 0, bandPivot: 0, bandStretch: 1, bandShift: 0, punchL: 0, punchR: 0, crouch: 0, spread: 0, pitch: 0, flip: 0, sit: 0, riding: 1, guard: 0, windL: 0, windR: 0, recoil: 0, look: 0, tuck: 0, flail: 0, reachUp: 0, kick: 0, shout: 0, aim: 0, headPitch: 0, alive: 0, pant: 0, clip2Mix: 0, clip2Speed: 1, clip2Offset: 0, silver: 0, hairX: 0, hairY: 0, hairZ: 0 },   // clip2: a second animation clip (song time) blended over the first by clip2Mix (0..1; clip2Speed, clip2Offset) — a run that settles into an idle ·
     // pant (0..1): with alive, the breathing quickens and deepens (out of breath) · alive (0..1): on top of the pose or clip, she breathes, shifts her weight and her head drifts (a held pose that isn't frozen) ·
     // headPitch: on top of the animation clip, the head (and a little the neck) bows to look down (+, radians) or up (−) ·
     // holdOffset (m) / holdTurn (degrees): where a phone or a cup sits in the right hand, in the hand bone's frame · shout: the anime mouth opens (0..1) · aim: the held item turns from across the fist (0, carried) to along the forearm (1, pointing where the arm points)
@@ -957,7 +962,8 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       let handBone = null, headBone = null, neckBone = null;
       let chestBone = null, spineBone = null;
       rig?.model.traverse((n) => { if (!n.isBone) return; if (/RightHand$/.test(n.name)) handBone = n; else if (/Head$/.test(n.name)) headBone = n; else if (/Neck$/.test(n.name)) neckBone = n; else if (/Spine2$/.test(n.name)) chestBone = n; else if (/Spine$/.test(n.name)) spineBone = n; });
-      const tail = p.ponytail > 0 && headBone ? new Ponytail(m.root, { color: p.ponytailColor, length: p.ponytail }) : null;
+      const tail = p.ponytail > 0 && headBone ? new Ponytail(m.root, { color: p.ponytailColor, length: p.ponytail, width: p.ponytailWidth, fray: p.ponytailFray, sticks: p.ponytailSticks }) : null;
+      const ovals = p.glasses === 'oval' && headBone ? new OvalGlasses(m.root, { color: p.glassesColor, fit: p.glassesFit, size: p.glassesSize }) : null;
       const seed = [...String(id || p.model || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997 * 6.283;   // each body breathes out of step
       const hq = new THREE.Quaternion(), hq2 = new THREE.Quaternion(), hq3 = new THREE.Quaternion(), hv = new THREE.Vector3(), hs = new THREE.Vector3();
       const holdQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.holdTurn || [0, 0, 0]).map((d) => d * Math.PI / 180)));
@@ -985,7 +991,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       };
       const inst = {
         object: m.root, dist: p.start, vel: 0, travel: 0,
-        dispose() { tail?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
+        dispose() { tail?.dispose(); ovals?.dispose(); if (shards) { shards.mesh.parent?.remove(shards.mesh); shards.mesh.geometry.dispose(); shards.mesh.material.dispose(); } },
         reset() { inst.dist = p.start; inst.vel = 0; inst.travel = 0; },
         step(props, dt) {                        // simulation (also during fast-forward)
           const before = inst.dist;
@@ -1066,8 +1072,9 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
             }
           }
           acc?.userData.setShout?.(props.shout);
-          if (tail && m.root.visible) tail.update(headBone, t || 0);
-          const gl = m.head.material?.userData.glitter; if (gl) gl.gTime.value = t || 0;
+          if (tail && m.root.visible) tail.update(headBone, t || 0, 1.5, props.hairX || props.hairY || props.hairZ ? [props.hairX, props.hairY, props.hairZ] : null);
+          if (ovals && m.root.visible) ovals.update(headBone);
+          const gl = m.head.material?.userData.glitter; if (gl) { gl.gTime.value = t || 0; gl.gSil.value = props.silver || 0; }
           if (held?.userData.inHand && handBone) {   // in the hand bone's own frame (it follows the clip's fingers), nudged by holdOffset / holdTurn
             handBone.updateWorldMatrix(true, false); held.parent.updateWorldMatrix(true, false);
             const wq = handBone.getWorldQuaternion(hq), wp = handBone.getWorldPosition(hs).add(hv.fromArray(p.holdOffset || [0, 0, 0]).applyQuaternion(wq));

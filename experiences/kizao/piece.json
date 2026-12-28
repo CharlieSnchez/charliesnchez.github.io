@@ -1032,8 +1032,21 @@
           "glitter": 1,
           "glitterColor": "#d6e8ff",
           "glitterColorB": "#ffe28c",
-          "ponytail": 0.66,
-          "ponytailColor": "#0b0d14"
+          "ponytail": 0.8,
+          "ponytailColor": "#0b0d14",
+          "ponytailWidth": 0.027,
+          "ponytailFray": 1,
+          "ponytailSticks": true,
+          "glasses": "oval",
+          "glassesColor": "#d4122c",
+          "glassesFit": [
+            0,
+            0.065,
+            0.1
+          ],
+          "glassesSize": 0.85,
+          "silverColor": "#dff2ff",
+          "silverTint": "#f0a9bd"
         },
         "props": {
           "clipMix": 1,
@@ -18020,6 +18033,22 @@
     {
       "target": "plungeFire.visible",
       "expr": "t >= 187.22 && t < 188.05 ? 1 : 0"
+    },
+    {
+      "target": "fireDancer.silver",
+      "expr": "t < 19 ? 0 : 1"
+    },
+    {
+      "target": "fireDancer.hairX",
+      "expr": "t >= 130.86 && t < 131.27 ? keys(t - 130.86, 0, 0, 0.04, 42, 0.1, 42, 0.14, -105, 0.23, -105, 0.28, 0) : (t >= 133.1 && t < 133.95 ? 14 * sin(t * 7) : 0)"
+    },
+    {
+      "target": "fireDancer.hairY",
+      "expr": "t >= 130.86 && t < 131.27 ? keys(t - 130.86, 0, 0, 0.05, 8, 0.12, 5, 0.2, -20, 0.36, -10) : 0"
+    },
+    {
+      "target": "fireDancer.hairZ",
+      "expr": "t >= 130.86 && t < 131.27 ? keys(t - 130.86, 0, 0, 0.08, -30, 0.14, -95, 0.23, -95, 0.28, 20) : 0"
     }
   ],
   "rules": [

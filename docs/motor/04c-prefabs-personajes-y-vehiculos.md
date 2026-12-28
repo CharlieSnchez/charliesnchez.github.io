@@ -40,7 +40,10 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 | `hair` / `hairColor` | select / color | `none` / `#1b1512` | none · short · buzz · spiky · braids · bun · long | Pelo. |
 | `hat` / `hatColor` | select / color | `none` / `#e0b21c` | none · beanie · trapper · cap | Gorro. |
 | `hatKnit` | número | 0 | 0–2 | Puntos de lana en los gorros `beanie` y `trapper` (0 = liso). También en `avatar`. |
-| `glasses` | select | `none` | none · sunglasses | Gafas. |
+| `glasses` | select | `none` | none · sunglasses · oval | Gafas. `oval`: pequeñas, de cristal de color. |
+| `glassesColor`, `glassesFit`, `glassesSize` | color / vec3 / número | `#c8102a` / 0, 0.065, 0.1 / 1 | | Solo `oval`: cristal, posición desde el hueso de la cabeza (lado, arriba, delante; m) y tamaño. |
+| `ponytailWidth`, `ponytailFray`, `ponytailSticks` | número / número / bool | 0.028 / 0 / false | | Coleta (`ponytail` > 0): grosor (m), mechones sueltos (0–1), palillos en el nudo. |
+| `silverColor`, `silverTint` | color | `#dff2ff` / `#f0a9bd` | | Reflejos de la piel de plata (prop `silver`, con `glitter` > 0). |
 | `hood` / `hoodColor` | bool / color | false / `#8a8a90` | | Capucha sobre los hombros. |
 | `earrings`, `chain` / `chainColor` | bool / color | false / `#d8b04a` | | Aros, cadena. |
 | `eye` / `eyeSize` | select / número | `normal` / 1 | normal · cyclops / 0.3–3 | Un solo ojo grande; escala de ojos. |
@@ -70,6 +73,7 @@ Ver también: `04-escena-y-prefabs.md` · `09-personajes-y-animacion.md` · `05-
 | Poses básicas | `armL`, `armR` (−1 móvil · 0 reposo · 1 arriba), `legL`, `legR` (+ delante, − detrás), `bend` (hacia delante), `lean` (−1..1 lateral), `hug` (0..1), `caught`, `reach` |
 | Acción | `punchL`, `punchR`, `crouch`, `spread`, `pitch` (1 = plano, en plancha), `flip` (vueltas de mortal), `guard`, `windL`, `windR` (cargar golpe), `recoil`, `look` (gira la cabeza), `tuck`, `flail`, `reachUp`, `kick`, `shout` (0..1, boca anime), `aim` (0 objeto cruzado … 1 alineado con el antebrazo) |
 | Capas vivas | `headPitch` 0 (rad, + mira abajo), `alive` 0 (0..1 respira, cambia el peso, la cabeza deriva), `pant` 0 (0..1 jadeo, con `alive`) |
+| Plata y coleta | `silver` 0 (0..1, necesita `glitter`), `hairX`, `hairY`, `hairZ` 0 (empujón a la coleta, m/s²) |
 | Clips | `clipMix` 1, `clipSpeed` 1, `clipOffset` 0 (tiempo del clip = (t − clipOffset) × clipSpeed), `clip2Mix` 0, `clip2Speed` 1, `clip2Offset` 0 |
 | Materia | `shatter` 0 (s desde que se rompió; necesita `shards`), `shade` 1 (1 = iluminado, 0 = negro) |
 | Venda-carretera | `bandGlow` 1, `bandUnroll` 0 (0 alrededor de la cabeza … 1 recta), `bandPivot` 0 (ángulo del anillo), `bandStretch` 1 (largos de venda), `bandShift` 0 (desliza la pintura; 1/32 = un trazo) |
