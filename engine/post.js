@@ -456,7 +456,7 @@ export class PostFX {
     const vk = depth ? Math.max(0, props.void || 0) : 0; u.voidK.value = vk; u.voidDepth.value = props.voidAt > 0 ? props.voidAt : (p.voidDepth || 3); u.voidColor.value.set(p.voidColor || '#ffffff').convertLinearToSRGB();
     const ek = depth ? Math.max(0, props.edge || 0) : 0; u.edgeK.value = ek;
     if (ek > 0) { const w = (p.edgeWidth || 26) / 720, l = Math.hypot(props.edgeX, props.edgeY) || 1; u.edgeAt.value = props.edgeAt > 0 ? props.edgeAt : u.voidDepth.value; u.edgeDir.value.set(props.edgeX / l * w * this.target.height / this.target.width, props.edgeY / l * w); u.edgeColor.value.setHSL(((props.edgeHue % 1) + 1) % 1, 0.9, 0.66, THREE.LinearSRGBColorSpace); }
-    const sh = depth ? Math.max(0, p.sunHaze || 0) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;
+    const sh = depth ? Math.max(0, (p.sunHaze || 0) * (props.sunHaze ?? 1)) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;
     u.sunHazeColor.value.set(p.sunHazeColor || '#ffe2b0').convertLinearToSRGB(); u.sunHazeDir.value.set(...(p.sunHazeDir || [0, 0, -1])).normalize();
     u.useDepth.value = depth && (aperture > 0 || mb > 0 || ol > 0 || vk > 0 || ek > 0 || sh > 0 || occ > 0) ? 1 : 0;
     u.tBlur.value = this.blurs[0]?.texture || null; u.aperture.value = aperture; u.focusDist.value = Math.max(0.001, lens?.focus || 10);

@@ -666,8 +666,8 @@
         "id": "provSky",
         "type": "sky",
         "params": {
-          "nightTop": "#06364e",
-          "nightHorizon": "#2c9ab8",
+          "nightTop": "#053a5c",
+          "nightHorizon": "#35aacb",
           "dawnTop": "#4fb0dc",
           "dawnHorizon": "#cfe2ee",
           "sunColor": "#fff3d8",
@@ -683,8 +683,8 @@
           "hazeColor": "#fbe9da",
           "hazeSize": 0.8,
           "height": 0.75,
-          "bandColor": "#ff8a4a",
-          "bandWidth": 0.13
+          "bandColor": "#ff9a78",
+          "bandWidth": 0.3
         }
       },
       {
@@ -711,10 +711,10 @@
         "id": "provFog",
         "type": "fog",
         "params": {
-          "nightColor": "#17607e",
-          "dawnColor": "#b9bdb8",
-          "nightDensity": 0.011,
-          "dawnDensity": 0.011
+          "nightColor": "#1a5f80",
+          "dawnColor": "#c3bcae",
+          "nightDensity": 0.009,
+          "dawnDensity": 0.0065
         }
       },
       {
@@ -722,9 +722,9 @@
         "type": "fog",
         "params": {
           "nightColor": "#050001",
-          "dawnColor": "#701015",
+          "dawnColor": "#96101a",
           "nightDensity": 0.012,
-          "dawnDensity": 0.0135
+          "dawnDensity": 0.0092
         }
       },
       {
@@ -732,28 +732,28 @@
         "type": "scatter",
         "params": {
           "shape": "stele",
-          "count": 60,
+          "count": 80,
           "center": [
             0,
             0,
-            2970
+            2972
           ],
           "area": [
-            120,
+            92,
             0,
-            48
+            40
           ],
           "clear": 0,
           "size": [
-            1.1,
-            1.45,
-            0.42
+            1.15,
+            1.5,
+            0.44
           ],
           "sizeJitter": 0.22,
           "turnJitter": 0.06,
           "tiltJitter": 0.04,
-          "color": "#2f8b80",
-          "colorB": "#4aa99b",
+          "color": "#4a9a8e",
+          "colorB": "#6cb8aa",
           "roughness": 0.85,
           "seed": 3,
           "shadows": true
@@ -831,8 +831,8 @@
         "type": "moonLight",
         "params": {
           "target": "stone",
-          "nightColor": "#4f9cc8",
-          "dawnColor": "#ffd9a0",
+          "nightColor": "#5f9ccc",
+          "dawnColor": "#ffcf8c",
           "nightIntensity": 1,
           "dawnIntensity": 5.2,
           "nightOffset": [
@@ -2134,8 +2134,8 @@
         "id": "beachSea",
         "type": "sea",
         "params": {
-          "deep": "#3a3f42",
-          "crest": "#aeb2b0",
+          "deep": "#6b6f70",
+          "crest": "#d8d6d0",
           "vein": "#ff6a20",
           "veinAmount": 0,
           "dawnTint": "#3a2a22",
@@ -2594,7 +2594,17 @@
           "shadows": "#d6eaf0",
           "highlights": "#fff0d6",
           "grain": 0.18,
-          "vignette": 0.35
+          "vignette": 0.35,
+          "sunHaze": 0.5,
+          "sunHazeColor": "#ffb45e",
+          "sunHazeDir": [
+            0.19,
+            0.06,
+            -1
+          ],
+          "sunHazeDepth": 40,
+          "sunHazeSpread": 7,
+          "sunHazeHeight": 2.5
         }
       },
       {
@@ -3628,10 +3638,10 @@
           "segments": 170,
           "height": 15,
           "feature": 105,
-          "roundness": 0.45,
+          "roundness": 0.22,
           "level": "0 440 58",
-          "color": "#e0b468",
-          "colorB": "#a37e46",
+          "color": "#c79f66",
+          "colorB": "#80664a",
           "roughness": 1,
           "seed": 14,
           "calmFrom": 0,
@@ -3677,14 +3687,14 @@
           "cavity": 0,
           "cavitySize": 9,
           "reach": 1100,
-          "farHeight": 34,
+          "farHeight": 46,
           "bare": 0,
-          "ripples": 0.05,
+          "ripples": 0.02,
           "rippleSize": 0.7,
-          "grain": 0.35,
+          "grain": 0.6,
           "castShadow": false,
-          "lumps": 0.45,
-          "lumpSize": 0.9
+          "lumps": 0.6,
+          "lumpSize": 1.3
         }
       },
       {
@@ -3709,8 +3719,8 @@
           "color": "#74c4b8",
           "roughness": 0.65,
           "screen": true,
-          "dark": "#0d2f31",
-          "light": "#c9fff2",
+          "dark": "#1a5a60",
+          "light": "#c4fff4",
           "rows": 38,
           "fireColor": "#ff4a2a",
           "picture": "assets/ui/oni.webp",
@@ -3737,7 +3747,7 @@
             1.5,
             0.44
           ],
-          "color": "#2f9184",
+          "color": "#4a9f92",
           "roughness": 0.65,
           "screen": false,
           "dark": "#0d2f31",
@@ -3768,7 +3778,7 @@
             1.5,
             0.44
           ],
-          "color": "#2f9184",
+          "color": "#4a9f92",
           "roughness": 0.65,
           "screen": false,
           "dark": "#0d2f31",
@@ -3799,7 +3809,7 @@
             1.5,
             0.44
           ],
-          "color": "#2f9184",
+          "color": "#4a9f92",
           "roughness": 0.65,
           "screen": false,
           "dark": "#0d2f31",
@@ -4125,9 +4135,9 @@
         "type": "moonLight",
         "params": {
           "target": "stone",
-          "nightColor": "#3fa9d8",
+          "nightColor": "#4fa8d0",
           "dawnColor": "#ffeedd",
-          "nightIntensity": 1.6,
+          "nightIntensity": 1.5,
           "dawnIntensity": 1.7,
           "nightOffset": [
             -9,
@@ -4218,7 +4228,7 @@
           "shadows": false,
           "attach": "",
           "bevel": 0,
-          "detail": 64,
+          "detail": 24,
           "fog": true,
           "pattern": "none",
           "patternSize": 0.9,
@@ -4261,7 +4271,7 @@
           "shadows": false,
           "attach": "",
           "bevel": 0,
-          "detail": 64,
+          "detail": 24,
           "fog": true,
           "pattern": "none",
           "patternSize": 0.9,
@@ -4312,6 +4322,50 @@
           "attachPart": "head",
           "lightColor": "#7ff0ff",
           "lightIntensity": 0
+        }
+      },
+      {
+        "id": "longTombs",
+        "type": "scatter",
+        "params": {
+          "shape": "stele",
+          "count": 90,
+          "center": [
+            -5,
+            -0.1,
+            2905
+          ],
+          "area": [
+            170,
+            0,
+            100
+          ],
+          "clear": 0,
+          "lane": 0,
+          "facing": "random",
+          "pile": 0,
+          "pileCols": 2,
+          "screenColor": "#8ff8ff",
+          "size": [
+            1.5,
+            2,
+            0.6
+          ],
+          "sizeJitter": 0.25,
+          "turnJitter": 0.1,
+          "tiltJitter": 0.06,
+          "color": "#c8a8a8",
+          "colorB": "#f0dada",
+          "roughness": 0.85,
+          "seed": 8,
+          "shadows": false,
+          "sweepAxis": "z",
+          "sweepWidth": 20,
+          "sweepEvery": 0,
+          "screenImage": "",
+          "screenCols": 1,
+          "screenRows": 1,
+          "floor": "provDunes"
         }
       }
     ]
@@ -8542,7 +8596,7 @@
     },
     {
       "target": "redFog.dawn",
-      "expr": "smoothstep(55.55, 56.1, t) * (1 - 0.9 * smoothstep(70.6, 72.4, t))"
+      "expr": "smoothstep(55.55, 56.1, t) * (0.6 + 0.4 * smoothstep(61.2, 66, t)) * (1 - 0.9 * smoothstep(70.6, 72.4, t))"
     },
     {
       "target": "introLook.visible",
@@ -9439,7 +9493,7 @@
     },
     {
       "target": "provSky.band",
-      "expr": "0.55 * smoothstep(45.5, 49.5, t) * (1 - smoothstep(50.5, 53, t))"
+      "expr": "0.6 * smoothstep(45.5, 49.5, t) * (1 - smoothstep(51.2, 53.4, t))"
     },
     {
       "target": "crt.squash",
@@ -9574,6 +9628,14 @@
     {
       "target": "beachTombs.glow",
       "expr": "0.06"
+    },
+    {
+      "target": "provLook.sunHaze",
+      "expr": "0.004 + (0.35 + 0.65 * smoothstep(43, 47, t)) * (1 - smoothstep(49.6, 52, t))"
+    },
+    {
+      "target": "longTombs.visible",
+      "expr": "t >= 61.2 && t < 75.63 ? 1 : 0"
     }
   ],
   "rules": [
@@ -10016,7 +10078,8 @@
     "wordColor": "#f4efe8",
     "wordHold": 1.35,
     "accent": "#ff1420",
-    "accentHi": "#ff1420"
+    "accentHi": "#ff1420",
+    "toastTop": 82
   },
   "chapters": [
     {

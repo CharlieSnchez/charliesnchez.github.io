@@ -642,6 +642,7 @@ async function boot(slug) {
       row('Letterbox art', input({ type: 'select', options: icons }, u.barArt?.icon || '', (v) => api.setUI('barArt.icon', v))),
       row('Letterbox art colour', input({ type: 'color' }, u.barArt?.color || '#c0101c', (v) => api.setUI('barArt.color', v))),
       row('Phase icon', input({ type: 'select', options: [...new Set(['diamond', 'heart', 'none', ...Object.keys(ICON_LIBRARY)])] }, u.phaseIcon, (v) => api.setUI('phaseIcon', v))),
+      row('Notices: height (% from the top)', input({ type: 'number', min: 2, max: 95, step: 1 }, u.toastTop || 18, (v) => api.setUI('toastTop', +v))),
       row('Title font', input({ type: 'text' }, u.titleFont || '', (v) => api.setUI('titleFont', v))),
       row('Fonts stylesheet URL', input({ type: 'text' }, u.fontsUrl || '', (v) => api.setUI('fontsUrl', v))),
       row('Custom icon SVG', (() => { const t = h('textarea', { rows: 2, class: 'mono', placeholder: '<path …/> (44×44 viewBox)' }, u.phaseIconSvg || ''); t.oninput = () => api.setUI('phaseIconSvg', t.value); return t; })()),

@@ -173,7 +173,7 @@ const CSS = `
 .bx-card .cl { margin-top: 2.2vh; font-size: clamp(11px, 1.35vw, 16px); line-height: 2; letter-spacing: .16em; text-transform: uppercase; color: #f2ece6; text-shadow: 0 1px 10px #000; }
 .bx-card .cl b { color: var(--accent-hi); font-weight: normal; }
 .bx-word { position: fixed; z-index: 4; pointer-events: none; display: none; white-space: pre; text-align: center; line-height: 1; font-family: var(--bx-title-font, Georgia, serif); font-size: 100px; text-transform: uppercase; color: var(--accent-hi); will-change: transform, opacity; }
-.bx-toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
+.bx-toast { position: fixed; left: 50%; top: var(--bx-toast-top, 18%); text-shadow: 0 0 14px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.6); transform: translateX(-50%); z-index: 15; font-size: 30px; letter-spacing: .14em; color: var(--accent-hi); opacity: 0; transition: opacity .5s; pointer-events: none; text-transform: uppercase; }
 .bx-toast.show { opacity: 1; }
 .bx-side svg path { transition: fill .12s; } .bx-side.bad svg path { fill: #6d6a6a; }
 .bx-edge { position: fixed; top: 0; bottom: 0; width: 38vw; z-index: 6; pointer-events: none; opacity: 0; }
@@ -309,6 +309,7 @@ export class PieceUI {
     if (ui.accent) this.root.style.setProperty('--accent', ui.accent);
     if (ui.accentHi) this.root.style.setProperty('--accent-hi', ui.accentHi);
     for (const [k, v] of [['--bx-cue', ui.cue], ['--bx-cue-hi', ui.cueHi]]) { if (v) this.root.style.setProperty(k, v); else this.root.style.removeProperty(k); }
+    if (+ui.toastTop > 0) this.root.style.setProperty('--bx-toast-top', `${+ui.toastTop}%`); else this.root.style.removeProperty('--bx-toast-top');
     if (ui.font) this.root.style.setProperty('--bx-font', ui.font);
     if (ui.titleFont) this.root.style.setProperty('--bx-title-font', ui.titleFont);
     if (ui.fontsUrl && !document.querySelector(`link[data-bx-font="${ui.fontsUrl}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ui.fontsUrl; l.dataset.bxFont = ui.fontsUrl; document.head.append(l); }

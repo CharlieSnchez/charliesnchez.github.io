@@ -53,6 +53,7 @@ Un draw instanciado por parte.
 | `center` / `area` | vec3 | `[0,0,0]` / `[60, 0, 60]` | | Extensión x/z (y = variación de altura). |
 | `clear` | número | 0 | 0–200 | Círculo vacío alrededor del centro. |
 | `lane` | número | 0 | 0–200 | Franja vacía a lo largo de z (`|x| < lane`), p. ej. una carretera. |
+| `floor` | entidad | — | un `terrain` | Cada pieza se apoya en el terreno, a la altura de su sitio (se suma la y de `center`). |
 | `facing` | select | `random` | random · lane | `lane`: cada uno mira hacia la franja (pantallas hacia la carretera). |
 | `screenColor` | color | `#8ff8ff` | | Pantallas de `tv`. |
 | `size` | vec3 | `[0.7, 1, 0.25]` | | |

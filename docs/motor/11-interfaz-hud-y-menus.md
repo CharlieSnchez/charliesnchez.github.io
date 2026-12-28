@@ -28,6 +28,7 @@ Cualquier texto puede ser una cadena o `{ "es": "…", "en": "…" }`. Elige el 
 | `secrets` | `[{ id, name, icon }]` | Coleccionables. |
 | `visualizer` | `{ from, to }` | Tramo en bucle del visualizer. |
 | `accent`, `accentHi` | color | Acento (`#c8102e`, `#ff3048` por defecto). |
+| `toastTop` | número | Altura de los avisos (p. ej. un secreto encontrado), en % desde arriba. Por defecto 18. |
 | `font`, `titleFont`, `fontsUrl` | texto | Fuente de UI, de títulos y hoja de estilos (p. ej. Google Fonts). |
 | `grain` | 0–0.5 (0.1) | Grano CSS sobre todo. |
 | `vignette` | `false` | Quita la viñeta CSS. |

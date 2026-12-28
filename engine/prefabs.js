@@ -774,7 +774,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
     // edge: 0..1 a coloured light from behind on whatever stands nearer than edgeAt (m; 0 = voidAt), on the side edgeX / edgeY points to (right / up) · edgeHue: its colour (turns) · param edgeWidth: how far it reaches in (px at 720 lines; needs the depth buffer)
     // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene }, p) {
@@ -1594,18 +1594,19 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     params: { shape: P.select('tombstone', ['tombstone', 'stele', 'rock', 'box', 'pillar', 'tv', 'paper']), count: P.num(40, 1, 2000, 1), center: P.vec3([0, 0, 0]), area: P.vec3([60, 0, 60]),
       clear: P.num(0, 0, 200, 0.5), lane: P.num(0, 0, 200, 0.5), facing: P.select('random', ['random', 'lane', 'back']), pile: P.num(0, 0, 24, 1), pileCols: P.num(2, 1, 8, 1), screenColor: P.color('#8ff8ff'), size: P.vec3([0.7, 1, 0.25]), sizeJitter: P.num(0.3, 0, 1), turnJitter: P.num(0.08, 0, 1), tiltJitter: P.num(0.05, 0, 1),
       color: P.color('#2f8f84'), colorB: P.color('#256f68'), roughness: P.num(0.85, 0, 1), seed: P.num(1, 0, 999, 1), shadows: P.bool(true),
-      sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
+      floor: P.entity('', 'terrain'), sweepAxis: P.select('z', ['z', 'x', 'y', 'out']), sweepWidth: P.num(20, 0.1, 500, 0.5), sweepEvery: P.num(0, 0, 1000, 1),
       screenImage: P.image(''), screenCols: P.num(1, 1, 16, 1), screenRows: P.num(1, 1, 16, 1) },
     // area: x/z spread (m; y = height spread) · clear: keep a circle around the center empty · lane: keep a strip along z (|x| < lane) empty, e.g. a road
     // facing: random, or lane = each one turns its front (a TV's screen) towards that strip (turnJitter adds variety) · back = towards −z, and a little towards the strip: whoever drives along +z sees their fronts
     // pile: they stand in piles of this many instead (0 = loose), pileCols side by side, every other column half a step higher; the piles are spread evenly along z, on one side and the other of the strip, from the ground (center y) up
+    // floor: a terrain they stand on: each one at its own spot's height (center y is added)
     // fill: 0..1 how many are visible · glow: emissive (0..; for TVs: how bright the screens are) · x/y/z offset
     // sweep: 0..1 a wave of light runs over the TVs' screens and those it has left (or not reached) go this dark (1 = off) · sweepAt: where its front is (m from
     //   center along sweepAxis; out = distance from it), e.g. barPhase() * 90 · sweepWidth: how long the lit tail is · sweepEvery: another wave every so many metres (0 = one)
     // screenImage: pictures on the TVs' screens (tinted by screenColor), one sheet of 4:3 cells: each row a scene (screenRows), its columns the frames of its loop (screenCols)
     // pictures: 0..1 how many of the TVs show them (the others stay plain) · channel: -1 = each TV its own scene, 0, 1, 2… = all of them that row · frame: the loop's clock, in frames (e.g. t * 6)
     props: { fill: 1, glow: 0, x: 0, y: 0, z: 0, sweep: 0, sweepAt: 0, pictures: 0, channel: -1, frame: 0 },
-    create({ scene, texture }, p) {
+    create({ scene, texture, entities }, p) {
       const [sw, sh, sd] = p.size;
       const parts = { tombstone: [[tombGeometry(), 0], [new THREE.BoxGeometry(1.3, 0.14, 1.7), 0.07]], stele: [[p.shape === 'stele' ? steleGeometry() : null, 0]],
         rock: [[rockGeometry(p.seed), 0.15]], box: [[new THREE.BoxGeometry(1, 1, 1), 0.5]], pillar: [[new THREE.CylinderGeometry(0.5, 0.5, 1, 10), 0.5]],
@@ -1667,9 +1668,11 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
         };
         screenMat.customProgramCacheKey = () => 'tv-pictures';
       }
-      let last = -1;
+      let last = -1, grounded = !p.floor;
       return { object: g, update(props) {
         g.position.set(props.x, props.y, props.z);
+        const ter = grounded ? null : entities.get(p.floor)?.inst;
+        if (ter?.heightAt) { grounded = true; last = -1; for (const it of items) { const h = ter.heightAt(it.pos.x, it.pos.z); if (Number.isFinite(h)) it.pos.y += h; } for (const m of meshes) m.boundingSphere = null; }
         if (pics) pics.uPic.value.set(picsReady ? clamp01(props.pictures) * 1.001 : 0, props.channel ?? -1, +props.frame || 0, 0);
         if (hasScreen) screenMat.color.copy(screenC).multiplyScalar(Math.max(0, props.glow)); else mat.emissiveIntensity = Math.max(0, props.glow);
         const f = Math.max(0, Math.min(1, props.fill)); if (f !== last) { last = f;
