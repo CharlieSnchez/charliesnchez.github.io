@@ -112,9 +112,9 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, solar, negative, wash, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
-  uniform vec3 shadows, highlights, lift; uniform float gamma, temperature; varying vec2 vUv;
+  uniform vec3 shadows, highlights, lift, washColor; uniform float gamma, temperature; varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -248,6 +248,9 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
         c = mix(c, old(uv), m) + trEdge * edge * (1.0 - k * 0.5) * 1.6;
       }
     }
+    if (solar > 0.0) { vec3 h = clamp(c, 0.0, 1.0), s = min(h / 0.7, (1.0 - h) / 0.3); float l = min(lum(h) / 0.7, (1.0 - lum(h)) / 0.3); s = mix(l * vec3(0.66, 0.62, 0.98), s, 0.22) * 0.8; c = mix(c, s, solar); }   // look.solar: a print lit half-way through its bath: the lights turn dark again, only the middle tones glow
+    if (negative > 0.0) c = mix(c, 1.0 - c, negative);
+    if (wash > 0.0) c = mix(c, washColor * (0.62 + 0.55 * lum(c)), wash);   // look.wash: the whole picture in one colour
     if (leak > 0.0) {   // light leak: a warm glow drifting in from an edge (screen blend)
       vec2 lp = vec2(1.05 + 0.15 * sin(time * 0.31), 0.35 + 0.35 * sin(time * 0.23)); float lm = 1.0 - smoothstep(0.0, 0.95, length((vUv - lp) * vec2(1.0, 1.5)));
       lm += 0.5 * (1.0 - smoothstep(0.0, 0.7, length((vUv - vec2(-0.1, 0.9 - 0.3 * sin(time * 0.17))) * vec2(1.2, 1.6))));
@@ -268,7 +271,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
 
 // The composite holds every effect; most shots use a few. Each combination gets its own trimmed copy, where the switches that
 // are at 0 are constants and the compiler drops their code. Until a copy is ready (it compiles in the background) the full one draws.
-const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
+const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'solar', 'negative', 'wash', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
 const trimmed = (off) => COMPOSITE.replace(/uniform float ([^;]+);/g, (_, list) => { const names = list.split(',').map((n) => n.trim()), on = names.filter((n) => !off.has(n));
   return (on.length ? `uniform float ${on.join(', ')};` : '') + names.filter((n) => off.has(n)).map((n) => ` const float ${n} = 0.0;`).join(''); });
 
@@ -294,6 +297,7 @@ export class PostFX {
       grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, edgeK: { value: 0 }, edgeAt: { value: 3 }, edgeDir: { value: new THREE.Vector2() }, edgeColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
       tPrev: { value: null }, trType: { value: 0 }, trK: { value: 0 }, trZoom: { value: 3 }, trDir: { value: new THREE.Vector2(1, 0) }, trEdge: { value: new THREE.Color() }, trRect: { value: new THREE.Vector4(0.5, 0.5, 0.3, 0.1) },
+      solar: { value: 0 }, negative: { value: 0 }, wash: { value: 0 }, washColor: { value: new THREE.Color(1, 0.7, 0.2) },
       saturation: { value: 1 }, contrast: { value: 1 }, shadows: { value: new THREE.Color(1, 1, 1) }, highlights: { value: new THREE.Color(1, 1, 1) }, lift: { value: new THREE.Color(0, 0, 0) }, gamma: { value: 1 }, temperature: { value: 0 },
     };
     Object.assign(this.u, { tAO: { value: null }, occlusion: { value: 0 }, occlusionColor: { value: new THREE.Color(0, 0, 0) } });
@@ -414,7 +418,7 @@ export class PostFX {
 
   /** True when a look changes nothing (then the frame is left as drawn). */
   static idle(p, props) {
-    return !(p.bloomStrength * (props.bloom ?? 1) > 0.001) && !(props.aberration > 0) && p.saturation * (props.chroma ?? 1) === 1 && p.contrast === 1
+    return !(p.bloomStrength * (props.bloom ?? 1) > 0.001) && !(props.aberration > 0) && !(props.solar > 0) && !(props.negative > 0) && !(props.wash > 0) && p.saturation * (props.chroma ?? 1) === 1 && p.contrast === 1
       && /^#?f{6}$/i.test(p.shadows) && /^#?f{6}$/i.test(p.highlights);
   }
 
@@ -514,6 +518,7 @@ export class PostFX {
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
     u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineAlpha.value = p.outlineAlpha ?? 1; u.outlineColor.value.set(p.outlineColor || '#16121a');
     const vk = depth ? Math.max(0, props.void || 0) : 0; u.voidK.value = vk; u.voidDepth.value = props.voidAt > 0 ? props.voidAt : (p.voidDepth || 3); u.voidColor.value.set(p.voidColor || '#ffffff').convertLinearToSRGB();
+    u.solar.value = Math.max(0, props.solar || 0); u.negative.value = Math.max(0, props.negative || 0); u.wash.value = Math.max(0, props.wash || 0); u.washColor.value.set(p.washColor || '#ffb428').convertLinearToSRGB();
     const ek = depth ? Math.max(0, props.edge || 0) : 0; u.edgeK.value = ek;
     if (ek > 0) { const w = (p.edgeWidth || 26) / 720, l = Math.hypot(props.edgeX, props.edgeY) || 1; u.edgeAt.value = props.edgeAt > 0 ? props.edgeAt : u.voidDepth.value; u.edgeDir.value.set(props.edgeX / l * w * this.target.height / this.target.width, props.edgeY / l * w); u.edgeColor.value.setHSL(((props.edgeHue % 1) + 1) % 1, 0.9, 0.66, THREE.LinearSRGBColorSpace); }
     const sh = depth ? Math.max(0, (p.sunHaze || 0) * (props.sunHaze ?? 1)) : 0; u.sunHaze.value = sh; u.sunHazeDepth.value = p.sunHazeDepth || 300; u.sunHazeSpread.value = p.sunHazeSpread || 6; u.sunHazeHeight.value = p.sunHazeHeight || 0;

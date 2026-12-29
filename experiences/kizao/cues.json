@@ -147,12 +147,17 @@
     "shot": "cruiseChase"
   },
   {
-    "t": 49.6,
+    "t": 49.775,
     "type": "shot",
     "shot": "beanieScream"
   },
   {
-    "t": 50.4,
+    "t": 50.23,
+    "type": "shot",
+    "shot": "beanieSlap"
+  },
+  {
+    "t": 50.525,
     "type": "shot",
     "shot": "coupeInside"
   },

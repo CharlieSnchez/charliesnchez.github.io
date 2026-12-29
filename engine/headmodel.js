@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { knitted } from './grab.js';
 import { muscles, mimic } from './muscles.js';
 
-const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag', 'smirk'];
+const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag', 'smirk', 'scream', 'squash'];
 
 // living skin: light seeps past the edge of the shadow and comes out red, and the skin's down catches the light at grazing angles.
 // It can be painted (a picture wrapped round the skull: hair by hair, ink, lips), it has pores, it creases with the expression, and a face can have a key light of its own.
@@ -138,24 +138,30 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
     // iris (skin finish): the eyes are painted with this colour (fibres, dark rim, a lid's shadow, reflections) instead of the model's own · irisSize: degrees from its middle to its rim · glint: how bright the reflections are
     // neck (skin finish): how much the neck stays with the avatar's body when the head turns (0 = it turns with the head, 1 = it follows the neck bone)
     // key (prop): how much of the scene's light on this skin is replaced by a key light of its own (0–1), keyColor; keyTurn / keyLift (props): where it comes from (turns; + = the face's left, + = above)
-    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
+    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, scream: 0, squash: 0, pinch: 0, x: 0, y: 0, z: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
     // blow / blowT: a `hair` mesh waves in the wind: how strongly (1 = a fall) and its clock (seconds; bind it to t)
+    // scream: the face turns into a mouth and two globes · squash: one side of it is folded over by a push · pinch: the irises shrink with fear (0–1) · x / y / z: moves it (m; worn: in the head's own frame, + = its left / up / forwards)
     // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
     create({ scene, entities, model, id, texture }, p) {
       const root = new THREE.Group(), face = new THREE.Group(); root.name = id; root.add(face); scene.add(root);
       const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }, live = { uKey: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) }, uCrease: { value: new THREE.Vector4() }, uUnit: { value: 1 }, uKeyBase: { value: face.matrixWorld }, uNeck: { value: new THREE.Matrix3() }, uNeckAt: { value: new THREE.Vector3(...p.position).multiplyScalar(-1 / p.size) } }, keyColor = { value: new THREE.Color(p.keyColor) }; let spirit = null, body = null, glow = null;
+      const irisSize = { value: p.irisSize * R };
       const wind = { uBlow: { value: new THREE.Vector3(0, 0, 1) } };
       if (src) {
         face.add(src);
         const skin = p.finish === 'glass' && glassMaterial ? glassMaterial(p.color, p.spiritColor, 2.6 * p.size) : p.finish === 'skin' ? skinMaterial(p, fill, live, p.paint ? texture?.(p.paint) || null : null) : new THREE.MeshStandardMaterial({ color: p.color, metalness: p.finish === 'chrome' ? 1 : 0, roughness: p.finish === 'chrome' ? 0.12 : 0.8 });
         const lit = (m) => (p.finish === 'skin' ? keyed(m, live, keyColor) : m), paint = lit(new THREE.MeshStandardMaterial({ roughness: 1 - p.gloss })); paint.userData.noToon = true; skin.vertexColors = paint.vertexColors = true; spirit = skin.userData.spirit;
-        const ball = p.finish === 'skin' && p.iris ? keyed(paint.clone(), live, keyColor, { uIris: { value: new THREE.Color(p.iris) }, uIrisSize: { value: p.irisSize * R }, uIrisLit: { value: p.glint } }) : lit(paint.clone()); ball.userData = { noToon: true }; glow = ball;
+        const ball = p.finish === 'skin' && p.iris ? keyed(paint.clone(), live, keyColor, { uIris: { value: new THREE.Color(p.iris) }, uIrisSize: irisSize, uIrisLit: { value: p.glint } }) : lit(paint.clone()); ball.userData = { noToon: true }; glow = ball;
         let flat = null; const matte = () => { if (!flat) { flat = lit(paint.clone()); flat.roughness = 0.85; flat.userData.noToon = true; } return flat; };
         let wool = null; const knit = (o) => { if (!wool) { wool = new THREE.MeshStandardMaterial({ color: p.knitColor, roughness: 1, vertexColors: true }); wool.userData.noToon = true; if (p.knit > 0) knitted(wool, p.knit, p.stitches); } yarn(o.geometry); return wool; };
         src.traverse((o) => { if (!o.isMesh) return; if (o.name === 'skin') live.uUnit.value = o.scale.x; if (o.name === 'hair') wind.uBlow.value.z = o.scale.x; o.material = o.name === 'skin' ? skin : o.name === 'hair' ? keyed(hairMaterial(p, wind), live, keyColor) : o.name === 'knit' ? knit(o) : o.name === 'matte' ? matte() : /^eye/.test(o.name) ? ball : paint; o.castShadow = o.name === 'skin' || o.name === 'hair' || o.name === 'knit'; o.receiveShadow = o.name === 'skin' && p.finish === 'skin'; o.frustumCulled = false; if (/^eye/.test(o.name)) eyes.push(o);
           if (o.name === 'skin' && p.finish === 'skin' && p.neck > 0) { o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); o.customDepthMaterial.onBeforeCompile = (sh) => heldNeck(sh, live); o.customDepthMaterial.customProgramCacheKey = () => 'neckDepth'; } if (o.morphTargetDictionary) parts.push(o); });
       }
       face.rotation.order = 'YXZ'; face.rotation.y = p.turn * R; face.scale.setScalar(p.size); if (p.on) face.position.set(...p.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.turn * R); else root.position.set(...p.position);
+      // a blend shape that carries a whole eye along moves its pivot instead, or the eye could not turn (and its iris is painted from the pivot)
+      for (const e of eyes) { e.userData.p0 = e.position.clone(); e.userData.carry = {}; const M = e.geometry.morphAttributes.position || [];
+        for (const [k, i] of Object.entries(e.morphTargetDictionary || {})) { const a = M[i], v = new THREE.Vector3(), w = new THREE.Vector3(); if (!a) continue; for (let n = 0; n < a.count; n++) v.add(w.fromBufferAttribute(a, n)); v.multiplyScalar(e.scale.x / a.count); if (v.length() > 0.01) e.userData.carry[k] = v; } }
+      const home = face.position.clone(), off = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
       const q = new THREE.Quaternion(), nq = new THREE.Quaternion(), fq = new THREE.Quaternion(), rest = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.turn * R), nm = new THREE.Matrix4(), s = new THREE.Vector3(), T = Math.PI * 2;
       return { object: root, reset() { muscle.reset(); }, update(props, dt) {
         const who = p.on ? entities.get(p.on) : null, bone = who?.inst?.part?.('head'); root.visible = (!!bone || !p.on) && !!src && (props.visible ?? 1) > 0.5; if (!root.visible) { muscle.reset(); return; }
@@ -169,13 +175,16 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
         face.rotation.set(-(props.nod || 0) * T, p.turn * R + (props.yaw || 0) * T, (props.tilt || 0) * T);
         if (p.neck > 0 && bone?.parent) { bone.parent.getWorldQuaternion(nq); fq.copy(q).multiply(face.quaternion).invert().multiply(nq).multiply(rest); live.uNeck.value.setFromMatrix4(nm.makeRotationFromQuaternion(nq.identity().slerp(fq, p.neck))); }
         for (const e of eyes) { e.rotation.set(-props.lookY * T, props.lookX * T, 0); if (e.userData.r0 === undefined) e.userData.r0 = e.scale.x; e.scale.setScalar(e.userData.r0 * (1 + 0.5 * (muscle.last('pop') || 0))); }
+        face.position.copy(home); if (props.x || props.y || props.z) face.position.add(off.set(props.x || 0, props.y || 0, props.z || 0).applyAxisAngle(up, p.turn * R));
+        irisSize.value = p.irisSize * R * (1 - 0.7 * Math.max(0, Math.min(1, props.pinch || 0)));
         wind.uBlow.value.x = props.blow || 0; wind.uBlow.value.y = props.blowT || 0;
         fill.value = Math.max(0, props.fill || 0);
         const own = p.mimic && who ? mimic({ ...who.props, blink: Math.max(who.props.blink || 0, who.inst.lids || 0) }, p.jaw) : null, at = {};
         for (const k of SHAPES) at[k] = p.mimic ? muscle.ease(k, (props[k] || 0) + (own?.[k] || 0), dt) : props[k] || 0;
         const c01 = (v) => Math.max(0, Math.min(1, v || 0)), cr = Math.max(0, props.crease ?? 1); live.uCrease.value.set(c01(at.angry), c01(at.brows), c01(Math.max(at.smile, at.grit, 0.7 * (at.smirk || 0))), c01(at.grit)).multiplyScalar(cr);
         live.uKey.value = c01(props.key); { const u = (props.keyTurn || 0) * T, v = (props.keyLift || 0) * T; live.uKeyDir.value.set(Math.sin(u) * Math.cos(v), Math.sin(v), Math.cos(u) * Math.cos(v)); }
-        for (const o of parts) for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = at[k] || 0;
+        for (const o of parts) for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = o.userData.carry?.[k] ? 0 : at[k] || 0;
+        for (const e of eyes) { e.position.copy(e.userData.p0); for (const k in e.userData.carry) e.position.addScaledVector(e.userData.carry[k], at[k] || 0); }
         if (spirit && body) { spirit.uSpirit.value = body.uSpirit.value; spirit.uSpiritT.value = body.uSpiritT.value; }
       } };
     },

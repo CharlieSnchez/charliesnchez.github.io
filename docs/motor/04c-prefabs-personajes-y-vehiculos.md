@@ -179,7 +179,7 @@ Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace
 | `plate` / `plateColor` | texto / color | `''` / `#ff2a3a` | | Texto luminoso de matrícula trasera. |
 | `seatCover` | color | vacío | | Fundas de encaje en respaldos. |
 | `mirror` | bool | false | | Retrovisor interior, con una calle pintada (sedan / coupe con `interior`). |
-| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor; `mirrorOn` a 0, solo el retrovisor; `helm` a 0, el volante (primeros planos de quien conduce desde el salpicadero). |
+| `headliner` | color | vacío | | Techo interior oscuro; también oscurece el salpicadero y los respaldos. La prop `lining` a 0 oculta esto y el retrovisor; `mirrorOn` a 0, solo el retrovisor; `panes` a 0, los cristales; `helm` a 0, el volante (primeros planos de quien conduce desde el salpicadero). |
 | `stainColor` | color | vacío | | Activa la mancha del parabrisas (prop `stain`, 0..1). |
 | `stainEdge` | color | `#ff5a1e` | | Borde de la mancha, por donde pasa la luz. |
 | `stainFrom` | select | `right` | `right`, `left` | Lado por el que entra (left = +x). |

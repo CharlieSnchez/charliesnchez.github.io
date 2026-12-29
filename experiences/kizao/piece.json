@@ -2568,6 +2568,23 @@
         }
       },
       {
+        "id": "slapArm",
+        "type": "headModel",
+        "params": {
+          "on": "beanie",
+          "position": [
+            0,
+            0.09,
+            0
+          ],
+          "turn": 180,
+          "size": 0.333,
+          "finish": "glass",
+          "color": "#a9c4c6",
+          "model": "assets/models/chrome-arm.glb"
+        }
+      },
+      {
         "id": "hwSkyline",
         "type": "skyline",
         "params": {
@@ -13639,20 +13656,20 @@
       "target": "beanie",
       "part": "root",
       "offset": [
-        0.13,
-        1.05,
-        0.42
+        0.06,
+        0.88,
+        0.4
       ],
       "lookOffset": [
-        0.0,
-        1.0,
+        0.03,
+        0.985,
         0
       ],
-      "fov": 42,
-      "roll": 0.1,
+      "fov": 40,
+      "roll": -0.06,
       "toOffset": [
-        0.1,
-        1.04,
+        0.05,
+        0.88,
         0.37
       ],
       "toLookOffset": null,
@@ -13661,11 +13678,48 @@
       "align": "yaw",
       "lag": 0,
       "near": 0.05,
-      "duration": 0.8,
-      "easing": "inOut",
+      "duration": 0.42,
+      "easing": "linear",
       "hold": 0,
-      "aperture": 0.35,
+      "aperture": 0.25,
       "focus": 0.33
+    },
+    "beanieSlap": {
+      "type": "chase",
+      "target": "beanie",
+      "part": "root",
+      "offset": [
+        0.05,
+        0.88,
+        0.4
+      ],
+      "lookOffset": [
+        0.06,
+        0.985,
+        0
+      ],
+      "fov": 44,
+      "roll": -0.06,
+      "toOffset": [
+        0.09,
+        0.93,
+        0.66
+      ],
+      "toLookOffset": [
+        0.12,
+        0.98,
+        0
+      ],
+      "toFov": null,
+      "toRoll": null,
+      "align": "yaw",
+      "lag": 0,
+      "near": 0.05,
+      "duration": 0.2,
+      "easing": "out",
+      "hold": 0,
+      "aperture": 0.2,
+      "focus": 0.5
     }
   },
   "sheets": [
@@ -15741,7 +15795,7 @@
     },
     {
       "target": "thug.visible",
-      "expr": "t >= 99.93 && t < 101.9 ? (0) : (t >= 98.7 && t < 99.93 ? (0) : (t < 10 ? 1 : (t < 191.77 ? alien.visible : (t < 190 ? 1 : 0))))"
+      "expr": "t >= 49.775 && t < 50.525 ? 0 : (t >= 99.93 && t < 101.9 ? (0) : (t >= 98.7 && t < 99.93 ? (0) : (t < 10 ? 1 : (t < 191.77 ? alien.visible : (t < 190 ? 1 : 0)))))"
     },
     {
       "target": "thug.x",
@@ -15965,11 +16019,11 @@
     },
     {
       "target": "beanieHead.key",
-      "expr": "t >= 49.55 && t < 50.45 ? 0.7 : 0"
+      "expr": "t >= 49.7 && t < 50.525 ? 1 : 0"
     },
     {
       "target": "beanieHead.fill",
-      "expr": "t >= 49.6 && t < 50.4 ? 0.42 : (t >= 192.39 && t < 194.06 ? 0.34 : 0)"
+      "expr": "t >= 49.7 && t < 50.525 ? 0 : (t >= 192.39 && t < 194.06 ? 0.34 : 0)"
     },
     {
       "target": "beanieHead.angry",
@@ -15980,24 +16034,56 @@
       "expr": "t >= 27.8 && t < 28.2 ? 0.7 : 0"
     },
     {
-      "target": "beanieHead.pop",
-      "expr": "t >= 49.6 && t < 50.4 ? 0.75 + 0.25 * smoothstep(49.6, 49.9, t) : 0"
+      "target": "beanieHead.scream",
+      "expr": "t >= 49.4 && t < 50.525 ? keys(t, 49.4, 0.9, 49.775, 0.9, 50.2, 1.02) : 0"
     },
     {
-      "target": "beanieHead.open",
-      "expr": "t >= 49.6 && t < 50.4 ? 1.05 + 0.15 * smoothstep(49.6, 50.2, t) : 0"
+      "target": "beanieHead.squash",
+      "expr": "t >= 50.18 && t < 50.525 ? keys(t, 50.18, 0, 50.235, 1, 50.525, 1.05) : 0"
     },
     {
-      "target": "beanieHead.brows",
-      "expr": "t >= 49.6 && t < 50.4 ? 1 : 0"
+      "target": "beanieHead.pinch",
+      "expr": "t >= 49.4 && t < 50.525 ? 0.55 : 0"
     },
     {
       "target": "beanieHead.lookX",
-      "expr": "t >= 49.6 && t < 50.4 ? 0.05 : 0"
+      "expr": "t >= 49.4 && t < 50.525 ? 0.07 : 0"
     },
     {
       "target": "beanieHead.lookY",
-      "expr": "t >= 49.6 && t < 50.4 ? 0.03 : 0"
+      "expr": "t >= 49.4 && t < 50.525 ? 0.045 : 0"
+    },
+    {
+      "target": "look.solar",
+      "expr": "t >= 49.775 && t < 50.15 ? 1 : 0"
+    },
+    {
+      "target": "look.negative",
+      "expr": "t >= 49.94 && t < 50.025 ? 1 : 0"
+    },
+    {
+      "target": "look.wash",
+      "expr": "t >= 49.94 && t < 49.985 ? 1 : 0"
+    },
+    {
+      "target": "slapArm.visible",
+      "expr": "t >= 50.15 && t < 50.525 ? 1 : 0"
+    },
+    {
+      "target": "slapArm.x",
+      "expr": "keys(t, 50.15, 0.15, 50.19, 0.11, 50.235, 0.062)"
+    },
+    {
+      "target": "slapArm.y",
+      "expr": "-0.06"
+    },
+    {
+      "target": "slapArm.z",
+      "expr": "0.075"
+    },
+    {
+      "target": "alien.panes",
+      "expr": "t >= 49.775 && t < 50.525 ? 0 : 1"
     },
     {
       "target": "beanieHead.crease",
@@ -16197,7 +16283,7 @@
     },
     {
       "target": "beanie.angry",
-      "expr": "t >= 49.6 && t < 50.4 ? (0) : (t >= 154 && t < 154.52 ? (0.9) : (t >= 82.05 && t < 82.8 ? (0) : (0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t)) + 0.8 * smoothstep(172.4, 172.6, t) * (1 - smoothstep(175.8, 176.0, t)))))"
+      "expr": "t >= 49.4 && t < 50.525 ? (0) : (t >= 154 && t < 154.52 ? (0.9) : (t >= 82.05 && t < 82.8 ? (0) : (0.6 * smoothstep(49.6, 49.800000000000004, t) * (1 - smoothstep(51.4, 51.6, t)) + 0.8 * smoothstep(172.4, 172.6, t) * (1 - smoothstep(175.8, 176.0, t)))))"
     },
     {
       "target": "driver.happy",
@@ -16493,11 +16579,11 @@
     },
     {
       "target": "look.void",
-      "expr": "(t >= 145.22 && t < 146.24) || (t >= 148.25 && t < 149.38) || (t >= 154.0 && t < 155.4) || (t >= 157.9 && t < 160.38) ? 1 : 0"
+      "expr": "t >= 49.775 && t < 50.525 ? 0.92 : ((t >= 145.22 && t < 146.24) || (t >= 148.25 && t < 149.38) || (t >= 154.0 && t < 155.4) || (t >= 157.9 && t < 160.38) ? 1 : 0)"
     },
     {
       "target": "look.voidAt",
-      "expr": "t >= 157.9 ? 3.5 : 1.25"
+      "expr": "t >= 49.775 && t < 50.525 ? 0.75 : (t >= 157.9 ? 3.5 : 1.25)"
     },
     {
       "target": "thug.happy",
@@ -16577,7 +16663,7 @@
     },
     {
       "target": "frame.exposure",
-      "expr": "t >= 172.4 && t < 176.45 ? (1.0) : (t >= 172.4 && t < 176.45 ? (0.9) : (cabin ? 1.12 : 1.05))"
+      "expr": "t >= 49.775 && t < 50.525 ? 1.5 : (t >= 172.4 && t < 176.45 ? (1.0) : (t >= 172.4 && t < 176.45 ? (0.9) : (cabin ? 1.12 : 1.05)))"
     },
     {
       "target": "look.shadow",
@@ -18661,7 +18747,7 @@
     },
     {
       "target": "alien.helm",
-      "expr": "(t >= 27.9 && t < 28.15) || (t >= 49.6 && t < 50.4) || (t >= 192.39 && t < 194.06) ? 0 : 1"
+      "expr": "(t >= 27.9 && t < 28.15) || (t >= 49.775 && t < 50.525) || (t >= 192.39 && t < 194.06) ? 0 : 1"
     }
   ],
   "rules": [
