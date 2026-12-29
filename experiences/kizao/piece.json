@@ -2062,7 +2062,7 @@
           "jaw": 0.7,
           "paint": "assets/models/girl-skin.webp",
           "pores": 0.12,
-          "iris": "#7fb3ab",
+          "iris": "#a39a86",
           "irisSize": 25
         }
       },
@@ -2100,6 +2100,24 @@
           "finish": "skin",
           "color": "#ffffff",
           "model": "assets/models/girl-hair.glb",
+          "mimic": false
+        }
+      },
+      {
+        "id": "girlMane",
+        "type": "headModel",
+        "params": {
+          "on": "girl",
+          "position": [
+            0,
+            0.0825,
+            0.0
+          ],
+          "turn": 180,
+          "size": 0.0945,
+          "finish": "skin",
+          "color": "#ffffff",
+          "model": "assets/models/girl-hair-still.glb",
           "mimic": false
         }
       },
@@ -15653,7 +15671,19 @@
     },
     {
       "target": "girlHood.visible",
-      "expr": "(t >= 162.2 && t < 167.51) || (t >= 187.22 && t < 188.05) ? 1 : 0"
+      "expr": "(t >= 162.2 && t < 167.51) || (t >= 187.22 && t < 188.05) || (t >= 154.4 && t < 155.1) ? 1 : 0"
+    },
+    {
+      "target": "girlMane.visible",
+      "expr": "(t >= 162.2 && t < 167.51) || (t >= 187.22 && t < 188.05) ? 0 : 1"
+    },
+    {
+      "target": "girlMane.blow",
+      "expr": "t >= 154.4 && t < 155.1 ? 0.7 : 0.15"
+    },
+    {
+      "target": "girlMane.blowT",
+      "expr": "t"
     },
     {
       "target": "girlHair.visible",
@@ -15661,7 +15691,7 @@
     },
     {
       "target": "girl.hair",
-      "expr": "(t >= 162.2 && t < 167.51) || (t >= 187.22 && t < 188.05) ? 0 : 1"
+      "expr": "0"
     },
     {
       "target": "girl.outfit",
@@ -16389,7 +16419,7 @@
     },
     {
       "target": "heroHead.smirk",
-      "expr": "0.12 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.12 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
+      "expr": "0.46 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.18 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "flipCar.visible",
