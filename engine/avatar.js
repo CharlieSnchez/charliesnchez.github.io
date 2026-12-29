@@ -21,6 +21,7 @@ import { muscles } from './muscles.js';
 import { drawBeard, drawPrism } from './faceextras.js';
 import { dressArms } from './wardrobe.js';
 import { beadNecklace } from './trinkets.js';
+import { wearOutfit } from './outfit.js';
 
 /** Mixamo bone → VRM humanoid bone. */
 const MIXAMO = {
@@ -338,7 +339,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
   return {
     label: 'Avatar (anime VRM character + mocap clips)', category: 'Characters',
     params: {
-      model: P.model(''), clips: P.models(''), acts: P.acts([]), scale: P.num(1, 0.3, 3),
+      model: P.model(''), outfit: P.model(''), outfitHides: P.text('Tops, Accessory'), clips: P.models(''), acts: P.acts([]), scale: P.num(1, 0.3, 3),
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
@@ -369,7 +370,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
-      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1,
+      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
@@ -378,6 +379,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
     //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
     //   (strength ≈ 0.3 a breeze … 1.5 a fall; it needs physics)
+    // outfit (param): a skinned .glb of clothes on the avatar's own bones; outfitHides: its own parts they replace · outfit (0/1): worn or not ·
+    //   flutter: how strongly its loose parts flap (1 = a fall)
     // hair (0/1): 0 = its own hair is away for a while (under a hood, or while it wears modelled hair)
     // tone: how bright its clothes and body are (1 = as painted): a white shirt in full sun burns out in a close-up, 0.6 keeps its folds
     // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
@@ -428,6 +431,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       // shade: how much the MToon light models the shapes. VRoid's shades sit close to the lit colour, so a face looks flat
       // whatever the light does: this darkens the shade (a little cooler) and lets more of the shape fall into it
       const toonMats = []; vrm.scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && m.shadeColorFactor && !toonMats.some((e) => e.m === m)) toonMats.push({ m, color: m.color.clone(), shade: m.shadeColorFactor.clone(), shift: m.shadingShiftFactor ?? 0, gi: m.giEqualizationFactor ?? 0.9 }); });
+      const outfit = p.outfit ? wearOutfit(vrm, model?.(p.outfit), { hides: p.outfitHides, castShadow: p.castShadow }) : null;
       const locks = []; vrm.scene.traverse((o) => { if (o.isMesh && !o.userData.wear && /Hair/.test([].concat(o.material)[0].name || '')) locks.push(o); });
       const coolShade = new THREE.Color('#3b3150'); let shadeK = -1, toneK = 1;
       const setShade = (k, tone = 1) => {
@@ -535,6 +539,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           inst.place(props);
           if (!root.visible) return;
           for (const o of locks) o.visible = (props.hair ?? 1) > 0.5;
+          outfit?.set((props.outfit ?? 1) > 0.5, props.flutter || 0, song ?? t ?? 0);
           setShade(props.shade >= 0 ? props.shade : p.shade, Math.max(0, props.tone ?? 1));
           t = t || 0;
           const jump = lastT == null || Math.abs(t - lastT) > 0.4; lastT = t;

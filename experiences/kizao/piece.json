@@ -2002,6 +2002,7 @@
             -0.55
           ],
           "model": "assets/models/girl.vrm",
+          "outfit": "assets/models/girl-outfit.glb",
           "clips": "sit=assets/clips/sit-idle.glb, dodge=assets/clips/sit-dodge.glb, yellb=assets/clips/sit-yell-back.glb, thrown=assets/clips/thrown.glb, fall=assets/clips/fall.glb, carried=assets/clips/carried.glb, landing=assets/clips/hard-landing.glb",
           "acts": [
             {
@@ -15657,6 +15658,14 @@
     {
       "target": "girl.hair",
       "expr": "t >= 162.2 && t < 167.51 ? 0 : 1"
+    },
+    {
+      "target": "girl.outfit",
+      "expr": "t >= 162.2 && t < 167.51 ? 1 : 0"
+    },
+    {
+      "target": "girl.flutter",
+      "expr": "1"
     },
     {
       "target": "girlHair.key",
