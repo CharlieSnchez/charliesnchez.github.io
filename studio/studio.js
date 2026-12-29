@@ -516,6 +516,7 @@ async function boot(slug) {
       row('Label', input({ type: 'text' }, s.label, (v) => api.setSheet(s.id, 'label', v))),
       row('Uses input', input({ type: 'bool' }, s.input, (v) => api.setSheet(s.id, 'input', v))),
       row('Teach pattern', input({ type: 'select', options: ['', 'alternate', 'single', 'together', 'hold', 'holdTap', 'breathe'] }, s.teach, (v) => api.setSheet(s.id, 'teach', v))),
+      ...(s.input ? [0, 1].map((i) => row(i ? 'Right key does' : 'Left key does', lt(s.keys?.[i], (v) => { const L = [s.keys?.[0] || '', s.keys?.[1] || '']; L[i] = v || ''; api.setSheet(s.id, 'keys', L.some(Boolean) ? L : undefined); }))) : []),
       ...(s.input ? [h('h3', {}, 'Autoplay (visualizer)'), h('p', { class: 'hint' }, 'When the ghost player holds each button. True = held. E.g. alternate: floor(since * 14) % 2 == 0 · tap on the beat: beatPhase() < 0.08'),
         row('Hold left when', exprInput(s.auto?.left || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), left: x }))[0]),
         row('Hold right when', exprInput(s.auto?.right || '', (x) => api.setSheet(s.id, 'auto', { ...(s.auto || {}), right: x }))[0])] : []),
@@ -567,7 +568,7 @@ async function boot(slug) {
   function renderBindings(b) {
     b.append(h('h3', {}, 'Bindings'), h('p', { class: 'hint' }, 'target ← formula, every frame. Targets: entity props (sky.dawn, martyr.speed…), frame.aspect / fade / exposure / shake, world.*. Smooth = follow speed (1/s).'));
     const targets = player.kit.targets().concat(['frame.aspect', 'frame.open', 'frame.grain', 'frame.fade', 'frame.exposure', 'frame.shake', 'frame.zoom', 'frame.flash', 'frame.roll', 'frame.fisheye', 'frame.warp', 'frame.bend', 'frame.twist', 'frame.coil', 'frame.coilUp', 'frame.coilLen', 'frame.bendStart', 'frame.double', 'frame.timeScale',
-      'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption', 'ui.card', 'ui.prompt', 'ui.promptK', 'ui.balance']);
+      'ui.intensity', 'ui.quality', 'ui.pulse', 'ui.bar', 'ui.choice', 'ui.caption', 'ui.card', 'ui.prompt', 'ui.promptK', 'ui.keyCue', 'ui.balance']);
     if (!$('tgtList')) document.body.append(h('datalist', { id: 'tgtList' }));
     $('tgtList').innerHTML = ''; targets.forEach((t) => $('tgtList').append(h('option', { value: t })));
     doc.bindings.forEach((bd, i) => {
@@ -653,6 +654,8 @@ async function boot(slug) {
       row('Paint HUD pictures in the cue colour', input({ type: 'bool' }, !!u.cueIcons, (v) => api.setUI('cueIcons', v || undefined))),
       row('HUD icon colour (empty = the cue, paler)', input({ type: 'color' }, u.cueInk || u.cue || u.accent || '#c8102e', (v) => api.setUI('cueInk', v))),
       row('Dark patch behind the HUD icons', input({ type: 'number', min: 0, max: 1, step: 0.05 }, u.cueShade ?? 0, (v) => api.setUI('cueShade', +v || undefined))),
+      row('Big keys at the start of each section', input({ type: 'bool' }, !!u.keys?.on, (v) => api.setUI('keys.on', v || undefined))),
+      row('Big keys: seconds on screen', input({ type: 'number', min: 1, max: 10, step: 0.1 }, u.keys?.seconds ?? 3, (v) => api.setUI('keys.seconds', +v))),
       row('Chapter word: seconds on screen', input({ type: 'number', min: 0.2, max: 4, step: 0.05 }, u.wordHold ?? 0.8, (v) => api.setUI('wordHold', v))),
       row('Chapter word: colour', input({ type: 'color' }, u.wordColor || u.accentHi || '#ff3048', (v) => api.setUI('wordColor', v))),
       row('Grain', input({ type: 'number', min: 0, max: 0.5, step: 0.01 }, u.grain ?? 0.1, (v) => api.setUI('grain', v))),

@@ -1478,3 +1478,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **Sonido en el título (motor)**: un sonido de `sounds.list` con `title: true` también se oye en la pantalla de título. El navegador puede retenerlo hasta la primera tecla, clic o toque.
 - **Empezar con los dos lados (motor)**: `ui.start.press: "both"`. Detalles en `docs/motor/11-interfaz-hud-y-menus.md`.
 - **KIZAO, título**: la cámara retrocede a 8 m/s con el coche detrás y pasa a 20 m/s al empezar. Suenan viento, motor lejano, un acorde grave y coches que pasan; el motor sube y se apaga cuando entra la canción (2 s).
+- **Teclas grandes (motor)**: `ui.keys`, `keys` en la hoja y `ui.keyCue`. Detalles en `docs/motor/11-interfaz-hud-y-menus.md`.
+- **Tentación, claridad**: teclas grandes en todas las secciones. **Anhelo**: si solo se mantiene una tecla, la otra parpadea (`alone`, `missing`). **Riesgo**: cada tecla lleva escrito lo que hace.
+  - **Constricción**: cada golpe seguido carga la bola (`power`, hasta `need`) y atraviesa un ladrillo más (`through`); fallar le quita `drop`. Pasado el muro, `pull` la lleva al corazón. La ayuda solo da el primer golpe, desviado para que haya que moverse.
+  - **Persecución**: el corazón parpadea al acercarse (`near`). `steered` cuenta los segundos al volante: sin conducir, la nota no pasa de 1.

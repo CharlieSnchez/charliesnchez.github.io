@@ -34,7 +34,7 @@ const LANES = { AD: AD_LANES, FJ: undefined };
 //   warp: the picture flows like liquid (0 = off, 1 = strong; worlds melting into each other — needs post effects)
 const FRAME_DEFAULTS = { aspect: 0, open: 0, grain: 1, fade: 0, exposure: 1.05, shake: 0, zoom: 1, flash: 0, roll: 0, warp: 0, fisheye: 0, bend: 0, twist: 0, coil: 0, coilUp: 0, coilLen: 120, bendStart: 12, double: 1, timeScale: 1 };   // double: × the shot's doubleMix · timeScale: slow motion for what entities animate on their own (fire, motes, dancers…)   // bend…bendStart: the world curls ahead (bend.js)   // fisheye: barrel lens 0..1   // roll: extra camera bank (radians), e.g. into a curve
 // ui.* binding targets (see ui.js): intensity 0..1, quality -1..1, pulse 0..1, bar 0..1 (-1 hidden), …
-const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1, prompt: -1, promptK: 0, balance: -9, iconX: -1, iconY: -1, iconRot: 0, iconScale: 1, captionAt: 0 };
+const UI_DEFAULTS = { intensity: 0, quality: 1, pulse: 0, bar: -1, choice: -2, caption: '', barArt: 0, card: -1, prompt: -1, promptK: 0, keyCue: -1, balance: -9, iconX: -1, iconY: -1, iconRot: 0, iconScale: 1, captionAt: 0 };
 
 async function fetchJSON(url, fallback) {
   try { const r = await fetch(url, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) { /* missing */ }
@@ -537,7 +537,7 @@ export async function createPlayer({ container = document.body, base = location.
     surface: stage, lanes: LANES[doc.input?.scheme || 'AD'],
     onPress: (lane, ts, src) => {
       if (!running && !cd && !paused && !STUDIO && !VIS && ui.startShown && ui.onPlay) { if (!ui.pressBoth || ui.pressSide(lane, true, src)) ui.onPlay(); return; }   // any game key starts from the title screen (ui.start.press "both": the two at once)
-      if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); ui.hold(lane, true); },
+      ui.device(src); if (!running || simPreset) return; ui.flash(lane); sheets.press(lane, clock.input(ts)); ui.hold(lane, true); },
     onRelease: (lane, ts, src) => { ui.pressSide(lane, false, src); ui.hold(lane, false); if (!running || simPreset) return; sheets.release(lane, clock.input(ts)); },
     onOtherKey: (e) => {
       if (STUDIO || VIS) return;
@@ -545,6 +545,9 @@ export async function createPlayer({ container = document.body, base = location.
       if ((e.code === 'Space' || e.code === 'Enter') && !running && !cd) { e.preventDefault(); if (paused) resumeAt(lastT); else if (ui.startShown && !ui.pressBoth) start(); }
     },
   });
+
+  const SCHEME = LANES[doc.input?.scheme || 'AD'] || [{ keys: ['KeyF'] }, { keys: ['KeyJ'] }];
+  ui.device(ui.dev, SCHEME.map((l, i) => [l.keys[0].replace(/^Key/, ''), l.keys.some((k) => /^Arrow/.test(k)) ? (i ? '→' : '←') : '']));   // the names on the big keys
 
   /* ---------- director (Theatre) ---------- */
   let director = null;
@@ -631,7 +634,8 @@ export async function createPlayer({ container = document.body, base = location.
     toon.update(scene.userData.look);
     renderDoubleExposure(t);
     if (outgoing && post) renderOutgoing(t);
-    if (live.teach && sheets.controls(live.teach, live.t)) { ui.teach(sheets.defs.get(live.teach).teach); live.teach = null; }
+    if (live.teach && sheets.controls(live.teach, live.t)) { const d = sheets.defs.get(live.teach); ui.teach(d.teach, d.keys); live.teach = null; }
+    if (ui.keyed) ui.root.classList.toggle('bx-keys-own', sheets.helping.size > 0);   // playing itself: the big keys show its real presses
     if (post) { post.motionFrame = cabinOf(live.shot); post.interactive = playable(); }   // a camera inside a car: motion blur in the car's frame
     if (post) { post.fisheye = frame.fisheye; post.flow = frame.warp; post.time = t; post.dt = dt || 1 / 60; post.fx = perf.fx; post.samples = perf.aa; perf.reserved = post.textureCount; post.render(scene, camera, scene.userData.look); } else renderer.render(scene, camera);
     if (swayed) { camera.position.copy(swayKeep.p); camera.quaternion.copy(swayKeep.q); camera.updateMatrixWorld(); }   // the shot's own camera stays untouched

@@ -41,6 +41,9 @@
 //     over the picture as a game piece (ui.iconRot degrees, ui.iconScale) — e.g. a chisel sliding along the side of a sculpture
 //   ui.prompt binding: a ring closes on a side's chevron to cue a press (-1 none · 0 left · 1 right · 2 both), ui.promptK 0..1 how far it has
 //     closed (1 = press now: it lands on the chevron) · ui.balance binding: a needle on a gauge (-1..1; below -2 = hidden), e.g. a grind's balance
+// Big keys at the sides (ui.keys { on, seconds }): at the start of each input sheet, the key of each side (A / D, the pad's button, or the half of
+//   the screen on a touch screen) pressed the way sheet.teach says; sheet.keys [left, right] = what each does, written under it.
+//   While the sheet plays itself (assist) they show its real presses. ui.keyCue binding: call for a key at any time (-1 none · 0 left · 1 right · 2 both)
 // Every text can be a plain string or { es: "…", en: "…" } — the visitor's browser language picks (fallback: en).
 // Side indicators teach HOW to press when an input sheet starts (sheet.teach):
 //   alternate · single · together · hold · holdTap · breathe
@@ -70,6 +73,7 @@ let IMG = {};   // ui.icons, resolved to URLs (set by configure)
 const iconImg = (name, state = 'full') => { const v = IMG[name]; return !v ? '' : typeof v === 'string' ? v : v[state] || v.full || v.empty || ''; };
 const icon44 = (name, state = 'full') => (iconImg(name, state) ? `<img class="ic img" src="${esc(iconImg(name, state))}" alt="" draggable="false">` : ICON_LIBRARY[name] ? `<svg viewBox="0 0 44 44" aria-hidden="true" class="ic"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON_LIBRARY[name]}</g></svg>` : '');
 const DIAMOND = '<svg viewBox="0 0 46 46" aria-hidden="true"><path class="dm" d="M23 5 L41 23 L23 41 L5 23 Z"/><path class="tk" d="M5 23 H31 M25 17 L31 23 L25 29"/></svg>';
+const FINGER = '<svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 39 C14 34 10 30 9 27 C9 24 13 24 15 27 L17 29 V15 C17 11 23 11 23 15 V24 L31 26 C34 27 35 29 34 32 L32 39"/><path d="M12 15 C12 2 28 2 28 15"/></g></svg>';
 const SPEAKER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 17 H16 L25 9 V35 L16 27 H9 Z" fill="currentColor"/><path d="M30 16 C33 19 33 25 30 28 M33 12 C38 17 38 27 33 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const CUBE = '<svg viewBox="0 0 44 44" aria-hidden="true" class="cube"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 4 L38 13 V31 L22 40 L6 31 V13 Z M22 22 L6 13 M22 22 V40 M22 22 L33 16"/></g></svg>';
 
@@ -229,6 +233,26 @@ const CSS = `
 .hud-trio .bx-side.down .dm, .hud-trio .bx-side.hit .dm { fill: var(--cue); }
 .hud-trio .bx-side.bad .dm { stroke: #6d6a6a; fill: none; }
 .hud-trio .bx-bar-ui { top: calc(max(16px, env(safe-area-inset-top)) + 46px); width: min(24vw, 220px); height: 3px; }
+/* big keys at the sides: which key, and how to press it (ui.keys, ui.keyCue) */
+.bx-key { position: absolute; top: 54%; width: clamp(54px, 5.4vw, 92px); opacity: 0; transition: opacity .35s; text-align: center; pointer-events: none; }
+.bx-key.l { left: max(6.25vw, 58px, calc(env(safe-area-inset-left) + 40px)); transform: translate(-50%, -50%); } .bx-key.r { right: max(6.25vw, 58px, calc(env(safe-area-inset-right) + 40px)); transform: translate(50%, -50%); }
+.bx-key.show, .bx-key.cue { opacity: 1; }
+.bx-key .cap { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; box-sizing: border-box; border: 2px solid var(--cue-hi); border-radius: 14%; background: rgba(10,5,6,.72); box-shadow: 0 6px 0 -1px color-mix(in srgb, var(--cue) 55%, #000); color: #fff; font-size: clamp(30px, 3.3vw, 56px); font-weight: 600; line-height: 1; }
+.bx-key .cap b { font-weight: inherit; transform: translateY(.06em); } .bx-key .cap small { position: absolute; right: 9%; bottom: 6%; font-size: .38em; opacity: .75; } .bx-key .cap svg { width: 62%; height: 62%; }
+.bx-key.touch .cap { border-radius: 50%; }
+.bx-key .bar { height: 4px; margin: 13px 0 0; background: rgba(10,5,6,.72); visibility: hidden; } .bx-key .bar i { display: block; width: 0; height: 100%; background: var(--cue-hi); }
+.bx-key .lb { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); padding: .3em .6em .15em; background: rgba(10,5,6,.72); color: #fff; font-size: clamp(16px, 1.6vw, 26px); line-height: 1; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; } .bx-key .lb:empty { display: none; }
+.bx-key.p-hold .bar { visibility: visible; }
+.bx-key.show.p-tap .cap { animation: bxKeyTap var(--kd) var(--kw, 0s) infinite; } .bx-key.show.p-hold .cap { animation: bxKeyHold var(--kd) var(--kw, 0s) infinite; } .bx-key.show.p-hold .bar i { animation: bxKeyBar var(--kd) var(--kw, 0s) linear infinite; }
+.bx-key.cue .cap { animation: bxKeyCue .5s infinite !important; }
+.bx-keys-own .bx-key .cap, .bx-keys-own .bx-key .bar i { animation: none !important; }
+.bx-key.down .cap { animation: none !important; background: var(--cue); transform: translateY(5px); box-shadow: 0 1px 0 -1px color-mix(in srgb, var(--cue) 55%, #000); }
+@keyframes bxKeyTap { 0%, 36%, 100% { transform: none; background: rgba(10,5,6,.72); } 8%, 26% { transform: translateY(5px); background: var(--cue); } }
+@keyframes bxKeyHold { 0%, 6%, 78%, 100% { transform: none; background: rgba(10,5,6,.72); } 12%, 70% { transform: translateY(5px); background: var(--cue); } }
+@keyframes bxKeyBar { 0%, 10% { width: 0; } 70%, 78% { width: 100%; } 80%, 100% { width: 0; } }
+@keyframes bxKeyCue { 0%, 100% { background: rgba(10,5,6,.72); transform: scale(1); } 50% { background: var(--cue); transform: scale(1.12); } }
+.bx-half { position: absolute; top: 0; bottom: 0; width: 50%; opacity: 0; transition: opacity .35s; } .bx-half.l { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--cue) 30%, transparent), transparent 70%); } .bx-half.r { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--cue) 30%, transparent), transparent 70%); }
+.bx-half.show { opacity: 1; }
 /* chat bubbles */
 .choice-chat .bx-choices { top: 38%; bottom: auto; padding: 0 13vw; align-items: center; }
 .choice-chat .bx-choices div { position: relative; min-width: 14vw; text-align: center; font-family: system-ui, "Segoe UI Emoji", "Apple Color Emoji", sans-serif; font-size: clamp(22px, 3.6vw, 48px);
@@ -282,6 +306,7 @@ export class PieceUI {
       <div class="bx-edge l"></div><div class="bx-edge r"></div><div class="bx-word" aria-hidden="true"></div><div class="bx-card"></div><div class="bx-flash"></div>
       <div class="bx-fade"></div><div class="bx-toast"></div>
       <div class="bx-hud"><div class="bx-icon"></div><div class="bx-side l">${CHEVRON}</div><div class="bx-side r">${CHEVRON}</div>
+        ${['l', 'r'].map((k) => `<div class="bx-half ${k}"></div><div class="bx-key ${k}" aria-hidden="true"><div class="cap"></div><div class="bar"><i></i></div><div class="lb"></div></div>`).join('')}
         <div class="bx-bar-ui"><i></i></div><div class="bx-choices"><div data-c="0"></div><div data-c="1"></div></div><div class="bx-caption"></div><div class="bx-ring l"></div><div class="bx-ring r"></div><div class="bx-bal"><i></i></div></div>
       <div class="bx-chapters"></div><section class="bx-screen" data-s="start"></section><section class="bx-screen bx-hidden" data-s="end"></section>
       <section class="bx-screen bx-hidden" data-s="pause"></section><div class="bx-count bx-hidden"><b></b></div>
@@ -297,6 +322,8 @@ export class PieceUI {
     });
     let gi = 0; setInterval(() => { this.q('.bx-grain').style.backgroundImage = this.grainTiles[gi = (gi + 1) % 4]; }, 1000 / 24);
     this.holdStart = null; this.onExit = null;
+    this.keyEls = [this.q('.bx-key.l'), this.q('.bx-key.r')]; this.halfEls = [this.q('.bx-half.l'), this.q('.bx-half.r')];
+    this.device(typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard');
     const icon = this.q('.bx-icon');
     icon.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.holdStart = performance.now(); });
     addEventListener('pointerup', () => { this.holdStart = null; });
@@ -517,16 +544,42 @@ export class PieceUI {
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   }
 
-  teach(pattern) {
+  /** What the player presses with (an input source): the big keys show that key, pad button or fingertip. names: [[key, other], [key, other]]. */
+  device(src, names = this.keyNames) {
+    const d = src === 'gamepad' || src === 'touch' ? src : 'keyboard'; if (d === this.dev && names === this.keyNames) return;
+    this.dev = d; this.keyNames = names;
+    this.keyEls.forEach((el, i) => {
+      const n = names?.[i] || [i ? 'D' : 'A', i ? '→' : '←']; el.classList.toggle('touch', d === 'touch');
+      el.firstElementChild.innerHTML = d === 'touch' ? FINGER : d === 'gamepad' ? `<b>${i ? 'R' : 'L'}</b>` : `<b>${esc(n[0])}</b>${n[1] ? `<small>${esc(n[1])}</small>` : ''}`;
+    });
+  }
+  /** The big keys: pattern as in sheet.teach, labels [left, right]; null puts them away. */
+  keys(pattern, labels) {
+    clearTimeout(this._keys); this.keyed = !!pattern;
+    if (pattern) {
+      const hold = /^(hold|holdTap|together|breathe)$/.test(pattern), turns = /^(alternate|single|hold)$/.test(pattern);
+      const kd = pattern === 'alternate' ? 0.5 : pattern === 'single' ? 1.2 : pattern === 'hold' ? 2 : 1.3;
+      this.keyEls.forEach((el, i) => {
+        const tap = !hold || (pattern === 'holdTap' && i);
+        el.classList.toggle('p-tap', !!tap); el.classList.toggle('p-hold', !tap);
+        el.style.setProperty('--kd', (pattern === 'holdTap' && i ? 0.45 : kd) + 's'); el.style.setProperty('--kw', (turns && i ? kd / 2 : 0) + 's');
+      });
+      this._keys = setTimeout(() => this.keys(null), 1000 * (+this.cfg?.keys?.seconds || 3));
+    }
+    if (labels || pattern) this.keyEls.forEach((el, i) => { el.lastElementChild.textContent = tr(labels?.[i]); });
+    this.keyEls.forEach((el) => el.classList.toggle('show', this.keyed)); this.halfEls.forEach((el) => el.classList.toggle('show', this.keyed && this.dev === 'touch'));
+  }
+  teach(pattern, labels) {
+    if (this.cfg?.keys?.on) this.keys(pattern, labels);
     const sides = [this.q('.bx-side.l'), this.q('.bx-side.r')];
     sides.forEach((s) => s.className = s.className.replace(/\bt-\w+/g, '').trim());
     if (!pattern) return;
     sides.forEach((s) => s.classList.add('t-' + pattern));
     clearTimeout(this._teach); this._teach = setTimeout(() => sides.forEach((s) => s.classList.remove('t-' + pattern)), 2600);
   }
-  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.q('.bx-icon').classList.toggle('on', on); this.indOn = on; }
+  indicators(on) { this.q('.bx-side.l').classList.toggle('on', on); this.q('.bx-side.r').classList.toggle('on', on); this.q('.bx-icon').classList.toggle('on', on); if (!on && this.keyed) this.keys(null); this.indOn = on; }
   /** A lane is held / released (the trio diamonds stay filled while held). */
-  hold(lane, on) { this.q(lane ? '.bx-side.r' : '.bx-side.l').classList.toggle('down', on); }
+  hold(lane, on) { this.q(lane ? '.bx-side.r' : '.bx-side.l').classList.toggle('down', on); this.keyEls[lane]?.classList.toggle('down', on); }
 
   /** A press happened (called immediately from the input event — zero added latency). */
   flash(lane, haptic = true) {
@@ -583,6 +636,7 @@ export class PieceUI {
       }
       el.style.opacity = card ? 1 : 0;
     }
+    const kc = Math.round(u.keyCue ?? -1); if (kc !== this._kc) { this._kc = kc; this.keyEls.forEach((el, i) => el.classList.toggle('cue', kc === i || kc === 2)); }
     const pr = Math.round(u.prompt ?? -1), pk = Math.max(0, Math.min(1, u.promptK || 0));
     [this.q('.bx-ring.l'), this.q('.bx-ring.r')].forEach((el, i) => {
       const on = pr === i || pr === 2;

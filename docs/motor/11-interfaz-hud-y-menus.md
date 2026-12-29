@@ -111,3 +111,11 @@ Además, `frame.aspect` (bandas de formato), `frame.fade` (fundido a negro) y `f
 | Capítulos | Barra inferior que aparece al mover el ratón cerca del borde inferior. |
 | Secretos | Panel en la pantalla `poster` (contador y lista; los no encontrados como "?") y en la pantalla final. |
 | Modo preview | En el visualizer no se ve ninguna interfaz de juego (ni el grano). |
+
+## Teclas grandes (`ui.keys`, `ui.keyCue`)
+
+- **`ui.keys { on, seconds }`** (Studio, *UI*: "Big keys at the start of each section"): al empezar cada hoja con `input`, sale la tecla de cada lado, pulsándose como diga `teach`: toques, o mantener con una barra que se llena. Apagado por defecto.
+- Enseña lo que use el jugador: la tecla y su flecha, L / R en un mando, o un dedo y las dos mitades de la pantalla en táctil. Cambia con la primera pulsación.
+- Mientras la hoja se juega sola (`assist`), las teclas enseñan sus pulsaciones de verdad.
+- **`keys: [izquierda, derecha]`** en la hoja (Studio, *Logic sheets*: "Left key does" / "Right key does"): qué hace cada una, escrito debajo.
+- **`ui.keyCue`** (binding): pide una tecla en cualquier momento. −1 ninguna, 0 izquierda, 1 derecha, 2 las dos. Funciona aunque `ui.keys` esté apagado.

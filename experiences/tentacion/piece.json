@@ -6832,7 +6832,9 @@
         "echo": 0,
         "hb": -1,
         "pre": -1,
-        "demo": 0
+        "demo": 0,
+        "alone": 0,
+        "missing": -1
       },
       "onPress": [],
       "onRelease": [
@@ -6937,6 +6939,14 @@
         {
           "set": "pre",
           "expr": "floor((beatIndex() + beatPhase() + 0.4) / 2)"
+        },
+        {
+          "set": "alone",
+          "expr": "next < levels && held(0) != held(1) ? alone + dt : 0"
+        },
+        {
+          "set": "missing",
+          "expr": "alone > 0.35 ? (held(0) ? 1 : 0) : -1"
         }
       ],
       "outcomes": [
@@ -7034,7 +7044,9 @@
         "slip": 0,
         "sideX": 0,
         "boost": 0,
-        "thump": 0
+        "thump": 0,
+        "near": 0,
+        "steered": 0
       },
       "onPress": [],
       "onRelease": [],
@@ -7170,6 +7182,14 @@
         {
           "set": "thump",
           "expr": "hit ? 1 : max(0, thump - 2.6 * dt)"
+        },
+        {
+          "set": "near",
+          "expr": "smoothstep(16, 5, hz - z) * smoothstep(-3, 0, hz - z) * smoothstep(9, 4, abs(hx - x))"
+        },
+        {
+          "set": "steered",
+          "expr": "!assist && input != 0 ? steered + dt : steered"
         }
       ],
       "outcomes": [
@@ -7212,9 +7232,11 @@
         "accel": 12,
         "faster": 1.08,
         "top": 1.6,
-        "pierce": 3,
-        "reach": 0.12,
-        "limoSpeed": 0.36
+        "reach": 0.3,
+        "limoSpeed": 0.36,
+        "need": 4,
+        "drop": 1,
+        "pull": 5
       },
       "vars": {
         "bx": 0,
@@ -7241,7 +7263,9 @@
         "brickT": -10,
         "heartT": -10,
         "pinned": false,
-        "go": 0
+        "go": 0,
+        "power": 0,
+        "through": 0
       },
       "onPress": [
         {
@@ -7305,7 +7329,15 @@
         },
         {
           "set": "vy",
-          "expr": "brick && mod(broken, pierce) != 0 ? -vy : vy"
+          "expr": "brick && through <= 0 ? -vy : vy"
+        },
+        {
+          "set": "through",
+          "expr": "brick ? through - 1 : through"
+        },
+        {
+          "set": "vx",
+          "expr": "by > by0 + rows * bh && vy > 0 ? vx + (-bx * pull - vx) * min(1, 9 * dt) : vx"
         },
         {
           "set": "heartT",
@@ -7348,6 +7380,14 @@
           "expr": "hitP ? hits + 1 : hits"
         },
         {
+          "set": "power",
+          "expr": "hitP ? min(need, power + 1) : power"
+        },
+        {
+          "set": "through",
+          "expr": "hitP ? (power >= need ? 9 : power - 1) : through"
+        },
+        {
           "set": "hitT",
           "expr": "hitP ? t : hitT"
         },
@@ -7358,6 +7398,14 @@
         {
           "set": "misses",
           "expr": "miss ? misses + 1 : misses"
+        },
+        {
+          "set": "power",
+          "expr": "miss ? max(0, power - drop) : power"
+        },
+        {
+          "set": "through",
+          "expr": "miss ? 0 : through"
         },
         {
           "set": "missT",
@@ -7396,7 +7444,9 @@
         "right": "bx > paddle + 0.05"
       },
       "assist": {
-        "while": "hits < 1 && since < 2"
+        "while": "hits < 1 && since < 2",
+        "left": "bx - 0.04 < paddle - 0.03",
+        "right": "bx - 0.04 > paddle + 0.03"
       }
     },
     {
@@ -7535,7 +7585,17 @@
       },
       "assist": {
         "while": "bits(carved) < 1 && since < 2"
-      }
+      },
+      "keys": [
+        {
+          "es": "Clavar",
+          "en": "Pin"
+        },
+        {
+          "es": "Esculpir",
+          "en": "Carve"
+        }
+      ]
     },
     {
       "id": "limo",
@@ -9846,7 +9906,7 @@
     },
     {
       "target": "crt.charge",
-      "expr": "mod(constriction.broken, 3) == 2 ? 1 : 0",
+      "expr": "clamp((constriction.power - 1) / (constriction.need - 1), 0, 1)",
       "smooth": 0.08
     },
     {
@@ -10081,6 +10141,14 @@
     {
       "target": "riskLook.voidAt",
       "expr": "25 - 7.4 * pow(clamp((t - 146.59) / 1.61, 0, 1), 3)"
+    },
+    {
+      "target": "pursHeart.glow",
+      "expr": "2.2 + 9 * pursuit.near * pow(0.5 + 0.5 * sin(t * 24), 2)"
+    },
+    {
+      "target": "ui.keyCue",
+      "expr": "active.longing ? longing.missing : -1"
     }
   ],
   "rules": [
@@ -10311,7 +10379,7 @@
           "sheet": "escape"
         },
         {
-          "marks": "pursuit.hits >= 2 ? 0 : (pursuit.hits == 1 ? 1 : (pursuit.curves >= 4 ? 3 : 2))",
+          "marks": "pursuit.hits >= 2 ? 0 : (pursuit.hits == 1 || pursuit.steered < 0.5 ? 1 : (pursuit.curves >= 4 && pursuit.steered > 2 ? 3 : 2))",
           "text": {
             "road": {
               "es": "Seguiste la carretera. Curvas perfectas: {pursuit.curves}.",
@@ -10322,8 +10390,8 @@
               "en": "You went after the heart."
             },
             "lost": {
-              "es": "Ni la carretera ni el corazón. Curvas perfectas: {pursuit.curves}.",
-              "en": "Neither the road nor the heart. Perfect curves: {pursuit.curves}."
+              "es": "Te saliste a ratos. Curvas perfectas: {pursuit.curves}.",
+              "en": "You strayed at times. Perfect curves: {pursuit.curves}."
             }
           },
           "sheet": "pursuit"
@@ -10526,7 +10594,11 @@
     "accentHi": "#ff1420",
     "toastTop": 82,
     "cueInk": "#ff1420",
-    "cueShade": 0.5
+    "cueShade": 0.5,
+    "keys": {
+      "on": true,
+      "seconds": 3.4
+    }
   },
   "chapters": [
     {
@@ -10569,8 +10641,8 @@
         "en": "Longing"
       },
       "call": {
-        "es": "Mantén y suelta",
-        "en": "Hold and release"
+        "es": "Mantén las dos y suelta",
+        "en": "Hold both, then release"
       },
       "icon": "ashtray",
       "word": 57.43
