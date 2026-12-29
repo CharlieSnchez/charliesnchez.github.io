@@ -1977,7 +1977,7 @@
           "mimic": true,
           "jaw": 1.0,
           "paint": "assets/models/hero-skin.webp",
-          "pores": 1,
+          "pores": 0.45,
           "iris": "#b3b9a2",
           "irisSize": 28,
           "neck": 1
@@ -2061,9 +2061,9 @@
           "mimic": true,
           "jaw": 0.7,
           "paint": "assets/models/girl-skin.webp",
-          "pores": 0.6,
+          "pores": 0.12,
           "iris": "#7fb3ab",
-          "irisSize": 26
+          "irisSize": 29
         }
       },
       {
@@ -2458,9 +2458,9 @@
           "mimic": true,
           "jaw": 0.8,
           "paint": "assets/models/driver-skin.webp",
-          "pores": 1,
+          "pores": 0.5,
           "iris": "#93a5a6",
-          "irisSize": 26,
+          "irisSize": 27,
           "neck": 1
         }
       },
@@ -2538,9 +2538,9 @@
           "mimic": true,
           "jaw": 0.8,
           "paint": "assets/models/boy-skin.webp",
-          "pores": 0.7,
+          "pores": 0.2,
           "iris": "#8fbfb8",
-          "irisSize": 23
+          "irisSize": 25
         }
       },
       {
@@ -15960,6 +15960,10 @@
       "expr": "t >= 49.6 && t < 50.4 ? 0.03 : 0"
     },
     {
+      "target": "beanieHead.crease",
+      "expr": "0.2"
+    },
+    {
       "target": "driverHead.grit",
       "expr": "0.4 * smoothstep(189.66, 189.76, t) * (1 - smoothstep(190.08, 190.18, t))"
     },
@@ -15969,7 +15973,7 @@
     },
     {
       "target": "driverHead.crease",
-      "expr": "t >= 148.25 && t < 149.38 ? 0.45 : 1"
+      "expr": "0.35"
     },
     {
       "target": "driverHead.key",
@@ -15986,6 +15990,10 @@
     {
       "target": "girlHead.keyTurn",
       "expr": "-0.12"
+    },
+    {
+      "target": "girlHead.crease",
+      "expr": "0.15"
     },
     {
       "target": "driverHead.smile",
@@ -16357,7 +16365,7 @@
     },
     {
       "target": "heroHead.crease",
-      "expr": "t >= 42 && t < 42.9 ? 0.35 : 1"
+      "expr": "t >= 42 && t < 42.9 ? 0.3 : 0.5"
     },
     {
       "target": "heroHead.key",
