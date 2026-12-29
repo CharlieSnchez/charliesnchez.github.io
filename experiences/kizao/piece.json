@@ -1942,7 +1942,7 @@
             }
           ],
           "slots": "1=climb:full:still, 2=jump:full:still, 3=grind:full:still, 4=fall:full:still, 5=carrying:full:still, 6=landing:full:still, 7=cross:upper, 8=jab:upper",
-          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=plain#bcc5cf, Body=#ae7f61, Tie=hide",
+          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=plain#bcc5cf, Body=#aa7b5a, Tie=hide",
           "chain": false,
           "chainColor": "#e4e7ee",
           "earrings": false,
@@ -2436,7 +2436,7 @@
               "fade": 0.12
             }
           ],
-          "look": "Hair=hide, HairBack=hide, Face=hide, Eye=hide, Bottoms=#2a2930, Body=#95674e, Accessory=hide",
+          "look": "Hair=hide, HairBack=hide, Face=hide, Eye=hide, Bottoms=#2a2930, Body=#a87c5c, Accessory=hide",
           "hair": "none",
           "hairColor": "#c79ab4",
           "glasses": "shades",
@@ -2453,11 +2453,11 @@
             0.034,
             1.15
           ],
-          "wearScale": 0.9,
+          "wearScale": 0.98,
           "wearFit": [
             0,
-            0.006,
-            0
+            0.003,
+            -0.01
           ]
         }
       },
@@ -16371,7 +16371,7 @@
     },
     {
       "target": "heroHead.open",
-      "expr": "0.55 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.55 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) - 0.14 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "heroHead.nod",
@@ -16383,7 +16383,7 @@
     },
     {
       "target": "heroHead.smile",
-      "expr": "0.5 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.38 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t)) + (t >= 28.15 && t < 28.4 ? 0.2 : 0)"
+      "expr": "0.5 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.06 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t)) + (t >= 28.15 && t < 28.4 ? 0.2 : 0)"
     },
     {
       "target": "heroHead.brows",
