@@ -4,6 +4,8 @@ import * as THREE from 'three';
  * Clothes for an avatar: a skinned .glb modelled over its body at rest, whose joints carry the same names as the avatar's
  * bones (what Blender exports when the garment is bound to the same skeleton). It moves with whatever the avatar does.
  * The vertex colour's alpha says how loosely each part hangs: that much of it flaps when `flutter` is up.
+ * A morph target called `still` is how it hangs without wind: the garment itself is modelled blown open, and flutter 0..1 goes
+ * from one to the other.
  * hides: material names of the avatar's own parts that are away while it is worn ("Tops, Accessory").
  */
 export function wearOutfit(vrm, gltf, { hides = '', castShadow = true } = {}) {
@@ -29,9 +31,11 @@ export function wearOutfit(vrm, gltf, { hides = '', castShadow = true } = {}) {
     m.customProgramCacheKey = () => 'outfit';
     const o = new THREE.SkinnedMesh(src.geometry, m); o.name = src.name; o.position.copy(body.position); o.quaternion.copy(body.quaternion); o.scale.copy(body.scale);
     o.userData.wear = o.userData.outfit = true; o.frustumCulled = false; o.castShadow = castShadow; body.parent.add(o); o.updateMatrixWorld(true);
-    o.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), body.bindMatrix); meshes.push(o);
+    o.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), body.bindMatrix); o.morphTargetDictionary = src.morphTargetDictionary; o.morphTargetInfluences = src.morphTargetInfluences?.slice(); meshes.push(o);
   });
   return {
-    set(on, flutter, clock) { for (const o of meshes) o.visible = on; for (const o of hidden) o.visible = !on; wind.uFlap.value.set(flutter, clock); },
+    set(on, flutter, clock) { for (const o of meshes) o.visible = on; for (const o of hidden) o.visible = !on;
+      for (const o of meshes) { const k = o.morphTargetDictionary?.still; if (k != null) o.morphTargetInfluences[k] = 1 - Math.min(1, Math.max(0, flutter)); }
+      wind.uFlap.value.set(flutter, clock); },
   };
 }

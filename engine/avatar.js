@@ -380,7 +380,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
     //   (strength ≈ 0.3 a breeze … 1.5 a fall; it needs physics)
     // outfit (param): a skinned .glb of clothes on the avatar's own bones; outfitHides: its own parts they replace · outfit (0/1): worn or not ·
-    //   flutter: how strongly its loose parts flap (1 = a fall)
+    //   flutter: how strongly its loose parts flap (0 = it hangs still, 1 = blown open in a fall)
     // hair (0/1): 0 = its own hair is away for a while (under a hood, or while it wears modelled hair)
     // tone: how bright its clothes and body are (1 = as painted): a white shirt in full sun burns out in a close-up, 0.6 keeps its folds
     // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
