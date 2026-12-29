@@ -58,7 +58,7 @@ Cómo afinarlo: mide la velocidad horizontal de los huesos del pie mientras est�
 ## 3. `avatar`: VRM + Mixamo
 
 ### 3.1 Preparar los assets
-- **Modelo**: `.vrm` (VRoid Studio u otro). Se carga con three-vrm 3.6.1, se quitan vértices sobrantes, se combinan esqueletos y se gira a +z. Los de KIZAO salen de los modelos de ejemplo **CC0** de VRoid.
+- **Modelo**: `.vrm` (VRoid Studio u otro). Se carga con three-vrm 3.6.1, se quitan vértices sobrantes, se combinan esqueletos y se gira a +z. Los de KIZAO salen de los modelos de ejemplo **CC0** de VRoid; sus caras, de las «Human Base Meshes» **CC0** de Blender Studio.
 - **Aligerar**: `tools/vrm-slim.js` (en la consola del Studio) baja texturas a `max` px (JPEG si no hay alfa), deja solo los blend shapes que usan las expresiones, sin normales de morph y como accesores dispersos (una cara de VRoid pasa de ~2,7 MB a ~0,2 MB).
   ```js
   const { slimGLB } = await import('/tools/vrm-slim.js');
