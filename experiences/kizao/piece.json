@@ -1978,8 +1978,8 @@
           "jaw": 1.0,
           "paint": "assets/models/hero-skin.webp",
           "pores": 1,
-          "iris": "#9db5aa",
-          "irisSize": 26,
+          "iris": "#b3b9a2",
+          "irisSize": 28,
           "neck": 1
         }
       },
@@ -16286,7 +16286,7 @@
     },
     {
       "target": "heroHead.smile",
-      "expr": "0.5 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.1 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t))"
+      "expr": "0.5 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.38 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t)) + (t >= 28.15 && t < 28.4 ? 0.2 : 0)"
     },
     {
       "target": "heroHead.brows",
@@ -16322,7 +16322,7 @@
     },
     {
       "target": "heroHead.smirk",
-      "expr": "0.12 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.3 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
+      "expr": "0.12 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.12 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "flipCar.visible",
