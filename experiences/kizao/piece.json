@@ -1977,7 +1977,10 @@
           "mimic": true,
           "jaw": 1.0,
           "paint": "assets/models/hero-skin.webp",
-          "pores": 1
+          "pores": 1,
+          "iris": "#9db5aa",
+          "irisSize": 26,
+          "neck": 1
         }
       },
       {
@@ -2057,7 +2060,9 @@
           "mimic": true,
           "jaw": 0.7,
           "paint": "assets/models/girl-skin.webp",
-          "pores": 0.6
+          "pores": 0.6,
+          "iris": "#7fb3ab",
+          "irisSize": 26
         }
       },
       {
@@ -2434,7 +2439,10 @@
           "mimic": true,
           "jaw": 0.8,
           "paint": "assets/models/driver-skin.webp",
-          "pores": 1
+          "pores": 1,
+          "iris": "#93a5a6",
+          "irisSize": 26,
+          "neck": 1
         }
       },
       {
@@ -2511,7 +2519,9 @@
           "mimic": true,
           "jaw": 0.8,
           "paint": "assets/models/boy-skin.webp",
-          "pores": 0.7
+          "pores": 0.7,
+          "iris": "#8fbfb8",
+          "irisSize": 23
         }
       },
       {
@@ -16288,11 +16298,15 @@
     },
     {
       "target": "heroHead.blink",
-      "expr": "-0.12 * smoothstep(41.9, 42.0, t) * (1 - smoothstep(42.9, 43.0, t))"
+      "expr": "-0.12 * smoothstep(41.9, 42.0, t) * (1 - smoothstep(42.9, 43.0, t)) + (t >= 20.6 && t < 22.9 ? 0.14 : (t >= 28.15 && t < 28.4 ? 0.2 : 0))"
     },
     {
       "target": "heroHead.tilt",
       "expr": "0.035 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) - 0.03 * (t >= 20.6 && t < 22.9 ? 1 : 0)"
+    },
+    {
+      "target": "heroHead.crease",
+      "expr": "t >= 42 && t < 42.9 ? 0.35 : 1"
     },
     {
       "target": "heroHead.key",
@@ -16308,7 +16322,7 @@
     },
     {
       "target": "heroHead.smirk",
-      "expr": "0.2 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.5 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
+      "expr": "0.12 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.3 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "flipCar.visible",
