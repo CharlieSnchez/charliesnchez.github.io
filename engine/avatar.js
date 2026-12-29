@@ -368,7 +368,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     props: {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
-      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1,
+      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
       arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
@@ -378,6 +378,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // arms (0..1): how far the arms open into a cross, over whatever the clip does with them (falling, a hug, balance) · armsUp / armsFront
     //   (quarter-turns, ±): raise them, bring them forward · windX/Y/Z: a wind on the hair and the loose cloth, in the world's axes
     //   (strength ≈ 0.3 a breeze … 1.5 a fall; it needs physics)
+    // tone: how bright its clothes and body are (1 = as painted): a white shirt in full sun burns out in a close-up, 0.6 keeps its folds
     // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
     // headYaw / headPitch (half-turns): turn the head on top of the clip · spin / tumble (half-turns): the whole body around its
     // up / side axis (falls, flips) · happy … oh: the face (0..1), on top of the automatic blinking
@@ -425,12 +426,12 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const prism = drawPrism(vrm.scene);   // hidden until the prop asks for it (made now, so its shader is ready)
       // shade: how much the MToon light models the shapes. VRoid's shades sit close to the lit colour, so a face looks flat
       // whatever the light does: this darkens the shade (a little cooler) and lets more of the shape fall into it
-      const toonMats = []; vrm.scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && m.shadeColorFactor && !toonMats.some((e) => e.m === m)) toonMats.push({ m, shade: m.shadeColorFactor.clone(), shift: m.shadingShiftFactor ?? 0, gi: m.giEqualizationFactor ?? 0.9 }); });
-      const coolShade = new THREE.Color('#3b3150'); let shadeK = -1;
-      const setShade = (k) => {
-        k = Math.max(0, Math.min(1, k)); if (Math.abs(k - shadeK) < 0.01) return; shadeK = k;
+      const toonMats = []; vrm.scene.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMToonMaterial && m.shadeColorFactor && !toonMats.some((e) => e.m === m)) toonMats.push({ m, color: m.color.clone(), shade: m.shadeColorFactor.clone(), shift: m.shadingShiftFactor ?? 0, gi: m.giEqualizationFactor ?? 0.9 }); });
+      const coolShade = new THREE.Color('#3b3150'); let shadeK = -1, toneK = 1;
+      const setShade = (k, tone = 1) => {
+        k = Math.max(0, Math.min(1, k)); if (Math.abs(k - shadeK) < 0.01 && Math.abs(tone - toneK) < 0.005) return; const toned = tone !== toneK; shadeK = k; toneK = tone;
         for (const e of toonMats) {
-          e.m.shadeColorFactor.copy(e.shade).multiplyScalar(1 - 0.5 * k).lerp(coolShade, 0.18 * k);
+          e.m.shadeColorFactor.copy(e.shade).multiplyScalar(1 - 0.5 * k).lerp(coolShade, 0.18 * k).multiplyScalar(tone); if (toned) e.m.color.copy(e.color).multiplyScalar(tone);
           if ('shadingShiftFactor' in e.m) e.m.shadingShiftFactor = e.shift - 0.3 * k;
           if ('giEqualizationFactor' in e.m) e.m.giEqualizationFactor = e.gi * (1 - 0.6 * k);   // the ambient follows the shape too
         }
@@ -531,7 +532,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         update(props, dt, t, song) {
           inst.place(props);
           if (!root.visible) return;
-          setShade(props.shade >= 0 ? props.shade : p.shade);
+          setShade(props.shade >= 0 ? props.shade : p.shade, Math.max(0, props.tone ?? 1));
           t = t || 0;
           const jump = lastT == null || Math.abs(t - lastT) > 0.4; lastT = t;
           // the acts and slots are written against the song (t is the entities' own clock, slowed in slow motion)

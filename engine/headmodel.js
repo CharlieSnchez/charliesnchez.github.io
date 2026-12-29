@@ -62,6 +62,18 @@ function skinMaterial(p, fill, live, paint) {
       #include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'skin' + (paint ? 'P' : ''); return m;
 }
+// the teeth, the eyes and the hair take the face's own key light too, or they keep the scene's while the skin does not
+function keyed(m, live, keyColor) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uKey: live.uKey, uKeyDir: live.uKeyDir, uKeyColor: keyColor });
+    sh.vertexShader = 'uniform vec3 uKeyDir; varying vec3 vKeyDir;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKeyDir = mat3(viewMatrix) * mat3(uKeyBase) * uKeyDir;').replace('void main() {', 'uniform mat4 uKeyBase;\nvoid main() {');
+    sh.uniforms.uKeyBase = live.uKeyBase;
+    sh.fragmentShader = 'uniform float uKey; uniform vec3 uKeyColor; varying vec3 vKeyDir;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `if (uKey > .001) {
+      float lit = smoothstep(-.35, .95, dot(normal, normalize(vKeyDir))); vec3 own = diffuseColor.rgb * (uKeyColor * lit * .92 + vec3(.13, .125, .14)) + totalSpecular * .45 + totalEmissiveRadiance;
+      outgoingLight = mix(outgoingLight, own, min(uKey, 1.)); }
+      #include <opaque_fragment>`);
+  }; m.customProgramCacheKey = () => 'keyed'; return m;
+}
 // wool: the stitches run round the head and up to the crown
 function yarn(geo) {
   if (geo.attributes.yarn) return; const a = geo.attributes.position, y = new Float32Array(a.count * 2), k = a.normalized ? 2.6 : 1;
@@ -87,13 +99,13 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
     // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
     create({ scene, entities, model, id, texture }, p) {
       const root = new THREE.Group(), face = new THREE.Group(); root.name = id; root.add(face); scene.add(root);
-      const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }, live = { uKey: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) }, uCrease: { value: new THREE.Vector4() }, uUnit: { value: 1 } }; let spirit = null, body = null, glow = null;
+      const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }, live = { uKey: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) }, uCrease: { value: new THREE.Vector4() }, uUnit: { value: 1 }, uKeyBase: { value: face.matrixWorld } }, keyColor = { value: new THREE.Color(p.keyColor) }; let spirit = null, body = null, glow = null;
       if (src) {
         face.add(src);
         const skin = p.finish === 'glass' && glassMaterial ? glassMaterial(p.color, p.spiritColor, 2.6 * p.size) : p.finish === 'skin' ? skinMaterial(p, fill, live, p.paint ? texture?.(p.paint) || null : null) : new THREE.MeshStandardMaterial({ color: p.color, metalness: p.finish === 'chrome' ? 1 : 0, roughness: p.finish === 'chrome' ? 0.12 : 0.8 });
-        const paint = new THREE.MeshStandardMaterial({ roughness: 1 - p.gloss }); paint.userData.noToon = true; skin.vertexColors = paint.vertexColors = true; spirit = skin.userData.spirit;
-        const ball = paint.clone(); ball.userData = { noToon: true }; glow = ball;
-        let flat = null; const matte = () => { if (!flat) { flat = paint.clone(); flat.roughness = 0.85; flat.userData.noToon = true; } return flat; };
+        const lit = (m) => (p.finish === 'skin' ? keyed(m, live, keyColor) : m), paint = lit(new THREE.MeshStandardMaterial({ roughness: 1 - p.gloss })); paint.userData.noToon = true; skin.vertexColors = paint.vertexColors = true; spirit = skin.userData.spirit;
+        const ball = lit(paint.clone()); ball.userData = { noToon: true }; glow = ball;
+        let flat = null; const matte = () => { if (!flat) { flat = lit(paint.clone()); flat.roughness = 0.85; flat.userData.noToon = true; } return flat; };
         let wool = null; const knit = (o) => { if (!wool) { wool = new THREE.MeshStandardMaterial({ color: p.knitColor, roughness: 1, vertexColors: true }); wool.userData.noToon = true; if (p.knit > 0) knitted(wool, p.knit, p.stitches); } yarn(o.geometry); return wool; };
         src.traverse((o) => { if (!o.isMesh) return; if (o.name === 'skin') live.uUnit.value = o.scale.x; o.material = o.name === 'skin' ? skin : o.name === 'knit' ? knit(o) : o.name === 'matte' ? matte() : /^eye/.test(o.name) ? ball : paint; o.castShadow = o.name === 'skin' || o.name === 'knit'; o.receiveShadow = o.name === 'skin' && p.finish === 'skin'; o.frustumCulled = false; if (/^eye/.test(o.name)) eyes.push(o); if (o.morphTargetDictionary) parts.push(o); });
       }

@@ -1942,7 +1942,7 @@
             }
           ],
           "slots": "1=climb:full:still, 2=jump:full:still, 3=grind:full:still, 4=fall:full:still, 5=carrying:full:still, 6=landing:full:still, 7=cross:upper, 8=jab:upper",
-          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=plain#e6e3df, Body=#ae7f61, Tie=hide",
+          "look": "HairBack=hide, Face=hide, Eye=hide, Tops=plain#bcc5cf, Body=#ae7f61, Tie=hide",
           "chain": false,
           "chainColor": "#e4e7ee",
           "earrings": false,
@@ -12845,11 +12845,11 @@
         0.74
       ],
       "lookOffset": [
-        -0.56,
-        1.085,
+        -0.66,
+        1.045,
         0.04
       ],
-      "fov": 36,
+      "fov": 31,
       "roll": -0.05,
       "toOffset": [
         -0.1,
@@ -15831,6 +15831,10 @@
       "expr": "t >= 148.25 && t < 149.38 ? (0.1 * sin(t * 3)) : (t < 181.15 ? 0.15 * sin(t * 0.5) : (t >= 200.16 ? 0 : 0.25))"
     },
     {
+      "target": "driver.headYaw",
+      "expr": "t >= 148.25 && t < 149.38 ? 0.15 : 0"
+    },
+    {
       "target": "beanie.riding",
       "expr": "t >= 172.4 && t < 176.45 ? (0) : (t >= 154 && t < 154.52 ? (0) : (1))"
     },
@@ -15900,7 +15904,7 @@
     },
     {
       "target": "driverHead.fill",
-      "expr": "t >= 189.66 && t < 190.18 ? 0.3 : (t >= 148.25 && t < 149.38 ? 0.18 : 0)"
+      "expr": "t >= 189.66 && t < 190.18 ? 0.3 : (t >= 148.25 && t < 149.38 ? 0.3 : 0)"
     },
     {
       "target": "driverHead.crease",
@@ -15908,11 +15912,19 @@
     },
     {
       "target": "driverHead.key",
-      "expr": "t >= 28.25 && t < 29 ? 0.8 : (t >= 148.25 && t < 149.38 ? 0.75 : (t >= 189.66 && t < 190.18 ? 0.6 : 0))"
+      "expr": "t >= 28.25 && t < 29 ? 0.8 : (t >= 148.25 && t < 149.38 ? 1 : (t >= 189.66 && t < 190.18 ? 0.6 : 0))"
     },
     {
       "target": "driverHead.keyTurn",
-      "expr": "t >= 148.25 && t < 149.38 ? 0.1 : -0.1"
+      "expr": "t >= 148.25 && t < 149.38 ? 0.06 : -0.1"
+    },
+    {
+      "target": "girlHead.key",
+      "expr": "t >= 162.2 && t < 167.5 ? 0.85 : 0"
+    },
+    {
+      "target": "girlHead.keyTurn",
+      "expr": "-0.12"
     },
     {
       "target": "driverHead.smile",
@@ -16252,19 +16264,19 @@
     },
     {
       "target": "heroHead.open",
-      "expr": "0.42 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "expr": "0.55 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
     },
     {
       "target": "heroHead.nod",
       "expr": "0.03 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.09 * (t >= 188.55 && t < 189.66 ? 1 : 0) + 0.02 * (t >= 20.6 && t < 22.9 ? 1 : 0)"
     },
     {
-      "target": "heroHead.grit",
-      "expr": "0.15 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
+      "target": "heroHead.tongue",
+      "expr": "1 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t))"
     },
     {
       "target": "heroHead.smile",
-      "expr": "0.85 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.1 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t))"
+      "expr": "0.5 * smoothstep(42.0, 42.25, t) * (1 - smoothstep(42.8, 42.9, t)) + 0.1 * smoothstep(20.9, 21.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.8 * smoothstep(188.55, 188.8, t) * (1 - smoothstep(189.6, 189.66, t))"
     },
     {
       "target": "heroHead.brows",
@@ -16296,7 +16308,7 @@
     },
     {
       "target": "heroHead.smirk",
-      "expr": "0.35 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.75 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
+      "expr": "0.2 * smoothstep(20.5, 20.6, t) * (1 - smoothstep(22.8, 22.9, t)) + 0.5 * smoothstep(21.0, 21.8, t) * (1 - smoothstep(22.8, 22.9, t))"
     },
     {
       "target": "flipCar.visible",
@@ -16467,12 +16479,20 @@
       "expr": "t >= 179.3 && t < 181.15 ? (0.15) : ((t >= 106.2 && t < 107.35) || (t >= 110.18 && t < 111.15) ? (0.45) : (t >= 139.31 && t < 141.4 ? (0.25) : (cabin ? 0.6 : -1)))"
     },
     {
+      "target": "hero.tone",
+      "expr": "(t >= 20.6 && t < 22.9) || (t >= 28.15 && t < 28.4) || (t >= 42 && t < 42.9) ? 0.5 : 1"
+    },
+    {
       "target": "girl.shade",
       "expr": "t >= 187.22 && t < 188.05 ? (0.35) : (t >= 154.52 && t < 155.02 ? (0.25) : (t >= 162.2 && t < 167.51 ? 0.35 : (cabin ? 0.6 : -1)))"
     },
     {
       "target": "driver.shade",
       "expr": "t >= 148.25 && t < 149.38 ? (0.1) : (cabin ? 0.6 : -1)"
+    },
+    {
+      "target": "driver.tone",
+      "expr": "(t >= 28.4 && t < 29) || (t >= 189.66 && t < 190.18) ? 0.65 : 1"
     },
     {
       "target": "beanie.shade",
@@ -18520,7 +18540,7 @@
     },
     {
       "target": "driver.z",
-      "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (t >= 148.25 && t < 149.38 ? 0.24 : 0)"
+      "expr": "t >= 177.1 && t < 178.1 ? (0.1) : (t >= 148.25 && t < 149.38 ? 0.26 : 0)"
     },
     {
       "target": "alien.helm",
