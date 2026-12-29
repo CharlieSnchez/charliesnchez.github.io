@@ -346,7 +346,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       gaze: P.entity(''), autoBlink: P.bool(true), jaw: P.num(1, 0, 1, 0.05), physics: P.bool(true), slots: P.text(''),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
-      glasses: P.select('none', ['none', 'sunglasses', 'shades']), glassesFrame: P.color('#cfd6dc'), hairRoot: P.color('#1c1214'), beads: P.color(''), beadsFit: P.vec3([0, 0, 1]), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
+      glasses: P.select('none', ['none', 'sunglasses', 'shades']), glassesFrame: P.color('#cfd6dc'), glassesRim: P.num(1, 0.2, 2, 0.05), glassesSlant: P.num(1, 0, 2, 0.05), hairRoot: P.color('#1c1214'), beads: P.color(''), beadsFit: P.vec3([0, 0, 1]), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
       eye: P.select('normal', ['normal', 'cyclops']), eyeSize: P.num(1, 0.3, 3, 0.05), eyeIris: P.color(''), lid: P.num(0, 0, 1, 0.01), lidColor: P.color('#8ccfdc'), eyeGlowColor: P.color('#ffffff'), beard: P.select('none', ['none', 'moustache', 'goatee']), beardColor: P.color('#1c100c'), beardFit: P.vec3([0, 0, 1]), shade: P.num(0, 0, 1, 0.01), wearFit: P.vec3([0, 0, 0]), wearScale: P.num(1, 0.5, 2, 0.01), gloves: P.color(''), sleeves: P.color(''),
     },
     // look: restyle the model's own parts by material name — "Hair=#e0567a, Tops=#1b1b22, Bottoms=#2a3a5a, SKIN=#7a4a32,
@@ -355,7 +355,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // finish chrome: every part a polished metal (chromeColor), except those the look marks 'keep' · glass: a clear gel skin in chromeColor (pale, bright edges) · outline: the anime ink line
     // hair … eye: extra pieces on the head (the same as a character's: braids, trapper beanie, sunglasses, chain…), fitted to
     //   the model's head; wearFit (m) / wearScale nudge them
-    // hair locs: short curled locs, dark at the scalp (hairRoot) and hairColor further out · glasses shades: two almond lenses in a polished frame (glassesFrame)
+    // hair locs: short curled locs, dark at the scalp (hairRoot) and hairColor further out · glasses shades: two almond lenses in a polished frame (glassesFrame; glassesRim: its thickness; glassesSlant: how much the outer ends rise)
     // beads: a bead necklace in this colour (empty = none); beadsFit: up, forward (m), size
     // gloves / sleeves: colours of gloves and long sleeves put on over the model's bare arms (empty = none; finish toon)
     // acts: [{ t, clip, speed, from, fade, layer: 'full' | 'upper', dur, loop }] — see the top of engine/avatar.js
@@ -398,7 +398,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         root.updateMatrixWorld(true);
         const none = { glasses: 'none', earrings: false, chain: false, eye: 'normal', hair: 'none', hat: 'none', hood: false, face: 'none' };
         for (const [w, at] of [[accessories({ ...p, ...none, hair: p.hair, hairRoot: p.hairRoot, hat: p.hat, hood: p.hood }), hf.center],
-          [accessories({ ...p, ...none, glasses: p.glasses, glassesFrame: p.glassesFrame, earrings: p.earrings, chain: p.chain, eye: p.eye, eyeSize: p.eyeSize, eyeIris: p.eyeIris, lid: p.lid, lidColor: p.lidColor }), hf.face]]) {
+          [accessories({ ...p, ...none, glasses: p.glasses, glassesFrame: p.glassesFrame, glassesRim: p.glassesRim, glassesSlant: p.glassesSlant, earrings: p.earrings, chain: p.chain, eye: p.eye, eyeSize: p.eyeSize, eyeIris: p.eyeIris, lid: p.lid, lidColor: p.lidColor }), hf.face]]) {
           if (!w) continue;
           w.position.copy(at).add(new THREE.Vector3(...p.wearFit)); w.scale.setScalar((hf.radius / 0.104) * p.wearScale);
           root.getWorldQuaternion(w.quaternion); scene.add(w); rawHead.attach(w);   // the character's front (+z), not the VRM node's (turned round for VRM 0.x)

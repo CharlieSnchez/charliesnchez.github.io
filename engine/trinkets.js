@@ -27,21 +27,21 @@ export function locsHair(r, color, root = '#1c1214') {
 }
 
 /** Wraparound shades: two dark lenses swept up at the outside, in one thick polished frame, with arms back to the ears. */
-export function wrapShades(r, { frame = '#cfd6dc', lens = '#14171f' } = {}) {
+export function wrapShades(r, { frame = '#cfd6dc', lens = '#14171f', rim: thick = 1, slant = 1 } = {}) {   // rim: how thick the frame is · slant: how much the outer ends rise
   const g = new THREE.Group(), R = r * 1.12, on = (x, y, out = 0) => { const a = x / R; return new THREE.Vector3(Math.sin(a) * (R + out), y, Math.cos(a) * (R + out)); };
   const rim = [], glass = [];
   for (const s of [-1, 1]) {
     const edge = (t, k, out) => {   // an almond: fuller below, pointed and raised at the outer end
-      const ex = Math.cos(t), ey = Math.sin(t), x = ex * 0.45 * k, y = ey * (ey > 0 ? 0.17 : 0.21) * k * (1 - 0.32 * Math.max(0, ex)); return on(s * r * (0.56 + x), r * (y + 0.24 * x + 0.03), out);
+      const ex = Math.cos(t), ey = Math.sin(t), x = ex * 0.45 * k, y = ey * (ey > 0 ? 0.17 : 0.21) * k * (1 - 0.32 * Math.max(0, ex)); return on(s * r * (0.56 + x), r * (y + 0.24 * slant * x + 0.03), out);
     };
-    rim.push([tube(Array.from({ length: 22 }, (_, i) => edge(i / 22 * Math.PI * 2, 1, r * 0.03)), r * 0.042, 44, 8, true), frame]);
+    rim.push([tube(Array.from({ length: 22 }, (_, i) => edge(i / 22 * Math.PI * 2, 1, r * 0.03)), r * 0.042 * thick, 44, 8, true), frame]);
     const pos = [], idx = [], rings = 5, seg = 26, mid = edge(0, 0, r * 0.1); pos.push(mid.x, mid.y, mid.z);
     for (let q = 1; q <= rings; q++) for (let i = 0; i < seg; i++) { const k = q / rings, e = edge(i / seg * Math.PI * 2, k, r * (0.03 + 0.07 * (1 - k * k))); pos.push(e.x, e.y, e.z); }
     for (let i = 0; i < seg; i++) { const n = (i + 1) % seg, f = (...t) => idx.push(...(s > 0 ? t : [t[0], t[2], t[1]])); f(0, 1 + i, 1 + n); for (let q = 0; q < rings - 1; q++) { const a = 1 + q * seg; f(a + i, a + seg + i, a + n); f(a + n, a + seg + i, a + seg + n); } }
     const L = new THREE.BufferGeometry(); L.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); L.setIndex(idx); L.computeVertexNormals(); glass.push([L, lens]);
-    const o = edge(0, 1, r * 0.03); rim.push([tube([o, new THREE.Vector3(s * r * 1.05, o.y + r * 0.02, r * 0.3), new THREE.Vector3(s * r * 1.03, o.y - r * 0.02, -r * 0.2)], r * 0.045, 10, 6), frame]);
+    const o = edge(0, 1, r * 0.03); rim.push([tube([o, new THREE.Vector3(s * r * 1.05, o.y + r * 0.02, r * 0.3), new THREE.Vector3(s * r * 1.03, o.y - r * 0.02, -r * 0.2)], r * 0.045 * thick, 10, 6), frame]);
   }
-  rim.push([tube([on(-r * 0.13, r * 0.0, r * 0.03), on(0, r * 0.06, r * 0.07), on(r * 0.13, r * 0.0, r * 0.03)], r * 0.05, 8, 8), frame]);
+  rim.push([tube([on(-r * 0.13, r * 0.0, r * 0.03), on(0, r * 0.06, r * 0.07), on(r * 0.13, r * 0.0, r * 0.03)], r * 0.05 * thick, 8, 8), frame]);
   g.add(new THREE.Mesh(painted(rim), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.82 })), new THREE.Mesh(painted(glass), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.4, side: THREE.DoubleSide, transparent: true, opacity: 0.84 })));
   for (const [x] of [...rim, ...glass]) x.dispose(); return g;
 }

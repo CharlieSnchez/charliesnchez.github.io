@@ -120,6 +120,7 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `outline` | bool | true | | Contorno anime del MToon. |
 | `hair`, `hat`, `glasses`, `hood`, `earrings`, `chain`, `eye` (+ colores, `eyeSize`) | | como `character` | hair: none · braids · locs · spiky · buzz · bun; glasses: none · sunglasses · shades | Accesorios ajustados a la cabeza medida. |
 | `hairRoot` / `glassesFrame` | color | `#1c1214` / `#cfd6dc` | | Raíz de las `locs` y montura de las `shades`. |
+| `glassesRim` / `glassesSlant` | número | `1` / `1` | 0,2–2 / 0–2 | Grosor de la montura de las `shades` y cuánto suben sus puntas (avatar VRM). |
 | `beads` / `beadsFit` | color / vec3 | vacío / `[0,0,1]` | | Collar de cuentas (vacío = sin él). `beadsFit`: arriba, adelante (m) y tamaño. Va con el pecho, no con la cabeza. |
 | `beard` / `beardColor` / `beardFit` | select / color / vec3 | none / `#1c100c` / `[0,0,1]` | none · moustache · goatee (bigote y perilla) | Vello dibujado sobre la cara; sigue a la boca. `beardFit`: a lo ancho, arriba (m) y tamaño. |
 | `wearFit` / `wearScale` | vec3 / número | `[0,0,0]` / 1 | 0.5–2 | Ajuste fino de los accesorios. |

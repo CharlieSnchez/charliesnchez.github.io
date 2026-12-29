@@ -557,7 +557,7 @@ function accessories(p) {
     const m = std(p.hoodColor || '#8a8a90', { roughness: 0.95, side: THREE.DoubleSide });
     add(new THREE.SphereGeometry(r * 1.35, 18, 12, Math.PI * 0.15, Math.PI * 1.7, Math.PI * 0.3, Math.PI * 0.55), m, 0, -r * 1.1, -r * 0.55, 0.3, Math.PI).scale.set(1.05, 0.8, 0.9);
   }
-  if (p.glasses === 'shades') { const g = wrapShades(r, { frame: p.glassesFrame || undefined }); g.traverse((o) => { o.castShadow = true; }); grp.add(...g.children); }   // two almond lenses in a polished frame
+  if (p.glasses === 'shades') { const g = wrapShades(r, { frame: p.glassesFrame || undefined, rim: p.glassesRim, slant: p.glassesSlant }); g.traverse((o) => { o.castShadow = true; }); grp.add(...g.children); }   // two almond lenses in a polished frame
   if (p.glasses === 'sunglasses') {   // wraparound shades: one curved dark lens across the eyes, a thin frame
     add(new THREE.CylinderGeometry(r * 1.13, r * 1.13, r * 0.36, 20, 1, true, -1.0, 2.0), new THREE.MeshStandardMaterial({ color: '#0d0d12', roughness: 0.05, metalness: 0.6, side: THREE.DoubleSide }), 0, r * 0.02, -r * 0.02);
     add(new THREE.CylinderGeometry(r * 1.15, r * 1.15, r * 0.05, 20, 1, true, -1.05, 2.1), std('#d8d8dc', { metalness: 1, roughness: 0.2, side: THREE.DoubleSide }), 0, r * 0.2, -r * 0.02);
