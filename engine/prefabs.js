@@ -24,7 +24,7 @@ import { wreckPrefab } from './wreck.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
-import { launcherPrefab } from './launcher.js';
+import { launcherPrefab } from './launcher.js'; import { sawnOffPrefab } from './sawnoff.js';
 import { grinShellPrefab, looseWheelPrefab } from './shell.js';
 import { shiftGatePrefab, festoonPrefab } from './gearpanel.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
@@ -1513,7 +1513,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
           if (cp) {
             ext([[-h + 0.25, belt - 0.01], [L * re, top], [L * fr - 0.1, top], [L * fr + 0.45, belt - 0.01]], W * 0.84, mWin, 0.03);   // fastback glass
             ext([[L * re - 0.02, top - 0.01], [L * re + 0.05, top + 0.05], [L * fr - 0.12, top + 0.05], [L * fr - 0.05, top - 0.01]], W * 0.86, mBody, 0.03);   // roof
-            ext([[-h + 0.2, belt - 0.02], [-h + 0.35, belt + 0.04], [L * re - 0.05, top - 0.04], [L * re + 0.1, top - 0.02], [-h + 0.6, belt - 0.02]], W * 0.88, mBody, 0.02);   // C-pillar sail
+            for (const sx of p.interior ? [-1, 1] : [0]) ext([[-h + 0.2, belt - 0.02], [-h + 0.35, belt + 0.04], [L * re - 0.05, top - 0.04], [L * re + 0.1, top - 0.02], [-h + 0.6, belt - 0.02]], sx ? W * 0.13 : W * 0.88, mBody, 0.02).position.x = sx * W * 0.375;   // C-pillar sail
             if (p.interior) for (const sx of [-1, 1]) box(0.07, 0.36, 0.08, mBody, sx * W * 0.4, belt + 0.18, L * fr - 0.06); else box(W * 0.855, 0.36, 0.08, mBody, 0, belt + 0.18, L * fr - 0.06);
           } else {
             if (!doors.length) ext([[L * re - 0.1, belt - 0.01], [L * re + 0.25, top], [L * fr - 0.1, top], [L * fr + 0.4, belt - 0.01]], W * 0.86, mWin, 0.03);   // glass
@@ -1847,7 +1847,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   helixRamp: helixRampPrefab(P),
   beastHead: beastHeadPrefab(P),
   bullet: bulletPrefab(P),
-  launcher: launcherPrefab(P, { merge: mergeByMaterial }),
+  launcher: launcherPrefab(P, { merge: mergeByMaterial }), sawnOff: sawnOffPrefab(P, { merge: mergeByMaterial }),
   grinShell: grinShellPrefab(P),
   looseWheel: looseWheelPrefab(P, { merge: mergeByMaterial }),
   shiftGate: shiftGatePrefab(P),

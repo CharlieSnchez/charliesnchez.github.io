@@ -112,7 +112,7 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
-  uniform float fisheye, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, solar, negative, wash, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform float fisheye, mirror, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, solar, negative, wash, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform float flash, carried; uniform mat4 prevNear; uniform vec2 flashAt; uniform vec3 flashColor;
   uniform vec3 shadows, highlights, lift, washColor; uniform float gamma, temperature; varying vec2 vUv;
@@ -129,7 +129,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
   vec3 smear(sampler2D t, vec2 uv, vec2 d) { vec3 s = vec3(0.0); for (int i = 0; i < 8; i++) s += texture2D(t, clamp(uv + d * (float(i) / 7.0 - 0.5), 0.0, 1.0)).rgb; return s / 8.0; }
   vec3 viewAt(vec2 p) { vec4 v = projInv * vec4(p * 2.0 - 1.0, texture2D(tDepth, p).x * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
   void main() {
-    vec2 uv = vUv;
+    vec2 uv = mirror > 0.5 ? vec2(1.0 - vUv.x, vUv.y) : vUv;   // frame.mirror: left and right swapped
     if (weave > 0.0) uv += (vec2(noise(vec2(time * 3.1, 0.5)), noise(vec2(1.5, time * 2.7))) - 0.5) * weave * vec2(0.003, 0.005);   // gate weave: the film frame drifts in the projector
     if (fisheye > 0.0) {   // frame.fisheye: barrel lens; the centre swells, the edges bend (pair it with frame.zoom > 1 for a wider view)
       float asp = texel.y / texel.x; vec2 d = (vUv - 0.5) * vec2(asp, 1.0); float r = length(d), rmax = length(vec2(0.5 * asp, 0.5));
@@ -275,7 +275,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
 
 // The composite holds every effect; most shots use a few. Each combination gets its own trimmed copy, where the switches that
 // are at 0 are constants and the compiler drops their code. Until a copy is ready (it compiles in the background) the full one draws.
-const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'solar', 'negative', 'wash', 'flash', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
+const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'mirror', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'solar', 'negative', 'wash', 'flash', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
 const trimmed = (off) => COMPOSITE.replace(/uniform float ([^;]+);/g, (_, list) => { const names = list.split(',').map((n) => n.trim()), on = names.filter((n) => !off.has(n));
   return (on.length ? `uniform float ${on.join(', ')};` : '') + names.filter((n) => off.has(n)).map((n) => ` const float ${n} = 0.0;`).join(''); });
 
@@ -296,7 +296,7 @@ export class PostFX {
     this.mDown = mat(DOWN, { tSrc: { value: null }, texel: { value: new THREE.Vector2() } });
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
-      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
+      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, mirror: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 }, carried: { value: 0 }, prevNear: { value: new THREE.Matrix4() },
       grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, edgeK: { value: 0 }, edgeAt: { value: 3 }, edgeDir: { value: new THREE.Vector2() }, edgeColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
@@ -312,6 +312,7 @@ export class PostFX {
     this.mDof = mat(DOF, { tScene: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, aperture: { value: 0 }, focusDist: { value: 10 }, aspect: { value: 1 }, pxY: { value: 0.001 } });
     this.samples = 4;   // edge smoothing (the perf meter lowers it first)
     this.size = new THREE.Vector2(); this.target = null; this.low = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
+    this.mirror = 0;   // frame.mirror
     this.fisheye = 0;   // frame.fisheye (player sets it each frame)
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
@@ -436,7 +437,7 @@ export class PostFX {
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
     const fx = look && (look.p.occlusion > 0 || look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.rays > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
-    if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.mirror > 0.5) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -542,7 +543,7 @@ export class PostFX {
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control
       this.barK = this.barK == null || d > 0.25 ? want : this.barK + (want - this.barK) * Math.min(1, d * 3); u.bars.value = this.barK; } u.grainSize.value = p.grainSize || 1; u.grainColor.value = p.grainColor || 0; u.diffusion.value = full ? p.diffusion || 0 : 0; u.softEdges.value = full ? p.softEdges || 0 : 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
-    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.time.value = this.time || 0;
+    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.mirror.value = !out && this.mirror > 0.5 ? 1 : 0; u.time.value = this.time || 0;
     const dk = !out && this.double?.k > 0 && this.dbl ? this.double.k : 0;
     u.dblK.value = dk; u.dblMode.value = { screen: 0, inside: 1, mix: 2 }[this.double?.mode] ?? 0; u.tDouble.value = dk > 0 ? this.dbl.texture : null;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;

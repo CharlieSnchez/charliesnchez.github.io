@@ -372,6 +372,14 @@ Un lanzagranadas con la granada asomando por la boca. Apunta a +z y su centro es
 - **Props:** `x/y/z` (m), `yaw/pitch/roll` (vueltas; `pitch` positivo = boca arriba), `loaded` (0/1: la granada).
 - Para que un avatar lo sujete, ponlo en su param `grip`.
 
+### `sawnOff` — escopeta recortada
+
+Dos cañones cortos, con su fogonazo. Apunta a +z y su centro es la báscula, encima de la empuñadura.
+
+- **Params:** `ride` (el vehículo en cuyo espacio se mueve: +z delante, +x su izquierda), `position`, `size`, `color` (acero), `dark` (cañones), `wood` (madera), `flashColor`, `flashSize` (m).
+- **Props:** `x/y/z` (m), `yaw/pitch/roll` (vueltas; `pitch` positivo = boca arriba), `flash` (0–1: el fuego que sale por la boca).
+- Para que un avatar la sujete, ponla en su param `grip` o `grip2` y cierra sus manos con `fistR` / `fistL`.
+
 ### `grinShell` — granada con cara
 
 Granada de acero con nariz de lente, dentadura con un diente de oro y botas rojas. Vuela hacia +z. La cara se dibuja en el shader: se ve nítida por muy cerca que esté la cámara.

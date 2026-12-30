@@ -764,6 +764,7 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   - `frame.flash` whites out the end (84.9 → 85.9).
 
 ### KIZAO dream, part 1 (1:24–1:41)
+- **`frame.mirror`** (0 / 1, binding): the finished picture with left and right swapped (signs read backwards, as in a flipped take). Only the picture: controls are not swapped, so keep it to scripted shots.
 - **`frame.fisheye`** (0..1, binding): a barrel lens in the final pass, where the centre swells and the edges bend. Pair it with `frame.zoom` > 1 for a wider view, and with a shot `toRoll` of 3.14 to turn the world upside down. It is off with `?nofx` and costs nothing at 0.
 - **`street.obstacleKind`**: `mixed`, or a single kind: `crate`, `bin`, `barrier` or `cone`. A fifth kind, `roadblock`, is a Japanese road-closed barrier (yellow and black striped bar on posts, round red sign) as wide as `obstacleWidth`.
 - **Sheet variables can start from another sheet** (`x: drive.x`, `z: drive.z`): the dream carries on exactly where the street chase left off.

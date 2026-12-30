@@ -219,13 +219,12 @@
   {
     "t": 60.4,
     "type": "shot",
-    "shot": "wideIn"
+    "shot": "coupePass"
   },
   {
-    "t": 62.34,
+    "t": 61.85,
     "type": "shot",
-    "shot": "drive",
-    "blend": 0.4
+    "shot": "gunWindow"
   },
   {
     "t": 62.34,
@@ -233,9 +232,9 @@
     "id": "drive"
   },
   {
-    "t": 65.2,
+    "t": 63.8,
     "type": "shot",
-    "shot": "heroBrace"
+    "shot": "coupeDance"
   },
   {
     "t": 66.0,

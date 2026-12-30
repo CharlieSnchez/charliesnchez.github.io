@@ -344,6 +344,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
       grip: P.entity(''), gripAtR: P.vec3([0, -0.1, -0.12]), gripAtL: P.vec3([0, -0.1, 0.2]), elbow: P.vec3([0.7, -0.7, -0.2]),
+      grip2: P.entity(''), grip2AtR: P.vec3([0, -0.1, -0.12]), grip2AtL: P.vec3([0, -0.1, 0.2]),
       gaze: P.entity(''), autoBlink: P.bool(true), jaw: P.num(1, 0, 1, 0.05), physics: P.bool(true), slots: P.text(''),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
@@ -366,6 +367,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist · the prop armed (0/1) hides / shows it
     // grip: a thing in the scene both hands can hold (a weapon, a wheel): animate the thing and the arms follow. gripAtR / gripAtL: where each hand
     //   takes it, in its own frame (m) · elbow: where the elbows point (outwards, up, forwards) · the props gripR / gripL (0..1): how much each hand holds it
+    // grip2 / grip2AtR / grip2AtL: another thing to hold; the prop gripSet says which: 0 = grip, 1 = grip2 · fistR / fistL (0..1): the fingers of each hand close
     // hands (prop): the size of the hands (1 = its own): cartoon fists on a steering wheel in front of a wide lens
     // sway / twist (props, ±): the spine bends to the side / turns, over whatever the clip does (leaning out of a window)
     // jaw: how far the mouth opens at most (0..1): VRoid's own `aa` is a very wide, very cartoon mouth
@@ -375,7 +377,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
-      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, hands: 1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
+      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, gripSet: 0, fistR: 0, fistL: 0, hands: 1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
@@ -478,7 +480,9 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const held = heldItem?.(p.hold); if (held) { bone('rightHand')?.add(held); held.position.set(...p.holdOffset); held.rotation.set(...p.holdTurn.map((k) => k * Math.PI)); }
       const head = bone('head'), neck = bone('neck'), hipsN = bone('hips'), spineN = bone('spine'), chestN = bone('chest'), fx = vrm.meta?.metaVersion === '0' ? -1 : 1;
       const armN = [['left', 1], ['right', -1]].map(([s, k]) => ({ k, up: bone(s + 'UpperArm'), lo: bone(s + 'LowerArm'), hand: bone(s + 'Hand') })).filter((a) => a.up && a.lo && a.hand);
-      const mods = [neck, head, spineN, chestN, hipsN, ...armN.flatMap((a) => [a.up, a.lo, a.hand])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
+      // fingers, for the props fistR / fistL: [bone, how far it closes (rad), thumb]
+      for (const a of armN) { const s = a.k > 0 ? 'left' : 'right'; a.digits = [...['Index', 'Middle', 'Ring', 'Little'].flatMap((f) => [['Proximal', 1.25], ['Intermediate', 1.5], ['Distal', 0.9]].map(([b, r]) => [bone(s + f + b), r, false])), [bone(s + 'ThumbProximal'), 0.5, true], [bone(s + 'ThumbDistal'), 0.7, true]].filter((d) => d[0]); }
+      const mods = [neck, head, spineN, chestN, hipsN, ...armN.flatMap((a) => [a.up, a.lo, a.hand, ...a.digits.map((d) => d[0])])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
       const rawHands = ['leftHand', 'rightHand'].map((n) => H.getRawBoneNode(n)).filter(Boolean); let lastT = null;
       // wind: added to each spring's own gravity
       const springs = [...(vrm.springBoneManager?.joints || [])].map((j) => ({ s: j.settings, dir: j.settings.gravityDir.clone(), power: j.settings.gravityPower })), wind = new THREE.Vector3(), windWas = new THREE.Vector3();
@@ -523,8 +527,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       };
       // an arm reaches for its point on the thing it grips: the shoulder and the elbow turn, the elbow towards the param `elbow`
       const v = Array.from({ length: 6 }, () => new THREE.Vector3()), rq = Array.from({ length: 4 }, () => new THREE.Quaternion());
-      const reach = (a, w) => {
-        const e = p.grip && entities.get(p.grip), at = a.k > 0 ? p.gripAtL : p.gripAtR; if (!e?.inst?.object) return;
+      const reach = (a, w, second) => {
+        const id = second ? p.grip2 : p.grip, e = id && entities.get(id), at = second ? (a.k > 0 ? p.grip2AtL : p.grip2AtR) : a.k > 0 ? p.gripAtL : p.gripAtR; if (!e?.inst?.object) return;
         e.inst.place?.(e.props); e.inst.object.updateWorldMatrix(true, false); a.up.updateWorldMatrix(true, false);
         const [from, to, dir, side, was, want] = v, [pq, uq, dq, iq] = rq;
         a.up.getWorldPosition(from); to.set(...at).applyMatrix4(e.inst.object.matrixWorld); a.up.parent.getWorldQuaternion(pq);
@@ -538,7 +542,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         dq.setFromUnitVectors(was, want).multiply(uq); a.lo.quaternion.slerp(iq.copy(uq).invert().multiply(dq), w);
         a.hand.quaternion.slerp(iq.identity(), w);
       };
-      const muscle = muscles(), inst = {
+      const curl = new THREE.Quaternion(), curlY = new THREE.Vector3(0, 1, 0), curlZ = new THREE.Vector3(0, 0, 1), muscle = muscles(), inst = {
         object: root, vrm,
         /** What each clip contributes right now (debugging the layers). */
         weights: () => [...[...clips].map(([n, c]) => [n, c]), ...slots.map((c) => ['s' + c.n, c])].map(([n, c]) => `${n} lo${c.lo.enabled ? c.lo.getEffectiveWeight().toFixed(2) : '-'} up${c.up.enabled ? c.up.getEffectiveWeight().toFixed(2) : '-'} @${c.up.time.toFixed(2)}`).join(' | '),
@@ -584,7 +588,8 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
           if (rawHands.length && rawHands[0].scale.x !== Math.max(0.05, props.hands ?? 1)) for (const h of rawHands) h.scale.setScalar(Math.max(0.05, props.hands ?? 1));
-          for (const a of armN) { const w = Math.min(1, (a.k > 0 ? props.gripL : props.gripR) || 0); if (w > 0) reach(a, w); }
+          for (const a of armN) { const w = Math.min(1, (a.k > 0 ? props.gripL : props.gripR) || 0); if (w > 0) reach(a, w, props.gripSet > 0.5);
+            const f = Math.min(1, (a.k > 0 ? props.fistL : props.fistR) || 0); if (f > 0) for (const [b, r, thumb] of a.digits) b.quaternion.slerp(curl.setFromAxisAngle(thumb ? curlY : curlZ, a.k * r * (thumb ? -1 : 1)), f); }
           // face
           const E = vrm.expressionManager;
           if (E) {

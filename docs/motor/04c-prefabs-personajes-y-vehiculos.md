@@ -112,6 +112,7 @@ Carga un `.vrm` (VRoid…) con su cara de expresiones, físicas de pelo/ropa (sp
 | `ride`/`seat`, `ride2`/`seat2` | entidad / vec3 | `''` / `[0.38, 0.2, 0.1]`, `[-0.38, 0.2, 0.1]` | | Como `character`. |
 | `hold`, `holdOffset`, `holdTurn` | select, vec3, vec3 | none, 0, 0 | none · shotgun · pistol · bat | Objeto en la mano; `holdTurn` en **medias vueltas**. |
 | `grip`, `gripAtR`, `gripAtL`, `elbow` | entidad, vec3, vec3, vec3 | vacío, … | | Un objeto de la escena que agarran las dos manos: se anima el objeto y los brazos lo siguen. `gripAt…`: dónde lo coge cada mano (m, en el marco del objeto); `elbow`: hacia dónde apuntan los codos (fuera, arriba, delante). Props `gripR` / `gripL` (0–1): cuánto agarra cada una. Props `sway` / `twist` (±): la espalda se dobla de lado / gira. |
+| `grip2`, `grip2AtR`, `grip2AtL` | entidad, vec3, vec3 | vacío, … | | Un segundo objeto que agarrar en otra escena. Prop `gripSet`: 0 = `grip`, 1 = `grip2`. Props `fistR` / `fistL` (0–1): cierran los dedos de cada mano. |
 | `gaze` | entidad | `''` | | Los ojos (y un poco la cabeza) la siguen mientras `gazeOn` = 1. |
 | `autoBlink` | bool | true | | Parpadeo natural (se apaga si está sorprendido o gritando). |
 | `jaw` | número | 1 | 0–1 | Cuánto abre la boca como máximo (la `aa` de VRoid es enorme y muy de dibujo). Los gestos llegan con inercia, como un músculo (`engine/muscles.js`). |
