@@ -227,6 +227,11 @@
     "shot": "gunWindow"
   },
   {
+    "t": 61.85,
+    "type": "mechanic.start",
+    "id": "sawnShots"
+  },
+  {
     "t": 62.34,
     "type": "mechanic.start",
     "id": "drive"
@@ -240,6 +245,11 @@
     "t": 66.0,
     "type": "shot",
     "shot": "ufoCorner"
+  },
+  {
+    "t": 66,
+    "type": "mechanic.end",
+    "id": "sawnShots"
   },
   {
     "t": 69.77,
