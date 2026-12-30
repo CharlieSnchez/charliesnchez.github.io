@@ -150,6 +150,7 @@ Notas: todas se mezclan en la GPU (`post.js`); con `?nofx` se reducen a fundido 
 | Destino | Defecto | Qué hace |
 | --- | --- | --- |
 | `frame.aspect` | 0 | Relación de aspecto con bandas negras (p. ej. 2.39); 0 = pantalla completa. |
+| `frame.staged` | 0 | 1 = un momento sin control en mitad de un minijuego: se cierran las bandas negras y se esconden los controles, aunque el juego siga por debajo. |
 | `frame.fade` | 0 | Fundido a negro (0..1). |
 | `frame.flash` | 0 | Destello blanco (0..1). |
 | `frame.exposure` | 1.05 | Exposición del tonemapping. |

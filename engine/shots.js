@@ -136,7 +136,7 @@ export const SHOT_TYPES = {
     // looks (same axes), fov, roll }. The camera glides through them on a smooth curve (no stops); before the first / after the
     // last it holds. One unbroken move round a moving car: a plano secuencia. lag: as in chase.
     fields: { target: F.entity(), part: PART, keys: F.keys([{ t: 0, offset: [0, 3, -7], look: [0, 1, 8], fov: 50, roll: 0 }, { t: 4, offset: [6, 2, 0], look: [0, 1, 0], fov: 50, roll: 0 }]),
-      lag: F.num(0, 0, 3, 0.01), near: NEAR },
+      lag: F.num(0, 0, 3, 0.01), carried: F.num(0, 0, 50, 0.1), near: NEAR },
     resolve(s, k, ctx) {
       const base = ctx.anchor(s.target, s.part || 'root'); if (!base) return null;
       const K = (s.keys || []).slice().sort((a, b) => a.t - b.t); if (!K.length) return null;

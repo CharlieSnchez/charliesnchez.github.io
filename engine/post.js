@@ -528,7 +528,7 @@ export class PostFX {
       u.prevNear.value.multiplyMatrices(this.prevCam.proj || camera.projectionMatrix, w); u.carried.value = this.carrier.near;
     }
     u.tScene.value = this.target.texture; u.tBloom.value = this.ups[0].texture;
-    u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineAlpha.value = p.outlineAlpha ?? 1; u.outlineColor.value.set(p.outlineColor || '#16121a');
+    u.tDepth.value = depth ? this.target.depthTexture : null; const ol = depth ? Math.max(0, p.outline || 0) : 0; u.outline.value = ol; u.outlineDepth.value = p.outlineDepth || 0.06; u.outlineTint.value = p.outlineTint || 0; u.outlineAlpha.value = (p.outlineAlpha ?? 1) * (props.lines ?? 1); u.outlineColor.value.set(p.outlineColor || '#16121a');
     const vk = depth ? Math.max(0, props.void || 0) : 0; u.voidK.value = vk; u.voidDepth.value = props.voidAt > 0 ? props.voidAt : (p.voidDepth || 3); u.voidColor.value.set(p.voidColor || '#ffffff').convertLinearToSRGB();
     u.solar.value = Math.max(0, props.solar || 0); u.negative.value = Math.max(0, props.negative || 0); u.wash.value = Math.max(0, props.wash || 0); u.washColor.value.set(p.washColor || '#ffb428').convertLinearToSRGB();
     u.flash.value = Math.max(0, props.flash || 0); u.flashAt.value.set(props.flashX ?? 0.5, props.flashY ?? 0.5); u.flashColor.value.set(p.flashColor || '#ff3b2c').convertLinearToSRGB();

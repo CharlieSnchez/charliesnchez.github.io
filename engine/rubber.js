@@ -16,11 +16,12 @@ import * as THREE from 'three';
 import { cutUp } from './bodywork.js';
 
 const DECL = /* glsl */`
-uniform float uRubOn; uniform mat4 uRubInv; uniform vec4 uRubA, uRubB, uRubC, uRubW; uniform float uRubA2;   // W: wheels' turn, front wheels' steering (rad), radius, axle z
+uniform float uRubOn; uniform mat4 uRubInv; uniform vec4 uRubA, uRubB, uRubC, uRubW; uniform float uRubA2, uRubLost;   // W: wheels' turn, front wheels' steering (rad), radius, axle z
 attribute float rubWheel;
 vec3 rubBend(vec3 p) {   // A: arc nose, arc tail, snake nose, snake tail (rad/m) · B: twist (rad/m), stretch z, x, y · C: swell, axis height, lift, half length
   if (rubWheel > 0.5) {
     float az = p.z < 0.0 ? -uRubW.w : uRubW.w, wx = sign(p.x) * uRubA2, c = cos(uRubW.x), n = sin(uRubW.x); vec2 q = vec2(p.y - uRubW.z, p.z - az); q = vec2(q.x * c - q.y * n, q.x * n + q.y * c);
+    if (uRubLost > 0.5 && abs(uRubLost - (az > 0.0 ? 1.0 : 3.0) - (p.x > 0.0 ? 0.0 : 1.0)) < 0.5) q = vec2(0.0);   // a lost wheel shrinks to nothing
     float e = p.x - wx; if (az > 0.0) { c = cos(uRubW.y); n = sin(uRubW.y); float e2 = e * c + q.y * n; q.y = q.y * c - e * n; e = e2; }
     p = vec3(wx + e, q.x + uRubW.z, az + q.y);
   }
@@ -57,7 +58,7 @@ export class Rubber {
   constructor(g, body, { L, W, wz, R }) {
     this.g = g; this.h = L / 2; this.W = W; this.wz = wz; this.R = R; const k = body.scale.x, wx = W * 0.43;
     const isWheel = (a, i) => { const x = Math.abs(a.getX(i) * k), y = a.getY(i) * k - R, z = Math.abs(a.getZ(i) * k) - wz; return x > wx - 0.15 * k && x < wx + 0.128 * k && y * y + z * z < (R + 0.02 * k) ** 2; };
-    this.u = { uRubOn: { value: 0 }, uRubInv: { value: new THREE.Matrix4() }, uRubA: { value: new THREE.Vector4() }, uRubB: { value: new THREE.Vector4(0, 1, 1, 1) }, uRubC: { value: new THREE.Vector4(0, 0.45, 0, L / 2) }, uRubW: { value: new THREE.Vector4(0, 0, R, wz) }, uRubA2: { value: wx } };
+    this.u = { uRubOn: { value: 0 }, uRubInv: { value: new THREE.Matrix4() }, uRubA: { value: new THREE.Vector4() }, uRubB: { value: new THREE.Vector4(0, 1, 1, 1) }, uRubC: { value: new THREE.Vector4(0, 0.45, 0, L / 2) }, uRubW: { value: new THREE.Vector4(0, 0, R, wz) }, uRubA2: { value: wx }, uRubLost: { value: 0 } };
     const seen = new Set(), depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); this._patch(depth);
     body.traverse((m) => {
       if (!m.isMesh || !m.geometry.attributes.normal) return;
@@ -107,7 +108,7 @@ export class Rubber {
     const nose = clamp(s.nose.x * j + (q.arc || 0) + (q.nose || 0), 1.5), tail = clamp(s.tail.x * j + (q.arc || 0) + (q.tail || 0), 1.5);
     const snake = clamp(s.snake.x * j + (q.snake || 0), 1.4), twist = clamp(s.twist.x * j + (q.twist || 0), 2.5);
     const len = Math.exp(clamp(s.stretch.x * j + (q.stretch || 0), 0.8)), sq = Math.exp(-clamp(s.squash.x * j + (q.squash || 0), 0.5));
-    const swell = clamp(q.swell || 0, 0.7), on = Math.abs(nose) + Math.abs(tail) + Math.abs(snake) + Math.abs(twist) + Math.abs(len - 1) + Math.abs(sq - 1) + Math.abs(swell) > 2e-3 || Math.abs(this.last?.f || 0) > 0.5;
+    const swell = clamp(q.swell || 0, 0.7), on = Math.abs(nose) + Math.abs(tail) + Math.abs(snake) + Math.abs(twist) + Math.abs(len - 1) + Math.abs(sq - 1) + Math.abs(swell) > 2e-3 || Math.abs(this.last?.f || 0) > 0.5 || q.lost > 0; this.u.uRubLost.value = q.lost || 0;
     this.u.uRubW.value.x = this.spin; this.u.uRubW.value.y = clamp((this.last?.w || 0) * 0.22, 0.5);
     this.on = on; this.u.uRubOn.value = on ? 1 : 0; if (!on) return;
     const hl = h * len; A.set(nose / hl, tail / hl, snake / hl, snake / hl); B.set(twist / (2 * hl), len, 1 / Math.sqrt(len * sq), sq / Math.sqrt(len)); C.set(swell, 0.45, 0, h);

@@ -167,15 +167,19 @@
     "shot": "coupeKick"
   },
   {
-    "t": 51.93,
+    "t": 51.875,
     "type": "shot",
-    "shot": "flipWide"
+    "shot": "shellFace"
   },
   {
-    "t": 53.2,
+    "t": 52.083,
     "type": "shot",
-    "shot": "cruiseChase",
-    "blend": 0.3
+    "shot": "shellHit"
+  },
+  {
+    "t": 52.958,
+    "type": "shot",
+    "shot": "spinOut"
   },
   {
     "t": 54.0,

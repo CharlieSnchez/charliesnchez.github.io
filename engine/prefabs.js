@@ -25,6 +25,7 @@ import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
 import { launcherPrefab } from './launcher.js';
+import { grinShellPrefab, looseWheelPrefab } from './shell.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
 import { splashPrefab, cupMesh } from './splash.js';
 import { conesPrefab } from './cones.js';
@@ -805,9 +806,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, solar: 0, negative: 0, wash: 0, flash: 0, flashX: 0.5, flashY: 0.5, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1, rays: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, solar: 0, negative: 0, wash: 0, flash: 0, flashX: 0.5, flashY: 0.5, lines: 1, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1, rays: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
     // edge: 0..1 a coloured light from behind on whatever stands nearer than edgeAt (m; 0 = voidAt), on the side edgeX / edgeY points to (right / up) · edgeHue: its colour (turns) · param edgeWidth: how far it reaches in (px at 720 lines; needs the depth buffer)
     // solar: 0..1 a solarised print (lights and shadows dark, the middle tones glow) · negative: 0..1 the picture inverted · wash: 0..1 all of it in washColor: a frame or two on a hit
+    // lines: how much the outlines show (0 = none): fire and smoke do not cover what is behind them in depth, so its lines would show through
     // flash: a blast or a shot lights up the picture from one point (flashX / flashY: 0..1 from the left / from below): the dark parts turn flashColor, white at its heart; 1 = the shot, 2 = nearly everything burnt out
     // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene, entities }, p) {
@@ -1437,8 +1439,9 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     // Tip: circle around a point with x = r*sin(a), z = r*cos(a), heading = a/(2*PI) + 0.25
     // rubber: a cartoon body that bends and wobbles with the driving, passengers included (engine/rubber.js). Its props (all 0 = only the driving; they add to it):
     //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
+    //   lost: a wheel is missing (1 front left, 2 front right, 3 rear left, 4 rear right; 0 = none)
     //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, helm: 1, panes: 1, flare: 0 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · helm: 0 hides the steering wheel (a close-up of the driver from the dashboard) · panes: 0 hides the window glass (a camera that looks through its edge) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, lost: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, helm: 1, panes: 1, flare: 0 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · helm: 0 hides the steering wheel (a close-up of the driver from the dashboard) · panes: 0 hides the window glass (a camera that looks through its edge) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1844,6 +1847,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   beastHead: beastHeadPrefab(P),
   bullet: bulletPrefab(P),
   launcher: launcherPrefab(P, { merge: mergeByMaterial }),
+  grinShell: grinShellPrefab(P),
+  looseWheel: looseWheelPrefab(P, { merge: mergeByMaterial }),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',

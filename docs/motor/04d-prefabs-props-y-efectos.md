@@ -366,3 +366,18 @@ Un lanzagranadas con la granada asomando por la boca. Apunta a +z y su centro es
 - **Params:** `ride` (el vehículo en cuyo espacio se mueve: +z delante, +x su izquierda), `position`, `size`, `color` (tubo), `trim` (aro y miras), `plate` (chapa), `shell` (granada).
 - **Props:** `x/y/z` (m), `yaw/pitch/roll` (vueltas; `pitch` positivo = boca arriba), `loaded` (0/1: la granada).
 - Para que un avatar lo sujete, ponlo en su param `grip`.
+
+### `grinShell` — granada con cara
+
+Granada de acero con nariz de lente, dentadura con un diente de oro y botas rojas. Vuela hacia +z. La cara se dibuja en el shader: se ve nítida por muy cerca que esté la cámara.
+
+- **Params:** `position`, `size` (largo, m), `steel`, `boots`, `tooth`, `gold`, `ink`, `beamColor` (estela).
+- **Props:** `x/y/z` (m), `yaw/pitch/roll` (vueltas), `stretch` (se alarga con la velocidad), `body` (0 = solo la estela), `beam` (largo del rayo de luz detrás, m), `beamWidth` (ancho al final, m).
+
+### `looseWheel` — rueda suelta
+
+Neumático con llanta de radios. Se apoya en el suelo y rueda hacia +z.
+
+- **Params:** `position`, `radius`, `width`, `spokes`, `color`, `rim`.
+- **Props:** `x/y/z` (m), `yaw` (hacia dónde rueda), `lean` (inclinación), `roll` (giro), en vueltas.
+- El coche que la pierde: prop `lost` de un `vehicle` con `rubber` (1 delantera izquierda, 2 delantera derecha, 3 trasera izquierda, 4 trasera derecha).
