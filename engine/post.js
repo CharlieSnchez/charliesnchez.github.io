@@ -112,7 +112,8 @@ const AO = /* glsl */`uniform sampler2D tDepth; uniform mat4 projInv; uniform fl
   }`;
 const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uniform vec3 occlusionColor; uniform sampler2D tScene, tBloom, tPrev, tDepth, tBlur; uniform float bloom, aberration, saturation, contrast, useBloom;
   uniform float trType, trK, trZoom, prevGraded; uniform vec2 trDir; uniform vec3 trEdge; uniform vec4 trRect;
-  uniform float fisheye, mirror, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, solar, negative, wash, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
+  uniform vec3 inkDark, inkLight; uniform vec2 inkAt;
+  uniform float ink, fisheye, mirror, flow, time, useDepth, aperture, focusDist, mblur, grain, vignette, halation, weave, gate, leak, dblK, dblMode, outline, outlineDepth, outlineTint, outlineAlpha, voidK, voidDepth, solar, negative, wash, edgeK, edgeAt, letterbox, bars, grainSize, grainColor, diffusion, softEdges, sunHaze, sunHazeDepth, sunHazeSpread, sunHazeHeight, rays, raysDepth; uniform sampler2D tRays; uniform vec3 raysColor; uniform vec3 outlineColor, sunHazeColor, sunHazeDir, voidColor, edgeColor; uniform vec2 edgeDir; uniform sampler2D tDouble; uniform vec2 texel;
   uniform mat4 projInv, viewInv, prevVP;
   uniform float flash, carried; uniform mat4 prevNear; uniform vec2 flashAt; uniform vec3 flashColor;
   uniform vec3 shadows, highlights, lift, washColor; uniform float gamma, temperature; varying vec2 vUv;
@@ -251,6 +252,9 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
     }
     if (solar > 0.0) { vec3 h = clamp(c, 0.0, 1.0), s = min(h / 0.7, (1.0 - h) / 0.3); float l = min(lum(h) / 0.7, (1.0 - lum(h)) / 0.3); s = mix(l * vec3(0.66, 0.62, 0.98), s, 0.22) * 0.8; c = mix(c, s, solar); }   // look.solar: a print lit half-way through its bath: the lights turn dark again, only the middle tones glow
     if (negative > 0.0) c = mix(c, 1.0 - c, negative);
+    if (ink > 0.0) {   // frame.ink: an impact frame: two flat inks, torn by strokes that burst out of one point (2: the inks swapped)
+      vec2 q = (vUv - inkAt) * vec2(texel.y / texel.x, 1.0); float r = length(q), a = atan(q.y, q.x), n = noise(vec2(a * 9.0 + 40.0, floor(ink) * 7.0)) * 0.6 + noise(vec2(a * 31.0 + 90.0, floor(ink) * 3.0)) * 0.4;
+      float m = smoothstep(-0.02, 0.02, lum(clamp(c, 0.0, 1.0)) - 0.4 - (n - 0.5) * 1.5 * smoothstep(0.12, 0.75, r)); c = mix(inkDark, inkLight, ink > 1.5 ? 1.0 - m : m); }
     if (wash > 0.0) c = mix(c, washColor * (0.62 + 0.55 * lum(c)), wash);   // look.wash: the whole picture in one colour
     if (flash > 0.0) {   // look.flash: a shot lights the picture from one point
       vec2 q = (vUv - flashAt) * vec2(texel.y / texel.x, 1.0); float r = length(q), far = flash * exp(-r * 0.75), core = flash * exp(-r * r * 7.0 / max(flash, 0.3));
@@ -275,6 +279,7 @@ const COMPOSITE = /* glsl */`uniform sampler2D tAO; uniform float occlusion; uni
 
 // The composite holds every effect; most shots use a few. Each combination gets its own trimmed copy, where the switches that
 // are at 0 are constants and the compiler drops their code. Until a copy is ready (it compiles in the background) the full one draws.
+// (not frame.ink: it lasts two frames, a copy of the pass for it would come too late)
 const SWITCHES = ['aberration', 'useBloom', 'trType', 'fisheye', 'mirror', 'flow', 'useDepth', 'aperture', 'mblur', 'grain', 'vignette', 'halation', 'weave', 'gate', 'leak', 'dblK', 'outline', 'voidK', 'edgeK', 'solar', 'negative', 'wash', 'flash', 'letterbox', 'grainColor', 'diffusion', 'softEdges', 'sunHaze', 'occlusion', 'rays'];
 const trimmed = (off) => COMPOSITE.replace(/uniform float ([^;]+);/g, (_, list) => { const names = list.split(',').map((n) => n.trim()), on = names.filter((n) => !off.has(n));
   return (on.length ? `uniform float ${on.join(', ')};` : '') + names.filter((n) => off.has(n)).map((n) => ` const float ${n} = 0.0;`).join(''); });
@@ -296,7 +301,7 @@ export class PostFX {
     this.mDown = mat(DOWN, { tSrc: { value: null }, texel: { value: new THREE.Vector2() } });
     this.mUp = mat(UP, { tSrc: { value: null }, tFine: { value: null }, texel: { value: new THREE.Vector2() }, radius: { value: 1 } });
     this.u = {
-      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, mirror: { value: 0 }, flow: { value: 0 }, time: { value: 0 },
+      tScene: { value: null }, tBloom: { value: null }, bloom: { value: 0 }, useBloom: { value: 0 }, aberration: { value: 0 }, fisheye: { value: 0 }, mirror: { value: 0 }, ink: { value: 0 }, inkAt: { value: new THREE.Vector2(0.5, 0.5) }, inkDark: { value: new THREE.Color() }, inkLight: { value: new THREE.Color() }, flow: { value: 0 }, time: { value: 0 },
       tDepth: { value: null }, tBlur: { value: null }, useDepth: { value: 0 }, aperture: { value: 0 }, focusDist: { value: 10 }, mblur: { value: 0 }, carried: { value: 0 }, prevNear: { value: new THREE.Matrix4() },
       grain: { value: 0 }, vignette: { value: 0 }, halation: { value: 0 }, weave: { value: 0 }, gate: { value: 0 }, leak: { value: 0 }, outline: { value: 0 }, bars: { value: 1 }, outlineDepth: { value: 0.06 }, outlineTint: { value: 0 }, outlineAlpha: { value: 1 }, outlineColor: { value: new THREE.Color() }, edgeK: { value: 0 }, edgeAt: { value: 3 }, edgeDir: { value: new THREE.Vector2() }, edgeColor: { value: new THREE.Color() }, voidK: { value: 0 }, voidDepth: { value: 3 }, letterbox: { value: 0 }, sunHaze: { value: 0 }, sunHazeDepth: { value: 300 }, sunHazeSpread: { value: 6 }, sunHazeHeight: { value: 0 }, sunHazeColor: { value: new THREE.Color() }, sunHazeDir: { value: new THREE.Vector3(0, 0, -1) }, grainSize: { value: 1 }, grainColor: { value: 0 }, diffusion: { value: 0 }, softEdges: { value: 0 }, voidColor: { value: new THREE.Color(1, 1, 1) }, dblK: { value: 0 }, dblMode: { value: 0 }, tDouble: { value: null }, texel: { value: new THREE.Vector2() }, prevGraded: { value: 0 },
       projInv: { value: new THREE.Matrix4() }, viewInv: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() },
@@ -313,6 +318,7 @@ export class PostFX {
     this.samples = 4;   // edge smoothing (the perf meter lowers it first)
     this.size = new THREE.Vector2(); this.target = null; this.low = null; this.prev = null; this.mips = []; this.ups = []; this.blurs = [];
     this.mirror = 0;   // frame.mirror
+    this.ink = null;   // frame.ink: { k, x, y, dark, light }
     this.fisheye = 0;   // frame.fisheye (player sets it each frame)
     this.flow = 0; this.time = 0;   // frame.warp amount and the song time it drifts with (player sets them each frame)
     this.lens = { aperture: 0, focus: 10 };   // the shot's depth of field (player sets it each frame)
@@ -437,7 +443,7 @@ export class PostFX {
     r.setRenderTarget(this.target); r.render(scene, camera);   // three resolves the MSAA into target.texture here
     const tr = this.trans && this.trans.k < 1 ? this.trans : null;
     const fx = look && (look.p.occlusion > 0 || look.p.outline > 0 || look.p.grain > 0 || look.p.vignette > 0 || look.p.motionBlur > 0 || look.p.weave > 0 || look.p.gate > 0 || look.p.letterbox > 0 || look.p.sunHaze > 0 || look.p.rays > 0 || look.p.diffusion > 0 || look.p.softEdges > 0 || look.props.leak > 0);
-    if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.mirror > 0.5) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
+    if (!tr && !(this.double?.k > 0) && !(this.flow > 0) && !(this.fisheye > 0) && !(this.mirror > 0.5) && !(this.ink?.k > 0) && !(this.lens.aperture > 0) && !fx && (!look || PostFX.idle(look.p, look.props))) {   // as drawn: copy it to the canvas
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.target).__webglFramebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       gl.blitFramebuffer(0, 0, this.size.x, this.size.y, 0, 0, this.size.x, this.size.y, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -543,7 +549,8 @@ export class PostFX {
     u.grain.value = p.grain || 0; u.vignette.value = p.vignette || 0; u.halation.value = p.halation || 0; u.weave.value = p.weave || 0; u.gate.value = p.gate || 0; u.leak.value = props.leak || 0; u.letterbox.value = p.letterbox || 0; { const want = this.interactive ? Math.max(0, Math.min(1, p.playBars ?? 1)) : 1, d = this.dt || 1 / 60;   // the bars open while the player has control
       this.barK = this.barK == null || d > 0.25 ? want : this.barK + (want - this.barK) * Math.min(1, d * 3); u.bars.value = this.barK; } u.grainSize.value = p.grainSize || 1; u.grainColor.value = p.grainColor || 0; u.diffusion.value = full ? p.diffusion || 0 : 0; u.softEdges.value = full ? p.softEdges || 0 : 0; u.texel.value.set(1 / this.target.width, 1 / this.target.height);
     u.bloom.value = strength; u.useBloom.value = doBloom ? 1 : 0; u.aberration.value = props.aberration ?? 0;
-    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.mirror.value = !out && this.mirror > 0.5 ? 1 : 0; u.time.value = this.time || 0;
+    u.flow.value = out ? 0 : Math.max(0, this.flow || 0); u.fisheye.value = out ? 0 : Math.max(0, this.fisheye || 0); u.mirror.value = !out && this.mirror > 0.5 ? 1 : 0;
+    { const i = this.ink, on = !out && i?.k > 0; u.ink.value = on ? i.k : 0; if (on) { u.inkAt.value.set(i.x, i.y); u.inkDark.value.set(i.dark).convertLinearToSRGB(); u.inkLight.value.set(i.light).convertLinearToSRGB(); } } u.time.value = this.time || 0;
     const dk = !out && this.double?.k > 0 && this.dbl ? this.double.k : 0;
     u.dblK.value = dk; u.dblMode.value = { screen: 0, inside: 1, mix: 2 }[this.double?.mode] ?? 0; u.tDouble.value = dk > 0 ? this.dbl.texture : null;
     u.trType.value = tr ? TRANSITION_TYPES[tr.type] || 1 : 0;

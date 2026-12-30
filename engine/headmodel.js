@@ -162,31 +162,33 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
       for (const e of eyes) { e.userData.p0 = e.position.clone(); e.userData.carry = {}; const M = e.geometry.morphAttributes.position || [];
         for (const [k, i] of Object.entries(e.morphTargetDictionary || {})) { const a = M[i], v = new THREE.Vector3(), w = new THREE.Vector3(); if (!a) continue; for (let n = 0; n < a.count; n++) v.add(w.fromBufferAttribute(a, n)); v.multiplyScalar(e.scale.x / a.count); if (v.length() > 0.01) e.userData.carry[k] = v; } }
       const home = face.position.clone(), off = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-      const q = new THREE.Quaternion(), nq = new THREE.Quaternion(), fq = new THREE.Quaternion(), rest = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.turn * R), nm = new THREE.Matrix4(), s = new THREE.Vector3(), T = Math.PI * 2;
+      const q = new THREE.Quaternion(), nq = new THREE.Quaternion(), fq = new THREE.Quaternion(), rest = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.turn * R), nm = new THREE.Matrix4(), s = new THREE.Vector3(), T = Math.PI * 2; let beat = null, owed = 0;
       return { object: root, reset() { muscle.reset(); }, update(props, dt) {
-        const who = p.on ? entities.get(p.on) : null, bone = who?.inst?.part?.('head'); root.visible = (!!bone || !p.on) && !!src && (props.visible ?? 1) > 0.5; if (!root.visible) { muscle.reset(); return; }
+        const who = p.on ? entities.get(p.on) : null, bone = who?.inst?.part?.('head'); root.visible = (!!bone || !p.on) && !!src && (props.visible ?? 1) > 0.5; if (!root.visible) { muscle.reset(); beat = null; return; }
         if (bone) {
           for (let o = bone; o && !body; o = o.parent) if (o.userData.spirit) body = o.userData.spirit;
-          for (let o = bone; o; o = o.parent) if (!o.visible) { root.visible = false; muscle.reset(); return; }   // the avatar is away: so is its head
+          for (let o = bone; o; o = o.parent) if (!o.visible) { root.visible = false; muscle.reset(); beat = null; return; }   // the avatar is away: so is its head
           bone.updateWorldMatrix(true, false); bone.matrixWorld.decompose(root.position, q, s); root.quaternion.copy(q); root.scale.copy(s);
         }
         if (who && bone) who.inst.faceless = true;
         if (glow) { const k = Math.max(0, who?.props.eyeGlow || 0); glow.emissive.set(who?.params?.eyeGlowColor || '#ffffff').multiplyScalar(k); }
         face.rotation.set(-(props.nod || 0) * T, p.turn * R + (props.yaw || 0) * T, (props.tilt || 0) * T);
         if (p.neck > 0 && bone?.parent) { bone.parent.getWorldQuaternion(nq); fq.copy(q).multiply(face.quaternion).invert().multiply(nq).multiply(rest); live.uNeck.value.setFromMatrix4(nm.makeRotationFromQuaternion(nq.identity().slerp(fq, p.neck))); }
-        for (const e of eyes) { e.rotation.set(-props.lookY * T, props.lookX * T, 0); if (e.userData.r0 === undefined) e.userData.r0 = e.scale.x; e.scale.setScalar(e.userData.r0 * (1 + 0.5 * (muscle.last('pop') || 0))); }
+        const glance = p.mimic ? who?.inst?.glance : null;   // its avatar's own glances (life)
+        for (const e of eyes) { e.rotation.set(-(props.lookY + (glance?.y || 0)) * T, (props.lookX + (glance?.x || 0)) * T, 0); if (e.userData.r0 === undefined) e.userData.r0 = e.scale.x; e.scale.setScalar(e.userData.r0 * (1 + 0.5 * (muscle.last('pop') || 0))); }
         face.position.copy(home); if (props.x || props.y || props.z) face.position.add(off.set(props.x || 0, props.y || 0, props.z || 0).applyAxisAngle(up, p.turn * R));
         face.scale.setScalar(p.size * (props.grow ?? 1));
         irisSize.value = p.irisSize * R * (1 - 0.7 * Math.max(0, Math.min(1, props.pinch || 0)));
         wind.uBlow.value.x = props.blow || 0; wind.uBlow.value.y = props.blowT || 0;
         fill.value = Math.max(0, props.fill || 0);
+        if (spirit && body) { spirit.uSpirit.value = body.uSpirit.value; spirit.uSpiritT.value = body.uSpiritT.value; }
+        { const n = who?.inst?.beat; owed += dt || 0; if (n !== undefined && n === beat) return; beat = n; dt = owed; owed = 0; }   // on twos: the face waits for its avatar's next drawing
         const own = p.mimic && who ? mimic({ ...who.props, blink: Math.max(who.props.blink || 0, who.inst.lids || 0) }, p.jaw) : null, at = {};
-        for (const k of SHAPES) at[k] = p.mimic ? muscle.ease(k, (props[k] || 0) + (own?.[k] || 0), dt) : props[k] || 0;
+        for (const k of SHAPES) at[k] = p.mimic ? muscle.ease(k, (props[k] || 0) + (own?.[k] || 0) + (who?.inst?.mood?.[k] || 0), dt) : props[k] || 0;
         const c01 = (v) => Math.max(0, Math.min(1, v || 0)), cr = Math.max(0, props.crease ?? 1); live.uCrease.value.set(c01(at.angry), c01(at.brows), c01(Math.max(at.smile, at.grit, 0.7 * (at.smirk || 0))), c01(at.grit)).multiplyScalar(cr);
         live.uKey.value = c01(props.key); { const u = (props.keyTurn || 0) * T, v = (props.keyLift || 0) * T; live.uKeyDir.value.set(Math.sin(u) * Math.cos(v), Math.sin(v), Math.cos(u) * Math.cos(v)); }
         for (const o of parts) for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = o.userData.carry?.[k] ? 0 : at[k] || 0;
         for (const e of eyes) { e.position.copy(e.userData.p0); for (const k in e.userData.carry) e.position.addScaledVector(e.userData.carry[k], at[k] || 0); }
-        if (spirit && body) { spirit.uSpirit.value = body.uSpirit.value; spirit.uSpiritT.value = body.uSpiritT.value; }
       } };
     },
   };

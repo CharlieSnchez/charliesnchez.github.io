@@ -16,6 +16,7 @@
 // Placement is the same as `character`: ride / seat (in a vehicle, riding 1 / 2 / 0), position / facing, x / z / lift /
 // turn / lean / scale props, so choreography written for characters carries over.
 
+import { acting } from './acting.js';
 import * as THREE from 'three';
 import { muscles } from './muscles.js';
 import { drawBeard, drawPrism } from './faceextras.js';
@@ -346,6 +347,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       grip: P.entity(''), gripAtR: P.vec3([0, -0.1, -0.12]), gripAtL: P.vec3([0, -0.1, 0.2]), elbow: P.vec3([0.7, -0.7, -0.2]),
       grip2: P.entity(''), grip2AtR: P.vec3([0, -0.1, -0.12]), grip2AtL: P.vec3([0, -0.1, 0.2]),
       gaze: P.entity(''), autoBlink: P.bool(true), jaw: P.num(1, 0, 1, 0.05), physics: P.bool(true), slots: P.text(''),
+      frames: P.num(0, 0, 60, 1), push: P.num(0, 0, 1, 0.05), follow: P.num(0, 0, 1, 0.05), inertia: P.num(0, 0, 2, 0.05), life: P.num(0, 0, 1, 0.05), smear: P.num(0, 0, 1, 0.05),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
       glasses: P.select('none', ['none', 'sunglasses', 'shades']), glassesFrame: P.color('#cfd6dc'), glassesRim: P.num(1, 0.2, 2, 0.05), glassesSlant: P.num(1, 0, 2, 0.05), hairRoot: P.color('#1c1214'), beads: P.color(''), beadsFit: P.vec3([0, 0, 1]), hood: P.bool(false), hoodColor: P.color('#8a8a90'), earrings: P.bool(false), chain: P.bool(false), chainColor: P.color('#d8b04a'),
@@ -372,12 +374,15 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // sway / twist (props, ±): the spine bends to the side / turns, over whatever the clip does (leaning out of a window)
     // jaw: how far the mouth opens at most (0..1): VRoid's own `aa` is a very wide, very cartoon mouth
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
+    // acting (engine/acting.js), on top of the clips: push: poses go further · follow: head, spine and arms arrive late and overshoot · inertia: the body
+    //   leans against the ride's turns, brakes and bumps · life: breathing, weight, head poses, glances and small faces · smear: a fast hand pulls its forearm long for one drawing · frames: poses per second (12 = on twos; 0 = smooth)
+    //   the prop of the same name (≥ 0) takes the param's place for a while: frames 24 for a fast fall, life 0 where the head is choreographed
     // physics: spring bones (hair, cloth) — off freezes them in their rest shape
     props: {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
-      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, gripSet: 0, fistR: 0, fistL: 0, hands: 1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
+      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, gripSet: 0, fistR: 0, fistL: 0, hands: 1, frames: -1, push: -1, follow: -1, inertia: -1, life: -1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
@@ -482,8 +487,11 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const armN = [['left', 1], ['right', -1]].map(([s, k]) => ({ k, up: bone(s + 'UpperArm'), lo: bone(s + 'LowerArm'), hand: bone(s + 'Hand') })).filter((a) => a.up && a.lo && a.hand);
       // fingers, for the props fistR / fistL: [bone, how far it closes (rad), thumb]
       for (const a of armN) { const s = a.k > 0 ? 'left' : 'right'; a.digits = [...['Index', 'Middle', 'Ring', 'Little'].flatMap((f) => [['Proximal', 1.25], ['Intermediate', 1.5], ['Distal', 0.9]].map(([b, r]) => [bone(s + f + b), r, false])), [bone(s + 'ThumbProximal'), 0.5, true], [bone(s + 'ThumbDistal'), 0.7, true]].filter((d) => d[0]); }
-      const mods = [neck, head, spineN, chestN, hipsN, ...armN.flatMap((a) => [a.up, a.lo, a.hand, ...a.digits.map((d) => d[0])])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
-      const rawHands = ['leftHand', 'rightHand'].map((n) => H.getRawBoneNode(n)).filter(Boolean); let lastT = null;
+      const legs = ['upperChest', 'leftShoulder', 'rightShoulder', ...['left', 'right'].flatMap((s) => ['UpperLeg', 'LowerLeg', 'Foot', 'Toes'].map((l) => s + l))].map(bone);
+      const mods = [neck, head, spineN, chestN, hipsN, ...legs, ...armN.flatMap((a) => [a.up, a.lo, a.hand, ...a.digits.map((d) => d[0])])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
+      const rawHands = ['leftHand', 'rightHand'].map((n) => H.getRawBoneNode(n)).filter(Boolean); let lastT = null, owed = 0;
+      const ACT = ['push', 'follow', 'inertia', 'life', 'frames'], act = {}, calm = {}, posed = ACT.some((k) => p[k] > 0) ? mods : null;
+      const actor = posed && acting({ root, bone, raw: (n) => H.getRawBoneNode(n), all: mods, hips: hipsN, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 97, 7) });
       // wind: added to each spring's own gravity
       const springs = [...(vrm.springBoneManager?.joints || [])].map((j) => ({ s: j.settings, dir: j.settings.gravityDir.clone(), power: j.settings.gravityPower })), wind = new THREE.Vector3(), windWas = new THREE.Vector3();
       const setWind = (x, y, z) => {
@@ -587,6 +595,11 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             }
           }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
+          let drawn = true; inst.beat = undefined; inst.glance = null;
+          if (actor) {   // what a camera follows is the calm pose of the clip, every frame: it neither shakes nor steps with the acting
+            (calm.head ||= new THREE.Vector3()).setFromMatrixPosition((head.updateWorldMatrix(true, false), head.matrixWorld)); const c = bone('upperChest') || chestN; if (c) (calm.chest ||= new THREE.Vector3()).setFromMatrixPosition((c.updateWorldMatrix(true, false), c.matrixWorld));
+            for (const k of ACT) act[k] = props[k] >= 0 ? props[k] : p[k];
+            const o = actor.run(song ?? t, scene.userData.cut, act); drawn = o.fresh; inst.beat = o.beat; inst.glance = o.glance; inst.mood = o.mood; if (o.squash) { root.scale.y *= 1 + o.squash; root.scale.x *= 1 - o.squash / 2; root.scale.z *= 1 - o.squash / 2; } }
           if (rawHands.length && rawHands[0].scale.x !== Math.max(0.05, props.hands ?? 1)) for (const h of rawHands) h.scale.setScalar(Math.max(0.05, props.hands ?? 1));
           for (const a of armN) { const w = Math.min(1, (a.k > 0 ? props.gripL : props.gripR) || 0); if (w > 0) reach(a, w, props.gripSet > 0.5);
             const f = Math.min(1, (a.k > 0 ? props.fistL : props.fistR) || 0); if (f > 0) for (const [b, r, thumb] of a.digits) b.quaternion.slerp(curl.setFromAxisAngle(thumb ? curlY : curlZ, a.k * r * (thumb ? -1 : 1)), f); }
@@ -599,6 +612,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             }
             // shout (the characters' prop): mouth wide open, angry brows — so choreography written for characters drives the face
             const sh = Math.max(0, props.shout || 0), v = (n) => n === 'aa' ? Math.max(props.aa || 0, sh) : n === 'angry' ? Math.max(props.angry || 0, sh * 0.8) : props[n] || 0;
+            if (actor?.out.blink) blink = Math.max(blink, 0.9);
             inst.lids = blink;
             const max = (n) => n === 'aa' || n === 'oh' || n === 'surprised' ? p.jaw : 1;   // eased like muscles; jaw: how far the mouth opens at most
             for (const n of EXPRESSIONS) E.setValue(n, muscle.ease(n === 'aa' || n === 'oh' ? 'open' + n : n, Math.min(1, Math.max(0, n === 'blink' ? blink * (1 - Math.max(props.surprised || 0, sh, 0)) : v(n))) * max(n), dt));
@@ -611,10 +625,11 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           setWind(props.windX || 0, props.windY || 0, props.windZ || 0);
           if (jump) vrm.springBoneManager?.reset();
           if (!p.physics && vrm.springBoneManager) vrm.springBoneManager.reset();
-          vrm.update(jump ? 0 : Math.min(dt || 0, 1 / 20));
+          owed = jump ? 0 : Math.min(0.1, owed + (dt || 0));   // between two drawings the hair and the cloth wait too
+          if (!drawn) vrm.update(0); else { vrm.update(Math.min(owed, 1 / 20)); if (owed > 1 / 20) vrm.springBoneManager?.update(owed - 1 / 20); if (actor && p.smear > 0) actor.stretch(p.smear, owed); owed = 0; }
         },
         part(name = 'root') { return name === 'head' ? H.getRawBoneNode('head') : name === 'chest' ? H.getRawBoneNode('upperChest') || H.getRawBoneNode('chest') : root; },
-        anchor(part = 'root') { return inst.part(part).getWorldPosition(new THREE.Vector3()); },
+        anchor(part = 'root') { if (calm[part]) return calm[part].clone(); return inst.part(part).getWorldPosition(new THREE.Vector3()); },
         dispose() { mixer.stopAllAction(); held?.parent?.remove(held); },
       };
       return inst;

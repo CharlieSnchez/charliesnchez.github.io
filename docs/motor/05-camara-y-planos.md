@@ -158,6 +158,7 @@ Notas: todas se mezclan en la GPU (`post.js`); con `?nofx` se reducen a fundido 
 | `frame.zoom` | 1 | Multiplicador del fov (< 1 acerca). |
 | `frame.roll` | 0 | Alabeo extra (rad), p. ej. en las curvas. |
 | `frame.mirror` | 0 | 1 = la imagen final en espejo (izquierda y derecha cambiadas, los rótulos al revés). No cambia los controles: solo para planos guionizados. |
+| `frame.ink` | 0 | Fotograma de impacto a dos tintas: 1 = oscuro sobre claro, 2 = al revés. `frame.inkX` / `inkY` (0–1): de dónde salen los trazos; `inkDark` / `inkLight`: las tintas. Solo uno o dos dibujos (~0,04 s cada uno) y nunca justo en un corte. |
 | `frame.fisheye` | 0 | Lente barril (0..1). Con `zoom` > 1 y un `toRoll` de 3,14 da el mundo del revés del "sueño" de KIZAO. |
 | `frame.warp` | 0 | La imagen fluye como líquido (0..~1). Súbelo antes de una transición warp y bájalo después. |
 | `frame.double` | 1 | Multiplica `doubleMix` del plano. |

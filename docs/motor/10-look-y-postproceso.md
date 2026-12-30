@@ -77,6 +77,7 @@ Cada plano tiene `aperture` (0 todo nítido … 1 muy corta) y `focus` (m; 0 = s
 | Transiciones | Cue `shot` (`transition`, `fade`, `live`…) | `05-camara-y-planos.md`. Con `live`, el plano saliente se dibuja terminado con su propio look. |
 | Doble exposición | Plano (`double`, `doubleMix`, `doubleMode`) + `frame.double` | El otro plano se filma a la vez con el mismo look. |
 | Espejo | `frame.mirror` | La imagen final con izquierda y derecha cambiadas. |
+| Impacto | `frame.ink` | Dos tintas planas con trazos que salen del golpe. |
 | Fisheye | `frame.fisheye` | Lente barril en el pase final. |
 | Warp | `frame.warp` | La imagen fluye como líquido, más hacia los bordes, con algo de separación de color. |
 | Mundo curvado | `frame.bend/twist/coil/coilUp/coilLen/bendStart` | Parche de vértices (`bend.js`), no del pase final. |
