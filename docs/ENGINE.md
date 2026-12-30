@@ -916,10 +916,10 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
   1. **Grind** along the guardrail with sparks: keep the balance needle centred with A / D. Leaning too far is a stumble.
   2. **Jump** to the chrome coupé (which comes back burning) as the ring closes. On time, he does a front flip.
   3. **Fight** on its roof against the chrome thug: block each blow by pressing its side as the ring closes.
-  4. **Catch the girl:** the coupé explodes and throws her out; steer to the crosshair.
-  5. **Land** on your own car (the diamond on the roof).
+  4. **Hold the slide** (199.15 s): the burning car comes in sideways; press the left as the ring closes.
+  5. **Grab the girl in the air** (199.62 s): any side as the ring closes. The moment he gets her is held for one two-ink drawing; a miss leaves them falling apart.
   - **Scoring:** each phase scores a point, 7 in all. The launch off the ramp at the drop now depends on that score, replacing the old nitro charge: 6+ is the full jump, which with the won struggle gives the best ending.
-  - The auto-player scores 7 / 7; with no input the score is 1.
+  - The auto-player scores 7 / 7; with no input the score is 0.
 
 ### KIZAO pulido, partes 3 y 4 — doble exposición y plano secuencia
 
@@ -1034,7 +1034,7 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
 - **KIZAO:**
   - reparto como en el vídeo: en el sedán (matrícula «PUT ME ON») conduce el de las trenzas y gafas de sol, con el protagonista al lado; en el cupé conduce la chica del gorro amarillo, con el ciclope cromado de copiloto; la pelirroja de sudadera gris es la que cae al final;
   - la pelea se ve desde dentro del cupé, de frente: la cámara entra por el parabrisas, el ciclope ataca con aviso (cargando el golpe) y el protagonista bloquea y contraataca;
-  - el final tiene planos propios: la expulsión tras la explosión (`ejectCam`), el abrazo en el aire (`catchCam`) y el aterrizaje sobre el techo del sedán (`roofLand`).
+  - el final (195,24–200,16 s) sigue al vídeo en seis planos: el salto desde el techo del cupé (`heroLeap`), el coche desde arriba y la chica cayendo detrás (`carUnder`), el conductor a través del parabrisas (`driverTurn`), la mano hacia la lente (`heroReach`), el derrape con la rueda en llamas (`sideSlide`) y el abrazo en el aire (`pairFall`). Todo se coloca respecto a `onfoot.bz`, el punto de la carretera donde empezó la escena. Entidades: `wheelFire`, `wheelSmoke`, `crashDust`.
 
 ### Más fidelidad: objetos en la mano, gritos, encaje y texturas compartidas
 
@@ -1308,7 +1308,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
 - **`controlTo` en las hojas (motor)**: la pareja de `controlFrom`. Desde ese segundo el jugador deja de controlar la hoja, que sigue funcionando sola, y vuelven las bandas negras.
 - **Tarjetas de título (`ui.cards`)**: `titleSize` y `outlineSize` (× su tamaño), `gap` (separación entre ambos) y `y` (positivo = abajo), los dos en % del alto de pantalla, para encajar el rótulo alrededor de la imagen. `shadow` es el color de una sombra dura desplazada bajo el título.
 - **KIZAO, plano del título (200,16–209 s)**: el coche arde de perfil en la autopista de la apertura, con el héroe en el techo y la chica en brazos, como en el vídeo. Plano `titleBurn`; entidades `titleSun`, `titleFireL/R/F`, `titleSmoke`, `titleSparks`, `titleGlow`. Las hojas `climax` y `onfoot` llevan `controlTo` 200,16. La pose es fija y no depende de cómo haya jugado cada uno.
-- **Puertas que se abren (`vehicle.doors`, motor)**: `left`, `right` o `both` separan las puertas delanteras de un `sedan` con `interior`. La prop `door` (0 = cerrada, 1 = abierta 70°) las gira sobre su bisagra, con su ventanilla, su retrovisor y su tapizado. Sin `doors`, el coche se construye como antes.
+- **Puertas que se abren (`vehicle.doors`, motor)**: `left`, `right` o `both` separan las puertas delanteras de un `sedan` con `interior`. La prop `door` (0 = cerrada, 1 = abierta 70°) las gira sobre su bisagra, con su ventanilla, su retrovisor y su tapizado. `doorL` (≥ 0) mueve solo la izquierda; con el valor 2 la puerta está arrancada. Sin `doors`, el coche se construye como antes.
 - **Humo que se despeja (`fire.cover`, motor)**: prop que multiplica `opacity` en los estilos `flames`, `smoke` y `billow`, para que una nube aparezca o se disipe con el tiempo.
 - **Humo con volumen (`fire.style` = `billow`, motor)**: bocanadas redondas con luz y sombra que nacen en `area`, crecen hasta `size` y se quedan atrás. `drift` (m/s en x, y, z) dice hacia dónde se las lleva el aire, `life` cuánto dura cada una, `light` de qué lado viene la luz (−1 izquierda, 0 arriba, 1 derecha), y `core` / `body` / `tip` son la parte iluminada, la media y la sombra. Para neumáticos quemados y choques.
 - **KIZAO, título**: la puerta del conductor está abierta y él, sentado de lado con las piernas fuera (ranura `s1`, clip `sit`). Al empezar, `titleBurst` (humo bajo, delante) y `titleHaze` (bruma azul, detrás) tapan la escena y se despejan mientras crece el fuego.

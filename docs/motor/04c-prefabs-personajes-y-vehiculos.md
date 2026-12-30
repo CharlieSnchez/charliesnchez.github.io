@@ -181,6 +181,7 @@ Slots: `"n=clip[:upper|full][:still|inplace]"`; `still` fija la cadera, `inplace
 | `attach` / `attachPart` | entidad (character) / select | `''` / `head` | root · chest · head | Montado en un personaje: posición, x/y/z, heading, tilt pasan a ser locales a esa parte. |
 | `model` | model | `''` | | .glb con mallas `body`, `window`, `headlight`, `taillight`, `tyre`, `trim` (se ajusta al largo del tipo; morro +z). |
 | `interior` | color | vacío | | (sedan / coupe) Cabina hueca con asientos, salpicadero y volante: los personajes pueden ir dentro. |
+| `doors` | none / left / right / both | none | | (sedan con `interior`) Qué puertas delanteras se abren. Prop `door`: 0 = cerradas, 1 = abiertas 70°, 2 = arrancadas. Prop `doorL` (≥ 0): la izquierda por su cuenta. |
 | `glass` | número | 1 | 0–1 | Opacidad de cristales (~0.25–0.3 deja ver la cabina). |
 | `detail` | bool | true | | (sedan / coupe) Parrilla, faros, pilotos, molduras, tapacubos… fusionados (~6 draw calls). |
 | `wheelSide` | select | `left` | left · right | Lado del volante (right = Japón). |

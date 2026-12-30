@@ -786,35 +786,32 @@
   {
     "t": 195.24,
     "type": "shot",
-    "shot": "ejectCam",
-    "transition": "whip",
-    "fade": 0.25,
-    "dir": "up"
+    "shot": "heroLeap"
   },
   {
-    "t": 196.38,
+    "t": 196.28,
     "type": "shot",
-    "shot": "catchCam"
+    "shot": "carUnder"
   },
   {
-    "t": 197.23,
+    "t": 197.64,
     "type": "shot",
-    "shot": "roofLand"
+    "shot": "driverTurn"
   },
   {
-    "t": 198.63,
+    "t": 198.29,
     "type": "shot",
-    "shot": "launchCam"
+    "shot": "heroReach"
   },
   {
-    "t": 199.15,
+    "t": 198.88,
     "type": "shot",
-    "shot": "driverProfile"
+    "shot": "sideSlide"
   },
   {
-    "t": 199.63,
+    "t": 199.45,
     "type": "shot",
-    "shot": "launchCam"
+    "shot": "pairFall"
   },
   {
     "t": 200.16,
