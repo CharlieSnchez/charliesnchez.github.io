@@ -378,6 +378,20 @@ Granada de acero con nariz de lente, dentadura con un diente de oro y botas roja
 
 Neumático con llanta de radios. Se apoya en el suelo y rueda hacia +z.
 
-- **Params:** `position`, `radius`, `width`, `spokes`, `color`, `rim`.
+- **Params:** `position`, `radius`, `width`, `style` (`spokes` = radios, `lattice` = rejilla con tapa y cuatro tornillos), `spokes` (cuántos radios; con rejilla, su densidad), `color`, `rim`.
 - **Props:** `x/y/z` (m), `yaw` (hacia dónde rueda), `lean` (inclinación), `roll` (giro), en vueltas.
 - El coche que la pierde: prop `lost` de un `vehicle` con `rubber` (1 delantera izquierda, 2 delantera derecha, 3 trasera izquierda, 4 trasera derecha).
+
+### `shiftGate` — panel con palanca de cambios
+
+Placa con una guía cromada, rótulos, pilotos y un pomo de cristal con un ojo dentro. Mira a +z; su alto es la mitad del ancho. Para el guante que lo agarra, un `bigHand`.
+
+- **Params:** `position`, `rotation` (grados), `size` (ancho, m), `color`, `gold` (letras grandes), `slots` (barras de la guía: `x:arriba:abajo, …` en partes del ancho), `title`, `left`, `right`, `marks` (uno entre cada dos barras), `knob` (color), `knobSize` (radio, en partes del ancho; 0 = sin pomo).
+- **Props:** `x/y/z` (m), `knobX/knobY` (dónde está el pomo, m desde el centro), `glow` (luz del pomo), `lit` (luz propia del panel), `look` (gira el ojo, vueltas).
+
+### `festoon` — guirnalda de luces
+
+Un cable con lucecitas (estrellas o bombillas) y un halo cálido bajo cada una. No ilumina la escena: el resplandor es dibujado.
+
+- **Params:** `from`, `to` (m), `sag` (cuánto cae en el centro, m), `count`, `size` (radio de cada luz, m), `halo` (tamaño del resplandor, en luces), `drop` (cuánto baja el resplandor), `shape` (`star`, `bulb`), `color`, `heart` (centro), `wire`, `seed`.
+- **Props:** `x/y/z` (m), `glow` (1 = encendida), `swing` (m), `twinkle` (0..1).

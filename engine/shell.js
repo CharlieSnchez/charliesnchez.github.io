@@ -78,7 +78,7 @@ export function grinShellPrefab(P) {
 export function looseWheelPrefab(P, { merge } = {}) {
   return {
     label: 'Wheel (tyre and spoked rim)', category: 'Props',
-    params: { position: P.vec3([0, 0, 0]), radius: P.num(0.33, 0.02, 20, 0.01), width: P.num(0.22, 0.01, 10, 0.01), spokes: P.num(10, 3, 24, 1), color: P.color('#141416'), rim: P.color('#d9dce0') },
+    params: { position: P.vec3([0, 0, 0]), radius: P.num(0.33, 0.02, 20, 0.01), width: P.num(0.22, 0.01, 10, 0.01), spokes: P.num(10, 3, 24, 1), style: P.select('spokes', ['spokes', 'lattice']), color: P.color('#141416'), rim: P.color('#d9dce0') },
     // it stands on the ground at y = 0 and rolls towards +z · its outer face looks to +x
     // x/y/z: offset (m) · yaw: where it rolls to (turns) · lean: tipped over (turns, + = towards −x) · roll: how much it has turned (turns)
     props: { x: 0, y: 0, z: 0, yaw: 0, lean: 0, roll: 0 },
@@ -89,7 +89,13 @@ export function looseWheelPrefab(P, { merge } = {}) {
       const put = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; w.add(m); };
       put(lathe([[0.62, -0.86], [0.66, -1], [0.84, -1], [0.95, -0.9], [1, -0.68], [1, -0.36], [0.975, -0.34], [0.975, -0.26], [1, -0.24], [1, 0.24], [0.975, 0.26], [0.975, 0.34], [1, 0.36], [1, 0.68], [0.95, 0.9], [0.84, 1], [0.66, 1], [0.62, 0.86]]), tyre);
       put(lathe([[0.66, 1.0], [0.63, 1.03], [0.6, 0.98], [0.57, 0.7], [0.55, 0.1], [0.57, -0.7], [0.63, -0.98]]), rim); put(lathe([[0, 0.1], [0.56, 0.1]]), dark); put(lathe([[0, 0.95], [0.1, 0.93], [0.13, 0.8], [0.14, 0.4]], 24), rim);
-      for (let i = 0; i < (p.spokes | 0); i++) put(new THREE.BoxGeometry(H * 0.3, R * 0.5, R * 0.075).translate(0, R * 0.34, 0).rotateZ(0.12).translate(H * 0.68, 0, 0).rotateX((i / (p.spokes | 0)) * TAU), rim);
+      const mesh = p.style === 'lattice', N = (p.spokes | 0) * 2, bar = (r0, r1, a, tw) => { const A = new THREE.Vector3(0, Math.cos(a) * r0, Math.sin(a) * r0), Z = new THREE.Vector3(0, Math.cos(a + tw) * r1, Math.sin(a + tw) * r1), l = A.distanceTo(Z); return new THREE.BoxGeometry(H * 0.22, l * R, R * 0.032).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), Z.clone().sub(A).normalize())).translate(H * 0.72, (A.y + Z.y) / 2 * R, (A.z + Z.z) / 2 * R); };
+      if (mesh) {   // style lattice: a mesh of crossing bars round a dished hub plate with four bolts
+        for (let i = 0; i < N; i++) for (const s of [-1, 1]) put(bar(0.32, 0.57, (i / N) * TAU, s * TAU / N * 1.5), rim);
+        put(lathe([[0.36, 0.5], [0.36, 0.9], [0.33, 0.98], [0.2, 0.94], [0.17, 1.02], [0.12, 1.12], [0, 1.13]]), rim);
+        for (const [r, x] of [[0.345, 0.985], [0.175, 1.03]]) put(new THREE.TorusGeometry(R * r, R * 0.009, 6, 48).rotateY(Math.PI / 2).translate(H * x, 0, 0), dark);   // grooves
+        for (let i = 0; i < 4; i++) put(new THREE.BoxGeometry(H * 0.1, R * 0.075, R * 0.075).rotateX(0.78).translate(H * 0.96, R * 0.26, 0).rotateX((i / 4) * TAU + 0.4), dark);
+      } else for (let i = 0; i < (p.spokes | 0); i++) put(new THREE.BoxGeometry(H * 0.3, R * 0.5, R * 0.075).translate(0, R * 0.34, 0).rotateZ(0.12).translate(H * 0.68, 0, 0).rotateX((i / (p.spokes | 0)) * TAU), rim);
       for (const m of w.children) m.geometry.deleteAttribute('uv'); merge?.(w); const e = new THREE.Euler(0, 0, 0, 'YXZ');
       const place = (q) => { g.position.set(p.position[0] + (q.x || 0), p.position[1] + (q.y || 0), p.position[2] + (q.z || 0)); g.quaternion.setFromEuler(e.set(0, (q.yaw || 0) * TAU, (q.lean || 0) * TAU)); w.position.y = R; w.rotation.x = (q.roll || 0) * TAU; };
       return { object: g, anchor: () => g.position.clone(), place, update: place };

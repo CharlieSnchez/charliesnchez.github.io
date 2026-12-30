@@ -366,6 +366,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist · the prop armed (0/1) hides / shows it
     // grip: a thing in the scene both hands can hold (a weapon, a wheel): animate the thing and the arms follow. gripAtR / gripAtL: where each hand
     //   takes it, in its own frame (m) · elbow: where the elbows point (outwards, up, forwards) · the props gripR / gripL (0..1): how much each hand holds it
+    // hands (prop): the size of the hands (1 = its own): cartoon fists on a steering wheel in front of a wide lens
     // sway / twist (props, ±): the spine bends to the side / turns, over whatever the clip does (leaning out of a window)
     // jaw: how far the mouth opens at most (0..1): VRoid's own `aa` is a very wide, very cartoon mouth
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
@@ -374,7 +375,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
-      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
+      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, hands: 1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
@@ -478,7 +479,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       const head = bone('head'), neck = bone('neck'), hipsN = bone('hips'), spineN = bone('spine'), chestN = bone('chest'), fx = vrm.meta?.metaVersion === '0' ? -1 : 1;
       const armN = [['left', 1], ['right', -1]].map(([s, k]) => ({ k, up: bone(s + 'UpperArm'), lo: bone(s + 'LowerArm'), hand: bone(s + 'Hand') })).filter((a) => a.up && a.lo && a.hand);
       const mods = [neck, head, spineN, chestN, hipsN, ...armN.flatMap((a) => [a.up, a.lo, a.hand])].filter(Boolean), wrote = mods.map((b) => b.quaternion.clone()), wroteHips = hipsN ? hipsN.position.clone() : null;
-      let lastT = null;
+      const rawHands = ['leftHand', 'rightHand'].map((n) => H.getRawBoneNode(n)).filter(Boolean); let lastT = null;
       // wind: added to each spring's own gravity
       const springs = [...(vrm.springBoneManager?.joints || [])].map((j) => ({ s: j.settings, dir: j.settings.gravityDir.clone(), power: j.settings.gravityPower })), wind = new THREE.Vector3(), windWas = new THREE.Vector3();
       const setWind = (x, y, z) => {
@@ -582,6 +583,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             }
           }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
+          if (rawHands.length && rawHands[0].scale.x !== Math.max(0.05, props.hands ?? 1)) for (const h of rawHands) h.scale.setScalar(Math.max(0.05, props.hands ?? 1));
           for (const a of armN) { const w = Math.min(1, (a.k > 0 ? props.gripL : props.gripR) || 0); if (w > 0) reach(a, w); }
           // face
           const E = vrm.expressionManager;

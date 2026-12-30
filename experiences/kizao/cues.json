@@ -184,12 +184,22 @@
   {
     "t": 54.0,
     "type": "shot",
-    "shot": "gloveWheel"
+    "shot": "cabinToss"
   },
   {
-    "t": 55.48,
+    "t": 55.375,
     "type": "shot",
-    "shot": "driftOut"
+    "shot": "trunkTumble"
+  },
+  {
+    "t": 56.0,
+    "type": "shot",
+    "shot": "gateKnob"
+  },
+  {
+    "t": 56.96,
+    "type": "shot",
+    "shot": "spareTyre"
   },
   {
     "t": 57.85,

@@ -26,6 +26,7 @@ import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
 import { launcherPrefab } from './launcher.js';
 import { grinShellPrefab, looseWheelPrefab } from './shell.js';
+import { shiftGatePrefab, festoonPrefab } from './gearpanel.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
 import { splashPrefab, cupMesh } from './splash.js';
 import { conesPrefab } from './cones.js';
@@ -1441,7 +1442,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
     //   jelly: how much the driving deforms it (1 = as is, 0 = stiff) · arc: banana from the side (rad at each end; + = both ends up, − = down) · nose / tail: the same, one end only ·
     //   lost: a wheel is missing (1 front left, 2 front right, 3 rear left, 4 rear right; 0 = none)
     //   snake: banana from above (+ = both ends to its left) · twist: nose against tail (rad) · stretch: longer (+) or shorter (−) · squash: flatter (+) or taller (−) · swell: a big nose (+) or a big tail (−)
-    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, lost: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, helm: 1, panes: 1, flare: 0 },   // lining: 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · helm: 0 hides the steering wheel (a close-up of the driver from the dashboard) · panes: 0 hides the window glass (a camera that looks through its edge) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
+    props: { x: 0, y: 0, z: 0, heading: 0, glow: 1, trail: 1, tilt: 0, grow: 1, door: 0, pitch: 0, flip: 0, ghost: 0, jelly: 1, arc: 0, nose: 0, tail: 0, snake: 0, twist: 0, stretch: 0, squash: 0, swell: 0, lost: 0, stain: 0, juice: 0, lining: 1, mirrorOn: 1, helm: 1, panes: 1, flare: 0 },   // lining: 2 = by day: the ceiling in the interior's colour and the seats lit · 0 hides the mirror and the headliner (say, for shots from outside) · mirrorOn: 0 hides only the mirror · helm: 0 hides the steering wheel (a close-up of the driver from the dashboard) · panes: 0 hides the window glass (a camera that looks through its edge) · stain: how much of the windscreen is covered (0..1; needs stainColor) · ghost 1: the car vanishes and only its steering wheel stays (needs an interior); whoever rides it seems to fly · pitch: nose up (turns; negative = down) · flip: turns of a forward somersault, round the middle of the car (negative = backwards) · grow: size over time (× scale) — a toy car, a car as big as the buildings
     create({ scene, entities, model }, p) {
       const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
       const L = p.kind === 'limo' ? 6.2 : p.kind === 'sedan' ? 4.7 : p.kind === 'coupe' ? 4.6 : 4.2; let W = p.kind === 'sedan' ? 1.72 : p.kind === 'coupe' ? 1.8 : 1.9;
@@ -1598,7 +1599,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
         carry(pos, quat) { const t = new THREE.Quaternion(); if (rubber) rubber.carry(pos, t); g.updateWorldMatrix(true, false); pos.applyMatrix4(g.matrixWorld); if (quat) g.getWorldQuaternion(quat).multiply(t); return pos; },
         dispose() { trails.forEach((t) => { t.mesh.parent?.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); }); },
         place(props) {
-          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); flare?.set(props.flare || 0); lining.visible = props.lining !== 0; mWin.visible = props.panes !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0; if (helm && !ghosted) helm.visible = props.helm !== 0;
+          g.position.set(base.x + props.x, base.y + props.y, base.z + props.z); stain?.set(props.stain || 0); juice?.set(props.juice || 0); flare?.set(props.flare || 0); lining.visible = props.lining !== 0; if (lining.userData.day !== (props.lining > 1.5)) { const day = lining.userData.day = props.lining > 1.5; if (p.headliner) { lining.children[0].material.color.set(day ? p.interior : p.headliner); lining.children[1].children.forEach((o, i) => { if (i) o.visible = !day; }); } } mWin.visible = props.panes !== 0; if (mirror) mirror.visible = props.mirrorOn !== 0; if (helm && !ghosted) helm.visible = props.helm !== 0;
           const host = p.attach && entities.get(p.attach)?.inst?.part?.(p.attachPart);
           if (host) {   // local to the body part, then into the world
             g.rotation.set(0, props.heading * Math.PI * 2, props.tilt * Math.PI * 2, 'YXZ'); g.scale.setScalar(1);
@@ -1849,6 +1850,8 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   launcher: launcherPrefab(P, { merge: mergeByMaterial }),
   grinShell: grinShellPrefab(P),
   looseWheel: looseWheelPrefab(P, { merge: mergeByMaterial }),
+  shiftGate: shiftGatePrefab(P),
+  festoon: festoonPrefab(P),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',
