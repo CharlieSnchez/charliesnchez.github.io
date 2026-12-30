@@ -202,22 +202,22 @@
     "shot": "spareTyre"
   },
   {
-    "t": 57.85,
+    "t": 58.1,
     "type": "shot",
-    "shot": "driverHonk"
+    "shot": "driftNose"
   },
   {
-    "t": 57.9,
+    "t": 58.79,
+    "type": "shot",
+    "shot": "driftAway"
+  },
+  {
+    "t": 60.4,
     "type": "mechanic.end",
     "id": "cruise"
   },
   {
-    "t": 58.75,
-    "type": "shot",
-    "shot": "tyre"
-  },
-  {
-    "t": 60.06,
+    "t": 60.4,
     "type": "shot",
     "shot": "wideIn"
   },

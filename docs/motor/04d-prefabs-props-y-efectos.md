@@ -223,10 +223,15 @@ Cientos de sprites aditivos en la GPU (un draw); se enfrían de `core` → `body
 | `count` | número | 500 | 1–6000 | |
 | `size` | número | 0.7 | 0.01–20 | |
 | `rise` / `sway` | número | 3 / 0.35 | | Subida (m/s) y vaivén (m). |
-| `core` / `body` / `tip` | color | `#fff2c4` / `#ff8a1e` / `#b8261a` | | |
+| `style` | select | `sprites` | sprites · flames · smoke · billow | Lenguas sueltas, llamas grandes, bruma suave o bocanadas de humo con volumen. |
+| `opacity` | número | 1 | 0–1 | Cuánto tapan (todos menos `sprites`). |
+| `core` / `body` / `tip` | color | `#fff2c4` / `#ff8a1e` / `#b8261a` | | En `billow`: parte iluminada, media y sombra. |
+| `drift` | vec3 | `[0,0,0]` | | Solo `billow`: m/s con que se alejan las bocanadas (un coche en marcha las deja atrás). |
+| `life` | número | 1 | 0.1–20 | Solo `billow`: segundos que dura cada una. |
+| `light` | número | −0.5 | −1–1 | Solo `billow`: de dónde viene la luz (−1 izquierda, 0 arriba, 1 derecha). |
 | `seed` | número | 1 | 1–999 | |
 
-**Props:** `glow` (0 = apagado), `scale` (0 → 1 = ignición), `x/y/z`.
+**Props:** `glow` (0 = apagado), `scale` (0 → 1 = ignición), `cover` (× `opacity` en el tiempo; no en `sprites`), `x/y/z`.
 
 ### hologram — Holograma (imagen brillante con scanlines, parpadeo, glitch)
 
