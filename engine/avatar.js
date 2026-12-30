@@ -343,6 +343,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       position: P.vec3([0, 0, 0]), facing: P.num(0, -360, 360, 1), castShadow: P.bool(true),
       ride: P.entity('', 'vehicle'), seat: P.vec3([0.38, 0.2, 0.1]), ride2: P.entity('', 'vehicle'), seat2: P.vec3([-0.38, 0.2, 0.1]),
       hold: P.select('none', ['none', 'shotgun', 'pistol', 'bat', 'cup']), holdOffset: P.vec3([0, 0, 0]), holdTurn: P.vec3([0, 0, 0]),
+      grip: P.entity(''), gripAtR: P.vec3([0, -0.1, -0.12]), gripAtL: P.vec3([0, -0.1, 0.2]), elbow: P.vec3([0.7, -0.7, -0.2]),
       gaze: P.entity(''), autoBlink: P.bool(true), jaw: P.num(1, 0, 1, 0.05), physics: P.bool(true), slots: P.text(''),
       look: P.text(''), finish: P.select('toon', ['toon', 'chrome', 'glass']), chromeColor: P.color('#e8eef4'), spiritColor: P.color('#3f9cff'), outline: P.bool(true),
       hair: P.select('none', ['none', 'braids', 'locs', 'spiky', 'buzz', 'bun']), hairColor: P.color('#1b1512'), hat: P.select('none', ['none', 'beanie', 'trapper', 'cap', 'hood']), hatColor: P.color('#e2b423'), hatKnit: P.num(0, 0, 2, 0.05),
@@ -363,6 +364,9 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     //   progress s1t (0..1; -1 = looping), slot 2 the whole body with s2 / s2t; up to 8 (bind them to what the player does).
     //   A third field holds the clip's own travel: still (the hips keep their first position) · inplace (only their height moves)
     // hold: a prop in the right hand; holdOffset (m) / holdTurn (half-turns, x y z) place it in the fist · the prop armed (0/1) hides / shows it
+    // grip: a thing in the scene both hands can hold (a weapon, a wheel): animate the thing and the arms follow. gripAtR / gripAtL: where each hand
+    //   takes it, in its own frame (m) · elbow: where the elbows point (outwards, up, forwards) · the props gripR / gripL (0..1): how much each hand holds it
+    // sway / twist (props, ±): the spine bends to the side / turns, over whatever the clip does (leaning out of a window)
     // jaw: how far the mouth opens at most (0..1): VRoid's own `aa` is a very wide, very cartoon mouth
     // gaze: an entity the eyes (and a little the head) follow while the prop gazeOn is 1 · autoBlink: natural blinking on top of `blink`
     // physics: spring bones (hair, cloth) — off freezes them in their rest shape
@@ -370,7 +374,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
       happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
-      arms: 0, armsUp: 0, armsFront: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
+      arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
     // spirit (finish glass; 0..1, above 1 brighter): the body turns into light in the param spiritColor
@@ -516,6 +520,23 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
         mixer.update(0);
         mods.forEach((b, i) => wrote[i].copy(b.quaternion)); if (hipsN) wroteHips.copy(hipsN.position);
       };
+      // an arm reaches for its point on the thing it grips: the shoulder and the elbow turn, the elbow towards the param `elbow`
+      const v = Array.from({ length: 6 }, () => new THREE.Vector3()), rq = Array.from({ length: 4 }, () => new THREE.Quaternion());
+      const reach = (a, w) => {
+        const e = p.grip && entities.get(p.grip), at = a.k > 0 ? p.gripAtL : p.gripAtR; if (!e?.inst?.object) return;
+        e.inst.place?.(e.props); e.inst.object.updateWorldMatrix(true, false); a.up.updateWorldMatrix(true, false);
+        const [from, to, dir, side, was, want] = v, [pq, uq, dq, iq] = rq;
+        a.up.getWorldPosition(from); to.set(...at).applyMatrix4(e.inst.object.matrixWorld); a.up.parent.getWorldQuaternion(pq);
+        const k = a.up.getWorldScale(want).x, l1 = a.lo.position.length() * k, l2 = a.hand.position.length() * k;
+        dir.subVectors(to, from); const d = Math.min(Math.max(dir.length(), Math.abs(l1 - l2) + 1e-3), l1 + l2 - 1e-3); dir.normalize();
+        root.getWorldQuaternion(dq); side.set(p.elbow[0] * a.k, p.elbow[1], p.elbow[2]).applyQuaternion(dq); side.addScaledVector(dir, -side.dot(dir)).normalize();
+        const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), s = Math.sqrt(Math.max(0, 1 - c * c));
+        want.copy(dir).multiplyScalar(c).addScaledVector(side, s); was.copy(a.lo.position).normalize().applyQuaternion(pq);
+        uq.setFromUnitVectors(was, want).multiply(pq); a.up.quaternion.slerp(iq.copy(pq).invert().multiply(uq), w);
+        want.multiplyScalar(-l1).addScaledVector(dir, d).normalize(); was.copy(a.hand.position).normalize().applyQuaternion(uq);
+        dq.setFromUnitVectors(was, want).multiply(uq); a.lo.quaternion.slerp(iq.copy(uq).invert().multiply(dq), w);
+        a.hand.quaternion.slerp(iq.identity(), w);
+      };
       const muscle = muscles(), inst = {
         object: root, vrm,
         /** What each clip contributes right now (debugging the layers). */
@@ -552,6 +573,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           const tumble = ((props.tumble || 0) * Math.PI + (props.pitch || 0) * Math.PI / 2 + (props.flip || 0) * Math.PI * 2) * fx;
           // bend: the spine and chest fold forward (a seated body throwing its weight into a punch); negative arches back
           if (props.bend) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(props.bend * 0.45 * fx * -1, 0, 0)); spineN?.quaternion.multiply(q); chestN?.quaternion.multiply(q); }
+          if (props.sway || props.twist) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (props.twist || 0) * 0.5, -(props.sway || 0) * 0.5 * fx * -1, 'YXZ')); spineN?.quaternion.multiply(q); chestN?.quaternion.multiply(q); }
           if (props.arms > 0) {   // the rest pose is a cross: turn the arms towards it
             const w = Math.min(1, props.arms), q = new THREE.Quaternion(), e = new THREE.Euler();
             for (const a of armN) {
@@ -560,6 +582,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
             }
           }
           if (props.spin || tumble) hipsN.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tumble, (props.spin || 0) * Math.PI, 0, 'YXZ')));
+          for (const a of armN) { const w = Math.min(1, (a.k > 0 ? props.gripL : props.gripR) || 0); if (w > 0) reach(a, w); }
           // face
           const E = vrm.expressionManager;
           if (E) {

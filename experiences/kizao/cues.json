@@ -159,10 +159,15 @@
   {
     "t": 50.525,
     "type": "shot",
-    "shot": "coupeInside"
+    "shot": "thugWindow"
   },
   {
-    "t": 51.5,
+    "t": 51.32,
+    "type": "shot",
+    "shot": "coupeKick"
+  },
+  {
+    "t": 51.93,
     "type": "shot",
     "shot": "flipWide"
   },

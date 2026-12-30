@@ -43,6 +43,7 @@ Como la niebla: puede haber una por lugar y manda **la última visible de la lis
 | prop `leak` | Fuga de luz cálida (0..1). |
 | prop `aberration` | Franjas de color en los bordes (0..1), p. ej. en un golpe. |
 | props `solar`, `negative`, `wash` | Un fotograma o dos en un golpe (0..1): copia solarizada (luces y sombras oscuras, brillan los tonos medios), imagen invertida y toda la imagen en `washColor`. Se pueden sumar. |
+| props `flash`, `flashX`, `flashY` | Un disparo o una explosión ilumina la imagen desde un punto (0..1 desde la izquierda / desde abajo): lo oscuro se tiñe de `flashColor` y el centro se quema. 1 = el disparo, 2 = casi todo en blanco. |
 
 Además, la **UI** tiene su propio grano en CSS (`ui.grain`, defecto 0.1) y una viñeta CSS (`ui.vignette: false` la quita). Son independientes del look.
 

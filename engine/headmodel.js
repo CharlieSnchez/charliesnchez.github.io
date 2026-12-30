@@ -138,9 +138,9 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
     // iris (skin finish): the eyes are painted with this colour (fibres, dark rim, a lid's shadow, reflections) instead of the model's own · irisSize: degrees from its middle to its rim · glint: how bright the reflections are
     // neck (skin finish): how much the neck stays with the avatar's body when the head turns (0 = it turns with the head, 1 = it follows the neck bone)
     // key (prop): how much of the scene's light on this skin is replaced by a key light of its own (0–1), keyColor; keyTurn / keyLift (props): where it comes from (turns; + = the face's left, + = above)
-    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, scream: 0, squash: 0, pinch: 0, x: 0, y: 0, z: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
+    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, scream: 0, squash: 0, pinch: 0, grow: 1, x: 0, y: 0, z: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
     // blow / blowT: a `hair` mesh waves in the wind: how strongly (1 = a fall) and its clock (seconds; bind it to t)
-    // scream: the face turns into a mouth and two globes · squash: one side of it is folded over by a push · pinch: the irises shrink with fear (0–1) · x / y / z: moves it (m; worn: in the head's own frame, + = its left / up / forwards)
+    // scream: the face turns into a mouth and two globes · squash: one side of it is folded over by a push · pinch: the irises shrink with fear (0–1) · grow: × its size · x / y / z: moves it (m; worn: in the head's own frame, + = its left / up / forwards)
     // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
     create({ scene, entities, model, id, texture }, p) {
       const root = new THREE.Group(), face = new THREE.Group(); root.name = id; root.add(face); scene.add(root);
@@ -176,6 +176,7 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
         if (p.neck > 0 && bone?.parent) { bone.parent.getWorldQuaternion(nq); fq.copy(q).multiply(face.quaternion).invert().multiply(nq).multiply(rest); live.uNeck.value.setFromMatrix4(nm.makeRotationFromQuaternion(nq.identity().slerp(fq, p.neck))); }
         for (const e of eyes) { e.rotation.set(-props.lookY * T, props.lookX * T, 0); if (e.userData.r0 === undefined) e.userData.r0 = e.scale.x; e.scale.setScalar(e.userData.r0 * (1 + 0.5 * (muscle.last('pop') || 0))); }
         face.position.copy(home); if (props.x || props.y || props.z) face.position.add(off.set(props.x || 0, props.y || 0, props.z || 0).applyAxisAngle(up, p.turn * R));
+        face.scale.setScalar(p.size * (props.grow ?? 1));
         irisSize.value = p.irisSize * R * (1 - 0.7 * Math.max(0, Math.min(1, props.pinch || 0)));
         wind.uBlow.value.x = props.blow || 0; wind.uBlow.value.y = props.blowT || 0;
         fill.value = Math.max(0, props.fill || 0);

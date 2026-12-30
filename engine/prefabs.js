@@ -24,6 +24,7 @@ import { wreckPrefab } from './wreck.js';
 import { mistPrefab, CLOUD_NOISE } from './clouds.js';
 import { cloudscapePrefab, cloudbankPrefab, glintsPrefab } from './cloudscape.js';
 import { beastHeadPrefab, bulletPrefab } from './chrome.js';
+import { launcherPrefab } from './launcher.js';
 import { helixRampPrefab, pavingTexture } from './helix.js';
 import { splashPrefab, cupMesh } from './splash.js';
 import { conesPrefab } from './cones.js';
@@ -780,7 +781,7 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
       wear: P.num(0, 0, 1.5, 0.01), relief: P.num(0, 0, 2, 0.01), sheen: P.num(0, 0, 2, 0.01), dapple: P.num(0, 0, 1, 0.01), dappleSize: P.num(2, 0.1, 20, 0.1),
       occlusion: P.num(0, 0, 1.5, 0.01), occlusionSize: P.num(0.6, 0.05, 5, 0.05), occlusionColor: P.color('#0a1012'),
       outline: P.num(0, 0, 4, 0.1), outlineColor: P.color('#16121a'), outlineTint: P.num(0, 0, 1, 0.01), outlineAlpha: P.num(1, 0, 1, 0.01), outlineDepth: P.num(0.06, 0.005, 0.5, 0.005),
-      voidColor: P.color('#ffffff'), washColor: P.color('#ffb428'), voidDepth: P.num(3, 0.2, 100, 0.1), edgeWidth: P.num(26, 1, 80, 1),
+      voidColor: P.color('#ffffff'), washColor: P.color('#ffb428'), flashColor: P.color('#ff3b2c'), voidDepth: P.num(3, 0.2, 100, 0.1), edgeWidth: P.num(26, 1, 80, 1),
       letterbox: P.num(0, 0, 3, 0.01), playBars: P.num(1, 0, 1, 0.01), grainSize: P.num(1, 1, 4, 0.1), grainColor: P.num(0, 0, 1, 0.01), diffusion: P.num(0, 0, 1, 0.01), softEdges: P.num(0, 0, 1, 0.01),
       sunHaze: P.num(0, 0, 1, 0.01), sunHazeColor: P.color('#ffe2b0'), sunHazeDir: P.vec3([0, 0.05, -1]), sunHazeDepth: P.num(300, 1, 5000, 1), sunHazeSpread: P.num(6, 0.5, 64, 0.5), sunHazeHeight: P.num(0, 0, 60, 0.5),
       rays: P.num(0, 0, 2, 0.01), raysColor: P.color('#ffd9a0'), raysSky: P.entity('', 'sky'), raysDir: P.vec3([0, 0.05, -1]), raysLength: P.num(0.7, 0.05, 1, 0.01), raysSpread: P.num(0.5, 0.05, 2, 0.01), raysStreaks: P.num(0.5, 0, 1, 0.01), raysDepth: P.num(8, 0.1, 2000, 0.1) },
@@ -804,9 +805,10 @@ void main(){ vec2 p = vW.xz * sc; float t = time*sp;
     // outline: ink lines round shapes (px; needs the depth buffer) in outlineColor, where the depth jumps by more than outlineDepth (relative)
     // grain: film grain (0..1) · vignette: darker corners (0..1) · motionBlur: smear from the camera's own movement (1 ≈ a 180° film shutter)
     // halation: red-orange light bleeding around bright parts (needs bloom) · weave: the film frame drifting in the gate · gate: rounded, burnt frame edges
-    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, solar: 0, negative: 0, wash: 0, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1, rays: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
+    props: { bloom: 1, chroma: 1, aberration: 0, leak: 0, toon: 1, void: 0, voidAt: 0, solar: 0, negative: 0, wash: 0, flash: 0, flashX: 0.5, flashY: 0.5, edge: 0, edgeAt: 0, edgeHue: 0.75, edgeX: 1, edgeY: 0, shadow: 1, gloss: 1, dapple: 1, occlusion: 1, sunHaze: 1, rays: 1 },   // shadow: × toonShadow (darker shadows for a while: inside a car) · sunHaze: × the sun's glowing air (down to ~0 as the sun sets)
     // edge: 0..1 a coloured light from behind on whatever stands nearer than edgeAt (m; 0 = voidAt), on the side edgeX / edgeY points to (right / up) · edgeHue: its colour (turns) · param edgeWidth: how far it reaches in (px at 720 lines; needs the depth buffer)
     // solar: 0..1 a solarised print (lights and shadows dark, the middle tones glow) · negative: 0..1 the picture inverted · wash: 0..1 all of it in washColor: a frame or two on a hit
+    // flash: a blast or a shot lights up the picture from one point (flashX / flashY: 0..1 from the left / from below): the dark parts turn flashColor, white at its heart; 1 = the shot, 2 = nearly everything burnt out
     // void: 0..1 the far background turns into voidColor · voidAt: overrides voidDepth (m) per shot when > 0 · toon: × the cel shading (fade it in / out) · bloom: multiplier · chroma: × saturation (0 = black and white: drain a section so the next colour lands) · aberration: colour fringe at the edges (0..1), e.g. on a hit · leak: warm light leak (0..1)
     create({ scene, entities }, p) {
       const look = { p, props: null, sun: null };
@@ -1841,6 +1843,7 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
   helixRamp: helixRampPrefab(P),
   beastHead: beastHeadPrefab(P),
   bullet: bulletPrefab(P),
+  launcher: launcherPrefab(P, { merge: mergeByMaterial }),
 
   streaks: {
     label: 'Speed streaks (lines rushing past a moving target)', category: 'Effects',

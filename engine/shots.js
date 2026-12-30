@@ -68,9 +68,10 @@ export const SHOT_TYPES = {
     // ground: a terrain the camera stays above (by clearance, m) and that never hides the target: it rises over the dune behind a car going down
     // lowSide: filmed from its left or its right, whichever ground is lower when the shot starts: the car stands out against the sky
     // lag: seconds the camera takes to swing round when the target turns (racing-game feel: the car slides in the frame)
+    // carried: close beside a fast target, whatever is nearer than this (m) travels along with it: the motion blur leaves it sharp and smears the rest (0 = off)
     // heave: seconds the camera takes to follow it up and down (its jumps rise in the frame, its landings drop); never so far that it leaves the frame
     fields: { target: F.entity(), part: PART, offset: F.vec3([0, 3, -7]), lookOffset: F.vec3([0, 1, 8]), fov: F.num(50, 5, 120, 1), roll: F.num(0, -3.15, 3.15, 0.01),
-      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), heave: F.num(0, 0, 2, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), lowSide: { type: 'bool', default: false }, near: NEAR, ...ANIM },
+      toOffset: F.vec3(null), toLookOffset: F.vec3(null), toFov: F.num(null, 5, 120, 1), toRoll: F.num(null, -3.15, 3.15, 0.01), align: F.select('yaw', ['yaw', 'full']), lag: F.num(0, 0, 3, 0.01), heave: F.num(0, 0, 2, 0.01), ground: F.entity(''), clearance: F.num(1.5, 0, 50, 0.1), lowSide: { type: 'bool', default: false }, carried: F.num(0, 0, 50, 0.1), near: NEAR, ...ANIM },
     resolve(s, k, ctx) {
       const base = ctx.anchor(s.target, s.part || 'root'), e = progress(s, k);
       if (!base) return null;
