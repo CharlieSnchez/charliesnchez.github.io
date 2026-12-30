@@ -7587,7 +7587,7 @@
         }
       },
       {
-        "id": "tyreSmoke",
+        "id": "spareSmoke",
         "type": "fire",
         "params": {
           "position": [
@@ -20299,15 +20299,15 @@
       "expr": "0"
     },
     {
-      "target": "tyreSmoke.visible",
+      "target": "spareSmoke.visible",
       "expr": "t >= 57.4 && t < 57.85 ? 1 : 0"
     },
     {
-      "target": "tyreSmoke.scale",
+      "target": "spareSmoke.scale",
       "expr": "keys(t, 57.38, 0.25, 57.5, 0.9, 57.85, 1.3)"
     },
     {
-      "target": "tyreSmoke.glow",
+      "target": "spareSmoke.glow",
       "expr": ".8"
     }
   ],
