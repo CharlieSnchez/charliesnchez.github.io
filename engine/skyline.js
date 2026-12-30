@@ -204,8 +204,9 @@ export function landmarkPrefab(P) {
     params: {
       kind: P.select('lattice', ['lattice', 'saucer', 'spire', 'billboard', 'crane', 'control']), position: P.vec3([0, 0, 0]), turn: P.num(0, -180, 180, 1),
       height: P.num(80, 2, 800, 0.5), width: P.num(14, 0.5, 300, 0.1), color: P.color('#d8d4cc'), colorB: P.color(''), text: P.text(''), ink: P.color('#c8201c'),
-      vertical: P.bool(true), lights: P.bool(false),
+      vertical: P.bool(true), lights: P.bool(false), crown: P.num(0, 0, 0.7, 0.01),
     },
+    // crown (saucer): how much of its height stands on the disc, as a cone of lattice with a ball on its tip; the disc is then a deep bowl with railings (0 = a thin mast)
     // height / width: overall size (m) · color: the structure · colorB: second colour (a lattice's alternating bands, a saucer's disc, a billboard's panel)
     // text / ink / vertical: a billboard's (or a spire's) sign, in real characters · lights: red aviation lights on the top
     props: {},
@@ -252,6 +253,18 @@ export function landmarkPrefab(P) {
         b.beam(V(0, H + m * 6, 0), V(W * 0.7, H + m * 2.4, 0), s, cA); b.beam(V(0, H + m * 6, 0), V(-W * 0.24, H + m * 2.4, 0), s, cA);
         b.box(at(-W * 0.22, H + m * 0.6, 0), m * 3, m * 1.6, m * 2, col('#6f7378'), () => [0, 0, 1, 1]);                  // counterweight
         b.beam(V(W * 0.55, H + m * 2.2, 0), V(W * 0.55, H * 0.55, 0), 0.08, col('#333'));                                   // hook line
+      } else if (p.kind === 'saucer' && p.crown > 0) {
+        const y = H * (1 - p.crown), top = y + W * 0.08, tip = H - W * 0.09, s = Math.max(0.12, H / 260);
+        add(new THREE.CylinderGeometry(W * 0.1, W * 0.13, y, 20).translate(0, y / 2, 0), cA);
+        const bowl = [[0.1, -0.42], [0.2, -0.34], [0.27, -0.22], [0.4, -0.13], [0.5, -0.07], [0.5, 0], [0.47, 0], [0.47, 0.035], [0.42, 0.035], [0.42, 0.075], [0, 0.08]].map(([x, h]) => new THREE.Vector2(x * W, h * W));
+        add(new THREE.LatheGeometry(bowl, 48).translate(0, y, 0), cB);
+        for (const [r, h] of [[0.478, -0.045], [0.3, -0.2]]) add(new THREE.CylinderGeometry(W * (r + 0.02), W * (r - 0.012), W * 0.028, 48, 1, true).translate(0, y + W * h, 0), '#2b3640');   // window bands
+        for (const [r, h] of [[0.49, 0.045], [0.41, 0.12]]) { add(new THREE.TorusGeometry(W * r, W * 0.006, 5, 48).rotateX(Math.PI / 2).translate(0, y + W * h, 0), cA);   // railings
+          for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; b.beam(V(Math.cos(a) * W * r, y + W * (h - 0.045), Math.sin(a) * W * r), V(Math.cos(a) * W * r, y + W * h, Math.sin(a) * W * r), W * 0.008, cA); } }
+        lattice(top, tip, W * 0.2, W * 0.045, 6, s, false);
+        add(new THREE.CylinderGeometry(W * 0.05, W * 0.12, tip - top, 12).translate(0, (top + tip) / 2, 0), cA);           // the core inside it
+        for (const k of [0.36, 0.68]) add(new THREE.CylinderGeometry(W * (0.2 - 0.13 * k), W * (0.2 - 0.13 * k), W * 0.03, 16).translate(0, top + (tip - top) * k, 0), cB);   // its landings
+        add(new THREE.SphereGeometry(W * 0.06, 16, 12).translate(0, H - W * 0.05, 0), cB);
       } else if (p.kind === 'saucer') {
         add(new THREE.CylinderGeometry(W * 0.09, W * 0.13, H * 0.8, 20).translate(0, H * 0.4, 0), cA);
         const prof = [[0, -0.12], [0.45, -0.1], [0.92, -0.03], [1, 0], [0.9, 0.06], [0.5, 0.12], [0.2, 0.16], [0, 0.17]].map(([x, y]) => new THREE.Vector2(x * W / 2, y * W / 2));

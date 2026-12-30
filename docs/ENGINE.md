@@ -1034,7 +1034,7 @@ The song is not in git (`experiences/*/song.*` is ignored); put `song.mp3` in th
 - **KIZAO:**
   - reparto como en el vídeo: en el sedán (matrícula «PUT ME ON») conduce el de las trenzas y gafas de sol, con el protagonista al lado; en el cupé conduce la chica del gorro amarillo, con el ciclope cromado de copiloto; la pelirroja de sudadera gris es la que cae al final;
   - la pelea se ve desde dentro del cupé, de frente: la cámara entra por el parabrisas, el ciclope ataca con aviso (cargando el golpe) y el protagonista bloquea y contraataca;
-  - el final (195,24–200,16 s) sigue al vídeo en seis planos: el salto desde el techo del cupé (`heroLeap`), el coche desde arriba y la chica cayendo detrás (`carUnder`), el conductor a través del parabrisas (`driverTurn`), la mano hacia la lente (`heroReach`), el derrape con la rueda en llamas (`sideSlide`) y el abrazo en el aire (`pairFall`). Todo se coloca respecto a `onfoot.bz`, el punto de la carretera donde empezó la escena. Entidades: `wheelFire`, `wheelSmoke`, `crashDust`.
+  - el final (195,24–200,16 s) sigue al vídeo en seis planos: el salto desde el techo del cupé (`heroLeap`), el coche desde arriba y la chica cayendo detrás (`carUnder`), el conductor a través del parabrisas (`driverTurn`), la mano hacia la lente (`heroReach`), el derrape con la rueda en llamas (`sideSlide`) y el abrazo en el aire (`pairFall`). Todo se coloca respecto a `onfoot.bz`, el punto de la carretera donde empezó la escena. Entidades: `wheelFire`, `wheelSmoke`, `crashDust`. Detrás del coche, de 196,62 a 198,29 s, la ciudad es propia (`endSkyline`, `endSaucer`, `endControl`, `endLoop`, `endLoopIn`): la torre platillo y la autopista que sube en curva, como en el vídeo; las torres vuelven en `pairFall`.
 
 ### Más fidelidad: objetos en la mano, gritos, encaje y texturas compartidas
 
@@ -1226,7 +1226,7 @@ Los personajes ya no se construyen con primitivas: el prefab **`avatar`** (categ
   - Todo va fusionado: una llamada de dibujo por material (3 en total).
 - **Prefab `landmark` (motor)**: un monumento. `kind` puede ser:
   - `lattice`: torre de celosía, de dos colores alternos si hay `colorB`;
-  - `saucer`: mirador con disco;
+  - `saucer`: mirador con disco (`crown` > 0: cuenco con barandillas y, encima, un cono de celosía rematado en bola que ocupa esa parte de la altura);
   - `spire`: torre con aguja y estrella;
   - `billboard`: cartel sobre patas con texto real (`text`, `ink`, `vertical`);
   - `crane`: grúa torre;
