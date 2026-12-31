@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { knitted } from './grab.js';
 import { muscles, mimic } from './muscles.js';
 
-const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag', 'smirk', 'scream', 'squash'];
+const SHAPES = ['open', 'smile', 'grit', 'angry', 'brows', 'wide', 'blink', 'pop', 'tongue', 'wag', 'smirk', 'scream', 'squash', 'cocky', 'worry', 'laugh', 'frown', 'oo'];
 
 // living skin: light seeps past the edge of the shadow and comes out red, and the skin's down catches the light at grazing angles.
 // It can be painted (a picture wrapped round the skull: hair by hair, ink, lips), it has pores, it creases with the expression, and a face can have a key light of its own.
@@ -98,13 +98,13 @@ function keyShade(face, live) {
 }
 // a painted eye: fibres, a dark rim, light gathered low in the iris, the lid's shadow on the white, and two reflections that stay put while it turns
 const EYE_GLSL = `
-uniform vec3 uIris; uniform float uIrisSize, uIrisLit; varying vec3 vEye; varying float vEyeUp;
+uniform vec3 uIris; uniform float uIrisSize, uIrisLit, uPupil, uWhite, uIrisGlow; varying vec3 vEye; varying float vEyeUp;
 vec3 paintedEye() {
   vec3 d = normalize(vEye); float t = acos(clamp(d.z, -1., 1.)), r = t / uIrisSize, a = atan(d.y, d.x + 1e-5), px = max(fwidth(r), .001);
   float fib = .5 + (.3 * sin(a * 37. + 3. * sin(a * 11.)) + .2 * sin(a * 71.)) * (1. - smoothstep(.10, .35, px)), low = smoothstep(.75, -.85, d.y / sin(uIrisSize));
   vec3 I = uIris * (.30 + .95 * low) * (.82 + .36 * fib * smoothstep(.35, .6, r)); float g = (r - .52) / .13; I += uIris * .30 * exp(-g * g);
-  I = I * (1. - .88 * smoothstep(.76, 1., r)) * smoothstep(.29 - px, .38 + px, r) + .004;
-  vec3 W = mix(vec3(.80, .77, .74), vec3(.55, .33, .28), smoothstep(.7, 1.25, t));
+  I = I * (1. - .88 * smoothstep(.76, 1., r)) * smoothstep(.29 * uPupil - px, .38 * uPupil + px, r) + .004;
+  vec3 W = mix(vec3(.80, .77, .74), vec3(.55, .33, .28), smoothstep(.7, 1.25, t)) * uWhite;
   return mix(I, W, smoothstep(.96 - px, 1.07 + px, r)) * (1. - .62 * smoothstep(.08, .46, vEyeUp));
 }
 `;
@@ -123,7 +123,7 @@ function keyed(m, live, keyColor, iris) {
       Object.assign(sh.uniforms, iris);
       sh.vertexShader = 'varying vec3 vEye; varying float vEyeUp;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vEye = transformed; vEyeUp = dot(normalize(mat3(modelMatrix) * transformed), normalize(mat3(uKeyBase) * vec3(0., 1., 0.)));\n#include <project_vertex>');
       sh.fragmentShader = EYE_GLSL + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = paintedEye();')
-        .replace('#include <opaque_fragment>', `{ vec2 n = normal.xy; float glint = 1.5 * (1. - smoothstep(.060, .088, length(n - vec2(-.21, .21)))) + .4 * (1. - smoothstep(.03, .07, length(n - vec2(.22, -.18)))); outgoingLight += vec3(glint) * uIrisLit; }
+        .replace('#include <opaque_fragment>', `{ vec2 n = normal.xy; float glint = 1.5 * (1. - smoothstep(.060, .088, length(n - vec2(-.21, .21)))) + .4 * (1. - smoothstep(.03, .07, length(n - vec2(.22, -.18)))); outgoingLight += vec3(glint) * uIrisLit + diffuseColor.rgb * uIrisGlow * (1. - smoothstep(.92, 1.06, acos(clamp(normalize(vEye).z, -1., 1.)) / uIrisSize)); }
       #include <opaque_fragment>`);
     }
     m.userData.wave?.(sh);
@@ -153,32 +153,32 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
     params: { on: P.entity('', 'avatar'), model: P.model(''), position: P.vec3([0, 0.095, 0]), turn: P.num(0, -360, 360, 1), size: P.num(0.105, 0.01, 5, 0.001),
       finish: P.select('glass', ['glass', 'chrome', 'matte', 'skin']), color: P.color('#7fc4c9'), spiritColor: P.color('#3f9cff'), gloss: P.num(0.84, 0, 1, 0.01),
       soft: P.num(1, 0, 2, 0.05), knit: P.num(1, 0, 2, 0.05), knitColor: P.color('#e2b423'), stitches: P.num(11, 2, 40, 1), mimic: P.bool(false), jaw: P.num(1, 0, 1.5, 0.05),
-      paint: P.image(''), pores: P.num(0, 0, 2, 0.05), keyColor: P.color('#ffe2c4'), shadeColor: P.color('#5c5a66'), iris: P.color(''), irisSize: P.num(25, 8, 60, 1), glint: P.num(1, 0, 2, 0.05), neck: P.num(0, 0, 1, 0.05), chin: P.num(0, 0, 1.5, 0.05) },
+      paint: P.image(''), pores: P.num(0, 0, 2, 0.05), keyColor: P.color('#ffe2c4'), shadeColor: P.color('#5c5a66'), iris: P.color(''), irisSize: P.num(25, 8, 60, 1), glint: P.num(1, 0, 2, 0.05), pupil: P.num(1, 0.2, 1.8, 0.05), white: P.num(1, 0.2, 1.4, 0.05), neck: P.num(0, 0, 1, 0.05), chin: P.num(0, 0, 1.5, 0.05) },
     // on: the avatar that wears it (it follows its head bone; hide the avatar's own with its look: "Face=hide, Eye=hide, HairBack=hide") · empty: it stands at position (m, in the scene)
     // position: the skull's middle from that bone (m; +z = towards the face) · turn: degrees, if the model looks the other way · size: metres per unit of the model
     // finish / color: the skin (glass: the same gel as the avatar's finish, and it lights up with the avatar's spirit · skin: living skin, soft = how much light seeps through it) · gloss: how shiny the eye, the teeth and the tongue are
     // fill (prop): a soft light only this face gets, from the front (skin finish; 0 = none): a dark cabin's close-up, without another lamp in the scene
     // knit, knitColor, stitches: the wool of a `knit` mesh (relief, colour, rows per skull radius) · mimic: the avatar's expressions (aa, shout, angry, blink …) move this face · jaw: how far mimic opens the mouth
     // paint (skin finish): a picture with transparency wrapped round the skull: across = the angle from the face's middle (a, −1…1 → 0.5 ± 0.5·(1 − (1 − |a|)²)), up = from −1.75 to 1.35 skull radii · pores: relief and blotches of the skin (0 = smooth)
-    // iris (skin finish): the eyes are painted with this colour (fibres, dark rim, a lid's shadow, reflections) instead of the model's own · irisSize: degrees from its middle to its rim · glint: how bright the reflections are
+    // iris (skin finish): the eyes are painted with this colour (fibres, dark rim, a lid's shadow, reflections) instead of the model's own · irisSize: degrees from its middle to its rim · glint: how bright the reflections are · pupil: × its size (small = a piercing, pale look) · white: × how bright the white of the eye is
     // neck (skin finish): how much the neck stays with the avatar's body when the head turns (0 = it turns with the head, 1 = it follows the neck bone) · chin (skin finish): keeps the chin out of that: raise it if the chin stretches when the head tips up (about 1)
     // keyShade (prop): the key light casts the face's own shadow — nose, brow, cheekbones — and its edge is hard (0 = soft and without it, 1 = a lamp close by) · keySoft (prop): how blurred that shadow's edge is · shadeColor: what is left in the dark (keyShade 1) · keyGain (prop): × the key light
     // key (prop): how much of the scene's light on this skin is replaced by a key light of its own (0–1), keyColor; keyTurn / keyLift (props): where it comes from (turns; + = the face's left, + = above)
-    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, scream: 0, squash: 0, pinch: 0, grow: 1, x: 0, y: 0, z: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, keyShade: 0, keySoft: 1, keyGain: 1, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
+    props: { lookX: 0, lookY: 0, open: 0, smile: 0, tongue: 0, wag: 0, grit: 0, angry: 0, brows: 0, wide: 0, blink: 0, pop: 0, smirk: 0, scream: 0, squash: 0, cocky: 0, worry: 0, laugh: 0, frown: 0, oo: 0, pinch: 0, irisGlow: 0, grow: 1, x: 0, y: 0, z: 0, crease: 1, fill: 0, key: 0, keyTurn: 0.12, keyLift: 0.08, keyShade: 0, keySoft: 1, keyGain: 1, nod: 0, yaw: 0, tilt: 0, blow: 0, blowT: 0 },
     // blow / blowT: a `hair` mesh waves in the wind: how strongly (1 = a fall) and its clock (seconds; bind it to t)
-    // scream: the face turns into a mouth and two globes · squash: one side of it is folded over by a push · pinch: the irises shrink with fear (0–1) · grow: × its size · x / y / z: moves it (m; worn: in the head's own frame, + = its left / up / forwards)
-    // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
+    // scream: the face turns into a mouth and two globes · squash: one side of it is folded over by a push · pinch: the irises shrink with fear (0–1) · irisGlow: light of the irises' own, even in shadow (0–2) · grow: × its size · x / y / z: moves it (m; worn: in the head's own frame, + = its left / up / forwards)
+    // lookX/Y: where the eyes look (turns) · grit: bared teeth · brows: raised · wide: eyes wide open · pop: the eyes bulge out of their sockets (a cartoon scream) · smirk: a smile on one side · cocky: heavy lids, one brow up · worry: brows of someone afraid or sad · laugh / frown: an open mouth, happy or upset · oo: rounded lips · crease: how deep the skin folds with the expression (0 = never) · nod / yaw / tilt: turn the head (turns) · the rest: blend shapes (0 = as modelled; may be negative)
     create({ scene, entities, model, id, texture }, p) {
       const root = new THREE.Group(), face = new THREE.Group(); root.name = id; root.add(face); scene.add(root);
       const src = p.model && model?.(p.model)?.scene, parts = [], eyes = [], R = Math.PI / 180, muscle = muscles(), fill = { value: 0 }, live = { uKey: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) }, uCrease: { value: new THREE.Vector4() }, uUnit: { value: 1 }, uKeyBase: { value: face.matrixWorld }, uNeck: { value: new THREE.Matrix3() }, uNeckAt: { value: new THREE.Vector3(...p.position).multiplyScalar(-1 / p.size) } }, keyColor = { value: new THREE.Color(p.keyColor) }; let spirit = null, body = null, glow = null;
       live.uChin = { value: p.chin || 0 }; live.uShadeColor = { value: new THREE.Color(p.shadeColor) }; const shade = p.finish === 'skin' ? keyShade(face, live) : null;
-      const irisSize = { value: p.irisSize * R };
+      const irisSize = { value: p.irisSize * R }, irisGlow = { value: 0 };
       const wind = { uBlow: { value: new THREE.Vector3(0, 0, 1) } };
       if (src) {
         face.add(src);
         const skin = p.finish === 'glass' && glassMaterial ? glassMaterial(p.color, p.spiritColor, 2.6 * p.size) : p.finish === 'skin' ? skinMaterial(p, fill, live, p.paint ? texture?.(p.paint) || null : null, keyColor) : new THREE.MeshStandardMaterial({ color: p.color, metalness: p.finish === 'chrome' ? 1 : 0, roughness: p.finish === 'chrome' ? 0.12 : 0.8 });
         const lit = (m) => (p.finish === 'skin' ? keyed(m, live, keyColor) : m), paint = lit(new THREE.MeshStandardMaterial({ roughness: 1 - p.gloss })); paint.userData.noToon = true; skin.vertexColors = paint.vertexColors = true; spirit = skin.userData.spirit;
-        const ball = p.finish === 'skin' && p.iris ? keyed(paint.clone(), live, keyColor, { uIris: { value: new THREE.Color(p.iris) }, uIrisSize: irisSize, uIrisLit: { value: p.glint } }) : lit(paint.clone()); ball.userData = { noToon: true }; glow = ball;
+        const ball = p.finish === 'skin' && p.iris ? keyed(paint.clone(), live, keyColor, { uIris: { value: new THREE.Color(p.iris) }, uIrisSize: irisSize, uIrisLit: { value: p.glint }, uPupil: { value: p.pupil }, uWhite: { value: p.white }, uIrisGlow: irisGlow }) : lit(paint.clone()); ball.userData = { noToon: true }; glow = ball;
         let flat = null; const matte = () => { if (!flat) { flat = lit(paint.clone()); flat.roughness = 0.85; flat.userData.noToon = true; } return flat; };
         let wool = null; const knit = (o) => { if (!wool) { wool = new THREE.MeshStandardMaterial({ color: p.knitColor, roughness: 1, vertexColors: true }); wool.userData.noToon = true; if (p.knit > 0) knitted(wool, p.knit, p.stitches); } yarn(o.geometry); return wool; };
         src.traverse((o) => { if (!o.isMesh) return; if (o.name === 'skin') live.uUnit.value = o.scale.x; if (o.name === 'hair') wind.uBlow.value.z = o.scale.x; o.material = o.name === 'skin' ? skin : o.name === 'hair' ? keyed(hairMaterial(p, wind), live, keyColor) : o.name === 'knit' ? knit(o) : o.name === 'matte' ? matte() : /^eye/.test(o.name) ? ball : paint; o.castShadow = o.name === 'skin' || o.name === 'hair' || o.name === 'knit'; o.receiveShadow = o.name === 'skin' && p.finish === 'skin'; o.frustumCulled = false; if (/^eye/.test(o.name)) eyes.push(o);
@@ -206,6 +206,7 @@ export function headModelPrefab(P, { glassMaterial } = {}) {
         face.position.copy(home); if (props.x || props.y || props.z) face.position.add(off.set(props.x || 0, props.y || 0, props.z || 0).applyAxisAngle(up, p.turn * R));
         face.scale.setScalar(p.size * (props.grow ?? 1));
         irisSize.value = p.irisSize * R * (1 - 0.7 * Math.max(0, Math.min(1, props.pinch || 0)));
+        irisGlow.value = Math.max(0, props.irisGlow || 0);
         wind.uBlow.value.x = props.blow || 0; wind.uBlow.value.y = props.blowT || 0;
         fill.value = Math.max(0, props.fill || 0);
         if (spirit && body) { spirit.uSpirit.value = body.uSpirit.value; spirit.uSpiritT.value = body.uSpiritT.value; }
