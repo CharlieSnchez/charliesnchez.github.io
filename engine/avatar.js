@@ -381,7 +381,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     props: {
       x: 0, z: 0, lift: 0, turn: 0, lean: 0, bend: 0, scale: 1, riding: 1, armed: 1, gazeOn: 0, headYaw: 0, headPitch: 0, spin: 0, tumble: 0, pitch: 0, flip: 0, look: 0, shout: 0,
       s1: 0, s1t: -1, s2: 0, s2t: -1, s3: 0, s3t: -1, s4: 0, s4t: -1, s5: 0, s5t: -1, s6: 0, s6t: -1, s7: 0, s7t: -1, s8: 0, s8t: -1,
-      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, shade: -1, tone: 1,
+      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, aa: 0, ih: 0, ou: 0, ee: 0, oh: 0, blink: 0, posed: 0, shade: -1, tone: 1,
       arms: 0, armsUp: 0, armsFront: 0, gripR: 0, gripL: 0, gripSet: 0, fistR: 0, fistL: 0, hands: 1, frames: -1, push: -1, follow: -1, inertia: -1, life: -1, sway: 0, twist: 0, windX: 0, windY: 0, windZ: 0, eyeGlow: 0, prism: 0, spirit: 0, hair: 1, outfit: 1, flutter: 0,
     },
     // beard (param): a thin moustache, or that and a goatee, drawn on the face (beardColor); it follows the mouth · beardFit: across, up (m), size
@@ -397,7 +397,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
     // tone: how bright its clothes and body are (1 = as painted): a white shirt in full sun burns out in a close-up, 0.6 keeps its folds
     // shade (≥ 0): overrides the param shade for a while (bind it: deep shading inside a car, flat outside)
     // headYaw / headPitch (half-turns): turn the head on top of the clip · spin / tumble (half-turns): the whole body around its
-    // up / side axis (falls, flips) · happy … oh: the face (0..1), on top of the automatic blinking
+    // up / side axis (falls, flips) · happy … oh: the face (0..1), on top of the automatic blinking · posed: 1 = this moment's face is keyed by hand: no blinks of its own, and a modelled head takes each expression in one drawing instead of easing into it
     // pitch / flip / look / shout: the same as a character's (tip forward, somersault turns, head left / right, yell)
     create({ scene, entities, model, id }, p) {
       const root = new THREE.Group(); root.name = id; scene.add(root);
@@ -607,7 +607,7 @@ export function avatarPrefab(P, { heldItem, accessories } = {}) {
           const E = vrm.expressionManager;
           if (E) {
             let blink = props.blink || 0;
-            if (p.autoBlink) {   // a blink every 2–6 s (seeded by time: the same at every playback), 0.15 s long
+            if (p.autoBlink && !(props.posed > 0.5)) {   // a blink every 2–6 s (seeded by time: the same at every playback), 0.15 s long
               const k = Math.floor(t / 4), at = k * 4 + hash(k) * 3, d = t - at; if (d > 0 && d < 0.15) blink = Math.max(blink, Math.sin((d / 0.15) * Math.PI));
             }
             // shout (the characters' prop): mouth wide open, angry brows — so choreography written for characters drives the face

@@ -9,7 +9,7 @@ export function muscles() {
   return { ease(name, target, dt) {
     const a = now.get(name); if (a === undefined || !(dt > 0) || dt > 0.25) { if (dt !== 0 || a === undefined) now.set(name, target); return now.get(name); }
     const [up, down] = RATE[name] || REST, v = a + (target - a) * (1 - Math.exp(-dt / (Math.abs(target) > Math.abs(a) ? up : down))); now.set(name, v); return v;
-  }, last: (name) => now.get(name), reset() { now.clear(); } };
+  }, put(name, v) { now.set(name, v); return v; }, last: (name) => now.get(name), reset() { now.clear(); } };
 }
 
 /** What a modelled face does for an avatar's expression props (× jaw: how far its mouth opens at most). */

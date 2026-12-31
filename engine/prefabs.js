@@ -46,7 +46,7 @@ import { debrisPrefab } from './debris.js';
 import { skylinePrefab, landmarkPrefab } from './skyline.js';
 import { propPrefab } from './props.js';
 import { tendrilsPrefab } from './tendrils.js';
-import { laceTexture, drapeGeometry } from './lace.js';
+import { laceTexture, drapeGeometry, cloudTexture } from './lace.js';
 import { firePrefab } from './fire.js';
 import { Rubber } from './rubber.js';
 import { shapeBody } from './bodywork.js';
@@ -1266,25 +1266,27 @@ float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 
   primitive: {
     label: 'Shape (box, sphere, cylinder…)', category: 'Props',
-    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),
+    params: { shape: P.select('box', ['box', 'sphere', 'cylinder', 'cone', 'torus', 'plane', 'heart', 'model', 'drape']), model: P.model(''), size: P.vec3([1, 1, 1]), position: P.vec3([0, 1, 0]),   // shape drape: a cloth over the top of a seat back (its middle top at position; size = across, how far it hangs, how thick the back is) · pattern lace / clouds: colour = the ground / the sky, colorB = the thread / the lit clouds
       rotation: P.vec3([0, 0, 0]), color: P.color('#2a2a2e'), glowColor: P.color('#ff2a3a'), roughness: P.num(0.8, 0, 1), unlit: P.bool(false),
-      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid']), patternSize: P.num(0.9, 0.05, 50, 0.05), colorB: P.color(''), gradient: P.vec3([0, 1, 0]) },   // colorB: the colour fades into this one along gradient (a direction in the shape's own axes; empty = one colour) · pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
+      shadows: P.bool(true), attach: P.entity(''), bevel: P.num(0, 0, 2, 0.01), detail: P.num(24, 3, 128, 1), fog: P.bool(true), pattern: P.select('none', ['none', 'rings', 'grid', 'lace', 'clouds']), patternSize: P.num(0.9, 0.05, 50, 0.05), colorB: P.color(''), gradient: P.vec3([0, 1, 0]) },   // colorB: the colour fades into this one along gradient (a direction in the shape's own axes; empty = one colour) · pattern: paving drawn over the colour (rings pressed in concrete, or slabs), one tile = patternSize m · bevel: rounds a box's edges (m) · detail: sides of a sphere (more = rounder, for big ones) · fog off: far away but never fogged (a sun, a moon)
     // x/y/z: offset (m) · rotY: turn (turns, 1 = 360°) · scale / scaleY multiply size · glow: glowColor intensity (0..) · hue: shifts the glow colour (turns; animate it for a rainbow)
     props: { x: 0, y: 0, z: 0, rotY: 0, scale: 1, scaleY: 1, glow: 0, hue: 0, shade: 1 },   // shade: brightness of its own colour (1 = as painted, 0 = black)
     create({ scene, entities, model }, p) {
       const [w, h, d] = p.size;
       const geo = { box: () => (p.bevel > 0 ? roundedBox(w, h, d, p.bevel) : new THREE.BoxGeometry(w, h, d)), sphere: () => new THREE.SphereGeometry(w / 2, p.detail | 0 || 24, Math.max(2, Math.round((p.detail | 0 || 24) * 2 / 3))), cylinder: () => new THREE.CylinderGeometry(w / 2, w / 2, h, 24),
-        cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h),
+        cone: () => new THREE.ConeGeometry(w / 2, h, 24), torus: () => new THREE.TorusGeometry(w / 2, Math.max(0.01, d / 2), 12, 32), plane: () => new THREE.PlaneGeometry(w, h), drape: () => drapeGeometry(w, h, d),
         heart: () => new THREE.ExtrudeGeometry(heartShape(), { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -0.5).scale(w, h, d),
         // model: the .glb's meshes merged into one shape, centred and fitted into size (painted with this entity's colours)
         model: () => modelGeometry(p.model && model?.(p.model)?.scene, w, h, d) || new THREE.BoxGeometry(w, h, d) }[p.shape]();
       const mat = p.unlit ? new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
-        : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' ? THREE.DoubleSide : THREE.FrontSide });
+        : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.roughness, emissive: p.glowColor, emissiveIntensity: 0, side: p.shape === 'plane' || p.shape === 'drape' ? THREE.DoubleSide : THREE.FrontSide });
       if (p.fog === false) mat.fog = false;
-      if (p.pattern && p.pattern !== 'none') { mat.map = pavingTexture(p.pattern); metreUVs(geo, p.patternSize); }
-      if (p.colorB) paintGradient(geo, p.color, p.colorB, p.gradient), mat.vertexColors = true, mat.color.set('#ffffff');
+      const woven = p.pattern === 'lace' || p.pattern === 'clouds';
+      if (woven) { mat.map = p.pattern === 'lace' ? laceTexture(p.colorB || '#efe9dc', p.color) : cloudTexture(p.color, p.colorB || '#ffffff'); mat.color.set('#ffffff'); if (p.pattern === 'lace') mat.alphaTest = 0.5; }
+      else if (p.pattern && p.pattern !== 'none') { mat.map = pavingTexture(p.pattern); metreUVs(geo, p.patternSize); }
+      if (p.colorB && !woven) paintGradient(geo, p.color, p.colorB, p.gradient), mat.vertexColors = true, mat.color.set('#ffffff');
       const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = p.shadows; scene.add(mesh);
-      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.colorB ? '#ffffff' : p.color), hueC = new THREE.Color(); let shaded = 1, ownC = null;
+      const base = v3(p.position), rot = v3(p.rotation).multiplyScalar(Math.PI / 180), glowC = new THREE.Color(p.glowColor), baseC = new THREE.Color(p.colorB || woven ? '#ffffff' : p.color), hueC = new THREE.Color(); let shaded = 1, ownC = null;
       const place = (props) => {
         const a = p.attach ? entities.get(p.attach)?.inst?.anchor?.('root') : null;
         mesh.position.set(base.x + props.x, base.y + props.y, base.z + props.z); if (a) mesh.position.add(a);

@@ -67,6 +67,18 @@ export function laceTexture(ink = '#efe9dc', ground = '#5a1024', shape = 'drape'
   cache.set(key, t); return t;
 }
 
+/** A painted sky for a window: clear above, soft heaped clouds along the bottom, lit from the right. */
+export function cloudTexture(sky = '#86b3c4', lit = '#ffffff') {
+  const key = 'clouds' + sky + lit; if (cache.has(key)) return cache.get(key);
+  const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const A = new THREE.Color(sky), B = new THREE.Color(lit), mix = (k, d = 1) => '#' + A.clone().lerp(B, k).multiplyScalar(d).getHexString(), rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(0, 0.92)); g.addColorStop(0.55, mix(0.06)); g.addColorStop(1, mix(0.4)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const puff = (x, y, r, col, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a)); q.addColorStop(0.55, rgba(col, a * 0.7)); q.addColorStop(1, rgba(col, 0)); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  for (let i = 0; i < 26; i++) { const x = rnd() * W, y = H * (0.3 + rnd() * 0.5); c.save(); c.translate(x, y); c.rotate(-0.35); c.scale(3.5, 0.5); puff(0, 0, 26 + rnd() * 30, mix(0.6), 0.16); c.restore(); }   // wisps
+  for (let k = 0; k < 9; k++) { const cx = (k + rnd() * 0.8) * W / 8.5, top = H * (0.62 + rnd() * 0.16), n = 34; for (let i = 0; i < n; i++) { const u = i / n, x = cx + (rnd() - 0.5) * 190 * (0.35 + u), y = top + u * H * 0.42, r = 20 + rnd() * 34; puff(x, y + 9, r, mix(0.35, 0.86), 0.5); puff(x + r * 0.22, y - r * 0.2, r * 0.8, mix(0.75 + rnd() * 0.25), 0.55 * (1 - u * 0.5)); } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; cache.set(key, t); return t;
+}
+
 /** The cloth over a seat back: w wide, hanging h down from the top of a back d thick (origin: the middle of the top). u runs across, v from the hem (0) to the top (1). */
 export function drapeGeometry(w, h, d, sag = 0.004) {
   const r = d / 2, path = [], N = 12, M = 15;   // [y, z] down the front, over the top (nearly square: the back under it has square corners), down the back
