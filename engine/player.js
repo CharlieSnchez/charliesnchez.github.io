@@ -784,7 +784,7 @@ export async function createPlayer({ container = document.body, base = location.
       try {
         while (x.left.length && performance.now() - t0 < ms) {
           const some = x.left.splice(0, ms === Infinity ? x.left.length : 1), cull = some.map((o) => o.frustumCulled);
-          for (const o of some) { o.layers.enable(0); o.frustumCulled = false; }
+          for (const o of some) { o.layers.enable(0); o.frustumCulled = false; for (const m of [].concat(o.material)) renderer.properties.get(m).__version = -1; }   // -1: look its program up again. three.js keeps the last one of an unlit material when the lights change, so this moment's would be compiled but first drawn mid-play
           try { if (post) post.warm(scene, camera); else renderer.render(scene, camera); if (x.mirror) { renderer.setRenderTarget(glass); renderer.render(scene, camera); renderer.setRenderTarget(null); } } catch (e) { renderer.setRenderTarget(null); /* it will be drawn when its time comes */ }
           some.forEach((o, i) => { o.frustumCulled = cull[i]; o.layers.disable(0); });
         }
